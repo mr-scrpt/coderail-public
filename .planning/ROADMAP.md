@@ -31,14 +31,14 @@ Decimal phases appear between their surrounding integers in numeric order.
   4. Без `TYPESAFE_API_KEY` скрипт завершается явной ошибкой, а не пустой таблицей и не ложным pass
   5. На распечатке видно глазами, расходятся ли вероятности чистого файла и файла с нарушением хотя бы по одному правилу — первый сигнал по Core Value
 
-**Plans**: 1/3 plans executed
+**Plans**: 2/3 plans executed
 
 Plans:
 **Wave 1**
 - [x] 01-01-PLAN.md — сквозной срез: спека controller, два пробника, `spike/run.ts`, настоящие вероятности от `jev-1.13.0` (включая явную ошибку без ключа)
 
 **Wave 2** *(blocked on Wave 1 completion)*
-- [ ] 01-02-PLAN.md — тринадцать пробников к двум (всего 15, D-04) и машиночитаемый `spike/expected.json`
+- [x] 01-02-PLAN.md — тринадцать пробников к двум (всего 15, D-04) и машиночитаемый `spike/expected.json`
 
 **Wave 3** *(blocked on Wave 2 completion)*
 - [ ] 01-03-PLAN.md — вторая формулировка вопроса (D-11), три варианта подачи (D-09), таблица с пометками ожидания и сохранение результатов (D-14), полный прогон корпуса
@@ -95,6 +95,6 @@ Phases execute in numeric order: 1 → 2 → 3
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Первые вероятности от Jev по одной спеке | 1/3 | In Progress|  |
+| 1. Первые вероятности от Jev по одной спеке | 2/3 | In Progress|  |
 | 2. Пять спек и корпус файлов с ожидаемыми ответами | 0/2 | Not started | - |
 | 3. Таблица, вердикты по правилам и решение человека | 0/1 | Not started | - |
