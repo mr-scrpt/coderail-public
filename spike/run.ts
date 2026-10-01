@@ -3,7 +3,8 @@
 // per file to jev-1.13.0, print probabilities plus total cost and time.
 //
 // Usage:
-//   node spike/run.ts [--files a.controller.ts,b.controller.ts] [--dry-run] [--variant raw]
+//   node spike/run.ts [--files a.controller.ts,b.controller.ts] [--dry-run] [--variant raw|object|numbered|all]
+//   --variant defaults to "all": every file runs in all three state variants.
 //
 // No loader, no path binding, no cache, no config, no CLI framework — just this script.
 
@@ -11,7 +12,7 @@ import { execSync } from "node:child_process";
 import { readFileSync, readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { APIConnectionError, APIError, TypeSafeClient, TypeSafeError, noul, type NoulQuestion } from "@typesafe-ai/sdk";
+import { APIConnectionError, APIError, TypeSafeClient, TypeSafeError, noul, type EntryType, type NoulQuestion } from "@typesafe-ai/sdk";
 
 const SPIKE_DIR = dirname(fileURLToPath(import.meta.url));
 const SPEC_PATH = join(SPIKE_DIR, "controller.md");
@@ -162,6 +163,46 @@ function buildQuestions(rules: Rule[]): Record<string, NoulQuestion> {
 }
 
 // ---------------------------------------------------------------------------
+// State variants — three ways to hand the same probe file to Jev, none of
+// them parsing code (D-10; parsing is a human decision after this spike).
+// ---------------------------------------------------------------------------
+
+type Variant = "raw" | "object" | "numbered";
+const ALL_VARIANTS: readonly Variant[] = ["raw", "object", "numbered"];
+const VALID_VARIANT_FLAGS = new Set<string>([...ALL_VARIANTS, "all"]);
+
+// The spec's top-level heading line ("# <kind> — <one-liner>") goes into the
+// `object` variant's `kind` field as-is (spec-format §6: the heading defines
+// the kind in state).
+function parseSpecHeading(specText: string): string {
+  const line = specText.split("\n").find((l) => l.startsWith("# "));
+  if (!line) {
+    throw new Error("spike/controller.md is missing a top-level heading line (`# ...`)");
+  }
+  return line.slice(2).trim();
+}
+
+// `semantic_find` line-id format from the vendor cookbook: `L` + three
+// zero-padded digits, `|`, a space, then the line — zero-indexed.
+function buildNumberedState(fileText: string): string {
+  return fileText
+    .split("\n")
+    .map((line, i) => `L${String(i).padStart(3, "0")}| ${line}`)
+    .join("\n");
+}
+
+function buildState(variant: Variant, file: string, fileText: string, specHeading: string): EntryType {
+  switch (variant) {
+    case "raw":
+      return fileText;
+    case "object":
+      return { file, kind: specHeading, code: fileText };
+    case "numbered":
+      return buildNumberedState(fileText);
+  }
+}
+
+// ---------------------------------------------------------------------------
 // Key resolution — process.env first, `fish -c` fallback, explicit non-empty
 // check before the client is ever constructed (RUN-03, Pitfall 1).
 // ---------------------------------------------------------------------------
@@ -207,7 +248,7 @@ function parseArgs(argv: string[]): CliArgs {
           .filter(Boolean)
       : undefined;
   const variantIdx = argv.indexOf("--variant");
-  const variant = variantIdx !== -1 && argv[variantIdx + 1] ? argv[variantIdx + 1] : "raw";
+  const variant = variantIdx !== -1 && argv[variantIdx + 1] ? argv[variantIdx + 1] : "all";
   return { dryRun, explicitFiles, variant };
 }
 
@@ -221,22 +262,30 @@ function listFiles(explicitFiles: string[] | undefined): string[] {
 async function main(): Promise<void> {
   const { dryRun, explicitFiles, variant } = parseArgs(process.argv.slice(2));
 
-  if (variant !== "raw") {
-    console.error(`Unsupported --variant "${variant}": only "raw" (plain file text as state) is implemented in this plan.`);
+  if (!VALID_VARIANT_FLAGS.has(variant)) {
+    console.error(`Unsupported --variant "${variant}": expected one of raw, object, numbered, all.`);
     process.exit(1);
   }
+  const variants: Variant[] = variant === "all" ? [...ALL_VARIANTS] : [variant as Variant];
 
   const specText = readFileSync(SPEC_PATH, "utf8");
+  const specHeading = parseSpecHeading(specText);
   const baseRules = parseSpec(specText);
   const files = listFiles(explicitFiles);
 
   if (dryRun) {
-    // No key resolved, no network touched — question assembly only (D-09(1), RUN-02).
-    const perFile: Record<string, Record<string, NoulQuestion>> = {};
+    // No key resolved, no network touched — question assembly + state preview only
+    // (D-09, RUN-02). Same question set across variants; state differs per variant.
+    const perFile: Record<string, Record<string, { state: EntryType; questions: Record<string, NoulQuestion> }>> = {};
     for (const file of files) {
       const names = entityNamesFromFile(file);
       const rules = baseRules.map((rule) => substituteRule(rule, names));
-      perFile[file] = buildQuestions(rules);
+      const questions = buildQuestions(rules);
+      const fileText = readFileSync(join(FILES_DIR, file), "utf8");
+      perFile[file] = {};
+      for (const v of variants) {
+        perFile[file][v] = { state: buildState(v, file, fileText, specHeading), questions };
+      }
     }
     process.stdout.write(JSON.stringify(perFile, null, 2) + "\n");
     return;
@@ -254,27 +303,30 @@ async function main(): Promise<void> {
     const questions = buildQuestions(rules);
     const fileText = readFileSync(join(FILES_DIR, file), "utf8");
 
-    console.log(`== ${file} ==`);
-    try {
-      const response = await client.systemOne({ state: fileText, questions, model: "jev-1.13.0" });
-      console.log(`model: ${response.model}`);
-      for (const [id, answer] of Object.entries(response.answers)) {
-        console.log(`${id}  ${(answer as { noul: number }).noul.toFixed(2)}`);
+    for (const v of variants) {
+      const state = buildState(v, file, fileText, specHeading);
+      console.log(`== ${file} [${v}] ==`);
+      try {
+        const response = await client.systemOne({ state, questions, model: "jev-1.13.0" });
+        console.log(`model: ${response.model}`);
+        for (const [id, answer] of Object.entries(response.answers)) {
+          console.log(`${id}  ${(answer as { noul: number }).noul.toFixed(2)}`);
+        }
+        totalCost += (response.usage.input_tokens * COST_PER_MILLION_INPUT_TOKENS) / 1_000_000;
+      } catch (err) {
+        // Pitfall 5: APIConnectionError's raw message can embed the key (issue #14) — never
+        // print err.message for it. APIError carries a safe status code instead.
+        if (err instanceof APIError) {
+          console.error(`${err.constructor.name}: status ${err.status}`);
+        } else if (err instanceof APIConnectionError) {
+          console.error(err.constructor.name);
+        } else if (err instanceof TypeSafeError) {
+          console.error(`${err.constructor.name}: ${err.message}`);
+        } else {
+          console.error(String(err));
+        }
+        process.exit(1);
       }
-      totalCost += (response.usage.input_tokens * COST_PER_MILLION_INPUT_TOKENS) / 1_000_000;
-    } catch (err) {
-      // Pitfall 5: APIConnectionError's raw message can embed the key (issue #14) — never
-      // print err.message for it. APIError carries a safe status code instead.
-      if (err instanceof APIError) {
-        console.error(`${err.constructor.name}: status ${err.status}`);
-      } else if (err instanceof APIConnectionError) {
-        console.error(err.constructor.name);
-      } else if (err instanceof TypeSafeError) {
-        console.error(`${err.constructor.name}: ${err.message}`);
-      } else {
-        console.error(String(err));
-      }
-      process.exit(1);
     }
   }
 
