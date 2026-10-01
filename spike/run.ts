@@ -3,19 +3,22 @@
 // per file to jev-1.13.0, print probabilities plus total cost and time.
 //
 // Usage:
-//   node spike/run.ts [--files a.controller.ts,b.controller.ts] [--dry-run] [--variant raw]
+//   node spike/run.ts [--files a.controller.ts,b.controller.ts] [--dry-run] [--variant raw|object|numbered|all]
+//   --variant defaults to "all": every file runs in all three state variants.
 //
 // No loader, no path binding, no cache, no config, no CLI framework — just this script.
 
 import { execSync } from "node:child_process";
-import { readFileSync, readdirSync } from "node:fs";
+import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { APIConnectionError, APIError, TypeSafeClient, TypeSafeError, noul, type NoulQuestion } from "@typesafe-ai/sdk";
+import { APIConnectionError, APIError, TypeSafeClient, TypeSafeError, noul, type EntryType, type NoulQuestion } from "@typesafe-ai/sdk";
 
 const SPIKE_DIR = dirname(fileURLToPath(import.meta.url));
 const SPEC_PATH = join(SPIKE_DIR, "controller.md");
 const FILES_DIR = join(SPIKE_DIR, "files");
+const EXPECTED_PATH = join(SPIKE_DIR, "expected.json");
+const RESULTS_DIR = join(SPIKE_DIR, "results");
 const COST_PER_MILLION_INPUT_TOKENS = 0.042;
 
 // ---------------------------------------------------------------------------
@@ -146,8 +149,59 @@ function buildQuestions(rules: Rule[]): Record<string, NoulQuestion> {
     const falseBase = rule.dontPhrase ?? `not: ${rule.statement}`;
     const falseText = rule.dontExample ? `${falseBase}\n${rule.dontExample}` : falseBase;
     questions[`${rule.id}_stmt`] = noul(rule.statement, { true: trueText, false: falseText });
+
+    // Second formulation per rule (D-11, technical spec A1): the DON'T line becomes a standalone
+    // question in the literal form prescribed by appendix A1 — "the file contains
+    // <phrase after DON'T>". A "yes" answer here means a violation, the opposite
+    // direction of _stmt. criteria.true is the DON'T code example; when a rule has
+    // no code example (CTL-FM), the phrase itself stands in (Pitfall 3: criteria
+    // must be filled, never left empty).
+    const dontPhrase = rule.dontPhrase ?? `not: ${rule.statement}`;
+    const dontInstructions = `The file contains ${dontPhrase}`;
+    const dontTrue = rule.dontExample ?? dontPhrase;
+    questions[`${rule.id}_dont`] = noul(dontInstructions, { true: dontTrue });
   }
   return questions;
+}
+
+// ---------------------------------------------------------------------------
+// State variants — three ways to hand the same probe file to Jev, none of
+// them parsing code (D-10; parsing is a human decision after this spike).
+// ---------------------------------------------------------------------------
+
+type Variant = "raw" | "object" | "numbered";
+const ALL_VARIANTS: readonly Variant[] = ["raw", "object", "numbered"];
+const VALID_VARIANT_FLAGS = new Set<string>([...ALL_VARIANTS, "all"]);
+
+// The spec's top-level heading line ("# <kind> — <one-liner>") goes into the
+// `object` variant's `kind` field as-is (spec-format §6: the heading defines
+// the kind in state).
+function parseSpecHeading(specText: string): string {
+  const line = specText.split("\n").find((l) => l.startsWith("# "));
+  if (!line) {
+    throw new Error("spike/controller.md is missing a top-level heading line (`# ...`)");
+  }
+  return line.slice(2).trim();
+}
+
+// `semantic_find` line-id format from the vendor cookbook: `L` + three
+// zero-padded digits, `|`, a space, then the line — zero-indexed.
+function buildNumberedState(fileText: string): string {
+  return fileText
+    .split("\n")
+    .map((line, i) => `L${String(i).padStart(3, "0")}| ${line}`)
+    .join("\n");
+}
+
+function buildState(variant: Variant, file: string, fileText: string, specHeading: string): EntryType {
+  switch (variant) {
+    case "raw":
+      return fileText;
+    case "object":
+      return { file, kind: specHeading, code: fileText };
+    case "numbered":
+      return buildNumberedState(fileText);
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -176,6 +230,104 @@ function resolveApiKey(): string {
 }
 
 // ---------------------------------------------------------------------------
+// Expected-violation oracle — read-only, print-side only. Never reaches
+// `state` or `questions`; letting it influence the request would turn the
+// measurement into a self-fulfilling one (D-14, threat T-01-10).
+// ---------------------------------------------------------------------------
+
+function readExpected(): Record<string, string[]> {
+  const text = readFileSync(EXPECTED_PATH, "utf8");
+  return JSON.parse(text) as Record<string, string[]>;
+}
+
+// ---------------------------------------------------------------------------
+// One answered request, as kept in memory for the table and for saving
+// (D-14). Only what's listed here is ever serialized — no client config,
+// no process.env, no key (Security Domain V14, threat T-01-08).
+// ---------------------------------------------------------------------------
+
+interface RunRecord {
+  file: string;
+  variant: Variant;
+  model: string;
+  state: EntryType;
+  questions: Record<string, NoulQuestion>;
+  answers: Record<string, { type: "noul"; noul: number }>;
+  usage: { input_tokens: number; output_tokens: number };
+  durationMs: number;
+}
+
+// Terminal + markdown table: one row per (file, variant) when more than one
+// variant ran, two columns per rule (_stmt then _dont), each cell probability
+// plus a `*` marker when spike/expected.json expects this file to violate
+// this rule. No threshold split and no verdict is printed (D-15, invariant 9)
+// — only the numbers Jev returned and the oracle's expectation marker.
+function buildResultsTable(records: RunRecord[], ruleIds: string[], expected: Record<string, string[]>): string {
+  const multiVariant = new Set(records.map((r) => r.variant)).size > 1;
+  const header = ["probe", ...ruleIds.flatMap((id) => [`${id}_stmt`, `${id}_dont`])];
+  const lines: string[] = [];
+  lines.push(`| ${header.join(" | ")} |`);
+  lines.push(`|${header.map(() => "---").join("|")}|`);
+  for (const r of records) {
+    const rowLabel = multiVariant ? `${r.file} [${r.variant}]` : r.file;
+    const expectedRules = new Set(expected[r.file] ?? []);
+    const cells = ruleIds.flatMap((id) => {
+      const mark = expectedRules.has(id) ? "*" : "";
+      const stmtAns = r.answers[`${id}_stmt`];
+      const dontAns = r.answers[`${id}_dont`];
+      const stmtCell = stmtAns ? `${stmtAns.noul.toFixed(2)}${mark}` : "—";
+      const dontCell = dontAns ? `${dontAns.noul.toFixed(2)}${mark}` : "—";
+      return [stmtCell, dontCell];
+    });
+    lines.push(`| ${[rowLabel, ...cells].join(" | ")} |`);
+  }
+  lines.push("");
+  lines.push("Legend: `*` next to a probability marks a rule `spike/expected.json` expects this probe to violate.");
+  return lines.join("\n");
+}
+
+function saveResults(
+  records: RunRecord[],
+  ruleIds: string[],
+  expected: Record<string, string[]>,
+  variants: Variant[],
+  totalCost: number,
+  elapsedMs: number,
+): { mdPath: string; jsonPath: string } {
+  mkdirSync(RESULTS_DIR, { recursive: true });
+  const timestamp = new Date().toISOString().replace(/[:.]/g, "-");
+  const table = buildResultsTable(records, ruleIds, expected);
+
+  const mdLines = [
+    `# spike run — ${timestamp}`,
+    "",
+    "model: jev-1.13.0",
+    `variant: ${variants.join(", ")}`,
+    "",
+    table,
+    "",
+    `total cost: $${totalCost.toFixed(6)}`,
+    `total time: ${elapsedMs} ms`,
+    "",
+  ];
+  const mdPath = join(RESULTS_DIR, `${timestamp}.md`);
+  writeFileSync(mdPath, mdLines.join("\n"), "utf8");
+
+  const jsonPayload = {
+    model: "jev-1.13.0",
+    variants,
+    timestamp,
+    totalCostUsd: totalCost,
+    totalTimeMs: elapsedMs,
+    results: records,
+  };
+  const jsonPath = join(RESULTS_DIR, `${timestamp}.json`);
+  writeFileSync(jsonPath, JSON.stringify(jsonPayload, null, 2) + "\n", "utf8");
+
+  return { mdPath, jsonPath };
+}
+
+// ---------------------------------------------------------------------------
 // CLI
 // ---------------------------------------------------------------------------
 
@@ -196,7 +348,7 @@ function parseArgs(argv: string[]): CliArgs {
           .filter(Boolean)
       : undefined;
   const variantIdx = argv.indexOf("--variant");
-  const variant = variantIdx !== -1 && argv[variantIdx + 1] ? argv[variantIdx + 1] : "raw";
+  const variant = variantIdx !== -1 && argv[variantIdx + 1] ? argv[variantIdx + 1] : "all";
   return { dryRun, explicitFiles, variant };
 }
 
@@ -210,22 +362,30 @@ function listFiles(explicitFiles: string[] | undefined): string[] {
 async function main(): Promise<void> {
   const { dryRun, explicitFiles, variant } = parseArgs(process.argv.slice(2));
 
-  if (variant !== "raw") {
-    console.error(`Unsupported --variant "${variant}": only "raw" (plain file text as state) is implemented in this plan.`);
+  if (!VALID_VARIANT_FLAGS.has(variant)) {
+    console.error(`Unsupported --variant "${variant}": expected one of raw, object, numbered, all.`);
     process.exit(1);
   }
+  const variants: Variant[] = variant === "all" ? [...ALL_VARIANTS] : [variant as Variant];
 
   const specText = readFileSync(SPEC_PATH, "utf8");
+  const specHeading = parseSpecHeading(specText);
   const baseRules = parseSpec(specText);
   const files = listFiles(explicitFiles);
 
   if (dryRun) {
-    // No key resolved, no network touched — question assembly only (D-09(1), RUN-02).
-    const perFile: Record<string, Record<string, NoulQuestion>> = {};
+    // No key resolved, no network touched — question assembly + state preview only
+    // (D-09, RUN-02). Same question set across variants; state differs per variant.
+    const perFile: Record<string, Record<string, { state: EntryType; questions: Record<string, NoulQuestion> }>> = {};
     for (const file of files) {
       const names = entityNamesFromFile(file);
       const rules = baseRules.map((rule) => substituteRule(rule, names));
-      perFile[file] = buildQuestions(rules);
+      const questions = buildQuestions(rules);
+      const fileText = readFileSync(join(FILES_DIR, file), "utf8");
+      perFile[file] = {};
+      for (const v of variants) {
+        perFile[file][v] = { state: buildState(v, file, fileText, specHeading), questions };
+      }
     }
     process.stdout.write(JSON.stringify(perFile, null, 2) + "\n");
     return;
@@ -233,8 +393,11 @@ async function main(): Promise<void> {
 
   const apiKey = resolveApiKey();
   const client = new TypeSafeClient({ apiKey });
+  const expected = readExpected();
+  const ruleIds = baseRules.map((rule) => rule.id);
 
   let totalCost = 0;
+  const records: RunRecord[] = [];
   const startedAt = Date.now();
 
   for (const file of files) {
@@ -243,33 +406,56 @@ async function main(): Promise<void> {
     const questions = buildQuestions(rules);
     const fileText = readFileSync(join(FILES_DIR, file), "utf8");
 
-    console.log(`== ${file} ==`);
-    try {
-      const response = await client.systemOne({ state: fileText, questions, model: "jev-1.13.0" });
-      console.log(`model: ${response.model}`);
-      for (const [id, answer] of Object.entries(response.answers)) {
-        console.log(`${id}  ${(answer as { noul: number }).noul.toFixed(2)}`);
+    for (const v of variants) {
+      const state = buildState(v, file, fileText, specHeading);
+      console.log(`== ${file} [${v}] ==`);
+      const requestStartedAt = Date.now();
+      try {
+        const response = await client.systemOne({ state, questions, model: "jev-1.13.0" });
+        const durationMs = Date.now() - requestStartedAt;
+        console.log(`model: ${response.model}`);
+        for (const [id, answer] of Object.entries(response.answers)) {
+          console.log(`${id}  ${(answer as { noul: number }).noul.toFixed(2)}`);
+        }
+        totalCost += (response.usage.input_tokens * COST_PER_MILLION_INPUT_TOKENS) / 1_000_000;
+        records.push({
+          file,
+          variant: v,
+          model: response.model,
+          state,
+          questions,
+          answers: response.answers as Record<string, { type: "noul"; noul: number }>,
+          usage: response.usage,
+          durationMs,
+        });
+      } catch (err) {
+        // Pitfall 5: APIConnectionError's raw message can embed the key (issue #14) — never
+        // print err.message for it. APIError carries a safe status code instead.
+        if (err instanceof APIError) {
+          console.error(`${err.constructor.name}: status ${err.status}`);
+        } else if (err instanceof APIConnectionError) {
+          console.error(err.constructor.name);
+        } else if (err instanceof TypeSafeError) {
+          console.error(`${err.constructor.name}: ${err.message}`);
+        } else {
+          console.error(String(err));
+        }
+        process.exit(1);
       }
-      totalCost += (response.usage.input_tokens * COST_PER_MILLION_INPUT_TOKENS) / 1_000_000;
-    } catch (err) {
-      // Pitfall 5: APIConnectionError's raw message can embed the key (issue #14) — never
-      // print err.message for it. APIError carries a safe status code instead.
-      if (err instanceof APIError) {
-        console.error(`${err.constructor.name}: status ${err.status}`);
-      } else if (err instanceof APIConnectionError) {
-        console.error(err.constructor.name);
-      } else if (err instanceof TypeSafeError) {
-        console.error(`${err.constructor.name}: ${err.message}`);
-      } else {
-        console.error(String(err));
-      }
-      process.exit(1);
     }
   }
 
   const elapsedMs = Date.now() - startedAt;
+
+  console.log("");
+  console.log(buildResultsTable(records, ruleIds, expected));
+  console.log("");
   console.log(`total cost: $${totalCost.toFixed(6)}`);
   console.log(`total time: ${elapsedMs} ms`);
+
+  const { mdPath, jsonPath } = saveResults(records, ruleIds, expected, variants, totalCost, elapsedMs);
+  console.log(`saved: ${mdPath}`);
+  console.log(`saved: ${jsonPath}`);
 }
 
 await main();
