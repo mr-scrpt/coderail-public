@@ -146,6 +146,17 @@ function buildQuestions(rules: Rule[]): Record<string, NoulQuestion> {
     const falseBase = rule.dontPhrase ?? `not: ${rule.statement}`;
     const falseText = rule.dontExample ? `${falseBase}\n${rule.dontExample}` : falseBase;
     questions[`${rule.id}_stmt`] = noul(rule.statement, { true: trueText, false: falseText });
+
+    // Second formulation per rule (D-11, technical spec A1): the DON'T line becomes a standalone
+    // question in the literal form prescribed by appendix A1 — "the file contains
+    // <phrase after DON'T>". A "yes" answer here means a violation, the opposite
+    // direction of _stmt. criteria.true is the DON'T code example; when a rule has
+    // no code example (CTL-FM), the phrase itself stands in (Pitfall 3: criteria
+    // must be filled, never left empty).
+    const dontPhrase = rule.dontPhrase ?? `not: ${rule.statement}`;
+    const dontInstructions = `The file contains ${dontPhrase}`;
+    const dontTrue = rule.dontExample ?? dontPhrase;
+    questions[`${rule.id}_dont`] = noul(dontInstructions, { true: dontTrue });
   }
   return questions;
 }
