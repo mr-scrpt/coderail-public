@@ -1,0 +1,275 @@
+// spike/run.ts — one file, one pass: parse spike/controller.md, substitute the entity name from
+// each probe file's own name, assemble one Noul question per rule, send one systemOne() request
+// per file to jev-1.13.0, print probabilities plus total cost and time.
+//
+// Usage:
+//   node spike/run.ts [--files a.controller.ts,b.controller.ts] [--dry-run] [--variant raw]
+//
+// No loader, no path binding, no cache, no config, no CLI framework — just this script.
+
+import { execSync } from "node:child_process";
+import { readFileSync, readdirSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { APIConnectionError, APIError, TypeSafeClient, TypeSafeError, noul, type NoulQuestion } from "@typesafe-ai/sdk";
+
+const SPIKE_DIR = dirname(fileURLToPath(import.meta.url));
+const SPEC_PATH = join(SPIKE_DIR, "controller.md");
+const FILES_DIR = join(SPIKE_DIR, "files");
+const COST_PER_MILLION_INPUT_TOKENS = 0.042;
+
+// ---------------------------------------------------------------------------
+// Spec parsing — the one place that reads spike/controller.md. Rule text lives
+// only in the markdown; nothing here duplicates a rule's wording (invariant 8).
+// ---------------------------------------------------------------------------
+
+interface Rule {
+  id: string;
+  quantifier: string;
+  statement: string;
+  doExample?: string;
+  dontPhrase?: string;
+  dontExample?: string;
+}
+
+function extractSection(text: string, startMarker: string, endMarkers: string[]): string {
+  const startIdx = text.indexOf(startMarker);
+  if (startIdx === -1) {
+    throw new Error(`spike/controller.md is missing section: ${startMarker}`);
+  }
+  const bodyStart = startIdx + startMarker.length;
+  let bodyEnd = text.length;
+  for (const marker of endMarkers) {
+    const idx = text.indexOf(marker, bodyStart);
+    if (idx !== -1 && idx < bodyEnd) bodyEnd = idx;
+  }
+  return text.slice(bodyStart, bodyEnd);
+}
+
+// CTL-FM is not a `### CTL-<n>` rule — it is the Members closed list. Its
+// statement is the list text, collapsed into one line (D-03).
+function parseMembersRule(section: string): Rule {
+  const items = section
+    .split("\n")
+    .map((line) => line.trim())
+    .filter((line) => line.startsWith("- "))
+    .map((line) => line.slice(2).trim());
+  if (items.length === 0) {
+    throw new Error("spike/controller.md: ## Members has no bullet items");
+  }
+  const statement = `The file contains only: ${items.join("; ")}. Anything else is a violation.`;
+  const dontPhrase = `something other than: ${items.join("; ")}`;
+  return { id: "CTL-FM", quantifier: "file", statement, dontPhrase };
+}
+
+function parseRuleBody(body: string): Pick<Rule, "doExample" | "dontPhrase" | "dontExample"> {
+  const doMatch = body.match(/^DO\n```ts\n([\s\S]*?)```/m);
+  const dontMatch = body.match(/^DON'T — (.+)\n```ts\n([\s\S]*?)```/m);
+  return {
+    doExample: doMatch ? doMatch[1].trimEnd() : undefined,
+    dontPhrase: dontMatch ? dontMatch[1].trim() : undefined,
+    dontExample: dontMatch ? dontMatch[2].trimEnd() : undefined,
+  };
+}
+
+function parseRules(section: string): Rule[] {
+  const headerRe = /^### (CTL-\d+) · ([^:]+):\s*(.+)$/gm;
+  const headers = [...section.matchAll(headerRe)];
+  if (headers.length === 0) {
+    throw new Error("spike/controller.md: ## Rules has no `### CTL-<n> · ...` headers");
+  }
+  const rules: Rule[] = [];
+  for (let i = 0; i < headers.length; i++) {
+    const header = headers[i];
+    const id = header[1];
+    const quantifier = header[2].trim();
+    const statement = header[3].trim();
+    const bodyStart = (header.index ?? 0) + header[0].length;
+    const bodyEnd = i + 1 < headers.length ? (headers[i + 1].index ?? section.length) : section.length;
+    const body = section.slice(bodyStart, bodyEnd);
+    rules.push({ id, quantifier, statement, ...parseRuleBody(body) });
+  }
+  return rules;
+}
+
+function parseSpec(specText: string): Rule[] {
+  const membersSection = extractSection(specText, "## Members", ["## Rules", "## Example"]);
+  const rulesSection = extractSection(specText, "## Rules", ["## Example"]);
+  return [parseMembersRule(membersSection), ...parseRules(rulesSection)];
+}
+
+// ---------------------------------------------------------------------------
+// Name substitution — {Entity}/{entity}/{entityCamel} from the probe file's own name.
+// Single-word library entities only (assumption A3, 01-RESEARCH.md).
+// ---------------------------------------------------------------------------
+
+interface EntityNames {
+  Entity: string;
+  entity: string;
+  entityCamel: string;
+}
+
+function entityNamesFromFile(fileName: string): EntityNames {
+  const stem = fileName.split(".")[0] ?? fileName;
+  const entity = stem.charAt(0).toLowerCase() + stem.slice(1);
+  const Entity = stem.charAt(0).toUpperCase() + stem.slice(1);
+  return { Entity, entity, entityCamel: entity };
+}
+
+function substituteText(text: string, names: EntityNames): string {
+  return text
+    .replaceAll("{Entity}", names.Entity)
+    .replaceAll("{entity}", names.entity)
+    .replaceAll("{entityCamel}", names.entityCamel);
+}
+
+function substituteRule(rule: Rule, names: EntityNames): Rule {
+  return {
+    id: rule.id,
+    quantifier: rule.quantifier,
+    statement: substituteText(rule.statement, names),
+    doExample: rule.doExample !== undefined ? substituteText(rule.doExample, names) : undefined,
+    dontPhrase: rule.dontPhrase !== undefined ? substituteText(rule.dontPhrase, names) : undefined,
+    dontExample: rule.dontExample !== undefined ? substituteText(rule.dontExample, names) : undefined,
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Question assembly — one Noul question per rule, text taken as-is from the
+// spec after substitution; no added preamble, frame, or judge role (D-12).
+// ---------------------------------------------------------------------------
+
+function buildQuestions(rules: Rule[]): Record<string, NoulQuestion> {
+  const questions: Record<string, NoulQuestion> = {};
+  for (const rule of rules) {
+    const trueText = rule.doExample ? `${rule.statement}\n${rule.doExample}` : rule.statement;
+    const falseBase = rule.dontPhrase ?? `not: ${rule.statement}`;
+    const falseText = rule.dontExample ? `${falseBase}\n${rule.dontExample}` : falseBase;
+    questions[`${rule.id}_stmt`] = noul(rule.statement, { true: trueText, false: falseText });
+  }
+  return questions;
+}
+
+// ---------------------------------------------------------------------------
+// Key resolution — process.env first, `fish -c` fallback, explicit non-empty
+// check before the client is ever constructed (RUN-03, Pitfall 1).
+// ---------------------------------------------------------------------------
+
+function resolveApiKey(): string {
+  const fromEnv = process.env.TYPESAFE_API_KEY?.trim();
+  if (fromEnv) return fromEnv;
+
+  let fromFish = "";
+  try {
+    fromFish = execSync(`fish -c 'echo $TYPESAFE_API_KEY'`, { encoding: "utf8" }).trim();
+  } catch {
+    fromFish = "";
+  }
+  if (fromFish) return fromFish;
+
+  console.error(
+    "TYPESAFE_API_KEY is not set. Checked process.env.TYPESAFE_API_KEY and " +
+      "`fish -c 'echo $TYPESAFE_API_KEY'` — both are empty. Export TYPESAFE_API_KEY, or run this " +
+      "from a shell started after it was added to fish's universal variables (console.typesafe.ai -> keys).",
+  );
+  process.exit(1);
+}
+
+// ---------------------------------------------------------------------------
+// CLI
+// ---------------------------------------------------------------------------
+
+interface CliArgs {
+  dryRun: boolean;
+  explicitFiles: string[] | undefined;
+  variant: string;
+}
+
+function parseArgs(argv: string[]): CliArgs {
+  const dryRun = argv.includes("--dry-run");
+  const filesIdx = argv.indexOf("--files");
+  const explicitFiles =
+    filesIdx !== -1 && argv[filesIdx + 1]
+      ? argv[filesIdx + 1]
+          .split(",")
+          .map((name) => name.trim())
+          .filter(Boolean)
+      : undefined;
+  const variantIdx = argv.indexOf("--variant");
+  const variant = variantIdx !== -1 && argv[variantIdx + 1] ? argv[variantIdx + 1] : "raw";
+  return { dryRun, explicitFiles, variant };
+}
+
+function listFiles(explicitFiles: string[] | undefined): string[] {
+  if (explicitFiles && explicitFiles.length > 0) return explicitFiles;
+  return readdirSync(FILES_DIR)
+    .filter((name) => name.endsWith(".controller.ts"))
+    .sort();
+}
+
+async function main(): Promise<void> {
+  const { dryRun, explicitFiles, variant } = parseArgs(process.argv.slice(2));
+
+  if (variant !== "raw") {
+    console.error(`Unsupported --variant "${variant}": only "raw" (plain file text as state) is implemented in this plan.`);
+    process.exit(1);
+  }
+
+  const specText = readFileSync(SPEC_PATH, "utf8");
+  const baseRules = parseSpec(specText);
+  const files = listFiles(explicitFiles);
+
+  if (dryRun) {
+    // No key resolved, no network touched — question assembly only (D-09(1), RUN-02).
+    const perFile: Record<string, Record<string, NoulQuestion>> = {};
+    for (const file of files) {
+      const names = entityNamesFromFile(file);
+      const rules = baseRules.map((rule) => substituteRule(rule, names));
+      perFile[file] = buildQuestions(rules);
+    }
+    process.stdout.write(JSON.stringify(perFile, null, 2) + "\n");
+    return;
+  }
+
+  const apiKey = resolveApiKey();
+  const client = new TypeSafeClient({ apiKey });
+
+  let totalCost = 0;
+  const startedAt = Date.now();
+
+  for (const file of files) {
+    const names = entityNamesFromFile(file);
+    const rules = baseRules.map((rule) => substituteRule(rule, names));
+    const questions = buildQuestions(rules);
+    const fileText = readFileSync(join(FILES_DIR, file), "utf8");
+
+    console.log(`== ${file} ==`);
+    try {
+      const response = await client.systemOne({ state: fileText, questions, model: "jev-1.13.0" });
+      console.log(`model: ${response.model}`);
+      for (const [id, answer] of Object.entries(response.answers)) {
+        console.log(`${id}  ${(answer as { noul: number }).noul.toFixed(2)}`);
+      }
+      totalCost += (response.usage.input_tokens * COST_PER_MILLION_INPUT_TOKENS) / 1_000_000;
+    } catch (err) {
+      // Pitfall 5: APIConnectionError's raw message can embed the key (issue #14) — never
+      // print err.message for it. APIError carries a safe status code instead.
+      if (err instanceof APIError) {
+        console.error(`${err.constructor.name}: status ${err.status}`);
+      } else if (err instanceof APIConnectionError) {
+        console.error(err.constructor.name);
+      } else if (err instanceof TypeSafeError) {
+        console.error(`${err.constructor.name}: ${err.message}`);
+      } else {
+        console.error(String(err));
+      }
+      process.exit(1);
+    }
+  }
+
+  const elapsedMs = Date.now() - startedAt;
+  console.log(`total cost: $${totalCost.toFixed(6)}`);
+  console.log(`total time: ${elapsedMs} ms`);
+}
+
+await main();
