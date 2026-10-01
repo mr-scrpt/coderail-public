@@ -23,7 +23,7 @@ progress:
 See: .planning/PROJECT.md (updated 2026-10-01)
 
 **Core value:** Jev по тексту правил спеки надёжно отличает файл, который нарушает правило, от файла, который его соблюдает. Если это не так, остальная система не нужна.
-**Current focus:** Phase 01 — Первые вероятности от Jev по одной спеке
+**Current focus:** Phase 2 — Пять спек и корпус файлов с ожидаемыми ответами
 
 ## Current Position
 
@@ -65,6 +65,9 @@ Recent decisions affecting current work:
 - Текст правила спеки как есть становится вопросом Noul; DO/DON'T — критерии `true`/`false`
 - Файл целиком в `state`, все правила одним запросом в `jev-1.13.0` (версия пиннится), без разбора кода
 - Стартовые пороги 0.3 / 0.7 с зоной `uncertain` — только чтобы читать таблицу, без калибровки
+- [Phase 1] `@typesafe-ai/sdk@0.6.0` одобрен человеком на чекпоинте, несмотря на вердикт SUS (too-new); установлен и работает
+- [Phase 1] Две формулировки вопроса (`_stmt`/`_dont`) и три варианта подачи (raw/object/numbered); полный прогон сохраняется в `spike/results/<timestamp>.{md,json}`
+- [Phase 1] Вердикт по Core Value не выносится до фазы 3; `01-03-SUMMARY.md` содержит наблюдения для человека
 
 ### Pending Todos
 
@@ -72,8 +75,9 @@ None yet.
 
 ### Blockers/Concerns
 
-- `TYPESAFE_API_KEY` лежит в universal-переменных fish и в текущую сессию Claude Code не попал: перед прогоном фазы 1 перезапустить Claude Code из fish либо читать ключ через `fish -c 'echo $TYPESAFE_API_KEY'`; нет ключа — явная ошибка, не ложный pass
-- Официальных цифр точности Jev на исходном коде нет (research §1): модель читает буквально, не считает элементы списков, комментарии в state могут «уговорить» — правила «each method …» могут не разделиться; решение по разбору кода принимает человек по данным (§11/20)
+- ⚠️ [Phase 1] Правила с квантором «each method» разделяются слабее: CTL-4 — разрыв меньше 0.1, CTL-6 у `reservation.controller.ts` падает только до 0.4–0.5 (зона неопределённости); правила уровня файла/класса разделяются резко. Решение (строить дальше / менять формат / откат на код) — человек в фазе 3
+- ⚠️ [Phase 1] Code review `01-REVIEW.md`: CR-01 — `_dont`-инструкция склеена как «The file contains » + полная фраза DON'T, грамматически сломана для 6 из 7 правил, половина колонок таблицы построена на ней; WR-01 — при ошибке API посреди прогона уже оплаченные ответы не сохраняются; WR-02 — редакция ключа из текста ошибки покрывает не все ветки. Все 7 находок `open` в `01-REVIEW-DISPOSITION.md`; чинить до фазы 3 (`/gsd-code-review 1 --fix`)
+- ⚠️ [Phase 1] `docs/` и `README.md` не закоммичены: в worktree исполнителей их не было, читались из основного каталога по абсолютному пути
 
 ## Deferred Items
 
@@ -85,6 +89,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-10-01T12:34:45.208Z
-Stopped at: Phase 01 complete, ready to plan Phase 2
-Resume file: .planning/phases/01-pervye-veroyatnosti-ot-jev-po-odnoy-speke/01-CONTEXT.md
+Last session: 2026-10-01T15:35:20Z
+Stopped at: Phase 1 complete, ready to plan Phase 2
+Resume file: None
