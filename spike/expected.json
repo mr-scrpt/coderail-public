@@ -1,0 +1,17 @@
+{
+  "book.controller.ts": [],
+  "author.controller.ts": ["CTL-FM"],
+  "category.controller.ts": [],
+  "branch.controller.ts": [],
+  "genre.controller.ts": [],
+  "publisher.controller.ts": ["CTL-1"],
+  "shelf.controller.ts": ["CTL-1"],
+  "fine.controller.ts": ["CTL-2"],
+  "copy.controller.ts": ["CTL-FM", "CTL-2"],
+  "member.controller.ts": ["CTL-5"],
+  "reservation.controller.ts": ["CTL-6"],
+  "loan.controller.ts": ["CTL-3"],
+  "review.controller.ts": ["CTL-4"],
+  "staff.controller.ts": ["CTL-5", "CTL-6"],
+  "tag.controller.ts": ["CTL-3", "CTL-4", "CTL-5"]
+}
