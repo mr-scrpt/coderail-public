@@ -25,7 +25,7 @@ Requirements for milestone 1. Each maps to roadmap phases.
 
 ### Скрипт (RUN)
 
-- [ ] **RUN-01**: Скрипт читает спеку из markdown, выделяет правила (id, квантор, утверждение, DO, DON'T) и подставляет имя из имени файла (`{Entity}`, `{entity}`, `{entityCamel}`) в текст правил и примеров
+- [x] **RUN-01**: Скрипт читает спеку из markdown, выделяет правила (id, квантор, утверждение, DO, DON'T) и подставляет имя из имени файла (`{Entity}`, `{entity}`, `{entityCamel}`) в текст правил и примеров
 - [ ] **RUN-02**: Из каждого правила собирается один вопрос Noul: `instructions` = утверждение; `criteria.true` = утверждение + DO-пример; `criteria.false` = фраза после DON'T + DON'T-пример; для одного правила и одного файла текст вопроса воспроизводится байт в байт
 - [x] **RUN-03**: Файл целиком в `state` и все вопросы спеки уходят одним запросом в `jev-1.13.0` (версия пиннится явно); ключ берётся из `TYPESAFE_API_KEY`; без ключа скрипт завершается явной ошибкой, а не пустым результатом
 - [ ] **RUN-04**: Скрипт печатает по каждому файлу вероятность по каждому правилу, а также суммарную стоимость и время прогона
@@ -79,7 +79,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | FILE-02 | Phase 2 | Pending |
 | FILE-03 | Phase 2 | Pending |
 | FILE-04 | Phase 2 | Pending |
-| RUN-01 | Phase 1 | Pending |
+| RUN-01 | Phase 1 | Complete |
 | RUN-02 | Phase 1 | Pending |
 | RUN-03 | Phase 1 | Complete |
 | RUN-04 | Phase 1 | Pending |
