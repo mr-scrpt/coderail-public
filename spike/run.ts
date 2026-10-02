@@ -173,10 +173,52 @@ function parseRules(section: string, code: string, specPath: string): Rule[] {
   return rules;
 }
 
+// A `## Decisions` data row (D-11) is a choice between language constructs for
+// one situation inside the file — never the file's overall shape. Each row
+// becomes a rule `<code>-D<n>`, same two-question shape as every other rule:
+// the direct question is built straight from the row's own text ("every place
+// where <situation> uses <construct>", spec-format §6); the reverse question
+// has no DON'T block to read from (a table row, not a "## Rules" entry), so
+// its noun phrase is synthesized by code the same way <CODE>-FM's is —
+// dontIsClause: false, same as parseMembersRule/parseCommentsRule.
+function parseDecisionsRules(section: string, code: string, specPath: string): Rule[] {
+  const pipeRows = section
+    .split("\n")
+    .map((line) => line.trim())
+    .filter((line) => line.startsWith("|"));
+  // checkSpecStructure has already validated this spec (validateSpecOrExit
+  // runs before parseSpec for every kind an invocation touches) — header row,
+  // then separator row, then at most three data rows.
+  const dataRows = pipeRows.slice(2);
+  const rules: Rule[] = [];
+  for (const row of dataRows) {
+    const cols = row
+      .split("|")
+      .map((c) => c.trim())
+      .filter((c, i, arr) => !((i === 0 || i === arr.length - 1) && c === ""));
+    if (cols.length < 3) {
+      throw new Error(`${specPath}: ## Decisions row "${row}" does not have three columns`);
+    }
+    const [situation, construct, id] = cols;
+    if (!id.startsWith(`${code}-D`)) {
+      throw new Error(`${specPath}: ## Decisions row rule id "${id}" does not start with "${code}-D"`);
+    }
+    const statement = `every place where ${situation} uses ${construct}`;
+    const dontPhrase = `a value other than ${construct} where ${situation}`;
+    rules.push({ id, quantifier: "decision", statement, dontPhrase, dontIsClause: false });
+  }
+  return rules;
+}
+
 function parseSpec(specText: string, code: string, comments: boolean, specPath: string): Rule[] {
   const membersSection = extractSection(specText, "## Members", ["## Decisions", "## Rules", "## Example"], specPath);
+  const decisionsSection = extractSection(specText, "## Decisions", ["## Rules"], specPath);
   const rulesSection = extractSection(specText, "## Rules", ["## Example"], specPath);
-  const rules = [parseMembersRule(membersSection, code, specPath), ...parseRules(rulesSection, code, specPath)];
+  const rules = [
+    parseMembersRule(membersSection, code, specPath),
+    ...parseDecisionsRules(decisionsSection, code, specPath),
+    ...parseRules(rulesSection, code, specPath),
+  ];
   if (!comments) rules.push(parseCommentsRule(code));
   return rules;
 }
@@ -408,14 +450,21 @@ interface EntityNames {
 function entityNamesFromFile(fileName: string, kind: string): EntityNames {
   const stem = fileName.split(".")[0] ?? fileName;
   if (kind === "dto") {
+    // D-12: the file name is the only source of {Action}. A dto file name
+    // with no hyphen is an authoring error, not a one-word guess — fail
+    // loudly rather than silently folding the whole stem into {Entity} with
+    // an empty {Action} (technical spec §5).
     const hyphenIdx = stem.indexOf("-");
-    if (hyphenIdx !== -1) {
-      const actionRaw = stem.slice(0, hyphenIdx);
-      const entityRaw = stem.slice(hyphenIdx + 1);
-      const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
-      const entity = entityRaw.charAt(0).toLowerCase() + entityRaw.slice(1);
-      return { Action: cap(actionRaw), Entity: cap(entityRaw), entity, entityCamel: entity };
+    if (hyphenIdx === -1) {
+      throw new Error(
+        `Cannot determine {Action} for dto file "${fileName}": expected "<action>-<entity>.dto.ts" (a hyphen splitting action from entity).`,
+      );
     }
+    const actionRaw = stem.slice(0, hyphenIdx);
+    const entityRaw = stem.slice(hyphenIdx + 1);
+    const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+    const entity = entityRaw.charAt(0).toLowerCase() + entityRaw.slice(1);
+    return { Action: cap(actionRaw), Entity: cap(entityRaw), entity, entityCamel: entity };
   }
   const entity = stem.charAt(0).toLowerCase() + stem.slice(1);
   const Entity = stem.charAt(0).toUpperCase() + stem.slice(1);
