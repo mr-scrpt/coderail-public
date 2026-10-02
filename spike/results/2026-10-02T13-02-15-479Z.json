@@ -1,0 +1,891 @@
+{
+  "model": "jev-1.13.0",
+  "variants": [
+    "raw"
+  ],
+  "timestamp": "2026-10-02T13-02-15-479Z",
+  "totalCostUsd": 0.0003112620000000001,
+  "totalTimeMs": 1576,
+  "results": [
+    {
+      "file": "book.controller.ts",
+      "variant": "raw",
+      "model": "jev-1.13.0",
+      "state": "import { Controller } from \"@nestjs/common\";\nimport { BookService } from \"./book.service\";\nimport { CreateBookDto } from \"./dto/create-book.dto\";\nimport { prepareResult } from \"../shared/prepare-result\";\n\n@Controller(\"books\")\nexport class BookController {\n  constructor(private readonly bookService: BookService) {}\n\n  async findAll() {\n    return prepareResult(await this.bookService.findAll());\n  }\n\n  async findOne(id: string) {\n    return prepareResult(await this.bookService.findById(id));\n  }\n\n  async create(dto: CreateBookDto) {\n    return prepareResult(await this.bookService.create(dto));\n  }\n\n  async remove(id: string) {\n    return prepareResult(await this.bookService.remove(id));\n  }\n}\n",
+      "questions": {
+        "CTL-FM_stmt": {
+          "type": "noul",
+          "instructions": "Every top-level declaration in the file is one of: imports; one class `BookController`, decorated with `@Controller(...)`, with one or more methods.",
+          "criteria": {
+            "true": "Every top-level declaration in the file is one of: imports; one class `BookController`, decorated with `@Controller(...)`, with one or more methods.",
+            "false": "something other than: imports; one class `BookController`, decorated with `@Controller(...)`, with one or more methods"
+          }
+        },
+        "CTL-FM_dont": {
+          "type": "noul",
+          "instructions": "The file contains something other than: imports; one class `BookController`, decorated with `@Controller(...)`, with one or more methods",
+          "criteria": {
+            "true": "something other than: imports; one class `BookController`, decorated with `@Controller(...)`, with one or more methods"
+          }
+        },
+        "CTL-1_stmt": {
+          "type": "noul",
+          "instructions": "exactly one exported class named `BookController` is preceded by a `@Controller(...)` decorator with any route string",
+          "criteria": {
+            "true": "exactly one exported class named `BookController` is preceded by a `@Controller(...)` decorator with any route string\n@Controller('books')\nexport class BookController {",
+            "false": "a second class steals the file's single classification; a missing decorator leaves the class unregistered\nexport class BookController {"
+          }
+        },
+        "CTL-1_dont": {
+          "type": "noul",
+          "instructions": "a second class steals the file's single classification; a missing decorator leaves the class unregistered",
+          "criteria": {
+            "true": "export class BookController {"
+          }
+        },
+        "CTL-2_stmt": {
+          "type": "noul",
+          "instructions": "the constructor accepts exactly one parameter, `private readonly bookService: BookService`",
+          "criteria": {
+            "true": "the constructor accepts exactly one parameter, `private readonly bookService: BookService`\nconstructor(private readonly bookService: BookService) {}",
+            "false": "an extra constructor parameter gives the controller a second source of logic\nconstructor(private readonly bookService: BookService, private readonly cache: CacheService) {}"
+          }
+        },
+        "CTL-2_dont": {
+          "type": "noul",
+          "instructions": "an extra constructor parameter gives the controller a second source of logic",
+          "criteria": {
+            "true": "constructor(private readonly bookService: BookService, private readonly cache: CacheService) {}"
+          }
+        },
+        "CTL-3_stmt": {
+          "type": "noul",
+          "instructions": "the method body makes exactly one call on `this.bookService`",
+          "criteria": {
+            "true": "the method body makes exactly one call on `this.bookService`",
+            "false": "some method calls `this.bookService` more than once, which absorbs orchestration logic the service owns\nasync touch(id: string) {\n  await this.bookService.findById(id);\n  return prepareResult(await this.bookService.touch(id));\n}"
+          }
+        },
+        "CTL-3_dont": {
+          "type": "noul",
+          "instructions": "some method calls `this.bookService` more than once, which absorbs orchestration logic the service owns",
+          "criteria": {
+            "true": "async touch(id: string) {\n  await this.bookService.findById(id);\n  return prepareResult(await this.bookService.touch(id));\n}"
+          }
+        },
+        "CTL-4_stmt": {
+          "type": "noul",
+          "instructions": "the method returns `prepareResult(await this.bookService.x(...))`",
+          "criteria": {
+            "true": "the method returns `prepareResult(await this.bookService.x(...))`\nasync create(dto: CreateBookDto) {\n  return prepareResult(await this.bookService.create(dto));\n}",
+            "false": "some method assembles the response shape by hand instead of returning `prepareResult(...)`, bypassing the single return contract\nasync create(dto: CreateBookDto) {\n  const book = await this.bookService.create(dto);\n  return { data: book };\n}"
+          }
+        },
+        "CTL-4_dont": {
+          "type": "noul",
+          "instructions": "some method assembles the response shape by hand instead of returning `prepareResult(...)`, bypassing the single return contract",
+          "criteria": {
+            "true": "async create(dto: CreateBookDto) {\n  const book = await this.bookService.create(dto);\n  return { data: book };\n}"
+          }
+        },
+        "CTL-5_stmt": {
+          "type": "noul",
+          "instructions": "the method body is exactly one `return` statement",
+          "criteria": {
+            "true": "the method body is exactly one `return` statement",
+            "false": "a condition or local computation before the return absorbs service logic\nasync findOne(id: string) {\n  if (!id) return prepareResult(null);\n  return prepareResult(await this.bookService.findById(id));\n}"
+          }
+        },
+        "CTL-5_dont": {
+          "type": "noul",
+          "instructions": "a condition or local computation before the return absorbs service logic",
+          "criteria": {
+            "true": "async findOne(id: string) {\n  if (!id) return prepareResult(null);\n  return prepareResult(await this.bookService.findById(id));\n}"
+          }
+        },
+        "CTL-6_stmt": {
+          "type": "noul",
+          "instructions": "a service error propagates out of the method to the global filter",
+          "criteria": {
+            "true": "a service error propagates out of the method to the global filter",
+            "false": "a catch swallows the domain error the global filter translates\nasync remove(id: string) {\n  try {\n    return prepareResult(await this.bookService.remove(id));\n  } catch {\n    return prepareResult(null);\n  }\n}"
+          }
+        },
+        "CTL-6_dont": {
+          "type": "noul",
+          "instructions": "a catch swallows the domain error the global filter translates",
+          "criteria": {
+            "true": "async remove(id: string) {\n  try {\n    return prepareResult(await this.bookService.remove(id));\n  } catch {\n    return prepareResult(null);\n  }\n}"
+          }
+        },
+        "CTL-CM_stmt": {
+          "type": "noul",
+          "instructions": "The file contains no comments.",
+          "criteria": {
+            "true": "The file contains no comments.",
+            "false": "an inline or block comment, anywhere in the file"
+          }
+        },
+        "CTL-CM_dont": {
+          "type": "noul",
+          "instructions": "The file contains an inline or block comment, anywhere in the file",
+          "criteria": {
+            "true": "an inline or block comment, anywhere in the file"
+          }
+        }
+      },
+      "answers": {
+        "CTL-FM_stmt": {
+          "type": "noul",
+          "noul": 0.96
+        },
+        "CTL-FM_dont": {
+          "type": "noul",
+          "noul": 0.1
+        },
+        "CTL-1_stmt": {
+          "type": "noul",
+          "noul": 0.98
+        },
+        "CTL-1_dont": {
+          "type": "noul",
+          "noul": 0.18
+        },
+        "CTL-2_stmt": {
+          "type": "noul",
+          "noul": 0.99
+        },
+        "CTL-2_dont": {
+          "type": "noul",
+          "noul": 0.11
+        },
+        "CTL-3_stmt": {
+          "type": "noul",
+          "noul": 0.93
+        },
+        "CTL-3_dont": {
+          "type": "noul",
+          "noul": 0.1
+        },
+        "CTL-4_stmt": {
+          "type": "noul",
+          "noul": 0.97
+        },
+        "CTL-4_dont": {
+          "type": "noul",
+          "noul": 0.04
+        },
+        "CTL-5_stmt": {
+          "type": "noul",
+          "noul": 0.89
+        },
+        "CTL-5_dont": {
+          "type": "noul",
+          "noul": 0.17
+        },
+        "CTL-6_stmt": {
+          "type": "noul",
+          "noul": 0.75
+        },
+        "CTL-6_dont": {
+          "type": "noul",
+          "noul": 0.12
+        },
+        "CTL-CM_stmt": {
+          "type": "noul",
+          "noul": 0.97
+        },
+        "CTL-CM_dont": {
+          "type": "noul",
+          "noul": 0.02
+        }
+      },
+      "usage": {
+        "input_tokens": 1800,
+        "output_tokens": 316
+      },
+      "durationMs": 402
+    },
+    {
+      "file": "book.service.ts",
+      "variant": "raw",
+      "model": "jev-1.13.0",
+      "state": "import { Injectable } from \"@nestjs/common\";\nimport { BookRepository } from \"./book.repository\";\nimport { Book } from \"./book.entity\";\nimport { NotFoundError } from \"../shared/errors\";\n\n@Injectable()\nexport class BookService {\n  constructor(private readonly bookRepository: BookRepository) {}\n\n  async findAll(): Promise<Book[]> {\n    return this.bookRepository.findAll();\n  }\n\n  async findById(id: string): Promise<Book> {\n    const book = await this.bookRepository.findById(id);\n    if (!book) throw new NotFoundError('book');\n    return book;\n  }\n\n  async create(data: Book): Promise<Book> {\n    return this.bookRepository.insert(data);\n  }\n\n  async remove(id: string): Promise<void> {\n    const book = await this.bookRepository.findById(id);\n    if (!book) throw new NotFoundError('book');\n    await this.bookRepository.delete(id);\n  }\n}\n",
+      "questions": {
+        "SVC-FM_stmt": {
+          "type": "noul",
+          "instructions": "Every top-level declaration in the file is one of: imports; one class `BookService`, decorated with `@Injectable()`.",
+          "criteria": {
+            "true": "Every top-level declaration in the file is one of: imports; one class `BookService`, decorated with `@Injectable()`.",
+            "false": "something other than: imports; one class `BookService`, decorated with `@Injectable()`"
+          }
+        },
+        "SVC-FM_dont": {
+          "type": "noul",
+          "instructions": "The file contains something other than: imports; one class `BookService`, decorated with `@Injectable()`",
+          "criteria": {
+            "true": "something other than: imports; one class `BookService`, decorated with `@Injectable()`"
+          }
+        },
+        "SVC-1_stmt": {
+          "type": "noul",
+          "instructions": "exactly one exported class named `BookService` is preceded by an `@Injectable()` decorator",
+          "criteria": {
+            "true": "exactly one exported class named `BookService` is preceded by an `@Injectable()` decorator\n@Injectable()\nexport class BookService {",
+            "false": "a second class steals the file's single classification; a missing decorator leaves the service unregistered for injection\nexport class BookService {"
+          }
+        },
+        "SVC-1_dont": {
+          "type": "noul",
+          "instructions": "a second class steals the file's single classification; a missing decorator leaves the service unregistered for injection",
+          "criteria": {
+            "true": "export class BookService {"
+          }
+        },
+        "SVC-2_stmt": {
+          "type": "noul",
+          "instructions": "the constructor's first parameter is `private readonly bookRepository: BookRepository`; every further parameter, if any, is a service of another module",
+          "criteria": {
+            "true": "the constructor's first parameter is `private readonly bookRepository: BookRepository`; every further parameter, if any, is a service of another module\nconstructor(private readonly bookRepository: BookRepository, private readonly authorService: AuthorService) {}",
+            "false": "the repository parameter comes after another parameter instead of first, which hides the file's one real storage dependency behind an arbitrary order\nconstructor(private readonly authorService: AuthorService, private readonly bookRepository: BookRepository) {}"
+          }
+        },
+        "SVC-2_dont": {
+          "type": "noul",
+          "instructions": "the repository parameter comes after another parameter instead of first, which hides the file's one real storage dependency behind an arbitrary order",
+          "criteria": {
+            "true": "constructor(private readonly authorService: AuthorService, private readonly bookRepository: BookRepository) {}"
+          }
+        },
+        "SVC-3_stmt": {
+          "type": "noul",
+          "instructions": "the method is declared async",
+          "criteria": {
+            "true": "the method is declared async",
+            "false": "some method is declared without `async`, which breaks the one-shape contract the repository's async interface requires\nfindById(id: string) {\n  return this.bookRepository.findById(id);\n}"
+          }
+        },
+        "SVC-3_dont": {
+          "type": "noul",
+          "instructions": "some method is declared without `async`, which breaks the one-shape contract the repository's async interface requires",
+          "criteria": {
+            "true": "findById(id: string) {\n  return this.bookRepository.findById(id);\n}"
+          }
+        },
+        "SVC-4_stmt": {
+          "type": "noul",
+          "instructions": "the method returns an entity, an array of entities, or nothing",
+          "criteria": {
+            "true": "the method returns an entity, an array of entities, or nothing",
+            "false": "some method returns a DTO, a plain object literal, or an HTTP-specific shape, which pushes a response concern into the service\nasync findById(id: string) {\n  const book = await this.bookRepository.findById(id);\n  return { data: book };\n}"
+          }
+        },
+        "SVC-4_dont": {
+          "type": "noul",
+          "instructions": "some method returns a DTO, a plain object literal, or an HTTP-specific shape, which pushes a response concern into the service",
+          "criteria": {
+            "true": "async findById(id: string) {\n  const book = await this.bookRepository.findById(id);\n  return { data: book };\n}"
+          }
+        },
+        "SVC-5_stmt": {
+          "type": "noul",
+          "instructions": "a failure path throws a domain error, `NotFoundError` or `ConflictError`",
+          "criteria": {
+            "true": "a failure path throws a domain error, `NotFoundError` or `ConflictError`\nasync findById(id: string) {\n  const book = await this.bookRepository.findById(id);\n  if (!book) throw new NotFoundError('book');\n  return book;\n}",
+            "false": "some method's failure path throws `HttpException` or a framework-specific exception, which wires an HTTP concern into the service that only the global filter should decide\nasync findById(id: string) {\n  const book = await this.bookRepository.findById(id);\n  if (!book) throw new HttpException('not found', 404);\n  return book;\n}"
+          }
+        },
+        "SVC-5_dont": {
+          "type": "noul",
+          "instructions": "some method's failure path throws `HttpException` or a framework-specific exception, which wires an HTTP concern into the service that only the global filter should decide",
+          "criteria": {
+            "true": "async findById(id: string) {\n  const book = await this.bookRepository.findById(id);\n  if (!book) throw new HttpException('not found', 404);\n  return book;\n}"
+          }
+        },
+        "SVC-6_stmt": {
+          "type": "noul",
+          "instructions": "every helper used by more than one statement is a private method of this class",
+          "criteria": {
+            "true": "every helper used by more than one statement is a private method of this class",
+            "false": "a top-level helper function hides service logic outside the class the spec describes\nfunction normalizeTitle(title: string): string {\n  return title.trim();\n}\n\n@Injectable()\nexport class BookService {"
+          }
+        },
+        "SVC-6_dont": {
+          "type": "noul",
+          "instructions": "a top-level helper function hides service logic outside the class the spec describes",
+          "criteria": {
+            "true": "function normalizeTitle(title: string): string {\n  return title.trim();\n}\n\n@Injectable()\nexport class BookService {"
+          }
+        },
+        "SVC-CM_stmt": {
+          "type": "noul",
+          "instructions": "The file contains no comments.",
+          "criteria": {
+            "true": "The file contains no comments.",
+            "false": "an inline or block comment, anywhere in the file"
+          }
+        },
+        "SVC-CM_dont": {
+          "type": "noul",
+          "instructions": "The file contains an inline or block comment, anywhere in the file",
+          "criteria": {
+            "true": "an inline or block comment, anywhere in the file"
+          }
+        }
+      },
+      "answers": {
+        "SVC-FM_stmt": {
+          "type": "noul",
+          "noul": 0.92
+        },
+        "SVC-FM_dont": {
+          "type": "noul",
+          "noul": 0.16
+        },
+        "SVC-1_stmt": {
+          "type": "noul",
+          "noul": 0.97
+        },
+        "SVC-1_dont": {
+          "type": "noul",
+          "noul": 0.11
+        },
+        "SVC-2_stmt": {
+          "type": "noul",
+          "noul": 0.93
+        },
+        "SVC-2_dont": {
+          "type": "noul",
+          "noul": 0.04
+        },
+        "SVC-3_stmt": {
+          "type": "noul",
+          "noul": 0.83
+        },
+        "SVC-3_dont": {
+          "type": "noul",
+          "noul": 0.04
+        },
+        "SVC-4_stmt": {
+          "type": "noul",
+          "noul": 0.96
+        },
+        "SVC-4_dont": {
+          "type": "noul",
+          "noul": 0.07
+        },
+        "SVC-5_stmt": {
+          "type": "noul",
+          "noul": 0.97
+        },
+        "SVC-5_dont": {
+          "type": "noul",
+          "noul": 0.16
+        },
+        "SVC-6_stmt": {
+          "type": "noul",
+          "noul": 0.8
+        },
+        "SVC-6_dont": {
+          "type": "noul",
+          "noul": 0.1
+        },
+        "SVC-CM_stmt": {
+          "type": "noul",
+          "noul": 0.96
+        },
+        "SVC-CM_dont": {
+          "type": "noul",
+          "noul": 0.02
+        }
+      },
+      "usage": {
+        "input_tokens": 1916,
+        "output_tokens": 332
+      },
+      "durationMs": 258
+    },
+    {
+      "file": "book.repository.ts",
+      "variant": "raw",
+      "model": "jev-1.13.0",
+      "state": "import { Injectable } from \"@nestjs/common\";\nimport { Book } from \"./book.entity\";\n\n@Injectable()\nexport class BookRepository {\n  private readonly items = new Map<string, Book>();\n\n  async findAll(): Promise<Book[]> {\n    return [...this.items.values()];\n  }\n\n  async findById(id: string): Promise<Book | undefined> {\n    return this.items.get(id);\n  }\n\n  async insert(entity: Book): Promise<Book> {\n    this.items.set(entity.id, entity);\n    return entity;\n  }\n\n  async update(entity: Book): Promise<Book> {\n    this.items.set(entity.id, entity);\n    return entity;\n  }\n\n  async delete(id: string): Promise<void> {\n    this.items.delete(id);\n  }\n}\n",
+      "questions": {
+        "REP-FM_stmt": {
+          "type": "noul",
+          "instructions": "Every top-level declaration in the file is one of: imports; one class `BookRepository`, decorated with `@Injectable()`.",
+          "criteria": {
+            "true": "Every top-level declaration in the file is one of: imports; one class `BookRepository`, decorated with `@Injectable()`.",
+            "false": "something other than: imports; one class `BookRepository`, decorated with `@Injectable()`"
+          }
+        },
+        "REP-FM_dont": {
+          "type": "noul",
+          "instructions": "The file contains something other than: imports; one class `BookRepository`, decorated with `@Injectable()`",
+          "criteria": {
+            "true": "something other than: imports; one class `BookRepository`, decorated with `@Injectable()`"
+          }
+        },
+        "REP-D1_stmt": {
+          "type": "noul",
+          "instructions": "every place where nothing is found uses `undefined`",
+          "criteria": {
+            "true": "every place where nothing is found uses `undefined`",
+            "false": "a value other than `undefined` where nothing is found"
+          }
+        },
+        "REP-D1_dont": {
+          "type": "noul",
+          "instructions": "The file contains a value other than `undefined` where nothing is found",
+          "criteria": {
+            "true": "a value other than `undefined` where nothing is found"
+          }
+        },
+        "REP-1_stmt": {
+          "type": "noul",
+          "instructions": "exactly one exported class named `BookRepository` is preceded by an `@Injectable()` decorator and declares `private readonly items = new Map<string, Book>()`",
+          "criteria": {
+            "true": "exactly one exported class named `BookRepository` is preceded by an `@Injectable()` decorator and declares `private readonly items = new Map<string, Book>()`\n@Injectable()\nexport class BookRepository {\n  private readonly items = new Map<string, Book>();",
+            "false": "the class stores entities in a field other than `items`, which breaks the single in-memory store the spec requires\nexport class BookRepository {\n  private readonly books: Book[] = [];"
+          }
+        },
+        "REP-1_dont": {
+          "type": "noul",
+          "instructions": "the class stores entities in a field other than `items`, which breaks the single in-memory store the spec requires",
+          "criteria": {
+            "true": "export class BookRepository {\n  private readonly books: Book[] = [];"
+          }
+        },
+        "REP-2_stmt": {
+          "type": "noul",
+          "instructions": "the class declares `findAll`, `findById`, `insert`, `update`, and `delete`",
+          "criteria": {
+            "true": "the class declares `findAll`, `findById`, `insert`, `update`, and `delete`",
+            "false": "the class is missing one of the five base methods, which leaves a gap the service has no other way to fill\nexport class BookRepository {\n  async findAll() {}\n  async insert(book: Book) {}\n}"
+          }
+        },
+        "REP-2_dont": {
+          "type": "noul",
+          "instructions": "the class is missing one of the five base methods, which leaves a gap the service has no other way to fill",
+          "criteria": {
+            "true": "export class BookRepository {\n  async findAll() {}\n  async insert(book: Book) {}\n}"
+          }
+        },
+        "REP-3_stmt": {
+          "type": "noul",
+          "instructions": "the method is declared async",
+          "criteria": {
+            "true": "the method is declared async",
+            "false": "some method is declared without `async`, which forces every caller to special-case this one method\nfindById(id: string) {\n  return this.items.get(id);\n}"
+          }
+        },
+        "REP-3_dont": {
+          "type": "noul",
+          "instructions": "some method is declared without `async`, which forces every caller to special-case this one method",
+          "criteria": {
+            "true": "findById(id: string) {\n  return this.items.get(id);\n}"
+          }
+        },
+        "REP-4_stmt": {
+          "type": "noul",
+          "instructions": "every method returns data it just read from or wrote to `items`",
+          "criteria": {
+            "true": "every method returns data it just read from or wrote to `items`\nasync findById(id: string) {\n  return this.items.get(id);\n}",
+            "false": "some method throws a domain error such as `NotFoundError`, which makes a storage lookup decide a business outcome that belongs to the service\nasync findById(id: string) {\n  const book = this.items.get(id);\n  if (!book) throw new NotFoundError('book');\n  return book;\n}"
+          }
+        },
+        "REP-4_dont": {
+          "type": "noul",
+          "instructions": "some method throws a domain error such as `NotFoundError`, which makes a storage lookup decide a business outcome that belongs to the service",
+          "criteria": {
+            "true": "async findById(id: string) {\n  const book = this.items.get(id);\n  if (!book) throw new NotFoundError('book');\n  return book;\n}"
+          }
+        },
+        "REP-5_stmt": {
+          "type": "noul",
+          "instructions": "every method reads or writes `items` directly, with no business rule checked first",
+          "criteria": {
+            "true": "every method reads or writes `items` directly, with no business rule checked first",
+            "false": "some method applies a business rule such as a size limit before touching `items`, which moves logic the service owns into storage\nasync insert(book: Book) {\n  if (this.items.size >= 3) throw new ConflictError('limit reached');\n  this.items.set(book.id, book);\n  return book;\n}"
+          }
+        },
+        "REP-5_dont": {
+          "type": "noul",
+          "instructions": "some method applies a business rule such as a size limit before touching `items`, which moves logic the service owns into storage",
+          "criteria": {
+            "true": "async insert(book: Book) {\n  if (this.items.size >= 3) throw new ConflictError('limit reached');\n  this.items.set(book.id, book);\n  return book;\n}"
+          }
+        },
+        "REP-CM_stmt": {
+          "type": "noul",
+          "instructions": "The file contains no comments.",
+          "criteria": {
+            "true": "The file contains no comments.",
+            "false": "an inline or block comment, anywhere in the file"
+          }
+        },
+        "REP-CM_dont": {
+          "type": "noul",
+          "instructions": "The file contains an inline or block comment, anywhere in the file",
+          "criteria": {
+            "true": "an inline or block comment, anywhere in the file"
+          }
+        }
+      },
+      "answers": {
+        "REP-FM_stmt": {
+          "type": "noul",
+          "noul": 0.91
+        },
+        "REP-FM_dont": {
+          "type": "noul",
+          "noul": 0.27
+        },
+        "REP-D1_stmt": {
+          "type": "noul",
+          "noul": 0.83
+        },
+        "REP-D1_dont": {
+          "type": "noul",
+          "noul": 0.06
+        },
+        "REP-1_stmt": {
+          "type": "noul",
+          "noul": 0.96
+        },
+        "REP-1_dont": {
+          "type": "noul",
+          "noul": 0.02
+        },
+        "REP-2_stmt": {
+          "type": "noul",
+          "noul": 0.99
+        },
+        "REP-2_dont": {
+          "type": "noul",
+          "noul": 0.06
+        },
+        "REP-3_stmt": {
+          "type": "noul",
+          "noul": 0.71
+        },
+        "REP-3_dont": {
+          "type": "noul",
+          "noul": 0.05
+        },
+        "REP-4_stmt": {
+          "type": "noul",
+          "noul": 0.81
+        },
+        "REP-4_dont": {
+          "type": "noul",
+          "noul": 0.11
+        },
+        "REP-5_stmt": {
+          "type": "noul",
+          "noul": 0.94
+        },
+        "REP-5_dont": {
+          "type": "noul",
+          "noul": 0.09
+        },
+        "REP-CM_stmt": {
+          "type": "noul",
+          "noul": 0.97
+        },
+        "REP-CM_dont": {
+          "type": "noul",
+          "noul": 0.02
+        }
+      },
+      "usage": {
+        "input_tokens": 1719,
+        "output_tokens": 316
+      },
+      "durationMs": 260
+    },
+    {
+      "file": "book.entity.ts",
+      "variant": "raw",
+      "model": "jev-1.13.0",
+      "state": "export interface Book {\n  id: string;\n  title: string;\n  pageCount: number;\n}\n",
+      "questions": {
+        "ENT-FM_stmt": {
+          "type": "noul",
+          "instructions": "Every top-level declaration in the file is one of: imports; one interface `Book` with data fields only.",
+          "criteria": {
+            "true": "Every top-level declaration in the file is one of: imports; one interface `Book` with data fields only.",
+            "false": "something other than: imports; one interface `Book` with data fields only"
+          }
+        },
+        "ENT-FM_dont": {
+          "type": "noul",
+          "instructions": "The file contains something other than: imports; one interface `Book` with data fields only",
+          "criteria": {
+            "true": "something other than: imports; one interface `Book` with data fields only"
+          }
+        },
+        "ENT-1_stmt": {
+          "type": "noul",
+          "instructions": "exactly one exported declaration, an interface named `Book`",
+          "criteria": {
+            "true": "exactly one exported declaration, an interface named `Book`",
+            "false": "the file declares a class instead of an interface, which gives the file more than the one shape it is allowed to carry\nexport class Book {\n  title!: string;\n}"
+          }
+        },
+        "ENT-1_dont": {
+          "type": "noul",
+          "instructions": "the file declares a class instead of an interface, which gives the file more than the one shape it is allowed to carry",
+          "criteria": {
+            "true": "export class Book {\n  title!: string;\n}"
+          }
+        },
+        "ENT-2_stmt": {
+          "type": "noul",
+          "instructions": "every member is a data field",
+          "criteria": {
+            "true": "every member is a data field",
+            "false": "the interface declares a method, which turns a data shape into a contract with behavior\nexport interface Book {\n  title: string;\n  describe(): string;\n}"
+          }
+        },
+        "ENT-2_dont": {
+          "type": "noul",
+          "instructions": "the interface declares a method, which turns a data shape into a contract with behavior",
+          "criteria": {
+            "true": "export interface Book {\n  title: string;\n  describe(): string;\n}"
+          }
+        },
+        "ENT-3_stmt": {
+          "type": "noul",
+          "instructions": "no member carries a decorator",
+          "criteria": {
+            "true": "no member carries a decorator",
+            "false": "a decorator borrows a DTO's validation concern for a shape that is never validated directly\nexport interface Book {\n  @IsString()\n  title: string;\n}"
+          }
+        },
+        "ENT-3_dont": {
+          "type": "noul",
+          "instructions": "a decorator borrows a DTO's validation concern for a shape that is never validated directly",
+          "criteria": {
+            "true": "export interface Book {\n  @IsString()\n  title: string;\n}"
+          }
+        },
+        "ENT-CM_stmt": {
+          "type": "noul",
+          "instructions": "The file contains no comments.",
+          "criteria": {
+            "true": "The file contains no comments.",
+            "false": "an inline or block comment, anywhere in the file"
+          }
+        },
+        "ENT-CM_dont": {
+          "type": "noul",
+          "instructions": "The file contains an inline or block comment, anywhere in the file",
+          "criteria": {
+            "true": "an inline or block comment, anywhere in the file"
+          }
+        }
+      },
+      "answers": {
+        "ENT-FM_stmt": {
+          "type": "noul",
+          "noul": 0.96
+        },
+        "ENT-FM_dont": {
+          "type": "noul",
+          "noul": 0.07
+        },
+        "ENT-1_stmt": {
+          "type": "noul",
+          "noul": 0.97
+        },
+        "ENT-1_dont": {
+          "type": "noul",
+          "noul": 0.03
+        },
+        "ENT-2_stmt": {
+          "type": "noul",
+          "noul": 0.95
+        },
+        "ENT-2_dont": {
+          "type": "noul",
+          "noul": 0.02
+        },
+        "ENT-3_stmt": {
+          "type": "noul",
+          "noul": 0.93
+        },
+        "ENT-3_dont": {
+          "type": "noul",
+          "noul": 0.17
+        },
+        "ENT-CM_stmt": {
+          "type": "noul",
+          "noul": 0.95
+        },
+        "ENT-CM_dont": {
+          "type": "noul",
+          "noul": 0.02
+        }
+      },
+      "usage": {
+        "input_tokens": 872,
+        "output_tokens": 199
+      },
+      "durationMs": 397
+    },
+    {
+      "file": "create-book.dto.ts",
+      "variant": "raw",
+      "model": "jev-1.13.0",
+      "state": "import { IsString, IsNumber } from \"class-validator\";\n\nexport class CreateBookDto {\n  @IsString()\n  title!: string;\n\n  @IsString()\n  author!: string;\n\n  @IsNumber()\n  pageCount!: number;\n}\n",
+      "questions": {
+        "DTO-FM_stmt": {
+          "type": "noul",
+          "instructions": "Every top-level declaration in the file is one of: imports; one class `CreateBookDto` with decorated data fields only.",
+          "criteria": {
+            "true": "Every top-level declaration in the file is one of: imports; one class `CreateBookDto` with decorated data fields only.",
+            "false": "something other than: imports; one class `CreateBookDto` with decorated data fields only"
+          }
+        },
+        "DTO-FM_dont": {
+          "type": "noul",
+          "instructions": "The file contains something other than: imports; one class `CreateBookDto` with decorated data fields only",
+          "criteria": {
+            "true": "something other than: imports; one class `CreateBookDto` with decorated data fields only"
+          }
+        },
+        "DTO-D1_stmt": {
+          "type": "noul",
+          "instructions": "every place where a property is optional uses `@IsOptional()`",
+          "criteria": {
+            "true": "every place where a property is optional uses `@IsOptional()`",
+            "false": "a value other than `@IsOptional()` where a property is optional"
+          }
+        },
+        "DTO-D1_dont": {
+          "type": "noul",
+          "instructions": "The file contains a value other than `@IsOptional()` where a property is optional",
+          "criteria": {
+            "true": "a value other than `@IsOptional()` where a property is optional"
+          }
+        },
+        "DTO-1_stmt": {
+          "type": "noul",
+          "instructions": "exactly one exported class named `CreateBookDto`",
+          "criteria": {
+            "true": "exactly one exported class named `CreateBookDto`",
+            "false": "the class is named differently from `CreateBookDto`, which leaves the action this file is named for without its one declared shape\nexport class BookDto {\n  title!: string;\n}"
+          }
+        },
+        "DTO-1_dont": {
+          "type": "noul",
+          "instructions": "the class is named differently from `CreateBookDto`, which leaves the action this file is named for without its one declared shape",
+          "criteria": {
+            "true": "export class BookDto {\n  title!: string;\n}"
+          }
+        },
+        "DTO-2_stmt": {
+          "type": "noul",
+          "instructions": "the property carries a class-validator decorator",
+          "criteria": {
+            "true": "the property carries a class-validator decorator",
+            "false": "some property has no decorator, which reaches the service without ever being checked\nexport class CreateBookDto {\n  title!: string;\n}"
+          }
+        },
+        "DTO-2_dont": {
+          "type": "noul",
+          "instructions": "some property has no decorator, which reaches the service without ever being checked",
+          "criteria": {
+            "true": "export class CreateBookDto {\n  title!: string;\n}"
+          }
+        },
+        "DTO-3_stmt": {
+          "type": "noul",
+          "instructions": "the class declares only properties",
+          "criteria": {
+            "true": "the class declares only properties",
+            "false": "the class declares a method, which turns a data shape into logic the service should own instead\nexport class CreateBookDto {\n  @IsString()\n  title!: string;\n\n  normalize(): void {\n    this.title = this.title.trim();\n  }\n}"
+          }
+        },
+        "DTO-3_dont": {
+          "type": "noul",
+          "instructions": "the class declares a method, which turns a data shape into logic the service should own instead",
+          "criteria": {
+            "true": "export class CreateBookDto {\n  @IsString()\n  title!: string;\n\n  normalize(): void {\n    this.title = this.title.trim();\n  }\n}"
+          }
+        },
+        "DTO-CM_stmt": {
+          "type": "noul",
+          "instructions": "The file contains no comments.",
+          "criteria": {
+            "true": "The file contains no comments.",
+            "false": "an inline or block comment, anywhere in the file"
+          }
+        },
+        "DTO-CM_dont": {
+          "type": "noul",
+          "instructions": "The file contains an inline or block comment, anywhere in the file",
+          "criteria": {
+            "true": "an inline or block comment, anywhere in the file"
+          }
+        }
+      },
+      "answers": {
+        "DTO-FM_stmt": {
+          "type": "noul",
+          "noul": 0.95
+        },
+        "DTO-FM_dont": {
+          "type": "noul",
+          "noul": 0.08
+        },
+        "DTO-D1_stmt": {
+          "type": "noul",
+          "noul": 0.85
+        },
+        "DTO-1_dont": {
+          "type": "noul",
+          "noul": 0.05
+        },
+        "DTO-3_stmt": {
+          "type": "noul",
+          "noul": 0.93
+        },
+        "DTO-CM_dont": {
+          "type": "noul",
+          "noul": 0.01
+        },
+        "DTO-D1_dont": {
+          "type": "noul",
+          "noul": 0.13
+        },
+        "DTO-1_stmt": {
+          "type": "noul",
+          "noul": 0.94
+        },
+        "DTO-2_stmt": {
+          "type": "noul",
+          "noul": 0.95
+        },
+        "DTO-2_dont": {
+          "type": "noul",
+          "noul": 0.05
+        },
+        "DTO-3_dont": {
+          "type": "noul",
+          "noul": 0.05
+        },
+        "DTO-CM_stmt": {
+          "type": "noul",
+          "noul": 0.97
+        }
+      },
+      "usage": {
+        "input_tokens": 1104,
+        "output_tokens": 238
+      },
+      "durationMs": 255
+    }
+  ]
+}

@@ -139,12 +139,27 @@
     "SVC-4"
   ],
   "create-author.dto.ts": [],
+  "create-binder.dto.ts": [
+    "DTO-CM"
+  ],
   "create-book.dto.ts": [],
   "create-branch.dto.ts": [
     "DTO-FM"
   ],
+  "create-counter.dto.ts": [
+    "DTO-D1"
+  ],
+  "create-desk.dto.ts": [
+    "DTO-3"
+  ],
   "create-fine.dto.ts": [
     "DTO-FM"
+  ],
+  "create-folder.dto.ts": [
+    "DTO-D1"
+  ],
+  "create-invoice.dto.ts": [
+    "DTO-CM"
   ],
   "create-kiosk.dto.ts": [
     "DTO-2"
@@ -156,11 +171,23 @@
   "create-publisher.dto.ts": [
     "DTO-FM"
   ],
+  "create-rack.dto.ts": [
+    "DTO-D1"
+  ],
+  "create-receipt.dto.ts": [
+    "DTO-CM"
+  ],
   "create-review.dto.ts": [
     "DTO-1"
   ],
+  "create-scanner.dto.ts": [
+    "DTO-3"
+  ],
   "create-slip.dto.ts": [
     "DTO-2"
+  ],
+  "create-stamp.dto.ts": [
+    "DTO-3"
   ],
   "create-tag.dto.ts": [
     "DTO-1"
@@ -575,6 +602,9 @@
   "transfer.service.ts": [
     "SVC-CM"
   ],
+  "update-aisle.dto.ts": [
+    "DTO-D1"
+  ],
   "update-badge.dto.ts": [
     "DTO-2"
   ],
@@ -585,10 +615,25 @@
   "update-category.dto.ts": [
     "DTO-1"
   ],
+  "update-crate.dto.ts": [
+    "DTO-D1"
+  ],
   "update-genre.dto.ts": [
     "DTO-FM"
   ],
+  "update-label.dto.ts": [
+    "DTO-3"
+  ],
+  "update-ledger.dto.ts": [
+    "DTO-CM"
+  ],
   "update-member.dto.ts": [],
+  "update-memo.dto.ts": [
+    "DTO-CM"
+  ],
+  "update-printer.dto.ts": [
+    "DTO-3"
+  ],
   "update-shelf.dto.ts": [
     "DTO-FM"
   ],
