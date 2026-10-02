@@ -1,166 +1,689 @@
 {
-  "book.controller.ts": [],
-  "author.controller.ts": ["CTL-FM"],
-  "category.controller.ts": [],
-  "branch.controller.ts": [],
-  "genre.controller.ts": [],
-  "publisher.controller.ts": ["CTL-1"],
-  "shelf.controller.ts": ["CTL-1"],
-  "fine.controller.ts": ["CTL-2"],
-  "copy.controller.ts": ["CTL-FM", "CTL-2"],
-  "member.controller.ts": ["CTL-5"],
-  "reservation.controller.ts": ["CTL-6"],
-  "loan.controller.ts": ["CTL-3"],
-  "review.controller.ts": ["CTL-4"],
-  "staff.controller.ts": ["CTL-5", "CTL-6"],
-  "tag.controller.ts": ["CTL-3", "CTL-4", "CTL-5"],
-  "patron.controller.ts": [],
-  "ticket.controller.ts": [],
-  "badge.controller.ts": [],
-  "kiosk.controller.ts": ["CTL-FM"],
-  "card.controller.ts": ["CTL-FM"],
-  "slip.controller.ts": ["CTL-FM"],
-  "stamp.controller.ts": ["CTL-FM"],
-  "label.controller.ts": ["CTL-1"],
-  "scanner.controller.ts": ["CTL-1"],
-  "printer.controller.ts": ["CTL-1"],
-  "desk.controller.ts": ["CTL-2"],
-  "counter.controller.ts": ["CTL-2"],
-  "aisle.controller.ts": ["CTL-2"],
-  "rack.controller.ts": ["CTL-2"],
-  "crate.controller.ts": ["CTL-3"],
-  "folder.controller.ts": ["CTL-3"],
-  "binder.controller.ts": ["CTL-3"],
-  "ledger.controller.ts": ["CTL-3"],
-  "invoice.controller.ts": ["CTL-4"],
-  "memo.controller.ts": ["CTL-4"],
-  "receipt.controller.ts": ["CTL-4"],
-  "voucher.controller.ts": ["CTL-4"],
-  "token.controller.ts": ["CTL-5"],
-  "waiver.controller.ts": ["CTL-5"],
-  "notice.controller.ts": ["CTL-5"],
-  "reminder.controller.ts": ["CTL-5"],
-  "locker.controller.ts": ["CTL-6"],
-  "queue.controller.ts": ["CTL-6"],
-  "claim.controller.ts": ["CTL-6"],
-  "renewal.controller.ts": ["CTL-6"],
-  "transfer.controller.ts": ["CTL-CM"],
-  "donation.controller.ts": ["CTL-CM"],
-  "grant.controller.ts": ["CTL-CM"],
-  "deposit.controller.ts": ["CTL-CM"],
-  "refund.controller.ts": ["CTL-CM"],
-  "credit.controller.ts": ["CTL-2", "CTL-6"],
-  "balance.controller.ts": ["CTL-FM", "CTL-4"],
-  "account.controller.ts": { "violations": ["CTL-FM", "CTL-CM"], "forInterest": true },
-  "profile.controller.ts": { "violations": ["CTL-FM", "CTL-CM"], "forInterest": true },
-  "visit.controller.ts": { "violations": ["CTL-FM", "CTL-CM"], "forInterest": true },
-  "workshop.controller.ts": { "violations": ["CTL-FM", "CTL-CM"], "forInterest": true },
-  "lecture.controller.ts": { "violations": ["CTL-FM", "CTL-CM"], "forInterest": true },
-  "book.service.ts": [],
-  "author.service.ts": [],
-  "member.service.ts": [],
-  "loan.service.ts": [],
-  "reservation.service.ts": [],
-  "copy.service.ts": [],
-  "fine.service.ts": ["SVC-FM"],
-  "shelf.service.ts": ["SVC-FM"],
-  "branch.service.ts": ["SVC-FM"],
-  "genre.service.ts": ["SVC-FM"],
-  "publisher.service.ts": ["SVC-FM"],
-  "review.service.ts": ["SVC-1"],
-  "staff.service.ts": ["SVC-1"],
-  "tag.service.ts": ["SVC-1"],
-  "category.service.ts": ["SVC-1"],
-  "patron.service.ts": ["SVC-1"],
-  "ticket.service.ts": ["SVC-2"],
-  "badge.service.ts": ["SVC-2"],
-  "kiosk.service.ts": ["SVC-2"],
-  "card.service.ts": ["SVC-2"],
-  "slip.service.ts": ["SVC-2"],
-  "stamp.service.ts": ["SVC-3"],
-  "label.service.ts": ["SVC-3"],
-  "scanner.service.ts": ["SVC-3"],
-  "printer.service.ts": ["SVC-3"],
-  "desk.service.ts": ["SVC-3"],
-  "counter.service.ts": ["SVC-4"],
-  "aisle.service.ts": ["SVC-4"],
-  "rack.service.ts": ["SVC-4"],
-  "crate.service.ts": ["SVC-4"],
-  "folder.service.ts": ["SVC-4"],
-  "binder.service.ts": ["SVC-5"],
-  "ledger.service.ts": ["SVC-5"],
-  "invoice.service.ts": ["SVC-5"],
-  "memo.service.ts": ["SVC-5"],
-  "receipt.service.ts": ["SVC-5"],
-  "voucher.service.ts": ["SVC-6"],
-  "token.service.ts": ["SVC-6"],
-  "waiver.service.ts": ["SVC-6"],
-  "notice.service.ts": ["SVC-6"],
-  "reminder.service.ts": ["SVC-6"],
-  "locker.service.ts": ["SVC-CM"],
-  "queue.service.ts": ["SVC-CM"],
-  "claim.service.ts": ["SVC-CM"],
-  "renewal.service.ts": ["SVC-CM"],
-  "transfer.service.ts": ["SVC-CM"],
-  "donation.service.ts": ["SVC-3", "SVC-5"],
-  "grant.service.ts": ["SVC-2", "SVC-4"],
-  "deposit.service.ts": ["SVC-1", "SVC-FM"],
-  "refund.service.ts": ["SVC-1", "SVC-3"],
-  "credit.service.ts": ["SVC-4", "SVC-5"],
-  "balance.service.ts": { "violations": ["SVC-FM", "SVC-CM"], "forInterest": true },
-  "account.service.ts": { "violations": ["SVC-FM", "SVC-CM"], "forInterest": true },
-  "profile.service.ts": { "violations": ["SVC-FM", "SVC-CM"], "forInterest": true },
-  "visit.service.ts": { "violations": ["SVC-FM", "SVC-CM"], "forInterest": true },
-  "workshop.service.ts": { "violations": ["SVC-FM", "SVC-CM"], "forInterest": true },
-  "book.repository.ts": [],
+  "account.controller.ts": {
+    "violations": [
+      "CTL-FM",
+      "CTL-CM"
+    ],
+    "forInterest": true
+  },
+  "account.service.ts": {
+    "violations": [
+      "SVC-FM",
+      "SVC-CM"
+    ],
+    "forInterest": true
+  },
+  "aisle.controller.ts": [
+    "CTL-2"
+  ],
+  "aisle.entity.ts": [
+    "ENT-CM"
+  ],
+  "aisle.repository.ts": [
+    "REP-4"
+  ],
+  "aisle.service.ts": [
+    "SVC-4"
+  ],
+  "archive-copy.dto.ts": [],
+  "author.controller.ts": [
+    "CTL-FM"
+  ],
+  "author.entity.ts": [],
   "author.repository.ts": [],
-  "member.repository.ts": [],
-  "loan.repository.ts": [],
-  "reservation.repository.ts": [],
+  "author.service.ts": [],
+  "badge.controller.ts": [],
+  "badge.entity.ts": [
+    "ENT-2"
+  ],
+  "badge.repository.ts": [
+    "REP-2"
+  ],
+  "badge.service.ts": [
+    "SVC-2"
+  ],
+  "balance.controller.ts": [
+    "CTL-FM",
+    "CTL-4"
+  ],
+  "balance.service.ts": {
+    "violations": [
+      "SVC-FM",
+      "SVC-CM"
+    ],
+    "forInterest": true
+  },
+  "binder.controller.ts": [
+    "CTL-3"
+  ],
+  "binder.repository.ts": [
+    "REP-5"
+  ],
+  "binder.service.ts": [
+    "SVC-5"
+  ],
+  "book.controller.ts": [],
+  "book.entity.ts": [],
+  "book.repository.ts": [],
+  "book.service.ts": [],
+  "branch.controller.ts": [],
+  "branch.entity.ts": [
+    "ENT-FM"
+  ],
+  "branch.repository.ts": [
+    "REP-FM"
+  ],
+  "branch.service.ts": [
+    "SVC-FM"
+  ],
+  "card.controller.ts": [
+    "CTL-FM"
+  ],
+  "card.entity.ts": [
+    "ENT-2"
+  ],
+  "card.repository.ts": [
+    "REP-2"
+  ],
+  "card.service.ts": [
+    "SVC-2"
+  ],
+  "category.controller.ts": [],
+  "category.entity.ts": [
+    "ENT-1"
+  ],
+  "category.repository.ts": [
+    "REP-1"
+  ],
+  "category.service.ts": [
+    "SVC-1"
+  ],
+  "claim.controller.ts": [
+    "CTL-6"
+  ],
+  "claim.repository.ts": [
+    "REP-CM"
+  ],
+  "claim.service.ts": [
+    "SVC-CM"
+  ],
+  "copy.controller.ts": [
+    "CTL-FM",
+    "CTL-2"
+  ],
+  "copy.entity.ts": [],
   "copy.repository.ts": [],
-  "fine.repository.ts": ["REP-FM"],
-  "shelf.repository.ts": ["REP-FM"],
-  "branch.repository.ts": ["REP-FM"],
-  "genre.repository.ts": ["REP-FM"],
-  "publisher.repository.ts": ["REP-FM"],
-  "review.repository.ts": ["REP-1"],
-  "staff.repository.ts": ["REP-1"],
-  "tag.repository.ts": ["REP-1"],
-  "category.repository.ts": ["REP-1"],
-  "patron.repository.ts": ["REP-1"],
-  "ticket.repository.ts": ["REP-2"],
-  "badge.repository.ts": ["REP-2"],
-  "kiosk.repository.ts": ["REP-2"],
-  "card.repository.ts": ["REP-2"],
-  "slip.repository.ts": ["REP-2"],
-  "stamp.repository.ts": ["REP-3"],
-  "label.repository.ts": ["REP-3"],
-  "scanner.repository.ts": ["REP-3"],
-  "printer.repository.ts": ["REP-3"],
-  "desk.repository.ts": ["REP-3"],
-  "counter.repository.ts": ["REP-4"],
-  "aisle.repository.ts": ["REP-4"],
-  "rack.repository.ts": ["REP-4"],
-  "crate.repository.ts": ["REP-4"],
-  "folder.repository.ts": ["REP-4"],
-  "binder.repository.ts": ["REP-5"],
-  "ledger.repository.ts": ["REP-5"],
-  "invoice.repository.ts": ["REP-5"],
-  "memo.repository.ts": ["REP-5"],
-  "receipt.repository.ts": ["REP-5"],
-  "voucher.repository.ts": ["REP-D1"],
-  "token.repository.ts": ["REP-D1"],
-  "waiver.repository.ts": ["REP-D1"],
-  "notice.repository.ts": ["REP-D1"],
-  "reminder.repository.ts": ["REP-D1"],
-  "locker.repository.ts": ["REP-CM"],
-  "queue.repository.ts": ["REP-CM"],
-  "claim.repository.ts": ["REP-CM"],
-  "renewal.repository.ts": ["REP-CM"],
-  "transfer.repository.ts": ["REP-CM"],
-  "donation.repository.ts": ["REP-3", "REP-4"],
-  "grant.repository.ts": ["REP-1", "REP-2"],
-  "deposit.repository.ts": ["REP-1", "REP-5"],
-  "refund.repository.ts": ["REP-D1", "REP-3"],
-  "credit.repository.ts": ["REP-FM", "REP-4"]
+  "copy.service.ts": [],
+  "counter.controller.ts": [
+    "CTL-2"
+  ],
+  "counter.entity.ts": [
+    "ENT-CM"
+  ],
+  "counter.repository.ts": [
+    "REP-4"
+  ],
+  "counter.service.ts": [
+    "SVC-4"
+  ],
+  "crate.controller.ts": [
+    "CTL-3"
+  ],
+  "crate.entity.ts": [
+    "ENT-CM"
+  ],
+  "crate.repository.ts": [
+    "REP-4"
+  ],
+  "crate.service.ts": [
+    "SVC-4"
+  ],
+  "create-author.dto.ts": [],
+  "create-binder.dto.ts": [
+    "DTO-CM"
+  ],
+  "create-book.dto.ts": [],
+  "create-branch.dto.ts": [
+    "DTO-FM"
+  ],
+  "create-counter.dto.ts": [
+    "DTO-D1"
+  ],
+  "create-desk.dto.ts": [
+    "DTO-3"
+  ],
+  "create-fine.dto.ts": [
+    "DTO-FM"
+  ],
+  "create-folder.dto.ts": [
+    "DTO-D1"
+  ],
+  "create-invoice.dto.ts": [
+    "DTO-CM"
+  ],
+  "create-kiosk.dto.ts": [
+    "DTO-2"
+  ],
+  "create-loan.dto.ts": [],
+  "create-patron.dto.ts": [
+    "DTO-1"
+  ],
+  "create-publisher.dto.ts": [
+    "DTO-FM"
+  ],
+  "create-rack.dto.ts": [
+    "DTO-D1"
+  ],
+  "create-receipt.dto.ts": [
+    "DTO-CM"
+  ],
+  "create-review.dto.ts": [
+    "DTO-1"
+  ],
+  "create-scanner.dto.ts": [
+    "DTO-3"
+  ],
+  "create-slip.dto.ts": [
+    "DTO-2"
+  ],
+  "create-stamp.dto.ts": [
+    "DTO-3"
+  ],
+  "create-tag.dto.ts": [
+    "DTO-1"
+  ],
+  "create-ticket.dto.ts": [
+    "DTO-2"
+  ],
+  "credit.controller.ts": [
+    "CTL-2",
+    "CTL-6"
+  ],
+  "credit.repository.ts": [
+    "REP-FM",
+    "REP-4"
+  ],
+  "credit.service.ts": [
+    "SVC-4",
+    "SVC-5"
+  ],
+  "deposit.controller.ts": [
+    "CTL-CM"
+  ],
+  "deposit.repository.ts": [
+    "REP-1",
+    "REP-5"
+  ],
+  "deposit.service.ts": [
+    "SVC-1",
+    "SVC-FM"
+  ],
+  "desk.controller.ts": [
+    "CTL-2"
+  ],
+  "desk.entity.ts": [
+    "ENT-3"
+  ],
+  "desk.repository.ts": [
+    "REP-3"
+  ],
+  "desk.service.ts": [
+    "SVC-3"
+  ],
+  "donation.controller.ts": [
+    "CTL-CM"
+  ],
+  "donation.repository.ts": [
+    "REP-3",
+    "REP-4"
+  ],
+  "donation.service.ts": [
+    "SVC-3",
+    "SVC-5"
+  ],
+  "fine.controller.ts": [
+    "CTL-2"
+  ],
+  "fine.entity.ts": [
+    "ENT-FM"
+  ],
+  "fine.repository.ts": [
+    "REP-FM"
+  ],
+  "fine.service.ts": [
+    "SVC-FM"
+  ],
+  "folder.controller.ts": [
+    "CTL-3"
+  ],
+  "folder.entity.ts": [
+    "ENT-CM"
+  ],
+  "folder.repository.ts": [
+    "REP-4"
+  ],
+  "folder.service.ts": [
+    "SVC-4"
+  ],
+  "genre.controller.ts": [],
+  "genre.entity.ts": [
+    "ENT-FM"
+  ],
+  "genre.repository.ts": [
+    "REP-FM"
+  ],
+  "genre.service.ts": [
+    "SVC-FM"
+  ],
+  "grant.controller.ts": [
+    "CTL-CM"
+  ],
+  "grant.repository.ts": [
+    "REP-1",
+    "REP-2"
+  ],
+  "grant.service.ts": [
+    "SVC-2",
+    "SVC-4"
+  ],
+  "invoice.controller.ts": [
+    "CTL-4"
+  ],
+  "invoice.repository.ts": [
+    "REP-5"
+  ],
+  "invoice.service.ts": [
+    "SVC-5"
+  ],
+  "kiosk.controller.ts": [
+    "CTL-FM"
+  ],
+  "kiosk.entity.ts": [
+    "ENT-2"
+  ],
+  "kiosk.repository.ts": [
+    "REP-2"
+  ],
+  "kiosk.service.ts": [
+    "SVC-2"
+  ],
+  "label.controller.ts": [
+    "CTL-1"
+  ],
+  "label.entity.ts": [
+    "ENT-3"
+  ],
+  "label.repository.ts": [
+    "REP-3"
+  ],
+  "label.service.ts": [
+    "SVC-3"
+  ],
+  "lecture.controller.ts": {
+    "violations": [
+      "CTL-FM",
+      "CTL-CM"
+    ],
+    "forInterest": true
+  },
+  "ledger.controller.ts": [
+    "CTL-3"
+  ],
+  "ledger.repository.ts": [
+    "REP-5"
+  ],
+  "ledger.service.ts": [
+    "SVC-5"
+  ],
+  "loan.controller.ts": [
+    "CTL-3"
+  ],
+  "loan.entity.ts": [],
+  "loan.repository.ts": [],
+  "loan.service.ts": [],
+  "locker.controller.ts": [
+    "CTL-6"
+  ],
+  "locker.repository.ts": [
+    "REP-CM"
+  ],
+  "locker.service.ts": [
+    "SVC-CM"
+  ],
+  "member.controller.ts": [
+    "CTL-5"
+  ],
+  "member.entity.ts": [],
+  "member.repository.ts": [],
+  "member.service.ts": [],
+  "memo.controller.ts": [
+    "CTL-4"
+  ],
+  "memo.repository.ts": [
+    "REP-5"
+  ],
+  "memo.service.ts": [
+    "SVC-5"
+  ],
+  "notice.controller.ts": [
+    "CTL-5"
+  ],
+  "notice.repository.ts": [
+    "REP-D1"
+  ],
+  "notice.service.ts": [
+    "SVC-6"
+  ],
+  "patron.controller.ts": [],
+  "patron.entity.ts": [
+    "ENT-1"
+  ],
+  "patron.repository.ts": [
+    "REP-1"
+  ],
+  "patron.service.ts": [
+    "SVC-1"
+  ],
+  "printer.controller.ts": [
+    "CTL-1"
+  ],
+  "printer.entity.ts": [
+    "ENT-3"
+  ],
+  "printer.repository.ts": [
+    "REP-3"
+  ],
+  "printer.service.ts": [
+    "SVC-3"
+  ],
+  "profile.controller.ts": {
+    "violations": [
+      "CTL-FM",
+      "CTL-CM"
+    ],
+    "forInterest": true
+  },
+  "profile.service.ts": {
+    "violations": [
+      "SVC-FM",
+      "SVC-CM"
+    ],
+    "forInterest": true
+  },
+  "publisher.controller.ts": [
+    "CTL-1"
+  ],
+  "publisher.entity.ts": [
+    "ENT-FM"
+  ],
+  "publisher.repository.ts": [
+    "REP-FM"
+  ],
+  "publisher.service.ts": [
+    "SVC-FM"
+  ],
+  "queue.controller.ts": [
+    "CTL-6"
+  ],
+  "queue.repository.ts": [
+    "REP-CM"
+  ],
+  "queue.service.ts": [
+    "SVC-CM"
+  ],
+  "rack.controller.ts": [
+    "CTL-2"
+  ],
+  "rack.entity.ts": [
+    "ENT-CM"
+  ],
+  "rack.repository.ts": [
+    "REP-4"
+  ],
+  "rack.service.ts": [
+    "SVC-4"
+  ],
+  "receipt.controller.ts": [
+    "CTL-4"
+  ],
+  "receipt.repository.ts": [
+    "REP-5"
+  ],
+  "receipt.service.ts": [
+    "SVC-5"
+  ],
+  "refund.controller.ts": [
+    "CTL-CM"
+  ],
+  "refund.repository.ts": [
+    "REP-D1",
+    "REP-3"
+  ],
+  "refund.service.ts": [
+    "SVC-1",
+    "SVC-3"
+  ],
+  "reminder.controller.ts": [
+    "CTL-5"
+  ],
+  "reminder.repository.ts": [
+    "REP-D1"
+  ],
+  "reminder.service.ts": [
+    "SVC-6"
+  ],
+  "renewal.controller.ts": [
+    "CTL-6"
+  ],
+  "renewal.repository.ts": [
+    "REP-CM"
+  ],
+  "renewal.service.ts": [
+    "SVC-CM"
+  ],
+  "reservation.controller.ts": [
+    "CTL-6"
+  ],
+  "reservation.entity.ts": [],
+  "reservation.repository.ts": [],
+  "reservation.service.ts": [],
+  "review.controller.ts": [
+    "CTL-4"
+  ],
+  "review.entity.ts": [
+    "ENT-1"
+  ],
+  "review.repository.ts": [
+    "REP-1"
+  ],
+  "review.service.ts": [
+    "SVC-1"
+  ],
+  "scanner.controller.ts": [
+    "CTL-1"
+  ],
+  "scanner.entity.ts": [
+    "ENT-3"
+  ],
+  "scanner.repository.ts": [
+    "REP-3"
+  ],
+  "scanner.service.ts": [
+    "SVC-3"
+  ],
+  "shelf.controller.ts": [
+    "CTL-1"
+  ],
+  "shelf.entity.ts": [
+    "ENT-FM"
+  ],
+  "shelf.repository.ts": [
+    "REP-FM"
+  ],
+  "shelf.service.ts": [
+    "SVC-FM"
+  ],
+  "slip.controller.ts": [
+    "CTL-FM"
+  ],
+  "slip.entity.ts": [
+    "ENT-2"
+  ],
+  "slip.repository.ts": [
+    "REP-2"
+  ],
+  "slip.service.ts": [
+    "SVC-2"
+  ],
+  "staff.controller.ts": [
+    "CTL-5",
+    "CTL-6"
+  ],
+  "staff.entity.ts": [
+    "ENT-1"
+  ],
+  "staff.repository.ts": [
+    "REP-1"
+  ],
+  "staff.service.ts": [
+    "SVC-1"
+  ],
+  "stamp.controller.ts": [
+    "CTL-FM"
+  ],
+  "stamp.entity.ts": [
+    "ENT-3"
+  ],
+  "stamp.repository.ts": [
+    "REP-3"
+  ],
+  "stamp.service.ts": [
+    "SVC-3"
+  ],
+  "tag.controller.ts": [
+    "CTL-3",
+    "CTL-4",
+    "CTL-5"
+  ],
+  "tag.entity.ts": [
+    "ENT-1"
+  ],
+  "tag.repository.ts": [
+    "REP-1"
+  ],
+  "tag.service.ts": [
+    "SVC-1"
+  ],
+  "ticket.controller.ts": [],
+  "ticket.entity.ts": [
+    "ENT-2"
+  ],
+  "ticket.repository.ts": [
+    "REP-2"
+  ],
+  "ticket.service.ts": [
+    "SVC-2"
+  ],
+  "token.controller.ts": [
+    "CTL-5"
+  ],
+  "token.repository.ts": [
+    "REP-D1"
+  ],
+  "token.service.ts": [
+    "SVC-6"
+  ],
+  "transfer.controller.ts": [
+    "CTL-CM"
+  ],
+  "transfer.repository.ts": [
+    "REP-CM"
+  ],
+  "transfer.service.ts": [
+    "SVC-CM"
+  ],
+  "update-aisle.dto.ts": [
+    "DTO-D1"
+  ],
+  "update-badge.dto.ts": [
+    "DTO-2"
+  ],
+  "update-book.dto.ts": [],
+  "update-card.dto.ts": [
+    "DTO-2"
+  ],
+  "update-category.dto.ts": [
+    "DTO-1"
+  ],
+  "update-crate.dto.ts": [
+    "DTO-D1"
+  ],
+  "update-genre.dto.ts": [
+    "DTO-FM"
+  ],
+  "update-label.dto.ts": [
+    "DTO-3"
+  ],
+  "update-ledger.dto.ts": [
+    "DTO-CM"
+  ],
+  "update-member.dto.ts": [],
+  "update-memo.dto.ts": [
+    "DTO-CM"
+  ],
+  "update-printer.dto.ts": [
+    "DTO-3"
+  ],
+  "update-shelf.dto.ts": [
+    "DTO-FM"
+  ],
+  "update-staff.dto.ts": [
+    "DTO-1"
+  ],
+  "visit.controller.ts": {
+    "violations": [
+      "CTL-FM",
+      "CTL-CM"
+    ],
+    "forInterest": true
+  },
+  "visit.service.ts": {
+    "violations": [
+      "SVC-FM",
+      "SVC-CM"
+    ],
+    "forInterest": true
+  },
+  "voucher.controller.ts": [
+    "CTL-4"
+  ],
+  "voucher.repository.ts": [
+    "REP-D1"
+  ],
+  "voucher.service.ts": [
+    "SVC-6"
+  ],
+  "waiver.controller.ts": [
+    "CTL-5"
+  ],
+  "waiver.repository.ts": [
+    "REP-D1"
+  ],
+  "waiver.service.ts": [
+    "SVC-6"
+  ],
+  "workshop.controller.ts": {
+    "violations": [
+      "CTL-FM",
+      "CTL-CM"
+    ],
+    "forInterest": true
+  },
+  "workshop.service.ts": {
+    "violations": [
+      "SVC-FM",
+      "SVC-CM"
+    ],
+    "forInterest": true
+  }
 }
