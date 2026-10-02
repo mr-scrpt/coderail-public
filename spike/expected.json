@@ -27,5 +27,21 @@
   "desk.controller.ts": ["CTL-2"],
   "counter.controller.ts": ["CTL-2"],
   "aisle.controller.ts": ["CTL-2"],
-  "rack.controller.ts": ["CTL-2"]
+  "rack.controller.ts": ["CTL-2"],
+  "crate.controller.ts": ["CTL-3"],
+  "folder.controller.ts": ["CTL-3"],
+  "binder.controller.ts": ["CTL-3"],
+  "ledger.controller.ts": ["CTL-3"],
+  "invoice.controller.ts": ["CTL-4"],
+  "memo.controller.ts": ["CTL-4"],
+  "receipt.controller.ts": ["CTL-4"],
+  "voucher.controller.ts": ["CTL-4"],
+  "token.controller.ts": ["CTL-5"],
+  "waiver.controller.ts": ["CTL-5"],
+  "notice.controller.ts": ["CTL-5"],
+  "reminder.controller.ts": ["CTL-5"],
+  "locker.controller.ts": ["CTL-6"],
+  "queue.controller.ts": ["CTL-6"],
+  "claim.controller.ts": ["CTL-6"],
+  "renewal.controller.ts": ["CTL-6"]
 }
