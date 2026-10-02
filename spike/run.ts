@@ -542,6 +542,16 @@ function resolveApiKey(): string {
   process.exit(1);
 }
 
+// WR-02 (01-REVIEW.md): redacts the key's value out of an error's text before
+// it's ever printed. Used for every error branch except APIConnectionError,
+// whose raw message is never printed at all (issue #14) — that branch stays
+// as it was. `apiKey` is threaded in as a parameter rather than closed over,
+// since this function is defined above main() and apiKey is local to it.
+function safeErrorText(err: unknown, apiKey: string): string {
+  const text = err instanceof Error ? `${err.constructor.name}: ${err.message}` : String(err);
+  return apiKey ? text.split(apiKey).join("[REDACTED]") : text;
+}
+
 // ---------------------------------------------------------------------------
 // Expected-violation oracle — read-only, print-side only. Never reaches
 // `state` or `questions`; letting it influence the request would turn the
@@ -871,20 +881,29 @@ async function main(): Promise<void> {
   let totalCost = 0;
   const records: RunRecord[] = [];
   const startedAt = Date.now();
+  let hadError = false;
 
+  // WR-01 (01-REVIEW.md): on any error partway through, whatever is already
+  // paid for and answered must still reach spike/results/. The whole per-file
+  // unit (file read, all its variants) is one try/catch so a later failure
+  // never discards an earlier success; the catch records the failure and
+  // `break`s instead of calling process.exit() — exiting immediately would
+  // skip the save below, since Node doesn't unwind to a later statement after
+  // process.exit(). The exit code is set via process.exitCode once control
+  // reaches the end of main() the normal way.
   for (const file of files) {
-    const kind = kindFromFileName(file);
-    const spec = loadSpec(kind, specCache);
-    const names = entityNamesFromFile(file, kind);
-    const rules = spec.baseRules.map((rule) => substituteRule(rule, names));
-    const questions = buildQuestions(rules);
-    const fileText = readFileSync(join(FILES_DIR, file), "utf8");
+    try {
+      const kind = kindFromFileName(file);
+      const spec = loadSpec(kind, specCache);
+      const names = entityNamesFromFile(file, kind);
+      const rules = spec.baseRules.map((rule) => substituteRule(rule, names));
+      const questions = buildQuestions(rules);
+      const fileText = readFileSync(join(FILES_DIR, file), "utf8");
 
-    for (const v of variants) {
-      const state = buildState(v, file, fileText, spec.heading);
-      console.log(`== ${file} [${v}] ==`);
-      const requestStartedAt = Date.now();
-      try {
+      for (const v of variants) {
+        const state = buildState(v, file, fileText, spec.heading);
+        console.log(`== ${file} [${v}] ==`);
+        const requestStartedAt = Date.now();
         const response = await client.systemOne({ state, questions, model: "jev-1.13.0" });
         const durationMs = Date.now() - requestStartedAt;
         console.log(`model: ${response.model}`);
@@ -902,26 +921,37 @@ async function main(): Promise<void> {
           usage: response.usage,
           durationMs,
         });
-      } catch (err) {
-        // Pitfall 5 of phase 1: APIConnectionError's raw message can embed the key
-        // (issue #14) — never print err.message for it. APIError carries a safe
-        // status code instead.
-        if (err instanceof APIError) {
-          console.error(`${err.constructor.name}: status ${err.status}`);
-        } else if (err instanceof APIConnectionError) {
-          console.error(err.constructor.name);
-        } else if (err instanceof TypeSafeError) {
-          console.error(`${err.constructor.name}: ${err.message}`);
-        } else {
-          console.error(String(err));
-        }
-        process.exit(1);
       }
+    } catch (err) {
+      // WR-02 (01-REVIEW.md): the key is redacted in every branch except
+      // APIConnectionError, whose raw message can embed it (issue #14) — that
+      // branch still never prints `.message`, only the class name. APIError
+      // carries a safe status code instead of its message.
+      if (err instanceof APIError) {
+        console.error(`${err.constructor.name}: status ${err.status}`);
+      } else if (err instanceof APIConnectionError) {
+        console.error(err.constructor.name);
+      } else if (err instanceof TypeSafeError) {
+        console.error(safeErrorText(err, apiKey));
+      } else {
+        console.error(safeErrorText(err, apiKey));
+      }
+      hadError = true;
+      break;
     }
   }
 
   const elapsedMs = Date.now() - startedAt;
   const ruleIds = [...specCache.values()].flatMap((s) => s.baseRules.map((r) => r.id));
+
+  if (hadError) {
+    process.exitCode = 1;
+    if (records.length > 0) {
+      const { mdPath, jsonPath } = saveResults(records, ruleIds, expected, variants, totalCost, elapsedMs);
+      console.log(`partial results saved: ${mdPath}, ${jsonPath}`);
+    }
+    return;
+  }
 
   console.log("");
   console.log(buildResultsTable(records, ruleIds, expected));
