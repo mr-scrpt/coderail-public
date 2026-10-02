@@ -20,10 +20,10 @@ progress:
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-10-01)
+See: .planning/PROJECT.md (updated 2026-10-02)
 
 **Core value:** Jev по тексту правил спеки надёжно отличает файл, который нарушает правило, от файла, который его соблюдает. Если это не так, остальная система не нужна.
-**Current focus:** Phase 02 — Пять спек и корпус файлов с ожидаемыми ответами
+**Current focus:** Phase 3 — Таблица, вердикты по правилам и решение человека
 
 ## Current Position
 
@@ -69,6 +69,10 @@ Recent decisions affecting current work:
 - [Phase 1] `@typesafe-ai/sdk@0.6.0` одобрен человеком на чекпоинте, несмотря на вердикт SUS (too-new); установлен и работает
 - [Phase 1] Две формулировки вопроса (`_stmt`/`_dont`) и три варианта подачи (raw/object/numbered); полный прогон сохраняется в `spike/results/<timestamp>.{md,json}`
 - [Phase 1] Вердикт по Core Value не выносится до фазы 3; `01-03-SUMMARY.md` содержит наблюдения для человека
+- [Phase 2] Шаблон спеки `docs/spec-template.md` (D-09) и детерминированная структурная проверка до сети (D-10); все пять спек 307–903 токена
+- [Phase 2] CR-01 закрыт через поле `Rule.dontIsClause`; формулировки DON'T правятся по тесту на дрейф (D-19): явное подлежащее «some method», без «or»
+- [Phase 2] Строки Decisions как правила `<CODE>-D<n>` (D-11), `{Action}` для dto (D-12); корпус 231 файл = 231 запись оракула, трап-файлы помечены `forInterest`
+- [Phase 2] Правило «ровно одно нарушение на файл»: SVC-6 через внутриклассовые хелперы, REP-5 без throw
 
 ### Pending Todos
 
@@ -76,9 +80,11 @@ None yet.
 
 ### Blockers/Concerns
 
+- ⚠️ [Phase 2] Code review `02-REVIEW.md` (все 4 находки open в `02-REVIEW-DISPOSITION.md`): CR-02 — режим `--example` без обработки ошибок, при сбое API ключ может уйти в stderr; WR-03 — `--example` не считает стоимость; WR-04 — README устарел; IN-05 — `Rule.quantifier` не используется. Чинить до прогонов фазы 3: `/gsd-code-review 2 --fix`
+- ⚠️ [Phase 2] Решение человека (`.planning/WINDOWS.md` id 1): `book.controller.ts` ≡ `genre.controller.ts` из фазы 1 одинаковы по форме — ослабить гейт дедупликации для CLEAN или развести файлы
+- ⚠️ [Phase 2] Пересечение REP-D1 «бросает ошибку» и REP-4 структурно одинаково (`02-05-SUMMARY.md`); кандидаты «не разделяет» для фазы 3: SVC-3, SVC-5, REP-3, REP-4, REP-5, CTL-4, CTL-6
+- ⚠️ [Phase 2] `/gsd-secure-phase 2` не запускался (security enforcement включён, SECURITY.md нет)
 - ⚠️ [Phase 1] Правила с квантором «each method» разделяются слабее: CTL-4 — разрыв меньше 0.1, CTL-6 у `reservation.controller.ts` падает только до 0.4–0.5 (зона неопределённости); правила уровня файла/класса разделяются резко. Решение (строить дальше / менять формат / откат на код) — человек в фазе 3
-- ⚠️ [Phase 1] Code review `01-REVIEW.md`: CR-01 — `_dont`-инструкция склеена как «The file contains » + полная фраза DON'T, грамматически сломана для 6 из 7 правил, половина колонок таблицы построена на ней; WR-01 — при ошибке API посреди прогона уже оплаченные ответы не сохраняются; WR-02 — редакция ключа из текста ошибки покрывает не все ветки. Все 7 находок `open` в `01-REVIEW-DISPOSITION.md`; чинить до фазы 3 (`/gsd-code-review 1 --fix`)
-- ⚠️ [Phase 1] `docs/` и `README.md` не закоммичены: в worktree исполнителей их не было, читались из основного каталога по абсолютному пути
 
 ## Deferred Items
 
@@ -90,6 +96,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-10-02T13:08:29.442Z
+Last session: 2026-10-02T13:17:02.323Z
 Stopped at: Phase 02 complete, ready to plan Phase 3
-Resume file: .planning/phases/02-pyat-spek-i-korpus-faylov-s-ozhidaemymi-otvetami/02-CONTEXT.md
+Resume file: None
