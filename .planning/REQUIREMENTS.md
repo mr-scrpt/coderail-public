@@ -11,10 +11,10 @@ Requirements for milestone 1. Each maps to roadmap phases.
 
 ### Спеки (SPEC)
 
-- [ ] **SPEC-01**: Есть спеки для пяти видов приложения B — controller, service, repository, entity, dto — по шаблону `docs/spec-format.md` §3 (frontmatter, строка-заголовок, Members, Decisions при необходимости, Rules, Example), на английском
-- [ ] **SPEC-02**: Каждое правило записано как `<CODE>-<n> · <квантор>: <утверждение>` в настоящем времени без отрицаний, с обязательным DON'T и одной фразой «что ломается»; DO присутствует там, где форма неочевидна из Example
-- [ ] **SPEC-03**: Каждая спека укладывается в 1 500 токенов (замер инструментом, не на глаз); id правил внутри спеки уникальны
-- [ ] **SPEC-04**: Example каждой спеки — цельный файл без импортов, который при прогоне скриптом проходит все правила своей спеки
+- [x] **SPEC-01**: Есть спеки для пяти видов приложения B — controller, service, repository, entity, dto — по шаблону `docs/spec-format.md` §3 (frontmatter, строка-заголовок, Members, Decisions при необходимости, Rules, Example), на английском
+- [x] **SPEC-02**: Каждое правило записано как `<CODE>-<n> · <квантор>: <утверждение>` в настоящем времени без отрицаний, с обязательным DON'T и одной фразой «что ломается»; DO присутствует там, где форма неочевидна из Example
+- [x] **SPEC-03**: Каждая спека укладывается в 1 500 токенов (замер инструментом, не на глаз); id правил внутри спеки уникальны
+- [x] **SPEC-04**: Example каждой спеки — цельный файл без импортов, который при прогоне скриптом проходит все правила своей спеки
 
 ### Файлы (FILE)
 
@@ -72,10 +72,10 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| SPEC-01 | Phase 2 | Pending |
-| SPEC-02 | Phase 2 | Pending |
-| SPEC-03 | Phase 2 | Pending |
-| SPEC-04 | Phase 2 | Pending |
+| SPEC-01 | Phase 2 | Complete |
+| SPEC-02 | Phase 2 | Complete |
+| SPEC-03 | Phase 2 | Complete |
+| SPEC-04 | Phase 2 | Complete |
 | FILE-01 | Phase 2 | Pending |
 | FILE-02 | Phase 2 | Pending |
 | FILE-03 | Phase 2 | Pending |
