@@ -13,5 +13,19 @@
   "loan.controller.ts": ["CTL-3"],
   "review.controller.ts": ["CTL-4"],
   "staff.controller.ts": ["CTL-5", "CTL-6"],
-  "tag.controller.ts": ["CTL-3", "CTL-4", "CTL-5"]
+  "tag.controller.ts": ["CTL-3", "CTL-4", "CTL-5"],
+  "patron.controller.ts": [],
+  "ticket.controller.ts": [],
+  "badge.controller.ts": [],
+  "kiosk.controller.ts": ["CTL-FM"],
+  "card.controller.ts": ["CTL-FM"],
+  "slip.controller.ts": ["CTL-FM"],
+  "stamp.controller.ts": ["CTL-FM"],
+  "label.controller.ts": ["CTL-1"],
+  "scanner.controller.ts": ["CTL-1"],
+  "printer.controller.ts": ["CTL-1"],
+  "desk.controller.ts": ["CTL-2"],
+  "counter.controller.ts": ["CTL-2"],
+  "aisle.controller.ts": ["CTL-2"],
+  "rack.controller.ts": ["CTL-2"]
 }
