@@ -127,5 +127,20 @@
   "staff.repository.ts": ["REP-1"],
   "tag.repository.ts": ["REP-1"],
   "category.repository.ts": ["REP-1"],
-  "patron.repository.ts": ["REP-1"]
+  "patron.repository.ts": ["REP-1"],
+  "ticket.repository.ts": ["REP-2"],
+  "badge.repository.ts": ["REP-2"],
+  "kiosk.repository.ts": ["REP-2"],
+  "card.repository.ts": ["REP-2"],
+  "slip.repository.ts": ["REP-2"],
+  "stamp.repository.ts": ["REP-3"],
+  "label.repository.ts": ["REP-3"],
+  "scanner.repository.ts": ["REP-3"],
+  "printer.repository.ts": ["REP-3"],
+  "desk.repository.ts": ["REP-3"],
+  "counter.repository.ts": ["REP-4"],
+  "aisle.repository.ts": ["REP-4"],
+  "rack.repository.ts": ["REP-4"],
+  "crate.repository.ts": ["REP-4"],
+  "folder.repository.ts": ["REP-4"]
 }
