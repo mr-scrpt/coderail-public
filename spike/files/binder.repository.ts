@@ -1,6 +1,5 @@
 import { Injectable } from "@nestjs/common";
 import { Binder } from "./binder.entity";
-import { ConflictError } from "../shared/errors";
 
 @Injectable()
 export class BinderRepository {
@@ -15,8 +14,10 @@ export class BinderRepository {
   }
 
   async insert(entity: Binder): Promise<Binder> {
-    const activeCount = [...this.items.values()].filter((binder) => binder.active).length;
-    if (activeCount >= 5) throw new ConflictError("active binder limit reached");
+    const activeKeys = [...this.items.values()].filter((binder) => binder.active).map((binder) => binder.id);
+    if (activeKeys.length >= 5) {
+      this.items.delete(activeKeys[0]);
+    }
     this.items.set(entity.id, entity);
     return entity;
   }

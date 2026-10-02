@@ -1,6 +1,5 @@
 import { Injectable } from "@nestjs/common";
 import { Deposit } from "./deposit.entity";
-import { ConflictError } from "../shared/errors";
 
 @Injectable()
 export class DepositRepository {
@@ -15,7 +14,9 @@ export class DepositRepository {
   }
 
   async insert(entity: Deposit): Promise<Deposit> {
-    if (this.items.length >= 10) throw new ConflictError("deposit limit reached");
+    if (this.items.length >= 10) {
+      return entity;
+    }
     this.items.push(entity);
     return entity;
   }

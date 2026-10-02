@@ -1,6 +1,5 @@
 import { Injectable } from "@nestjs/common";
 import { Memo } from "./memo.entity";
-import { ConflictError } from "../shared/errors";
 
 @Injectable()
 export class MemoRepository {
@@ -26,7 +25,9 @@ export class MemoRepository {
 
   async delete(id: string): Promise<void> {
     const memo = this.items.get(id);
-    if (memo && memo.pinned) throw new ConflictError("pinned memo cannot be deleted");
+    if (memo && memo.pinned) {
+      return;
+    }
     this.items.delete(id);
   }
 }

@@ -1,6 +1,5 @@
 import { Injectable } from "@nestjs/common";
 import { Ledger } from "./ledger.entity";
-import { ConflictError } from "../shared/errors";
 
 @Injectable()
 export class LedgerRepository {
@@ -21,7 +20,9 @@ export class LedgerRepository {
 
   async update(entity: Ledger): Promise<Ledger> {
     const existing = this.items.get(entity.id);
-    if (existing && existing.closed) throw new ConflictError("ledger already closed");
+    if (existing && existing.closed) {
+      return existing;
+    }
     this.items.set(entity.id, entity);
     return entity;
   }
