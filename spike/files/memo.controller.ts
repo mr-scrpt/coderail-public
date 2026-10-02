@@ -18,4 +18,8 @@ export class MemoController {
   async create(dto: CreateMemoDto) {
     return prepareResult(await this.memoService.create(dto));
   }
+
+  async remove(id: string) {
+    return prepareResult(await this.memoService.remove(id));
+  }
 }

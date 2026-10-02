@@ -43,5 +43,17 @@
   "locker.controller.ts": ["CTL-6"],
   "queue.controller.ts": ["CTL-6"],
   "claim.controller.ts": ["CTL-6"],
-  "renewal.controller.ts": ["CTL-6"]
+  "renewal.controller.ts": ["CTL-6"],
+  "transfer.controller.ts": ["CTL-CM"],
+  "donation.controller.ts": ["CTL-CM"],
+  "grant.controller.ts": ["CTL-CM"],
+  "deposit.controller.ts": ["CTL-CM"],
+  "refund.controller.ts": ["CTL-CM"],
+  "credit.controller.ts": ["CTL-2", "CTL-6"],
+  "balance.controller.ts": ["CTL-FM", "CTL-4"],
+  "account.controller.ts": { "violations": ["CTL-FM", "CTL-CM"], "forInterest": true },
+  "profile.controller.ts": { "violations": ["CTL-FM", "CTL-CM"], "forInterest": true },
+  "visit.controller.ts": { "violations": ["CTL-FM", "CTL-CM"], "forInterest": true },
+  "workshop.controller.ts": { "violations": ["CTL-FM", "CTL-CM"], "forInterest": true },
+  "lecture.controller.ts": { "violations": ["CTL-FM", "CTL-CM"], "forInterest": true }
 }
