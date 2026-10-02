@@ -111,5 +111,21 @@
   "account.service.ts": { "violations": ["SVC-FM", "SVC-CM"], "forInterest": true },
   "profile.service.ts": { "violations": ["SVC-FM", "SVC-CM"], "forInterest": true },
   "visit.service.ts": { "violations": ["SVC-FM", "SVC-CM"], "forInterest": true },
-  "workshop.service.ts": { "violations": ["SVC-FM", "SVC-CM"], "forInterest": true }
+  "workshop.service.ts": { "violations": ["SVC-FM", "SVC-CM"], "forInterest": true },
+  "book.repository.ts": [],
+  "author.repository.ts": [],
+  "member.repository.ts": [],
+  "loan.repository.ts": [],
+  "reservation.repository.ts": [],
+  "copy.repository.ts": [],
+  "fine.repository.ts": ["REP-FM"],
+  "shelf.repository.ts": ["REP-FM"],
+  "branch.repository.ts": ["REP-FM"],
+  "genre.repository.ts": ["REP-FM"],
+  "publisher.repository.ts": ["REP-FM"],
+  "review.repository.ts": ["REP-1"],
+  "staff.repository.ts": ["REP-1"],
+  "tag.repository.ts": ["REP-1"],
+  "category.repository.ts": ["REP-1"],
+  "patron.repository.ts": ["REP-1"]
 }
