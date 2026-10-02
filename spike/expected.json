@@ -55,5 +55,21 @@
   "profile.controller.ts": { "violations": ["CTL-FM", "CTL-CM"], "forInterest": true },
   "visit.controller.ts": { "violations": ["CTL-FM", "CTL-CM"], "forInterest": true },
   "workshop.controller.ts": { "violations": ["CTL-FM", "CTL-CM"], "forInterest": true },
-  "lecture.controller.ts": { "violations": ["CTL-FM", "CTL-CM"], "forInterest": true }
+  "lecture.controller.ts": { "violations": ["CTL-FM", "CTL-CM"], "forInterest": true },
+  "book.service.ts": [],
+  "author.service.ts": [],
+  "member.service.ts": [],
+  "loan.service.ts": [],
+  "reservation.service.ts": [],
+  "copy.service.ts": [],
+  "fine.service.ts": ["SVC-FM"],
+  "shelf.service.ts": ["SVC-FM"],
+  "branch.service.ts": ["SVC-FM"],
+  "genre.service.ts": ["SVC-FM"],
+  "publisher.service.ts": ["SVC-FM"],
+  "review.service.ts": ["SVC-1"],
+  "staff.service.ts": ["SVC-1"],
+  "tag.service.ts": ["SVC-1"],
+  "category.service.ts": ["SVC-1"],
+  "patron.service.ts": ["SVC-1"]
 }
