@@ -25,6 +25,7 @@
   "aisle.service.ts": [
     "SVC-4"
   ],
+  "archive-copy.dto.ts": [],
   "author.controller.ts": [
     "CTL-FM"
   ],
@@ -136,6 +137,36 @@
   ],
   "crate.service.ts": [
     "SVC-4"
+  ],
+  "create-author.dto.ts": [],
+  "create-book.dto.ts": [],
+  "create-branch.dto.ts": [
+    "DTO-FM"
+  ],
+  "create-fine.dto.ts": [
+    "DTO-FM"
+  ],
+  "create-kiosk.dto.ts": [
+    "DTO-2"
+  ],
+  "create-loan.dto.ts": [],
+  "create-patron.dto.ts": [
+    "DTO-1"
+  ],
+  "create-publisher.dto.ts": [
+    "DTO-FM"
+  ],
+  "create-review.dto.ts": [
+    "DTO-1"
+  ],
+  "create-slip.dto.ts": [
+    "DTO-2"
+  ],
+  "create-tag.dto.ts": [
+    "DTO-1"
+  ],
+  "create-ticket.dto.ts": [
+    "DTO-2"
   ],
   "credit.controller.ts": [
     "CTL-2",
@@ -543,6 +574,26 @@
   ],
   "transfer.service.ts": [
     "SVC-CM"
+  ],
+  "update-badge.dto.ts": [
+    "DTO-2"
+  ],
+  "update-book.dto.ts": [],
+  "update-card.dto.ts": [
+    "DTO-2"
+  ],
+  "update-category.dto.ts": [
+    "DTO-1"
+  ],
+  "update-genre.dto.ts": [
+    "DTO-FM"
+  ],
+  "update-member.dto.ts": [],
+  "update-shelf.dto.ts": [
+    "DTO-FM"
+  ],
+  "update-staff.dto.ts": [
+    "DTO-1"
   ],
   "visit.controller.ts": {
     "violations": [
