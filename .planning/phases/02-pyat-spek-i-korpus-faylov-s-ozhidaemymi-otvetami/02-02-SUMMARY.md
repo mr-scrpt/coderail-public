@@ -279,3 +279,17 @@ _Task 3 не породил изменений кода/спек — тольк�
 ---
 *Phase: 02-pyat-spek-i-korpus-faylov-s-ozhidaemymi-otvetami*
 *Completed: 2026-10-02*
+
+## Self-Check: PASSED
+
+- FOUND: `spike/service.md`
+- FOUND: `spike/repository.md`
+- FOUND: `spike/entity.md`
+- FOUND: `spike/dto.md`
+- FOUND: `.planning/phases/02-pyat-spek-i-korpus-faylov-s-ozhidaemymi-otvetami/02-02-SUMMARY.md`
+- FOUND commit `09f2050` (Task 1)
+- FOUND commit `b338296` (Task 2)
+- FOUND commit `691eb42` (docs: SUMMARY + REQUIREMENTS.md)
+- Re-ran `node spike/run.ts --check-specs` after the final commit: 5 lines, all `OK`, all under 1500 tokens
+- Re-ran `node spike/run.ts --example all` after the final commit: 5/5 `PASSED`
+- `git status --short`: clean working tree
