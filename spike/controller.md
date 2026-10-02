@@ -3,8 +3,9 @@ kind: controller
 code: CTL
 paths: ["*.controller.ts"]
 status: draft
-version: 1
+version: 2
 max-lines: 150
+comments: false
 ---
 # controller — a class that forwards exactly one call to its module's service and decides nothing on its own
 
@@ -12,6 +13,10 @@ max-lines: 150
 Everything the file may contain; anything else is a violation [CTL-FM]:
 - imports
 - one class `{Entity}Controller`, decorated with `@Controller(...)`, with one or more methods
+
+## Decisions
+| When… | Use… | Rule |
+|---|---|---|
 
 ## Rules
 
@@ -37,7 +42,7 @@ constructor(private readonly bookService: BookService, private readonly cache: C
 ```
 
 ### CTL-3 · each method: the method body makes exactly one call on `this.{entityCamel}Service`
-DON'T — a second service call in one method absorbs orchestration logic the service owns
+DON'T — some method calls `this.{entityCamel}Service` more than once, which absorbs orchestration logic the service owns
 ```ts
 async touch(id: string) {
   await this.bookService.findById(id);
@@ -52,7 +57,7 @@ async create(dto: CreateBookDto) {
   return prepareResult(await this.bookService.create(dto));
 }
 ```
-DON'T — assembling the response shape by hand bypasses the single return contract
+DON'T — some method assembles the response shape by hand instead of returning `prepareResult(...)`, bypassing the single return contract
 ```ts
 async create(dto: CreateBookDto) {
   const book = await this.bookService.create(dto);

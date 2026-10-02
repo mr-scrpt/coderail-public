@@ -39,6 +39,8 @@ The invariants from `tz.md` §1a apply: one spec, one kind; no coupling; the spe
 
 ## 3. Proposed template
 
+The canonical template file is `docs/spec-template.md`; the section members below are aligned with it (D-09).
+
 ````markdown
 ---
 kind: service-command-facade  # facade and composition are different kinds; this one is the facade
@@ -46,10 +48,8 @@ code: SVF                      # prefix of rule identifiers
 paths: ["*.service-command-facade.ts"]   # without "/" it matches by name at any depth; can be narrowed: "apps/*/src/application/services/*.service-command.ts"
 status: stable                 # draft | stable
 version: 3
-owner: B
-layer: application             # informational
 max-lines: 150
-retired: [SVC-4]               # ids that must not be reused
+comments: false                # true | false — whether comments are allowed in a file of this kind
 ---
 # service-command-facade — command-side application service that implements one inbound contract by delegating to exactly one operation-handler
 
@@ -130,9 +130,6 @@ export class DoThingService implements DoThingPort {
   }
 }
 ```
-
-## Sources
-- Vernon, Implementing DDD — Application Services.
 ````
 
 Size: the original canon was ≈ 2,500 tokens; this version is ≈ 1,100 with the same rules and the same examples.
@@ -141,15 +138,17 @@ Size: the original canon was ≈ 2,500 tokens; this version is ≈ 1,100 with th
 
 1. **Every normative sentence lives inside a rule with an id.** There is no Purpose section: the meaning of the file is the one-line heading, everything else is Members and rules. A spec is exhaustive: what is not in it is not in the file.
 2. **Rule = `<ID> · <quantifier>: <statement>` + DO + DON'T.** Quantifiers: `file`, `class`, `each method`, `each property`, `each declaration`. There are no "when" conditions: a kind has one shape.
-3. **DON'T is required, DO only when the shape is not obvious from the Example.** The line after `DON'T —` contains one phrase about what breaks. No paragraphs, no quotes.
+3. **DON'T is required, DO only when the shape is not obvious from the Example.** The line after `DON'T —` contains one phrase about what breaks. No paragraphs, no quotes. The phrase is written as a complete clause (`clause`) — with its own subject and predicate, not a noun phrase: it goes to the classifier as a standalone sentence, and exactly this grammar broke under literal concatenation (CR-01, `01-REVIEW.md`).
 4. **Members is a closed list.** The wording "anything else is a violation" is the only negation in a spec. Imports are mentioned in a single word (a file may contain them); where from and where to is not the subject of a kind spec.
-5. **One spec, one shape.** Shape variants are not described: they are different kinds with different suffixes (`service-command-facade` / `service-command-composition`, `mapper-controller` / `mapper-repository`). No registry of variants is kept by hand: the index of kinds is generated from the specs. **Decisions** is a table for choosing language constructs inside a file (which construct in which situation), up to three rows; each row is a rule with id `<CODE>-D<n>`, checked as the statement "every place where <situation> uses <construct>".
+5. **One spec, one shape.** Shape variants are not described: they are different kinds with different suffixes (`service-command-facade` / `service-command-composition`, `mapper-controller` / `mapper-repository`). No registry of variants is kept by hand: the index of kinds is generated from the specs. **Decisions** is a required section and may be empty; if filled, it is a table for choosing language constructs inside a file (which construct in which situation), up to three rows; each row is a rule with id `<CODE>-D<n>`, checked as the statement "every place where <situation> uses <construct>".
 6. **Other kinds appear only as identifiers and calls.** Ownership test: every sentence of a spec is about this file. A phrase describing the behavior of another kind is removed.
 7. **Example is a whole file without imports** and passes its own spec (`selftest`). Imports are not described in a spec (allowed or not, and nothing more), so the example has none. Fragments in rules are only what illustrates the rule.
-8. **No "Role", "Scope fence", "Enforceability", "Registry", and no justifications inside rules.** The role of the judge and the ban on guessing live in the engine prompt template; the way of checking is the rule tag `{check: exact:<handler>}` (classify by default); suffix and placement are frontmatter (mechanical); links go in Sources.
+8. **No "Role", "Scope fence", "Enforceability", "Registry", and no justifications inside rules.** The role of the judge and the ban on guessing live in the engine prompt template; the way of checking is the rule tag `{check: exact:<handler>}` (classify by default); suffix and placement are frontmatter (mechanical).
 9. **Identifiers are stable and are not reused**: `<CODE>-<n>` for rules, `<CODE>-FM` for members; deleted ones go in `retired:`.
 10. **Language**: English, present tense, third person, no "should/must" — "is / has / returns". The principle "principles, not inventory": no real paths, no production names, no numbers except placeholders and stable roots.
 11. **Budget**: see §6a — a typical spec is 750–1,100 tokens; the hard limit is 1,500, and if it is exceeded `selftest` requires shortening the examples or splitting the kind.
+
+Per the technical spec this format is a leaning, not canon (§11/3 `tz.md`). The section members in §3 were aligned with `docs/spec-template.md` by decision D-09 (phase 2 of the spike): all template sections are required, including `## Decisions` (may be empty), and there is no Sources section — it goes to neither the agent nor the classifier.
 
 ## 5. Self-sufficiency
 
