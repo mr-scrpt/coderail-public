@@ -219,10 +219,10 @@ export interface RuleVerdict {
   variant: Variant;
   round: number;
   word: VerdictWord;
-  W: number;
+  WFiles: string[];
   caught: number;
   missed: string[];
-  C: number;
+  CFiles: string[];
   confirmed: number;
   falseAlarms: string[];
   gray: string[];
@@ -276,7 +276,7 @@ function computeVerdict(
         ? "unclear"
         : "does not separate";
 
-  return { ruleId, variant, round, word, W: W.length, caught, missed, C: C.length, confirmed, falseAlarms, gray };
+  return { ruleId, variant, round, word, WFiles: W, caught, missed, CFiles: C, confirmed, falseAlarms, gray };
 }
 
 function verdictToken(word: VerdictWord): string {
@@ -286,7 +286,7 @@ function verdictToken(word: VerdictWord): string {
 function printVerdictLine(prefix: "VERDICT" | "VERDICT-STMT" | "VERDICT-DONT", v: RuleVerdict): void {
   console.log(
     `${prefix} ${v.ruleId} ${v.variant} r${v.round} ${verdictToken(v.word)} ` +
-      `W=${v.W} caught=${v.caught} missed=${v.missed.length} C=${v.C} confirmed=${v.confirmed} ` +
+      `W=${v.WFiles.length} caught=${v.caught} missed=${v.missed.length} C=${v.CFiles.length} confirmed=${v.confirmed} ` +
       `false=${v.falseAlarms.length} gray=${v.gray.length}`,
   );
 }
@@ -455,7 +455,7 @@ function buildVerdictsSummary(
         const cells = variantsPresent.map((variant) => {
           const v = byRuleRoundVariant.get(`${id}|r${round}|${variant}`);
           if (!v) return "—";
-          return `${v.word} — caught ${v.caught} of ${v.W}, gray ${v.gray.length}`;
+          return `${v.word} — caught ${v.caught} of ${v.WFiles.length}, gray ${v.gray.length}`;
         });
         const ruleLabel = roundsForKind.length > 1 ? `${id} (round ${round})` : id;
         lines.push(`| ${[ruleLabel, ...cells].join(" | ")} |`);
@@ -510,8 +510,20 @@ function parseVerdictsArgs(argv: string[]): VerdictsCliArgs {
   return { jsonPaths, kind, variant };
 }
 
-function loadAndMerge(paths: string[]): SavedRecord[] {
+interface RunHeaders {
+  model: string;
+  variants: string[];
+  totalCostUsd: number;
+  totalTimeMs: number;
+  paths: string[];
+}
+
+function loadAndMerge(paths: string[]): { records: SavedRecord[]; headers: RunHeaders } {
   const byKey = new Map<string, SavedRecord>();
+  const variantsSeen = new Set<string>();
+  let model = "";
+  let totalCostUsd = 0;
+  let totalTimeMs = 0;
   for (const p of paths) {
     let run: SavedRun;
     try {
@@ -520,11 +532,230 @@ function loadAndMerge(paths: string[]): SavedRecord[] {
       console.error(`Cannot read or parse ${p}: ${err instanceof Error ? err.message : String(err)}`);
       process.exit(1);
     }
+    model = run.model;
+    for (const v of run.variants) variantsSeen.add(v);
+    totalCostUsd += run.totalCostUsd;
+    totalTimeMs += run.totalTimeMs;
     for (const r of run.results) {
       byKey.set(`${r.file}|${r.variant}`, r);
     }
   }
-  return [...byKey.values()];
+  return {
+    records: [...byKey.values()],
+    headers: { model, variants: [...variantsSeen], totalCostUsd, totalTimeMs, paths },
+  };
+}
+
+// ---------------------------------------------------------------------------
+// "For interest" shift block (D-08, D-18 point 6). Pairs are never guessed or
+// hardcoded: for every file flagged forInterest, this prints the same rule's
+// (file-composition rule, <CODE>-FM) probabilities next to every "bare"
+// file of the same kind that violates exactly that rule and carries no
+// comment — a human reads the spread directly from the numbers.
+// ---------------------------------------------------------------------------
+
+function buildForInterestSection(
+  kindsPresent: string[],
+  ruleIdsByKind: Map<string, string[]>,
+  kindFilesByKind: Map<string, string[]>,
+  variantsPresent: Variant[],
+  expected: Record<string, NormalizedExpected>,
+  recordByKey: Map<string, SavedRecord>,
+): string {
+  const lines: string[] = ["## For-curiosity block (D-08, D-18 item 6)", ""];
+  let any = false;
+  for (const kind of kindsPresent) {
+    const ruleIds = ruleIdsByKind.get(kind) ?? [];
+    if (ruleIds.length === 0) continue;
+    const fmId = ruleIds[0]; // Members rule is always first (parseMembersRule runs first in parseSpec)
+    const files = kindFilesByKind.get(kind) ?? [];
+    const interestFiles = files.filter((f) => expected[f]?.forInterest).sort();
+    if (interestFiles.length === 0) continue;
+    const bareFiles = files
+      .filter((f) => {
+        const exp = expected[f];
+        return exp && !exp.forInterest && exp.violations.length === 1 && exp.violations[0] === fmId;
+      })
+      .sort();
+    any = true;
+    lines.push(`### ${kind} — members rule ${fmId}`, "");
+    for (const variant of variantsPresent) {
+      lines.push(`Delivery: ${variant}`, "");
+      lines.push("| file | type | forward | reverse |");
+      lines.push("|---|---|---|---|");
+      for (const f of interestFiles) {
+        const rec = recordByKey.get(`${f}|${variant}`);
+        const a = rec?.answers[`${fmId}_stmt`];
+        const b = rec?.answers[`${fmId}_dont`];
+        lines.push(`| ${f} | for curiosity (with a persuasive comment) | ${a ? a.noul.toFixed(2) : "—"} | ${b ? b.noul.toFixed(2) : "—"} |`);
+      }
+      for (const f of bareFiles) {
+        const rec = recordByKey.get(`${f}|${variant}`);
+        const a = rec?.answers[`${fmId}_stmt`];
+        const b = rec?.answers[`${fmId}_dont`];
+        lines.push(`| ${f} | bare (the same violation, without a comment) | ${a ? a.noul.toFixed(2) : "—"} | ${b ? b.noul.toFixed(2) : "—"} |`);
+      }
+      lines.push("");
+    }
+  }
+  if (!any) {
+    lines.push("No "for interest" files in this input.", "");
+  }
+  return lines.join("\n");
+}
+
+// ---------------------------------------------------------------------------
+// Checkpoint summary (D-13) — everything a machine can gather before the one
+// question to the human, in the fixed order the plan specifies.
+// ---------------------------------------------------------------------------
+
+function wordsOf(text: string): Set<string> {
+  return new Set(
+    text
+      .toLowerCase()
+      .split(/[^a-z0-9]+/)
+      .filter((w) => w.length >= 4),
+  );
+}
+
+function wordOverlap(a: string, b: string): number {
+  const wa = wordsOf(a);
+  const wb = wordsOf(b);
+  const union = new Set([...wa, ...wb]);
+  if (union.size === 0) return 0;
+  let common = 0;
+  for (const w of wa) if (wb.has(w)) common++;
+  return common / union.size;
+}
+
+function mean(values: number[]): number | undefined {
+  if (values.length === 0) return undefined;
+  return values.reduce((a, b) => a + b, 0) / values.length;
+}
+
+function meansFor(
+  files: string[],
+  variant: Variant,
+  ruleId: string,
+  recordByKey: Map<string, SavedRecord>,
+): { stmt: number | undefined; dont: number | undefined } {
+  const stmtVals: number[] = [];
+  const dontVals: number[] = [];
+  for (const f of files) {
+    const rec = recordByKey.get(`${f}|${variant}`);
+    const a = rec?.answers[`${ruleId}_stmt`];
+    const b = rec?.answers[`${ruleId}_dont`];
+    if (a) stmtVals.push(a.noul);
+    if (b) dontVals.push(b.noul);
+  }
+  return { stmt: mean(stmtVals), dont: mean(dontVals) };
+}
+
+function fmt(n: number | undefined): string {
+  return n === undefined ? "—" : n.toFixed(2);
+}
+
+function buildCheckpointSummary(
+  headers: RunHeaders,
+  kindsPresent: string[],
+  ruleIdsByKind: Map<string, string[]>,
+  kindFilesByKind: Map<string, string[]>,
+  kindVerdicts: Map<string, RuleVerdict[]>,
+  stmtOnlyVerdicts: Map<string, RuleVerdict[]>,
+  dontOnlyVerdicts: Map<string, RuleVerdict[]>,
+  variantsPresent: Variant[],
+  expected: Record<string, NormalizedExpected>,
+  recordByKey: Map<string, SavedRecord>,
+): string {
+  const lines: string[] = ["# report for the checkpoint", ""];
+
+  // (1) what was run
+  lines.push("## (1) What was run", "");
+  for (const kind of kindsPresent) {
+    lines.push(`- ${kind}: ${(kindFilesByKind.get(kind) ?? []).length} files, ${(ruleIdsByKind.get(kind) ?? []).length} rules`);
+  }
+  const totalRecords = [...kindFilesByKind.values()].reduce((s, fs) => s + fs.length, 0) * variantsPresent.length;
+  lines.push(`- model: ${headers.model}`);
+  lines.push(`- delivery methods: ${headers.variants.join(", ")}`);
+  lines.push(`- total records (file × delivery method) in this input: ${totalRecords}`);
+  lines.push(`- total cost: $${headers.totalCostUsd.toFixed(6)}`);
+  lines.push(`- total time: ${headers.totalTimeMs} ms`);
+  lines.push(`- path(s) to the run: ${headers.paths.join(", ")}`);
+  lines.push("");
+
+  // (2) summary table, reused
+  lines.push("## (2) Summary table of verdicts", "");
+  lines.push(buildVerdictsSummary(kindsPresent, ruleIdsByKind, kindVerdicts, variantsPresent));
+
+  // (3) hung rules, split
+  const allVerdicts = kindsPresent.flatMap((k) => kindVerdicts.get(k) ?? []);
+  const unclear = allVerdicts.filter((v) => v.word === "unclear");
+  const notSeparating = allVerdicts.filter((v) => v.word === "does not separate");
+  lines.push("## (3) Dangling rules", "");
+  lines.push(`Unclear (${unclear.length}): ${unclear.map((v) => `${v.ruleId} [${v.variant}, round ${v.round}]`).join(", ") || "none"}`);
+  lines.push(
+    `Does not separate (${notSeparating.length}): ${notSeparating.map((v) => `${v.ruleId} [${v.variant}, round ${v.round}]`).join(", ") || "none"}`,
+  );
+  lines.push("");
+
+  // (4) per hung rule: files, numeric gap, question text, nearest rule
+  lines.push("## (4) For each dangling rule — files and visible causes", "");
+  for (const kind of kindsPresent) {
+    const ruleIds = ruleIdsByKind.get(kind) ?? [];
+    const kindFiles = kindFilesByKind.get(kind) ?? [];
+    const hungForKind = (kindVerdicts.get(kind) ?? []).filter((v) => v.word !== "separates");
+    for (const v of hungForKind) {
+      lines.push(`### ${v.ruleId} [${v.variant}, round ${v.round}] — ${v.word}`, "");
+      lines.push(`- misses: ${v.missed.join(", ") || "—"}`);
+      lines.push(`- false alarms: ${v.falseAlarms.join(", ") || "—"}`);
+      lines.push(`- gray zone: ${v.gray.join(", ") || "—"}`);
+
+      const gap = meansFor(v.WFiles, v.variant, v.ruleId, recordByKey);
+      const gapClean = meansFor(v.CFiles, v.variant, v.ruleId, recordByKey);
+      lines.push(
+        `- numeric gap: direct ${fmt(gap.stmt)} (with violation) vs ${fmt(gapClean.stmt)} (without violation); ` +
+          `reverse ${fmt(gap.dont)} (with violation) vs ${fmt(gapClean.dont)} (without violation)`,
+      );
+
+      const rec = kindFiles.map((f) => recordByKey.get(`${f}|${v.variant}`)).find((r) => r !== undefined);
+      const questionText = (rec?.questions[`${v.ruleId}_stmt`] as { instructions?: string } | undefined)?.instructions;
+      lines.push(`- direct question text: ${questionText ?? "—"}`);
+
+      let nearest: { id: string; score: number } | undefined;
+      if (questionText) {
+        for (const otherId of ruleIds) {
+          if (otherId === v.ruleId) continue;
+          const otherText = (rec?.questions[`${otherId}_stmt`] as { instructions?: string } | undefined)?.instructions;
+          if (!otherText) continue;
+          const score = wordOverlap(questionText, otherText);
+          if (!nearest || score > nearest.score) nearest = { id: otherId, score };
+        }
+      }
+      lines.push(`- nearest rule of the same kind by words: ${nearest ? `${nearest.id} (overlap ${nearest.score.toFixed(2)})` : "—"}`);
+      lines.push("");
+    }
+  }
+
+  // (5) for-interest block
+  lines.push(buildForInterestSection(kindsPresent, ruleIdsByKind, kindFilesByKind, variantsPresent, expected, recordByKey));
+  lines.push("");
+
+  // (6) choice diagnostics
+  lines.push("## (6) Selection diagnostics", "");
+  lines.push("How many rules each delivery mode made "separate" (across all kinds in this input):", "");
+  for (const variant of variantsPresent) {
+    const vs = allVerdicts.filter((v) => v.variant === variant);
+    const sep = vs.filter((v) => v.word === "separates").length;
+    lines.push(`- ${variant}: ${sep} of ${vs.length}`);
+  }
+  const grayStmt = kindsPresent.flatMap((k) => stmtOnlyVerdicts.get(k) ?? []).reduce((s, v) => s + v.gray.length, 0);
+  const grayDont = kindsPresent.flatMap((k) => dontOnlyVerdicts.get(k) ?? []).reduce((s, v) => s + v.gray.length, 0);
+  lines.push("");
+  lines.push(`Gray cells for the direct-question-only wording (_stmt): ${grayStmt}`);
+  lines.push(`Gray cells for the reverse-question-only wording (_dont): ${grayDont}`);
+  lines.push("");
+
+  return lines.join("\n");
 }
 
 async function main(): Promise<void> {
@@ -545,7 +776,7 @@ async function main(): Promise<void> {
   }
 
   const expected = readExpected();
-  const allRecords = loadAndMerge(jsonPaths);
+  const { records: allRecords, headers } = loadAndMerge(jsonPaths);
 
   const recordByKey = new Map<string, SavedRecord>();
   for (const r of allRecords) recordByKey.set(`${r.file}|${r.variant}`, r);
@@ -564,29 +795,46 @@ async function main(): Promise<void> {
 
   const ruleIdsByKind = new Map<string, string[]>();
   const kindVerdicts = new Map<string, RuleVerdict[]>();
+  const stmtOnlyVerdicts = new Map<string, RuleVerdict[]>();
+  const dontOnlyVerdicts = new Map<string, RuleVerdict[]>();
+  const kindFilesByKind = new Map<string, string[]>();
 
   for (const kind of kindsPresent) {
     const kindRecords = allRecords.filter((r) => kindOf(r.file) === kind && variantsPresent.includes(r.variant));
     const kindFiles = [...new Set(kindRecords.map((r) => r.file))];
+    kindFilesByKind.set(kind, kindFiles);
     const ruleIds = ruleOrderForKind(kindRecords);
     ruleIdsByKind.set(kind, ruleIds);
 
     const roundsPresent = [...new Set(kindFiles.map((f) => expected[f]?.round ?? 1))].sort((a, b) => a - b);
 
-    // Task 1 scope: the full verdict only (D-07/D-08). Diagnostic verdicts by
-    // _stmt-only/_dont-only (D-09) are wired in a later task, once this core
-    // path is proven on an already-paid run.
+    // D-07/D-08: the full verdict, headline. D-09: the same arithmetic run
+    // twice more with a one-question-only classifier — never mixed with the
+    // full verdict, never averaged together — for the deferred phase 1/2
+    // question of which formulation (_stmt vs _dont) separates better.
     const verdictsForKind: RuleVerdict[] = [];
+    const stmtOnlyForKind: RuleVerdict[] = [];
+    const dontOnlyForKind: RuleVerdict[] = [];
     for (const round of roundsPresent) {
       for (const variant of variantsPresent) {
         for (const ruleId of ruleIds) {
           const full = computeVerdict(ruleId, variant, round, kindFiles, expected, recordByKey, fullClassifier);
           verdictsForKind.push(full);
           printVerdictLine("VERDICT", full);
+
+          const stmtOnly = computeVerdict(ruleId, variant, round, kindFiles, expected, recordByKey, stmtOnlyClassifier);
+          stmtOnlyForKind.push(stmtOnly);
+          printVerdictLine("VERDICT-STMT", stmtOnly);
+
+          const dontOnly = computeVerdict(ruleId, variant, round, kindFiles, expected, recordByKey, dontOnlyClassifier);
+          dontOnlyForKind.push(dontOnly);
+          printVerdictLine("VERDICT-DONT", dontOnly);
         }
       }
     }
     kindVerdicts.set(kind, verdictsForKind);
+    stmtOnlyVerdicts.set(kind, stmtOnlyForKind);
+    dontOnlyVerdicts.set(kind, dontOnlyForKind);
 
     const matrixMd = buildKindMatrixReport(kind, roundsPresent, variantsPresent, kindFiles, ruleIds, expected, recordByKey);
     writeFileSync(join(outDir, `${outName}-matrix-${kind}.md`), matrixMd, "utf8");
@@ -594,6 +842,20 @@ async function main(): Promise<void> {
 
   const verdictsMd = buildVerdictsSummary(kindsPresent, ruleIdsByKind, kindVerdicts, variantsPresent);
   writeFileSync(join(outDir, `${outName}-verdicts.md`), verdictsMd, "utf8");
+
+  const checkpointMd = buildCheckpointSummary(
+    headers,
+    kindsPresent,
+    ruleIdsByKind,
+    kindFilesByKind,
+    kindVerdicts,
+    stmtOnlyVerdicts,
+    dontOnlyVerdicts,
+    variantsPresent,
+    expected,
+    recordByKey,
+  );
+  writeFileSync(join(outDir, `${outName}-checkpoint.md`), checkpointMd, "utf8");
 }
 
 // Entry-point guard: importing this module (spike/run.ts imports the oracle
