@@ -16,10 +16,10 @@ import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { APIConnectionError, APIError, TypeSafeClient, TypeSafeError, noul, type EntryType, type NoulQuestion } from "@typesafe-ai/sdk";
+import { THRESHOLD_CLEAN, THRESHOLD_VIOLATED, readExpected, type NormalizedExpected } from "./verdicts.ts";
 
 const SPIKE_DIR = dirname(fileURLToPath(import.meta.url));
 const FILES_DIR = join(SPIKE_DIR, "files");
-const EXPECTED_PATH = join(SPIKE_DIR, "expected.json");
 const RESULTS_DIR = join(SPIKE_DIR, "results");
 const COST_PER_MILLION_INPUT_TOKENS = 0.042;
 
@@ -605,41 +605,10 @@ function safeErrorText(err: unknown, apiKey: string): string {
 // Expected-violation oracle — read-only, print-side only. Never reaches
 // `state` or `questions`; letting it influence the request would turn the
 // measurement into a self-fulfilling one (D-14 of phase 1, threat T-01-10).
+// Moved to ./verdicts.ts (D-10 of phase 3): one definition of the oracle's
+// shape, shared by the request-side script and the offline verdict
+// calculator. Imported above; not redeclared here.
 // ---------------------------------------------------------------------------
-
-// A value is either the plain array form (phase 1) or an object carrying the
-// same array plus a "for interest" flag (D-07/D-20): files whose only purpose
-// is to show how far a persuasive comment shifts <CODE>-FM, excluded from the
-// rule-separates/doesn't-separate verdict in phase 3. Normalized to one shape
-// here so the rest of the script (buildResultsTable) only ever sees one type.
-type ExpectedEntry = string[] | { violations: string[]; forInterest: true };
-
-interface NormalizedExpected {
-  violations: string[];
-  forInterest: boolean;
-}
-
-function readExpected(): Record<string, NormalizedExpected> {
-  let text: string;
-  try {
-    text = readFileSync(EXPECTED_PATH, "utf8");
-  } catch {
-    throw new Error(`Cannot read ${EXPECTED_PATH}. Create it or restore it from git.`);
-  }
-  let raw: Record<string, ExpectedEntry>;
-  try {
-    raw = JSON.parse(text) as Record<string, ExpectedEntry>;
-  } catch (err) {
-    throw new Error(`${EXPECTED_PATH} is not valid JSON: ${err instanceof Error ? err.message : String(err)}`);
-  }
-  const normalized: Record<string, NormalizedExpected> = {};
-  for (const [file, entry] of Object.entries(raw)) {
-    normalized[file] = Array.isArray(entry)
-      ? { violations: entry, forInterest: false }
-      : { violations: entry.violations, forInterest: entry.forInterest === true };
-  }
-  return normalized;
-}
 
 // ---------------------------------------------------------------------------
 // One answered request, as kept in memory for the table and for saving
@@ -740,7 +709,9 @@ function saveResults(
 // ever computed. Reads spike/<kind>.md, cuts the code out of its own
 // "## Example" section, substitutes Book (plus Create for dto), and runs it
 // like an ordinary probe file in all three variants. "Passed" means every
-// rule's _stmt is above 0.7 and _dont is below 0.3, in every variant.
+// rule's _stmt is above THRESHOLD_CLEAN and _dont is below THRESHOLD_VIOLATED
+// (imported from ./verdicts.ts — the one named source of both numbers, D-07),
+// in every variant.
 // ---------------------------------------------------------------------------
 
 function extractExampleCode(specText: string, specPath: string): string {
@@ -759,12 +730,21 @@ interface ExampleFailure {
   probability: number;
 }
 
+// Return shape for one kind's Example run: whether it failed (either a
+// request error or a threshold miss) and its own cost, so the caller in
+// main() can sum cost across kinds even when some of them fail (D-04, WR-03).
+interface ExampleOutcome {
+  failed: boolean;
+  costUsd: number;
+}
+
 async function runExample(
   client: TypeSafeClient,
   kind: string,
   specCache: Map<string, LoadedSpec>,
   variants: Variant[],
-): Promise<boolean> {
+  apiKey: string,
+): Promise<ExampleOutcome> {
   const specPath = specPathForKind(kind);
   const specText = readFileSync(specPath, "utf8");
   const spec = loadSpec(kind, specCache);
@@ -774,32 +754,58 @@ async function runExample(
   const questions = buildQuestions(rules);
 
   const failures: ExampleFailure[] = [];
+  let costUsd = 0;
+  let hadRequestError = false;
 
+  // CR-02 (02-REVIEW.md): each variant's request is its own try/catch, same
+  // principle WR-01 already gives the main loop — one bad variant doesn't
+  // abort the rest. The three-branch classifier mirrors the main loop's
+  // (WR-02): the key is redacted in every branch except APIConnectionError,
+  // whose raw message is never printed at all.
   for (const v of variants) {
-    const state = buildState(v, `example.${kind}.ts`, substituteText(exampleCode, names), spec.heading);
-    const response = await client.systemOne({ state, questions, model: "jev-1.13.0" });
-    for (const rule of rules) {
-      const stmtAns = response.answers[`${rule.id}_stmt`] as { noul: number } | undefined;
-      const dontAns = response.answers[`${rule.id}_dont`] as { noul: number } | undefined;
-      if (!stmtAns || stmtAns.noul <= 0.7) {
-        failures.push({ ruleId: rule.id, variant: v, which: "_stmt", probability: stmtAns?.noul ?? NaN });
+    try {
+      const state = buildState(v, `example.${kind}.ts`, substituteText(exampleCode, names), spec.heading);
+      const response = await client.systemOne({ state, questions, model: "jev-1.13.0" });
+      costUsd += (response.usage.input_tokens * COST_PER_MILLION_INPUT_TOKENS) / 1_000_000;
+      for (const rule of rules) {
+        const stmtAns = response.answers[`${rule.id}_stmt`] as { noul: number } | undefined;
+        const dontAns = response.answers[`${rule.id}_dont`] as { noul: number } | undefined;
+        if (!stmtAns || stmtAns.noul <= THRESHOLD_CLEAN) {
+          failures.push({ ruleId: rule.id, variant: v, which: "_stmt", probability: stmtAns?.noul ?? NaN });
+        }
+        if (!dontAns || dontAns.noul >= THRESHOLD_VIOLATED) {
+          failures.push({ ruleId: rule.id, variant: v, which: "_dont", probability: dontAns?.noul ?? NaN });
+        }
       }
-      if (!dontAns || dontAns.noul >= 0.3) {
-        failures.push({ ruleId: rule.id, variant: v, which: "_dont", probability: dontAns?.noul ?? NaN });
+    } catch (err) {
+      if (err instanceof APIError) {
+        console.error(`example ${kind} [${v}]: ${err.constructor.name}: status ${err.status}`);
+      } else if (err instanceof APIConnectionError) {
+        console.error(`example ${kind} [${v}]: ${err.constructor.name}`);
+      } else if (err instanceof TypeSafeError) {
+        console.error(`example ${kind} [${v}]: ${safeErrorText(err, apiKey)}`);
+      } else {
+        console.error(`example ${kind} [${v}]: ${safeErrorText(err, apiKey)}`);
       }
+      hadRequestError = true;
     }
+  }
+
+  if (hadRequestError) {
+    console.log(`example ${kind}: FAILED (request error)`);
+    return { failed: true, costUsd };
   }
 
   if (failures.length === 0) {
     console.log(`example ${kind}: PASSED`);
-    return false;
+    return { failed: false, costUsd };
   }
 
   console.log(`example ${kind}: FAILED`);
   for (const f of failures) {
     console.log(`  ${f.ruleId}${f.which} [${f.variant}]: ${f.probability.toFixed(2)}`);
   }
-  return true;
+  return { failed: true, costUsd };
 }
 
 // ---------------------------------------------------------------------------
@@ -875,10 +881,16 @@ async function main(): Promise<void> {
     const apiKey = resolveApiKey();
     const client = new TypeSafeClient({ apiKey });
     let anyFailed = false;
+    let totalCost = 0;
     for (const k of kinds) {
-      const failed = await runExample(client, k, specCache, variants);
+      const { failed, costUsd } = await runExample(client, k, specCache, variants, apiKey);
       if (failed) anyFailed = true;
+      totalCost += costUsd;
     }
+    // WR-03 (02-REVIEW.md): Example mode's own spend is now visible, in the
+    // same format the main loop already prints — the second circle will run
+    // this mode many times over, and the cost must not be invisible.
+    console.log(`total cost: $${totalCost.toFixed(6)}`);
     if (anyFailed) process.exitCode = 1;
     return;
   }
