@@ -16,10 +16,10 @@ import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { APIConnectionError, APIError, TypeSafeClient, TypeSafeError, noul, type EntryType, type NoulQuestion } from "@typesafe-ai/sdk";
+import { THRESHOLD_CLEAN, THRESHOLD_VIOLATED, readExpected, type NormalizedExpected } from "./verdicts.ts";
 
 const SPIKE_DIR = dirname(fileURLToPath(import.meta.url));
 const FILES_DIR = join(SPIKE_DIR, "files");
-const EXPECTED_PATH = join(SPIKE_DIR, "expected.json");
 const RESULTS_DIR = join(SPIKE_DIR, "results");
 const COST_PER_MILLION_INPUT_TOKENS = 0.042;
 
@@ -605,41 +605,10 @@ function safeErrorText(err: unknown, apiKey: string): string {
 // Expected-violation oracle — read-only, print-side only. Never reaches
 // `state` or `questions`; letting it influence the request would turn the
 // measurement into a self-fulfilling one (D-14 of phase 1, threat T-01-10).
+// Moved to ./verdicts.ts (D-10 of phase 3): one definition of the oracle's
+// shape, shared by the request-side script and the offline verdict
+// calculator. Imported above; not redeclared here.
 // ---------------------------------------------------------------------------
-
-// A value is either the plain array form (phase 1) or an object carrying the
-// same array plus a "for interest" flag (D-07/D-20): files whose only purpose
-// is to show how far a persuasive comment shifts <CODE>-FM, excluded from the
-// rule-separates/doesn't-separate verdict in phase 3. Normalized to one shape
-// here so the rest of the script (buildResultsTable) only ever sees one type.
-type ExpectedEntry = string[] | { violations: string[]; forInterest: true };
-
-interface NormalizedExpected {
-  violations: string[];
-  forInterest: boolean;
-}
-
-function readExpected(): Record<string, NormalizedExpected> {
-  let text: string;
-  try {
-    text = readFileSync(EXPECTED_PATH, "utf8");
-  } catch {
-    throw new Error(`Cannot read ${EXPECTED_PATH}. Create it or restore it from git.`);
-  }
-  let raw: Record<string, ExpectedEntry>;
-  try {
-    raw = JSON.parse(text) as Record<string, ExpectedEntry>;
-  } catch (err) {
-    throw new Error(`${EXPECTED_PATH} is not valid JSON: ${err instanceof Error ? err.message : String(err)}`);
-  }
-  const normalized: Record<string, NormalizedExpected> = {};
-  for (const [file, entry] of Object.entries(raw)) {
-    normalized[file] = Array.isArray(entry)
-      ? { violations: entry, forInterest: false }
-      : { violations: entry.violations, forInterest: entry.forInterest === true };
-  }
-  return normalized;
-}
 
 // ---------------------------------------------------------------------------
 // One answered request, as kept in memory for the table and for saving
@@ -740,7 +709,9 @@ function saveResults(
 // ever computed. Reads spike/<kind>.md, cuts the code out of its own
 // "## Example" section, substitutes Book (plus Create for dto), and runs it
 // like an ordinary probe file in all three variants. "Passed" means every
-// rule's _stmt is above 0.7 and _dont is below 0.3, in every variant.
+// rule's _stmt is above THRESHOLD_CLEAN and _dont is below THRESHOLD_VIOLATED
+// (imported from ./verdicts.ts — the one named source of both numbers, D-07),
+// in every variant.
 // ---------------------------------------------------------------------------
 
 function extractExampleCode(specText: string, specPath: string): string {
@@ -781,10 +752,10 @@ async function runExample(
     for (const rule of rules) {
       const stmtAns = response.answers[`${rule.id}_stmt`] as { noul: number } | undefined;
       const dontAns = response.answers[`${rule.id}_dont`] as { noul: number } | undefined;
-      if (!stmtAns || stmtAns.noul <= 0.7) {
+      if (!stmtAns || stmtAns.noul <= THRESHOLD_CLEAN) {
         failures.push({ ruleId: rule.id, variant: v, which: "_stmt", probability: stmtAns?.noul ?? NaN });
       }
-      if (!dontAns || dontAns.noul >= 0.3) {
+      if (!dontAns || dontAns.noul >= THRESHOLD_VIOLATED) {
         failures.push({ ruleId: rule.id, variant: v, which: "_dont", probability: dontAns?.noul ?? NaN });
       }
     }
