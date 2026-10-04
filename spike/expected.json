@@ -369,7 +369,8 @@
     "CTL-5"
   ],
   "notice.repository.ts": [
-    "REP-D1"
+    "REP-D1",
+    "REP-4"
   ],
   "notice.service.ts": [
     "SVC-6"

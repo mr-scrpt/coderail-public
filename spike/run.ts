@@ -730,12 +730,21 @@ interface ExampleFailure {
   probability: number;
 }
 
+// Return shape for one kind's Example run: whether it failed (either a
+// request error or a threshold miss) and its own cost, so the caller in
+// main() can sum cost across kinds even when some of them fail (D-04, WR-03).
+interface ExampleOutcome {
+  failed: boolean;
+  costUsd: number;
+}
+
 async function runExample(
   client: TypeSafeClient,
   kind: string,
   specCache: Map<string, LoadedSpec>,
   variants: Variant[],
-): Promise<boolean> {
+  apiKey: string,
+): Promise<ExampleOutcome> {
   const specPath = specPathForKind(kind);
   const specText = readFileSync(specPath, "utf8");
   const spec = loadSpec(kind, specCache);
@@ -745,32 +754,58 @@ async function runExample(
   const questions = buildQuestions(rules);
 
   const failures: ExampleFailure[] = [];
+  let costUsd = 0;
+  let hadRequestError = false;
 
+  // CR-02 (02-REVIEW.md): each variant's request is its own try/catch, same
+  // principle WR-01 already gives the main loop — one bad variant doesn't
+  // abort the rest. The three-branch classifier mirrors the main loop's
+  // (WR-02): the key is redacted in every branch except APIConnectionError,
+  // whose raw message is never printed at all.
   for (const v of variants) {
-    const state = buildState(v, `example.${kind}.ts`, substituteText(exampleCode, names), spec.heading);
-    const response = await client.systemOne({ state, questions, model: "jev-1.13.0" });
-    for (const rule of rules) {
-      const stmtAns = response.answers[`${rule.id}_stmt`] as { noul: number } | undefined;
-      const dontAns = response.answers[`${rule.id}_dont`] as { noul: number } | undefined;
-      if (!stmtAns || stmtAns.noul <= THRESHOLD_CLEAN) {
-        failures.push({ ruleId: rule.id, variant: v, which: "_stmt", probability: stmtAns?.noul ?? NaN });
+    try {
+      const state = buildState(v, `example.${kind}.ts`, substituteText(exampleCode, names), spec.heading);
+      const response = await client.systemOne({ state, questions, model: "jev-1.13.0" });
+      costUsd += (response.usage.input_tokens * COST_PER_MILLION_INPUT_TOKENS) / 1_000_000;
+      for (const rule of rules) {
+        const stmtAns = response.answers[`${rule.id}_stmt`] as { noul: number } | undefined;
+        const dontAns = response.answers[`${rule.id}_dont`] as { noul: number } | undefined;
+        if (!stmtAns || stmtAns.noul <= THRESHOLD_CLEAN) {
+          failures.push({ ruleId: rule.id, variant: v, which: "_stmt", probability: stmtAns?.noul ?? NaN });
+        }
+        if (!dontAns || dontAns.noul >= THRESHOLD_VIOLATED) {
+          failures.push({ ruleId: rule.id, variant: v, which: "_dont", probability: dontAns?.noul ?? NaN });
+        }
       }
-      if (!dontAns || dontAns.noul >= THRESHOLD_VIOLATED) {
-        failures.push({ ruleId: rule.id, variant: v, which: "_dont", probability: dontAns?.noul ?? NaN });
+    } catch (err) {
+      if (err instanceof APIError) {
+        console.error(`example ${kind} [${v}]: ${err.constructor.name}: status ${err.status}`);
+      } else if (err instanceof APIConnectionError) {
+        console.error(`example ${kind} [${v}]: ${err.constructor.name}`);
+      } else if (err instanceof TypeSafeError) {
+        console.error(`example ${kind} [${v}]: ${safeErrorText(err, apiKey)}`);
+      } else {
+        console.error(`example ${kind} [${v}]: ${safeErrorText(err, apiKey)}`);
       }
+      hadRequestError = true;
     }
+  }
+
+  if (hadRequestError) {
+    console.log(`example ${kind}: FAILED (request error)`);
+    return { failed: true, costUsd };
   }
 
   if (failures.length === 0) {
     console.log(`example ${kind}: PASSED`);
-    return false;
+    return { failed: false, costUsd };
   }
 
   console.log(`example ${kind}: FAILED`);
   for (const f of failures) {
     console.log(`  ${f.ruleId}${f.which} [${f.variant}]: ${f.probability.toFixed(2)}`);
   }
-  return true;
+  return { failed: true, costUsd };
 }
 
 // ---------------------------------------------------------------------------
@@ -846,10 +881,16 @@ async function main(): Promise<void> {
     const apiKey = resolveApiKey();
     const client = new TypeSafeClient({ apiKey });
     let anyFailed = false;
+    let totalCost = 0;
     for (const k of kinds) {
-      const failed = await runExample(client, k, specCache, variants);
+      const { failed, costUsd } = await runExample(client, k, specCache, variants, apiKey);
       if (failed) anyFailed = true;
+      totalCost += costUsd;
     }
+    // WR-03 (02-REVIEW.md): Example mode's own spend is now visible, in the
+    // same format the main loop already prints — the second circle will run
+    // this mode many times over, and the cost must not be invisible.
+    console.log(`total cost: $${totalCost.toFixed(6)}`);
     if (anyFailed) process.exitCode = 1;
     return;
   }

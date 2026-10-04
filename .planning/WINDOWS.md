@@ -1,10 +1,10 @@
 ---
 schema_version: 1
-open_count: 1
-waived_count: 0
+open_count: 0
+waived_count: 1
 fixed_count: 0
 total_count: 1
-last_updated: 2026-10-02T11:20:57.387Z
+last_updated: 2026-10-04T09:07:52.154Z
 ---
 
 # Broken Windows Ledger
@@ -15,7 +15,7 @@ last_updated: 2026-10-02T11:20:57.387Z
 
 | id | phase | kind | file | line | description | status | reason | recorded_at | resolved_at |
 |----|-------|------|------|------|-------------|--------|--------|-------------|-------------|
-| 1 | 02 | deviation | spike/files/book.controller.ts |  | book.controller.ts и genre.controller.ts (фаза 1) — побайтово одинаковая форма после замены имени сущности; гейт сверки корпуса 02-03 это ловит, но править phase-1 файлы запрещено must_haves плана 02-03. Нужно решение человека (ослабить гейт для CLEAN или пересмотреть book/genre). | open |  | 2026-10-02T11:20:57.387Z |  |
+| 1 | 02 | deviation | spike/files/book.controller.ts |  | book.controller.ts и genre.controller.ts (фаза 1) — побайтово одинаковая форма после замены имени сущности; гейт сверки корпуса 02-03 это ловит, но править phase-1 файлы запрещено must_haves плана 02-03. Нужно решение человека (ослабить гейт для CLEAN или пересмотреть book/genre). | waived | Чистые файлы стандартной формы и должны совпадать по форме; гейт дедупликации предназначен для случаев с нарушениями (D-05). Оба файла остаются, корпус не меняется. | 2026-10-02T11:20:57.387Z | 2026-10-04T09:07:52.154Z |
 
 ````json
 [
@@ -26,10 +26,10 @@ last_updated: 2026-10-02T11:20:57.387Z
     "file": "spike/files/book.controller.ts",
     "line": null,
     "description": "book.controller.ts и genre.controller.ts (фаза 1) — побайтово одинаковая форма после замены имени сущности; гейт сверки корпуса 02-03 это ловит, но править phase-1 файлы запрещено must_haves плана 02-03. Нужно решение человека (ослабить гейт для CLEAN или пересмотреть book/genre).",
-    "status": "open",
-    "reason": "",
+    "status": "waived",
+    "reason": "Чистые файлы стандартной формы и должны совпадать по форме; гейт дедупликации предназначен для случаев с нарушениями (D-05). Оба файла остаются, корпус не меняется.",
     "recorded_at": "2026-10-02T11:20:57.387Z",
-    "resolved_at": null,
+    "resolved_at": "2026-10-04T09:07:52.154Z",
     "milestone": null
   }
 ]
