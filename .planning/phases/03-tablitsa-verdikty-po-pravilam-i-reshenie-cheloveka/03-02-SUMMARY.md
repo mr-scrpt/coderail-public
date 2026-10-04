@@ -15,7 +15,7 @@ provides:
 affects: [03-03]
 
 actuals:
-  tokens: 1600044
+  tokens: 111335
   tasks: 2
   commits: 3
   plan_head_before: 6a874ee
