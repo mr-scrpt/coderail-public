@@ -15,7 +15,7 @@ affects: ["milestone 1 close — RESULT-04 и решение человека п
 actuals:
   tokens: 16600
   tasks: 2
-  commits: 2
+  commits: 4
   plan_head_before: 1a53ea86087647b9de74a5f672c7e94e3b9f5c20
   plan_head_after: e68099ee3f30b8b170882b674d6b9595b516fa92
 
