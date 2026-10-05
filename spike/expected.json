@@ -750,5 +750,65 @@
   "roster.service.ts": {
     "violations": [],
     "round": 2
+  },
+  "syllabus.service.ts": {
+    "violations": [],
+    "round": 2
+  },
+  "transcript.service.ts": {
+    "violations": [],
+    "round": 2
+  },
+  "volume.service.ts": {
+    "violations": [],
+    "round": 2
+  },
+  "folio.service.ts": {
+    "violations": [],
+    "round": 2
+  },
+  "glossary.service.ts": {
+    "violations": [
+      "SVC-5"
+    ],
+    "round": 2
+  },
+  "almanac.service.ts": {
+    "violations": [
+      "SVC-5"
+    ],
+    "round": 2
+  },
+  "yearbook.service.ts": {
+    "violations": [
+      "SVC-5"
+    ],
+    "round": 2
+  },
+  "warrant.service.ts": {
+    "violations": [
+      "SVC-5"
+    ],
+    "round": 2
+  },
+  "bookmark.controller.ts": {
+    "violations": [],
+    "round": 2
+  },
+  "catalog.controller.ts": {
+    "violations": [],
+    "round": 2
+  },
+  "anthology.controller.ts": {
+    "violations": [
+      "CTL-6"
+    ],
+    "round": 2
+  },
+  "codex.controller.ts": {
+    "violations": [
+      "CTL-6"
+    ],
+    "round": 2
   }
 }
