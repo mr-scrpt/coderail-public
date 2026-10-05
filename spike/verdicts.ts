@@ -179,12 +179,31 @@ export function cellOutcome(cls: CellClass, expectedViolated: boolean): Outcome 
   return expectedViolated ? "missed" : "confirmed";
 }
 
-type Classifier = (answers: Record<string, SavedAnswer>, ruleId: string) => CellClass;
+// Whether the reverse (_dont) question was ASKED for this rule in this
+// record — read from `questions`' own keys, never from `answers`. "Not
+// asked" and "asked, no answer" are different things (D-07): the first
+// degrades the full classifier to the direct-question-only arithmetic: the
+// second stays gray, exactly as today, because an unreceived answer to a
+// question that WAS asked is never read as a pass (technical spec §8).
+function askedReverseQuestion(record: SavedRecord, ruleId: string): boolean {
+  return Object.prototype.hasOwnProperty.call(record.questions, `${ruleId}_dont`);
+}
 
-const fullClassifier: Classifier = (answers, ruleId) =>
-  classifyCell(answers[`${ruleId}_stmt`]?.noul, answers[`${ruleId}_dont`]?.noul);
-const stmtOnlyClassifier: Classifier = (answers, ruleId) => classifyCellStmtOnly(answers[`${ruleId}_stmt`]?.noul);
-const dontOnlyClassifier: Classifier = (answers, ruleId) => classifyCellDontOnly(answers[`${ruleId}_dont`]?.noul);
+// The full classifier now takes the whole saved record, not just its
+// `answers` — `askedReverseQuestion` needs `questions` too. The two
+// diagnostic classifiers don't need the distinction and keep their existing
+// arithmetic verbatim; their signature widens to match `Classifier` only
+// mechanically.
+type Classifier = (record: SavedRecord, ruleId: string) => CellClass;
+
+const fullClassifier: Classifier = (record, ruleId) => {
+  if (!askedReverseQuestion(record, ruleId)) {
+    return classifyCellStmtOnly(record.answers[`${ruleId}_stmt`]?.noul);
+  }
+  return classifyCell(record.answers[`${ruleId}_stmt`]?.noul, record.answers[`${ruleId}_dont`]?.noul);
+};
+const stmtOnlyClassifier: Classifier = (record, ruleId) => classifyCellStmtOnly(record.answers[`${ruleId}_stmt`]?.noul);
+const dontOnlyClassifier: Classifier = (record, ruleId) => classifyCellDontOnly(record.answers[`${ruleId}_dont`]?.noul);
 
 // ---------------------------------------------------------------------------
 // Rule order — taken from the saved run's own collected-questions keys, never
@@ -254,7 +273,7 @@ function computeVerdict(
 
   for (const f of W) {
     const rec = recordByKey.get(`${f}|${variant}`);
-    const cls = rec ? classifier(rec.answers, ruleId) : "gray";
+    const cls = rec ? classifier(rec, ruleId) : "gray";
     const outcome = cellOutcome(cls, true);
     if (outcome === "caught") caught++;
     else if (outcome === "missed") missed.push(f);
@@ -262,7 +281,7 @@ function computeVerdict(
   }
   for (const f of C) {
     const rec = recordByKey.get(`${f}|${variant}`);
-    const cls = rec ? classifier(rec.answers, ruleId) : "gray";
+    const cls = rec ? classifier(rec, ruleId) : "gray";
     const outcome = cellOutcome(cls, false);
     if (outcome === "confirmed") confirmed++;
     else if (outcome === "false_alarm") falseAlarms.push(f);
@@ -309,7 +328,7 @@ function renderCell(rec: SavedRecord | undefined, ruleId: string, expectedViolat
   const stmtStr = stmtAns ? stmtAns.noul.toFixed(2) : "—";
   const dontStr = dontAns ? dontAns.noul.toFixed(2) : "—";
   const mark = expectedViolated ? "*" : "";
-  const cls = rec ? fullClassifier(rec.answers, ruleId) : "gray";
+  const cls = rec ? fullClassifier(rec, ruleId) : "gray";
   const outcome = cellOutcome(cls, expectedViolated);
   const icon = outcome === "caught" || outcome === "confirmed" ? "✓" : outcome === "gray" ? "?" : "✗";
   return `${stmtStr}/${dontStr}${mark}${icon}`;
@@ -781,6 +800,17 @@ async function main(): Promise<void> {
   const recordByKey = new Map<string, SavedRecord>();
   for (const r of allRecords) recordByKey.set(`${r.file}|${r.variant}`, r);
 
+  // D-26 item 3: a global, run-wide fact — was the reverse question asked
+  // anywhere in this input at all. Drives two output consequences: the
+  // "only reverse question" diagnostic line is never printed when the
+  // answer is no (105 solid-gray lines would read as a catastrophe instead
+  // of "the question wasn't asked"), and every markdown report opens with a
+  // line naming the format so two reports are never mistaken for each other.
+  const anyReverseAsked = allRecords.some((r) => Object.keys(r.questions).some((k) => k.endsWith("_dont")));
+  const questionFormatLine = anyReverseAsked
+    ? "question format: both questions (forward and reverse)"
+    : "question format: no reverse question (verdict only from the direct one)";
+
   const kindsPresent = [...new Set(allRecords.map((r) => kindOf(r.file)).filter((k): k is string => k !== undefined))]
     .filter((k) => !kindFilter || k === kindFilter)
     .sort();
@@ -828,7 +858,11 @@ async function main(): Promise<void> {
 
           const dontOnly = computeVerdict(ruleId, variant, round, kindFiles, expected, recordByKey, dontOnlyClassifier);
           dontOnlyForKind.push(dontOnly);
-          printVerdictLine("VERDICT-DONT", dontOnly);
+          // D-26 item 3: the "only reverse question" diagnostic is printed
+          // only when the reverse question was asked anywhere in this run —
+          // otherwise it would print 105 solid-gray lines for a question that
+          // was never put.
+          if (anyReverseAsked) printVerdictLine("VERDICT-DONT", dontOnly);
         }
       }
     }
@@ -837,11 +871,11 @@ async function main(): Promise<void> {
     dontOnlyVerdicts.set(kind, dontOnlyForKind);
 
     const matrixMd = buildKindMatrixReport(kind, roundsPresent, variantsPresent, kindFiles, ruleIds, expected, recordByKey);
-    writeFileSync(join(outDir, `${outName}-matrix-${kind}.md`), matrixMd, "utf8");
+    writeFileSync(join(outDir, `${outName}-matrix-${kind}.md`), `${questionFormatLine}\n\n${matrixMd}`, "utf8");
   }
 
   const verdictsMd = buildVerdictsSummary(kindsPresent, ruleIdsByKind, kindVerdicts, variantsPresent);
-  writeFileSync(join(outDir, `${outName}-verdicts.md`), verdictsMd, "utf8");
+  writeFileSync(join(outDir, `${outName}-verdicts.md`), `${questionFormatLine}\n\n${verdictsMd}`, "utf8");
 
   const checkpointMd = buildCheckpointSummary(
     headers,
@@ -855,7 +889,7 @@ async function main(): Promise<void> {
     expected,
     recordByKey,
   );
-  writeFileSync(join(outDir, `${outName}-checkpoint.md`), checkpointMd, "utf8");
+  writeFileSync(join(outDir, `${outName}-checkpoint.md`), `${questionFormatLine}\n\n${checkpointMd}`, "utf8");
 }
 
 // Entry-point guard: importing this module (spike/run.ts imports the oracle

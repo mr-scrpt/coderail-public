@@ -506,13 +506,26 @@ function substituteRule(rule: Rule, names: EntityNames): Rule {
 // phase 1).
 // ---------------------------------------------------------------------------
 
-function buildQuestions(rules: Rule[]): Record<string, NoulQuestion> {
+// `noDont` (D-26 item 3 of phase 3): the no-reverse-question format. It
+// changes exactly one thing — the _stmt question's "false" criterion
+// collapses to the same generic form the code already uses as a fallback for
+// a rule with no DON'T phrase — and skips the _dont question entirely, not
+// as an empty or placeholder key but as an absent one: the saved run record's
+// own `questions` keys are the machine-readable mark of which format produced
+// it (no new field is added to the saved schema).
+function buildQuestions(rules: Rule[], noDont: boolean = false): Record<string, NoulQuestion> {
   const questions: Record<string, NoulQuestion> = {};
   for (const rule of rules) {
     const trueText = rule.doExample ? `${rule.statement}\n${rule.doExample}` : rule.statement;
-    const falseBase = rule.dontPhrase ?? `not: ${rule.statement}`;
-    const falseText = rule.dontExample ? `${falseBase}\n${rule.dontExample}` : falseBase;
+    const falseText = noDont
+      ? `not: ${rule.statement}`
+      : (() => {
+          const falseBase = rule.dontPhrase ?? `not: ${rule.statement}`;
+          return rule.dontExample ? `${falseBase}\n${rule.dontExample}` : falseBase;
+        })();
     questions[`${rule.id}_stmt`] = noul(rule.statement, { true: trueText, false: falseText });
+
+    if (noDont) continue;
 
     // Second formulation per rule (D-11 of phase 1, technical spec A1): the DON'T line
     // becomes a standalone question. A "yes" answer here means a violation,
@@ -819,11 +832,13 @@ interface CliArgs {
   kind: string | undefined;
   example: string | undefined;
   checkSpecs: boolean;
+  noDont: boolean;
 }
 
 function parseArgs(argv: string[]): CliArgs {
   const dryRun = argv.includes("--dry-run");
   const checkSpecs = argv.includes("--check-specs");
+  const noDont = argv.includes("--no-dont");
   const filesIdx = argv.indexOf("--files");
   const explicitFiles =
     filesIdx !== -1 && argv[filesIdx + 1]
@@ -838,7 +853,7 @@ function parseArgs(argv: string[]): CliArgs {
   const kind = kindIdx !== -1 && argv[kindIdx + 1] ? argv[kindIdx + 1] : undefined;
   const exampleIdx = argv.indexOf("--example");
   const example = exampleIdx !== -1 && argv[exampleIdx + 1] ? argv[exampleIdx + 1] : undefined;
-  return { dryRun, explicitFiles, variant, kind, example, checkSpecs };
+  return { dryRun, explicitFiles, variant, kind, example, checkSpecs, noDont };
 }
 
 function listFiles(explicitFiles: string[] | undefined, kindFilter: string | undefined): string[] {
@@ -857,7 +872,7 @@ function listFiles(explicitFiles: string[] | undefined, kindFilter: string | und
 }
 
 async function main(): Promise<void> {
-  const { dryRun, explicitFiles, variant, kind: kindFilter, example, checkSpecs } = parseArgs(process.argv.slice(2));
+  const { dryRun, explicitFiles, variant, kind: kindFilter, example, checkSpecs, noDont } = parseArgs(process.argv.slice(2));
 
   // D-10/Pitfall 5: `--check-specs` is purely deterministic — no key, no
   // network — and returns before anything else in main() touches either.
@@ -870,6 +885,17 @@ async function main(): Promise<void> {
     console.error(`Unsupported --variant "${variant}": expected one of raw, object, numbered, all.`);
     process.exit(1);
   }
+
+  // D-26 item 3: `--no-dont` with `--example` is rejected before key
+  // resolution and before any request. The drift test always needs the full
+  // two-question format — a half format would starve the threshold check
+  // (_stmt above 0.7 and _dont below 0.3) of half its input and report
+  // FAILED where nothing actually broke.
+  if (noDont && example !== undefined) {
+    console.error("--no-dont cannot be combined with --example: the drift test needs both questions in full.");
+    process.exit(1);
+  }
+
   const variants: Variant[] = variant === "all" ? [...ALL_VARIANTS] : [variant as Variant];
 
   const specCache = new Map<string, LoadedSpec>();
@@ -924,7 +950,7 @@ async function main(): Promise<void> {
       const spec = loadSpec(kind, specCache);
       const names = entityNamesFromFile(file, kind);
       const rules = spec.baseRules.map((rule) => substituteRule(rule, names));
-      const questions = buildQuestions(rules);
+      const questions = buildQuestions(rules, noDont);
       const fileText = readFileSync(join(FILES_DIR, file), "utf8");
       perFile[file] = {};
       for (const v of variants) {
@@ -958,7 +984,7 @@ async function main(): Promise<void> {
       const spec = loadSpec(kind, specCache);
       const names = entityNamesFromFile(file, kind);
       const rules = spec.baseRules.map((rule) => substituteRule(rule, names));
-      const questions = buildQuestions(rules);
+      const questions = buildQuestions(rules, noDont);
       const fileText = readFileSync(join(FILES_DIR, file), "utf8");
 
       for (const v of variants) {
