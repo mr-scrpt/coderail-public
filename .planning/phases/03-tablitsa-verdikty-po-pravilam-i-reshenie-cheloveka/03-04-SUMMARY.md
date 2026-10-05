@@ -277,3 +277,9 @@ None — no external service configuration required.
 ---
 *Phase: 03-tablitsa-verdikty-po-pravilam-i-reshenie-cheloveka*
 *Completed: 2026-10-05*
+
+## Self-Check: PASSED
+
+- All key files present on disk (specs, 24 corpus files, both result JSONs, this SUMMARY).
+- All 4 commits (`7c8e651`, `636bdc8`, `72954e7`, `5e424e9`) confirmed in `git log`.
+- All plan-level `<verify>` gates for all three tasks re-run and passing, except the service Example self-test (documented in full under Deviations — not silently passed over).
