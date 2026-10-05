@@ -34,7 +34,7 @@ Requirements for milestone 1. Each maps to roadmap phases.
 
 ### Результат (RESULT)
 
-- [ ] **RESULT-01**: Таблица «файл × правило → вероятность» в markdown; каждая ячейка помечена ожидаемым ответом (нарушено / чисто), чтобы разделение было видно глазами
+- [x] **RESULT-01**: Таблица «файл × правило → вероятность» в markdown; каждая ячейка помечена ожидаемым ответом (нарушено / чисто), чтобы разделение было видно глазами
 - [x] **RESULT-02**: По каждому правилу вывод при стартовых порогах 0.3 / 0.7: разделяет / не разделяет / неясно, с перечнем файлов, где классификатор ошибся
 - [x] **RESULT-03**: Записка по итогам: правила, которые классификатор не разделяет; что в формате спеки пришлось менять по ходу; стоимость и время прогона; рекомендация агента — строить дальше, менять формат правил или откатываться на код
 - [ ] **RESULT-04**: Решение человека по записке записано в ней же до закрытия milestone
@@ -86,7 +86,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | RUN-03 | Phase 1 | Complete |
 | RUN-04 | Phase 1 | Complete |
 | RUN-05 | Phase 1 | Complete |
-| RESULT-01 | Phase 3 | Pending |
+| RESULT-01 | Phase 3 | Complete |
 | RESULT-02 | Phase 3 | Complete |
 | RESULT-03 | Phase 3 | Complete |
 | RESULT-04 | Phase 3 | Pending — note written, waiting for the human's recorded decision |
