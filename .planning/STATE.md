@@ -3,15 +3,15 @@ gsd_state_version: "1.0"
 current_phase: 03
 current_phase_name: Таблица, вердикты по правилам и решение человека
 status: executing
-stopped_at: 03-02 закрыт (SUMMARY слит b919526); план 03-03 снят, волна 3 перепланируется по D-21…D-28
-last_updated: "2026-10-04T15:04:22.470Z"
-last_activity: 2026-10-04
-last_activity_desc: Phase 03 execution started
-state_head: b919526e390dc98df83b776a3b7fbc2c8274db33
+stopped_at: "Планирование волны 3 завершено: 03-03 (без DON'T + колонка «подтверждено»), 03-04 (Props в шапке + видимые CTL-6/SVC-5, 24 новых файла), 03-05 (записка, README, решение человека); дальше /gsd-execute-phase 3"
+last_updated: "2026-10-05T08:30:31.833Z"
+last_activity: 2026-10-05
+last_activity_desc: Wave 3 replanned (03-03…03-05), ready to execute
+state_head: f0ed1c60246e690a4967ae828f39509e3dd01cc2
 progress:
   total_phases: 3
   completed_phases: 2
-  total_plans: 12
+  total_plans: 14
   completed_plans: 11
   percent: 67
 ---
@@ -27,10 +27,10 @@ See: .planning/PROJECT.md (updated 2026-10-02)
 
 ## Current Position
 
-Phase: 03 (Таблица, вердикты по правилам и решение человека) — EXECUTING
-Plan: 2 of 3
+Phase: 03 (Таблица, вердикты по правилам и решение человека) — READY TO EXECUTE
+Plan: 2 of 5
 Status: Ready to execute
-Last activity: 2026-10-04 — Phase 03 execution started
+Last activity: 2026-10-05 — Wave 3 replanned per D-21…D-28: plans 03-03, 03-04, 03-05 verified (checker passed, 28/28 decisions, 4/4 requirements)
 
 Progress: [███████░░░] 67%
 
@@ -96,6 +96,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-10-04T15:04:22.450Z
-Stopped at: 03-02 закрыт (SUMMARY слит b919526); план 03-03 снят, волна 3 перепланируется по D-21…D-28
-Resume file: .planning/phases/03-tablitsa-verdikty-po-pravilam-i-reshenie-cheloveka/03-CONTEXT.md
+Last session: 2026-10-05T08:30:31.815Z
+Stopped at: Планирование волны 3 завершено: 03-03 (без DON'T + колонка «подтверждено»), 03-04 (Props в шапке + видимые CTL-6/SVC-5, 24 новых файла), 03-05 (записка, README, решение человека); дальше /gsd-execute-phase 3
+Resume file: .planning/phases/03-tablitsa-verdikty-po-pravilam-i-reshenie-cheloveka/03-03-PLAN.md
