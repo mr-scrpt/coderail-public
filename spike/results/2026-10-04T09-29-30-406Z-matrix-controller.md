@@ -1,3 +1,5 @@
+question format: both questions (forward and reverse)
+
 # "file × rule" matrix — controller
 
 ### controller — delivery: raw — round 1
