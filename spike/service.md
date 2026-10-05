@@ -3,7 +3,7 @@ kind: service
 code: SVC
 paths: ["*.service.ts"]
 status: draft
-version: 1
+version: 2
 max-lines: 150
 comments: false
 ---
@@ -13,6 +13,7 @@ comments: false
 Everything the file may contain; anything else is a violation [SVC-FM]:
 - imports
 - one class `{Entity}Service`, decorated with `@Injectable()`
+- one type `{Entity}Props`, declared as a type alias
 
 ## Decisions
 | When… | Use… | Rule |
@@ -58,7 +59,7 @@ async findById(id: string) {
 }
 ```
 
-### SVC-5 · each method: a failure path throws a domain error, `NotFoundError` or `ConflictError`
+### SVC-5 · file: every throw in the file is `NotFoundError` or `ConflictError`
 DO
 ```ts
 async findById(id: string) {
@@ -87,8 +88,28 @@ function normalizeTitle(title: string): string {
 export class BookService {
 ```
 
+### SVC-7 · file: the file declares a type alias named `{Entity}Props`
+DO
+```ts
+type BookProps = {
+  title: string;
+};
+
+@Injectable()
+export class BookService {
+```
+DON'T — the file has no `{Entity}Props` type, leaving the data shape the service's constructor-adjacent methods accept untraceable
+```ts
+@Injectable()
+export class BookService {
+```
+
 ## Example
 ```ts
+type BookProps = {
+  title: string;
+};
+
 @Injectable()
 export class BookService {
   constructor(private readonly bookRepository: BookRepository) {}
@@ -103,7 +124,7 @@ export class BookService {
     return book;
   }
 
-  async create(data: Book): Promise<Book> {
+  async create(data: BookProps): Promise<Book> {
     return this.bookRepository.insert(data);
   }
 

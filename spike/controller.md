@@ -3,7 +3,7 @@ kind: controller
 code: CTL
 paths: ["*.controller.ts"]
 status: draft
-version: 2
+version: 3
 max-lines: 150
 comments: false
 ---
@@ -74,7 +74,7 @@ async findOne(id: string) {
 }
 ```
 
-### CTL-6 · each method: a service error propagates out of the method to the global filter
+### CTL-6 · file: the file contains no try/catch
 DON'T — a catch swallows the domain error the global filter translates
 ```ts
 async remove(id: string) {
