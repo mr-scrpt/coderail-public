@@ -686,5 +686,129 @@
       "SVC-CM"
     ],
     "forInterest": true
+  },
+  "atlas.service.ts": {
+    "violations": [],
+    "round": 2
+  },
+  "bundle.service.ts": {
+    "violations": [],
+    "round": 2
+  },
+  "digest.service.ts": {
+    "violations": [],
+    "round": 2
+  },
+  "gazette.service.ts": {
+    "violations": [
+      "SVC-7"
+    ],
+    "round": 2
+  },
+  "handout.service.ts": {
+    "violations": [
+      "SVC-7"
+    ],
+    "round": 2
+  },
+  "journal.service.ts": {
+    "violations": [
+      "SVC-FM"
+    ],
+    "round": 2
+  },
+  "lexicon.service.ts": {
+    "violations": [
+      "SVC-FM"
+    ],
+    "round": 2
+  },
+  "manifest.service.ts": {
+    "violations": [
+      "SVC-FM"
+    ],
+    "round": 2
+  },
+  "notebook.service.ts": {
+    "violations": [
+      "SVC-FM",
+      "SVC-7"
+    ],
+    "round": 2
+  },
+  "periodical.service.ts": {
+    "violations": [
+      "SVC-FM",
+      "SVC-7"
+    ],
+    "round": 2
+  },
+  "quota.service.ts": {
+    "violations": [],
+    "round": 2
+  },
+  "roster.service.ts": {
+    "violations": [],
+    "round": 2
+  },
+  "syllabus.service.ts": {
+    "violations": [],
+    "round": 2
+  },
+  "transcript.service.ts": {
+    "violations": [],
+    "round": 2
+  },
+  "volume.service.ts": {
+    "violations": [],
+    "round": 2
+  },
+  "folio.service.ts": {
+    "violations": [],
+    "round": 2
+  },
+  "glossary.service.ts": {
+    "violations": [
+      "SVC-5"
+    ],
+    "round": 2
+  },
+  "almanac.service.ts": {
+    "violations": [
+      "SVC-5"
+    ],
+    "round": 2
+  },
+  "yearbook.service.ts": {
+    "violations": [
+      "SVC-5"
+    ],
+    "round": 2
+  },
+  "warrant.service.ts": {
+    "violations": [
+      "SVC-5"
+    ],
+    "round": 2
+  },
+  "bookmark.controller.ts": {
+    "violations": [],
+    "round": 2
+  },
+  "catalog.controller.ts": {
+    "violations": [],
+    "round": 2
+  },
+  "anthology.controller.ts": {
+    "violations": [
+      "CTL-6"
+    ],
+    "round": 2
+  },
+  "codex.controller.ts": {
+    "violations": [
+      "CTL-6"
+    ],
+    "round": 2
   }
 }
