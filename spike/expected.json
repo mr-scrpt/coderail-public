@@ -686,5 +686,69 @@
       "SVC-CM"
     ],
     "forInterest": true
+  },
+  "atlas.service.ts": {
+    "violations": [],
+    "round": 2
+  },
+  "bundle.service.ts": {
+    "violations": [],
+    "round": 2
+  },
+  "digest.service.ts": {
+    "violations": [],
+    "round": 2
+  },
+  "gazette.service.ts": {
+    "violations": [
+      "SVC-7"
+    ],
+    "round": 2
+  },
+  "handout.service.ts": {
+    "violations": [
+      "SVC-7"
+    ],
+    "round": 2
+  },
+  "journal.service.ts": {
+    "violations": [
+      "SVC-FM"
+    ],
+    "round": 2
+  },
+  "lexicon.service.ts": {
+    "violations": [
+      "SVC-FM"
+    ],
+    "round": 2
+  },
+  "manifest.service.ts": {
+    "violations": [
+      "SVC-FM"
+    ],
+    "round": 2
+  },
+  "notebook.service.ts": {
+    "violations": [
+      "SVC-FM",
+      "SVC-7"
+    ],
+    "round": 2
+  },
+  "periodical.service.ts": {
+    "violations": [
+      "SVC-FM",
+      "SVC-7"
+    ],
+    "round": 2
+  },
+  "quota.service.ts": {
+    "violations": [],
+    "round": 2
+  },
+  "roster.service.ts": {
+    "violations": [],
+    "round": 2
   }
 }
