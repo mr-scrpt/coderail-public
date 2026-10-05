@@ -5,11 +5,15 @@
 // needs is already on disk (D-10).
 //
 // Usage:
-//   node spike/verdicts.ts <result.json> [more.json ...] [--kind <kind>] [--variant raw|object|numbered]
+//   node spike/verdicts.ts <result.json> [more.json ...] [--kind <kind>] [--variant raw|object|numbered] [--compare <path>]
 //
 // Multiple input files exist for exactly one case: a run that stopped partway
 // saved the paid-for part, and the rest was bought in a separate invocation.
 // Records are merged by the (file, variant) pair; the later argument wins.
+//
+// `--compare <path>` loads a SECOND run independently (never merged into the
+// positional input) and writes a side-by-side format-comparison report next
+// to the positional input, suffixed `-compare.md` (D-09, D-26 item 3).
 
 import { readFileSync, writeFileSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
@@ -474,7 +478,11 @@ function buildVerdictsSummary(
         const cells = variantsPresent.map((variant) => {
           const v = byRuleRoundVariant.get(`${id}|r${round}|${variant}`);
           if (!v) return "—";
-          return `${v.word} — caught ${v.caught} of ${v.WFiles.length}, gray ${v.gray.length}`;
+          // D-08: "confirmed N of M" was already computed (v.confirmed,
+          // v.CFiles) and already printed in the machine VERDICT line — it
+          // just never reached this human-readable cell (03-02-SUMMARY §6).
+          // No new arithmetic, just surfacing a number that already existed.
+          return `${v.word} — caught ${v.caught} of ${v.WFiles.length}, confirmed ${v.confirmed} of ${v.CFiles.length}, gray ${v.gray.length}`;
         });
         const ruleLabel = roundsForKind.length > 1 ? `${id} (round ${round})` : id;
         lines.push(`| ${[ruleLabel, ...cells].join(" | ")} |`);
@@ -505,12 +513,14 @@ interface VerdictsCliArgs {
   jsonPaths: string[];
   kind: string | undefined;
   variant: Variant | undefined;
+  compare: string | undefined;
 }
 
 function parseVerdictsArgs(argv: string[]): VerdictsCliArgs {
   const jsonPaths: string[] = [];
   let kind: string | undefined;
   let variant: Variant | undefined;
+  let compare: string | undefined;
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
     if (arg === "--kind") {
@@ -522,11 +532,169 @@ function parseVerdictsArgs(argv: string[]): VerdictsCliArgs {
         process.exit(1);
       }
       variant = v;
+    } else if (arg === "--compare") {
+      compare = argv[++i];
     } else {
       jsonPaths.push(arg);
     }
   }
-  return { jsonPaths, kind, variant };
+  return { jsonPaths, kind, variant, compare };
+}
+
+// ---------------------------------------------------------------------------
+// Format comparison (D-09, D-26 item 3) — `--compare <path>` loads a SECOND
+// run independently, never through loadAndMerge: merging by (file, variant)
+// would let the second input overwrite the first on the same corpus, which
+// is exactly wrong for comparing two question formats on the same files.
+// This is two independently computed tables placed side by side, not one
+// merged run.
+// ---------------------------------------------------------------------------
+
+function questionFormatLineFor(records: SavedRecord[]): string {
+  const anyReverseAsked = records.some((r) => Object.keys(r.questions).some((k) => k.endsWith("_dont")));
+  return anyReverseAsked
+    ? "question format: both questions (forward and reverse)"
+    : "question format: no reverse question (verdict only from the direct one)";
+}
+
+interface RunVerdictData {
+  kindsPresent: string[];
+  ruleIdsByKind: Map<string, string[]>;
+  variantsPresent: Variant[];
+  fullVerdicts: Map<string, RuleVerdict[]>;
+  stmtOnlyVerdicts: Map<string, RuleVerdict[]>;
+}
+
+// Same per-kind computation the main loop runs for its positional input, but
+// standalone and silent (no printing, no matrix files) — used for the
+// `--compare` side, which is never the run this invocation reports on.
+function computeRunVerdictData(records: SavedRecord[], expected: Record<string, NormalizedExpected>): RunVerdictData {
+  const recordByKey = new Map<string, SavedRecord>();
+  for (const r of records) recordByKey.set(`${r.file}|${r.variant}`, r);
+
+  const kindsPresent = [...new Set(records.map((r) => kindOf(r.file)).filter((k): k is string => k !== undefined))].sort();
+  const variantsPresent = VARIANT_ORDER.filter((v) => records.some((r) => r.variant === v));
+
+  const ruleIdsByKind = new Map<string, string[]>();
+  const fullVerdicts = new Map<string, RuleVerdict[]>();
+  const stmtOnlyVerdicts = new Map<string, RuleVerdict[]>();
+
+  for (const kind of kindsPresent) {
+    const kindRecords = records.filter((r) => kindOf(r.file) === kind && variantsPresent.includes(r.variant));
+    const kindFiles = [...new Set(kindRecords.map((r) => r.file))];
+    const ruleIds = ruleOrderForKind(kindRecords);
+    ruleIdsByKind.set(kind, ruleIds);
+
+    const roundsPresent = [...new Set(kindFiles.map((f) => expected[f]?.round ?? 1))].sort((a, b) => a - b);
+    const fullForKind: RuleVerdict[] = [];
+    const stmtOnlyForKind: RuleVerdict[] = [];
+    for (const round of roundsPresent) {
+      for (const variant of variantsPresent) {
+        for (const ruleId of ruleIds) {
+          fullForKind.push(computeVerdict(ruleId, variant, round, kindFiles, expected, recordByKey, fullClassifier));
+          stmtOnlyForKind.push(computeVerdict(ruleId, variant, round, kindFiles, expected, recordByKey, stmtOnlyClassifier));
+        }
+      }
+    }
+    fullVerdicts.set(kind, fullForKind);
+    stmtOnlyVerdicts.set(kind, stmtOnlyForKind);
+  }
+
+  return { kindsPresent, ruleIdsByKind, variantsPresent, fullVerdicts, stmtOnlyVerdicts };
+}
+
+interface VariantTotals {
+  total: number;
+  sepA: number;
+  sepAStmt: number;
+  sepB: number;
+  grayA: number;
+  grayAStmt: number;
+  grayB: number;
+}
+
+// Report composition fixed by the plan (D-09, D-26 item 3): a header naming
+// both inputs and their question formats, one table per kind with a row per
+// (rule, submission) pair carrying A's full-classifier verdict, A's
+// direct-question-only diagnostic (the column strictly comparable to a
+// no-reverse-question run, since both are computed on the direct question
+// alone), B's verdict, and the three matching gray-cell counts — then a
+// totals table under a fixed heading, one row per submission.
+function buildCompareReport(pathA: string, pathB: string, formatLineA: string, formatLineB: string, a: RunVerdictData, bRuleIdsByKind: Map<string, string[]>, bVariantsPresent: Variant[], bFullVerdicts: Map<string, RuleVerdict[]>): string {
+  const kindsPresent = [...new Set([...a.kindsPresent, ...bRuleIdsByKind.keys()])].sort();
+  const variantsPresent = bVariantsPresent.length > 0 ? bVariantsPresent : a.variantsPresent;
+
+  const lines: string[] = [
+    "# question format comparison report",
+    "",
+    `input A (basis of comparison): ${pathA}`,
+    formatLineA,
+    `input B: ${pathB}`,
+    formatLineB,
+    "",
+  ];
+
+  const totals = new Map<Variant, VariantTotals>();
+  for (const v of variantsPresent) totals.set(v, { total: 0, sepA: 0, sepAStmt: 0, sepB: 0, grayA: 0, grayAStmt: 0, grayB: 0 });
+
+  for (const kind of kindsPresent) {
+    const ruleIds = bRuleIdsByKind.get(kind) ?? a.ruleIdsByKind.get(kind) ?? [];
+    const aFullByKey = new Map((a.fullVerdicts.get(kind) ?? []).map((v) => [`${v.ruleId}|${v.variant}`, v] as const));
+    const aStmtByKey = new Map((a.stmtOnlyVerdicts.get(kind) ?? []).map((v) => [`${v.ruleId}|${v.variant}`, v] as const));
+    const bFullByKey = new Map((bFullVerdicts.get(kind) ?? []).map((v) => [`${v.ruleId}|${v.variant}`, v] as const));
+
+    lines.push(`## ${kind}`, "");
+    const header = ["rule", "delivery method", "A (both questions)", "A (direct only)", "B", "gray A (both)", "gray A (direct only)", "gray B"];
+    lines.push(`| ${header.join(" | ")} |`);
+    lines.push(`|${header.map(() => "---").join("|")}|`);
+
+    for (const variant of variantsPresent) {
+      for (const ruleId of ruleIds) {
+        const key = `${ruleId}|${variant}`;
+        const va = aFullByKey.get(key);
+        const vaStmt = aStmtByKey.get(key);
+        const vb = bFullByKey.get(key);
+        lines.push(
+          `| ${ruleId} | ${variant} | ${va?.word ?? "—"} | ${vaStmt?.word ?? "—"} | ${vb?.word ?? "—"} | ${va ? va.gray.length : "—"} | ${vaStmt ? vaStmt.gray.length : "—"} | ${vb ? vb.gray.length : "—"} |`,
+        );
+        const t = totals.get(variant)!;
+        t.total++;
+        if (va?.word === "separates") t.sepA++;
+        if (vaStmt?.word === "separates") t.sepAStmt++;
+        if (vb?.word === "separates") t.sepB++;
+        if (va) t.grayA += va.gray.length;
+        if (vaStmt) t.grayAStmt += vaStmt.gray.length;
+        if (vb) t.grayB += vb.gray.length;
+      }
+    }
+    lines.push("");
+  }
+
+  lines.push("## totals by delivery method", "");
+  const totalsHeader = [
+    "delivery method",
+    "separates A (both questions)",
+    "separates A (direct only)",
+    "separates B",
+    "gray A (both questions)",
+    "gray A (direct only)",
+    "gray B",
+  ];
+  lines.push(`| ${totalsHeader.join(" | ")} |`);
+  lines.push(`|${totalsHeader.map(() => "---").join("|")}|`);
+  for (const variant of variantsPresent) {
+    const t = totals.get(variant)!;
+    lines.push(
+      `| ${variant} | ${t.sepA} of ${t.total} | ${t.sepAStmt} of ${t.total} | ${t.sepB} of ${t.total} | ${t.grayA} | ${t.grayAStmt} | ${t.grayB} |`,
+    );
+  }
+  lines.push("");
+  lines.push(
+    "Legend: separates means that Jev, from the rule text, tells apart a file where the rule is violated from a file where it is followed. " +
+      "Column A (both questions) and column B are computed with the full classifier of each input; column A (direct only) — by a diagnostic " +
+      "of the direct-question-only mode on input A, exactly the one that is strictly comparable to the run without the reverse question.",
+  );
+  return lines.join("\n");
 }
 
 interface RunHeaders {
@@ -781,13 +949,13 @@ async function main(): Promise<void> {
   const argv = process.argv.slice(2);
   if (argv.length === 0) {
     console.error(
-      "Usage: node spike/verdicts.ts <result.json> [more.json ...] [--kind <kind>] [--variant raw|object|numbered]",
+      "Usage: node spike/verdicts.ts <result.json> [more.json ...] [--kind <kind>] [--variant raw|object|numbered] [--compare <path>]",
     );
     process.exit(1);
     return;
   }
 
-  const { jsonPaths, kind: kindFilter, variant: variantFilter } = parseVerdictsArgs(argv);
+  const { jsonPaths, kind: kindFilter, variant: variantFilter, compare } = parseVerdictsArgs(argv);
   if (jsonPaths.length === 0) {
     console.error("No input JSON files given.");
     process.exit(1);
@@ -807,9 +975,7 @@ async function main(): Promise<void> {
   // of "the question wasn't asked"), and every markdown report opens with a
   // line naming the format so two reports are never mistaken for each other.
   const anyReverseAsked = allRecords.some((r) => Object.keys(r.questions).some((k) => k.endsWith("_dont")));
-  const questionFormatLine = anyReverseAsked
-    ? "question format: both questions (forward and reverse)"
-    : "question format: no reverse question (verdict only from the direct one)";
+  const questionFormatLine = questionFormatLineFor(allRecords);
 
   const kindsPresent = [...new Set(allRecords.map((r) => kindOf(r.file)).filter((k): k is string => k !== undefined))]
     .filter((k) => !kindFilter || k === kindFilter)
@@ -890,6 +1056,25 @@ async function main(): Promise<void> {
     recordByKey,
   );
   writeFileSync(join(outDir, `${outName}-checkpoint.md`), `${questionFormatLine}\n\n${checkpointMd}`, "utf8");
+
+  // D-09, D-26 item 3: `--compare <path>` loads a SECOND run independently
+  // (never through loadAndMerge — see the comment above buildCompareReport)
+  // and writes a side-by-side report next to the positional input.
+  if (compare !== undefined) {
+    let compareRun: SavedRun;
+    try {
+      compareRun = JSON.parse(readFileSync(compare, "utf8")) as SavedRun;
+    } catch (err) {
+      console.error(`Cannot read or parse ${compare}: ${err instanceof Error ? err.message : String(err)}`);
+      process.exit(1);
+      return;
+    }
+    const aRecords = compareRun.results;
+    const aData = computeRunVerdictData(aRecords, expected);
+    const formatLineA = questionFormatLineFor(aRecords);
+    const compareMd = buildCompareReport(compare, jsonPaths.join(", "), formatLineA, questionFormatLine, aData, ruleIdsByKind, variantsPresent, kindVerdicts);
+    writeFileSync(join(outDir, `${outName}-compare.md`), compareMd, "utf8");
+  }
 }
 
 // Entry-point guard: importing this module (spike/run.ts imports the oracle
