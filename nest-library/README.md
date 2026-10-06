@@ -35,6 +35,8 @@ Any mismatch gives a non-zero exit code and a line with the word `FAILED`; on a 
 
 A file name has the form `<name>.<kind>.ts`: the kind is the second-to-last dot-separated element of the name, the entity and action name is the first element. Modules (`*.module.ts`), bootstrap (`main.ts`, `app.ts`, `app.module.ts`), the shared layer `src/shared/` and the run `test/smoke.ts` have no kind and are not covered by specs in the next phase.
 
+Modules live in `src/modules/<module>/`: inside a module the files are arranged by layer — `domain/` (entity), `application/` (services), `infrastructure/` (repository and its `repo-result` files), `http/` (controller and request mappers), and `<module>.module.ts` sits in the module root.
+
 ## Project file list
 
 **`src/shared/` (outside kinds):**
@@ -47,27 +49,27 @@ A file name has the form `<name>.<kind>.ts`: the kind is the second-to-last dot-
 - `nest-library/src/app.module.ts`
 - `nest-library/src/main.ts`
 
-**`src/book/`:**
-- `nest-library/src/book/book.entity.ts`
-- `nest-library/src/book/insert-book.repo-result.ts`
-- `nest-library/src/book/find-book-by-id.repo-result.ts`
-- `nest-library/src/book/book.repository.ts`
-- `nest-library/src/book/create-book.service.ts`
-- `nest-library/src/book/get-book.service.ts`
-- `nest-library/src/book/create-book.mapper.ts`
-- `nest-library/src/book/get-book.mapper.ts`
-- `nest-library/src/book/book.controller.ts`
-- `nest-library/src/book/book.module.ts` (outside the kinds)
+**`src/modules/book/`:**
+- `nest-library/src/modules/book/domain/book.entity.ts`
+- `nest-library/src/modules/book/infrastructure/insert-book.repo-result.ts`
+- `nest-library/src/modules/book/infrastructure/find-book-by-id.repo-result.ts`
+- `nest-library/src/modules/book/infrastructure/book.repository.ts`
+- `nest-library/src/modules/book/application/create-book.service.ts`
+- `nest-library/src/modules/book/application/get-book.service.ts`
+- `nest-library/src/modules/book/http/create-book.mapper.ts`
+- `nest-library/src/modules/book/http/get-book.mapper.ts`
+- `nest-library/src/modules/book/http/book.controller.ts`
+- `nest-library/src/modules/book/book.module.ts` (outside kinds)
 
-**`src/loan/`:**
-- `nest-library/src/loan/loan.entity.ts`
-- `nest-library/src/loan/insert-loan.repo-result.ts`
-- `nest-library/src/loan/find-active-loan-by-book-id.repo-result.ts`
-- `nest-library/src/loan/loan.repository.ts`
-- `nest-library/src/loan/create-loan.service.ts`
-- `nest-library/src/loan/create-loan.mapper.ts`
-- `nest-library/src/loan/loan.controller.ts`
-- `nest-library/src/loan/loan.module.ts` (outside the kinds)
+**`src/modules/loan/`:**
+- `nest-library/src/modules/loan/domain/loan.entity.ts`
+- `nest-library/src/modules/loan/infrastructure/insert-loan.repo-result.ts`
+- `nest-library/src/modules/loan/infrastructure/find-active-loan-by-book-id.repo-result.ts`
+- `nest-library/src/modules/loan/infrastructure/loan.repository.ts`
+- `nest-library/src/modules/loan/application/create-loan.service.ts`
+- `nest-library/src/modules/loan/http/create-loan.mapper.ts`
+- `nest-library/src/modules/loan/http/loan.controller.ts`
+- `nest-library/src/modules/loan/loan.module.ts` (outside kinds)
 
 **`test/` (outside kinds):**
 - `nest-library/test/smoke.ts`
