@@ -178,12 +178,12 @@ Output: 18 файлов двух модулей на новых путях (пе
   </action>
 
   <verify>
-    <automated>[ ! -d nest-library/src/book ] && [ "$(find nest-library/src/modules/book -name '*.ts' | wc -l)" -eq 10 ] && ! grep -rq 'from "\.\./shared/' nest-library/src/modules && D=$(git diff c03cd367dc21a76da492c05f7fa7a92f758963aa -M -U0 -- nest-library/src) && [ -n "$D" ] && [ -z "$(printf '%s\n' "$D" | grep -E '^[+-][^+-]' | grep -vE '^[+-]import ')" ] && rm -rf nest-library/dist && npm --prefix nest-library run build && npm --prefix nest-library run smoke</automated>
+    <automated>[ ! -d nest-library/src/book ] && [ "$(find nest-library/src/modules/book -name '*.ts' | wc -l)" -eq 10 ] && ! grep -rq 'from "\.\./shared/' nest-library/src/modules && D=$(git diff c03cd367dc21a76da492c05f7fa7a92f758963aa -M30% -U0 -- nest-library/src) && [ -n "$D" ] && [ -z "$(printf '%s\n' "$D" | grep -E '^[+-][^+-]' | grep -vE '^[+-]import ')" ] && rm -rf nest-library/dist && npm --prefix nest-library run build && npm --prefix nest-library run smoke</automated>
   </verify>
   <!-- planner-discipline-allow: ../shared/ -->
   <!-- planner-discipline-allow: src/book/ -->
 
-  <done>Каталога `nest-library/src/book/` нет; под `nest-library/src/modules/book/` ровно 10 файлов `.ts`; внутри `nest-library/src/modules/` не осталось ни одного импорта вида `../shared/...`; относительно `c03cd36` в `nest-library/src` изменились только строки `import` (и ни одна другая); сборка на чистом `dist/` даёт код 0; smoke печатает `SMOKE PASSED 6/6` и даёт код 0. Переезд сделан через `git mv` — `git log --follow nest-library/src/modules/book/http/book.controller.ts` показывает коммиты до переезда.</done>
+  <done>Каталога `nest-library/src/book/` нет; под `nest-library/src/modules/book/` ровно 10 файлов `.ts`; внутри `nest-library/src/modules/` не осталось ни одного импорта вида `../shared/...`; относительно `c03cd36` в `nest-library/src` изменились только строки `import` (и ни одна другая); сборка на чистом `dist/` даёт код 0; smoke печатает `SMOKE PASSED 6/6` и даёт код 0. Переезд сделан через `git mv` — `git log --follow -M30% nest-library/src/modules/book/http/book.controller.ts` показывает коммиты до переезда (для файлов с высокой долей изменённых строк, например `book.module.ts` и `insert-book.repo-result.ts`, нужен явный порог `-M30%` — дефолтный порог `git log --follow`/`git diff -M` не распознаёт переименование при такой доле правок).</done>
 </task>
 
 <task type="auto">
@@ -242,7 +242,7 @@ Output: 18 файлов двух модулей на новых путях (пе
   </action>
 
   <verify>
-    <automated>[ ! -d nest-library/src/loan ] && [ ! -d nest-library/src/book ] && [ "$(find nest-library/src/modules -name '*.ts' | wc -l)" -eq 18 ] && [ "$(find nest-library/src/shared -name '*.ts' | wc -l)" -eq 3 ] && ! grep -rq 'from "\.\./shared/\|from "\.\./modules/' nest-library/src/modules && D=$(git diff c03cd367dc21a76da492c05f7fa7a92f758963aa -M -U0 -- nest-library/src) && [ -n "$D" ] && [ -z "$(printf '%s\n' "$D" | grep -E '^[+-][^+-]' | grep -vE '^[+-]import ')" ] && rm -rf nest-library/dist && npm --prefix nest-library run build && npm --prefix nest-library run smoke</automated>
+    <automated>[ ! -d nest-library/src/loan ] && [ ! -d nest-library/src/book ] && [ "$(find nest-library/src/modules -name '*.ts' | wc -l)" -eq 18 ] && [ "$(find nest-library/src/shared -name '*.ts' | wc -l)" -eq 3 ] && ! grep -rq 'from "\.\./shared/\|from "\.\./modules/' nest-library/src/modules && D=$(git diff c03cd367dc21a76da492c05f7fa7a92f758963aa -M30% -U0 -- nest-library/src) && [ -n "$D" ] && [ -z "$(printf '%s\n' "$D" | grep -E '^[+-][^+-]' | grep -vE '^[+-]import ')" ] && rm -rf nest-library/dist && npm --prefix nest-library run build && npm --prefix nest-library run smoke</automated>
   </verify>
   <!-- planner-discipline-allow: ../shared/ -->
   <!-- planner-discipline-allow: ../modules/ -->
@@ -331,8 +331,8 @@ ASVS level 1, блокирующий порог — `high`. Критически
 Финальная проверка целиком, из корня репозитория:
 
 1. Раскладка: `find nest-library/src -name '*.ts' | sort` — 18 путей под `src/modules/`, 3 под `src/shared/`, и `src/app.module.ts`, `src/app.ts`, `src/main.ts`; каталогов `src/book/`, `src/loan/` нет.
-2. Содержимое: `git diff c03cd367dc21a76da492c05f7fa7a92f758963aa -M --stat -- nest-library/src` показывает переименования, а `git diff c03cd367dc21a76da492c05f7fa7a92f758963aa -M -U0 -- nest-library/src | grep -E '^[+-][^+-]'` — только строки `import`.
-3. История: `git log --follow --oneline nest-library/src/modules/loan/application/create-loan.service.ts | wc -l` больше 1.
+2. Содержимое: `git diff c03cd367dc21a76da492c05f7fa7a92f758963aa -M30% --stat -- nest-library/src` показывает переименования, а `git diff c03cd367dc21a76da492c05f7fa7a92f758963aa -M30% -U0 -- nest-library/src | grep -E '^[+-][^+-]'` — только строки `import`. (Порог `30%`, а не дефолтный `-M`: дефолтный порог git не детектирует переименование для файлов вроде `book.module.ts` и `insert-book.repo-result.ts`, где изменилась почти половина строк — показывает их как полное удаление+добавление вместо rename, что даёт ложное срабатывание гейта.)
+3. История: `git log --follow -M30% --oneline nest-library/src/modules/loan/application/create-loan.service.ts | wc -l` больше 1. (Порог `-M30%` по той же причине, что в пункте 2: для некоторых мелких файлов с высокой долей изменённых строк дефолтный порог `git log --follow` не распознаёт переименование и обрывает историю на коммите переезда.)
 4. Сборка и прогон: `rm -rf nest-library/dist && npm --prefix nest-library run build && npm --prefix nest-library run smoke` — код 0 и строка `SMOKE PASSED 6/6` после шести строк `SMOKE n ... OK`.
 5. README: пути в разделе «Список файлов проекта» совпадают с выводом `find` из пункта 1; фраза о слоях на месте; таблица видов и счётчики не изменились (`git diff c03cd36 -- nest-library/README.md` затрагивает только блоки `src/book/`/`src/loan/` и один добавленный абзац).
 </verification>

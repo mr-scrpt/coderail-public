@@ -3,11 +3,11 @@ gsd_state_version: "1.0"
 current_phase: 04
 current_phase_name: Эталонный мини-проект новой архитектуры
 status: executing
-stopped_at: "Фаза 4, согласование: структура папок модулей согласована, ждёт /gsd-quick от человека на переезд nest-library/src; дальше следующий вопрос согласования"
-last_updated: "2026-10-06T14:03:33.000Z"
+stopped_at: "Фаза 4: структура папок переложена по слоям (quick 261006-npv); дальше следующий вопрос согласования — шесть видов файлов"
+last_updated: "2026-10-06T14:32:31.000Z"
 last_activity: 2026-10-06
-last_activity_desc: Phase 04 execution started
-state_head: a27044d04bab7299318acf67a7125b33c1e11bbf
+last_activity_desc: "Quick 261006-npv: nest-library/src переложен по слоям"
+state_head: 0a76c7aaeee345a4c2f6b335c5fd48cd5c453566
 progress:
   total_phases: 4
   completed_phases: 2
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-10-02)
 Phase: 04 (Эталонный мини-проект новой архитектуры) — EXECUTING
 Plan: 1 of 2
 Status: Executing Phase 04
-Last activity: 2026-10-06 — Phase 04 execution started
+Last activity: 2026-10-06 — Completed quick task 261006-npv: nest-library/src переложен по слоям
 
 Progress: [█████░░░░░] 50%
 
@@ -73,7 +73,7 @@ Recent decisions affecting current work:
 - [Phase 2] CR-01 закрыт через поле `Rule.dontIsClause`; формулировки DON'T правятся по тесту на дрейф (D-19): явное подлежащее «some method», без «or»
 - [Phase 2] Строки Decisions как правила `<CODE>-D<n>` (D-11), `{Action}` для dto (D-12); корпус 231 файл = 231 запись оракула, трап-файлы помечены `forInterest`
 - [Phase 2] Правило «ровно одно нарушение на файл»: SVC-6 через внутриклассовые хелперы, REP-5 без throw
-- [Phase 4] Человек согласовал (2026-10-06, первое согласованное решение по эталону): модули в `src/modules/<module>/` со слоями `domain/` (entity), `application/` (service), `infrastructure/` (repository + repo-result), `http/` (controller + mapper); `<module>.module.ts` в корне модуля; `shared/` плоский; имена файлов и таблица видов без изменений. Переезд — через /gsd-quick, запускает человек
+- [Phase 4] Человек согласовал (2026-10-06, первое согласованное решение по эталону): модули в `src/modules/<module>/` со слоями `domain/` (entity), `application/` (service), `infrastructure/` (repository + repo-result), `http/` (controller + mapper); `<module>.module.ts` в корне модуля; `shared/` плоский; имена файлов и таблица видов без изменений. Переезд выполнен quick-задачей 261006-npv (коммиты 329df4b book, f225291 loan, b0becae README; слияние 0a76c7a): изменились только строки импортов, сборка и smoke 6/6 зелёные, история файлов прослеживается при -M30%
 
 ### Pending Todos
 
@@ -86,6 +86,12 @@ None yet.
 - ⚠️ [Phase 2] Пересечение REP-D1 «бросает ошибку» и REP-4 структурно одинаково (`02-05-SUMMARY.md`); кандидаты «не разделяет» для фазы 3: SVC-3, SVC-5, REP-3, REP-4, REP-5, CTL-4, CTL-6
 - ⚠️ [Phase 2] `/gsd-secure-phase 2` не запускался (security enforcement включён, SECURITY.md нет)
 - ⚠️ [Phase 1] Правила с квантором «each method» разделяются слабее: CTL-4 — разрыв меньше 0.1, CTL-6 у `reservation.controller.ts` падает только до 0.4–0.5 (зона неопределённости); правила уровня файла/класса разделяются резко. Решение (строить дальше / менять формат / откат на код) — человек в фазе 3
+
+### Quick Tasks Completed
+
+| # | Description | Date | Commit | Directory |
+|---|-------------|------|--------|-----------|
+| 261006-npv | Переезд nest-library/src по слоям: модули в src/modules/<module>/ со слоями domain, application, infrastructure, http | 2026-10-06 | 0a76c7a | [261006-npv-perelozhit-nest-library-src-po-sloyam-mo](./quick/261006-npv-perelozhit-nest-library-src-po-sloyam-mo/) |
 
 ### Roadmap Evolution
 
@@ -101,6 +107,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-10-06T14:03:33.000Z
-Stopped at: Фаза 4, согласование: структура папок модулей согласована, ждёт /gsd-quick от человека на переезд nest-library/src; дальше следующий вопрос согласования
+Last session: 2026-10-06T14:32:31.000Z
+Stopped at: Фаза 4: структура папок переложена по слоям (quick 261006-npv); дальше следующий вопрос согласования — шесть видов файлов
 Resume file: .planning/phases/04-etalonnyy-mini-proekt-novoy-arhitektury/.continue-here.md
