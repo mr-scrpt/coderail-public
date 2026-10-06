@@ -1,4 +1,4 @@
-import type { GetBookCommand } from "./get-book.service";
+import type { GetBookCommand } from "../application/get-book.service";
 
 export interface GetBookRequest {
   id: string;

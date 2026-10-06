@@ -1,8 +1,8 @@
 import { Injectable } from "@nestjs/common";
-import { AppResult, err, ok } from "../shared/app-result";
-import { Pipeline } from "../shared/pipeline";
-import type { Book } from "./book.entity";
-import { BookRepository } from "./book.repository";
+import { AppResult, err, ok } from "../../../shared/app-result";
+import { Pipeline } from "../../../shared/pipeline";
+import type { Book } from "../domain/book.entity";
+import { BookRepository } from "../infrastructure/book.repository";
 
 export interface GetBookCommand {
   bookId: string;

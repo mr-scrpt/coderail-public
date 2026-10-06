@@ -1,5 +1,5 @@
 import { Module } from "@nestjs/common";
-import { BookModule } from "../book/book.module";
+import { BookModule } from "../modules/book/book.module";
 import { LoanController } from "./loan.controller";
 import { LoanRepository } from "./loan.repository";
 import { CreateLoanService } from "./create-loan.service";

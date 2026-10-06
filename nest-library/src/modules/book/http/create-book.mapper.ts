@@ -1,4 +1,4 @@
-import type { CreateBookCommand } from "./create-book.service";
+import type { CreateBookCommand } from "../application/create-book.service";
 
 export interface CreateBookRequest {
   title: string;
