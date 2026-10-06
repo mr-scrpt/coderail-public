@@ -5,7 +5,7 @@ async function main(): Promise<void> {
   await app.listen(0, "127.0.0.1");
   const baseUrl = await app.getUrl();
 
-  const total = 3;
+  const total = 6;
   let passed = 0;
   let anyFailed = false;
 
@@ -55,6 +55,58 @@ async function main(): Promise<void> {
     unknownOk
       ? "SMOKE 3 GET /books/unknown 404 OK"
       : `SMOKE 3 GET /books/unknown FAILED expected=404 kind=not-found got=${unknownResponse.status} ${JSON.stringify(unknownBody)}`,
+  );
+
+  const loanResponse = await fetch(`${baseUrl}/loans`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ bookId: createdId, memberId: "member-1" }),
+  });
+  const loanBody = (await loanResponse.json()) as { id?: string; bookId?: string; memberId?: string; issuedAt?: string };
+  const loanOk =
+    loanResponse.status === 201 &&
+    typeof loanBody.id === "string" &&
+    loanBody.id.length > 0 &&
+    loanBody.bookId === createdId &&
+    loanBody.memberId === "member-1" &&
+    typeof loanBody.issuedAt === "string" &&
+    loanBody.issuedAt.length > 0;
+  anyFailed = anyFailed || !loanOk;
+  passed += loanOk ? 1 : 0;
+  console.log(
+    loanOk
+      ? "SMOKE 4 POST /loans 201 OK"
+      : `SMOKE 4 POST /loans FAILED expected=201 with non-empty id/bookId/memberId/issuedAt got=${loanResponse.status} ${JSON.stringify(loanBody)}`,
+  );
+
+  const repeatLoanResponse = await fetch(`${baseUrl}/loans`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ bookId: createdId, memberId: "member-2" }),
+  });
+  const repeatLoanBody = (await repeatLoanResponse.json()) as { error?: { kind?: string } };
+  const repeatLoanOk = repeatLoanResponse.status === 409 && repeatLoanBody.error?.kind === "conflict";
+  anyFailed = anyFailed || !repeatLoanOk;
+  passed += repeatLoanOk ? 1 : 0;
+  console.log(
+    repeatLoanOk
+      ? "SMOKE 5 POST /loans 409 OK"
+      : `SMOKE 5 POST /loans FAILED expected=409 kind=conflict got=${repeatLoanResponse.status} ${JSON.stringify(repeatLoanBody)}`,
+  );
+
+  const unknownLoanResponse = await fetch(`${baseUrl}/loans`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ bookId: "unknown", memberId: "member-3" }),
+  });
+  const unknownLoanBody = (await unknownLoanResponse.json()) as { error?: { kind?: string } };
+  const unknownLoanOk = unknownLoanResponse.status === 404 && unknownLoanBody.error?.kind === "not-found";
+  anyFailed = anyFailed || !unknownLoanOk;
+  passed += unknownLoanOk ? 1 : 0;
+  console.log(
+    unknownLoanOk
+      ? "SMOKE 6 POST /loans 404 OK"
+      : `SMOKE 6 POST /loans FAILED expected=404 kind=not-found got=${unknownLoanResponse.status} ${JSON.stringify(unknownLoanBody)}`,
   );
 
   await app.close();

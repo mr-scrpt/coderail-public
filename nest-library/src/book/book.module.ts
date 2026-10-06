@@ -7,5 +7,6 @@ import { GetBookService } from "./get-book.service";
 @Module({
   controllers: [BookController],
   providers: [BookRepository, CreateBookService, GetBookService],
+  exports: [BookRepository],
 })
 export class BookModule {}
