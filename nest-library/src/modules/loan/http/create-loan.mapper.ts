@@ -1,4 +1,4 @@
-import type { CreateLoanCommand } from "./create-loan.service";
+import type { CreateLoanCommand } from "../application/create-loan.service";
 
 export interface CreateLoanRequest {
   bookId: string;
