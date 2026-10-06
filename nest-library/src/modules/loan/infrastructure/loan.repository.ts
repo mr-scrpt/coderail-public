@@ -1,5 +1,5 @@
 import { Injectable } from "@nestjs/common";
-import type { Loan } from "./loan.entity";
+import type { Loan } from "../domain/loan.entity";
 import type { InsertLoanResult } from "./insert-loan.repo-result";
 import type { FindActiveLoanByBookIdResult } from "./find-active-loan-by-book-id.repo-result";
 

@@ -1,7 +1,7 @@
 import { Body, Controller, Post } from "@nestjs/common";
-import { unwrap } from "../shared/app-result";
-import type { CreatedLoanDto } from "./create-loan.service";
-import { CreateLoanService } from "./create-loan.service";
+import { unwrap } from "../../../shared/app-result";
+import type { CreatedLoanDto } from "../application/create-loan.service";
+import { CreateLoanService } from "../application/create-loan.service";
 import { toCreateLoanCommand } from "./create-loan.mapper";
 import type { CreateLoanRequest } from "./create-loan.mapper";
 

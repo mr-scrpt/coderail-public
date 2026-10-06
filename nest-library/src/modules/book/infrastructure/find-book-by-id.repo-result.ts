@@ -1,3 +1,3 @@
-import type { Book } from "./book.entity";
+import type { Book } from "../domain/book.entity";
 
 export type FindBookByIdResult = Book | undefined;

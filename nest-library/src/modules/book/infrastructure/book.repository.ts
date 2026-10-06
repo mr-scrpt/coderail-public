@@ -1,5 +1,5 @@
 import { Injectable } from "@nestjs/common";
-import type { Book } from "./book.entity";
+import type { Book } from "../domain/book.entity";
 import type { InsertBookResult } from "./insert-book.repo-result";
 import type { FindBookByIdResult } from "./find-book-by-id.repo-result";
 

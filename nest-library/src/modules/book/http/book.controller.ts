@@ -1,11 +1,11 @@
 import { Body, Controller, Get, Param, Post } from "@nestjs/common";
-import { unwrap } from "../shared/app-result";
-import type { CreatedBookDto } from "./create-book.service";
-import { CreateBookService } from "./create-book.service";
+import { unwrap } from "../../../shared/app-result";
+import type { CreatedBookDto } from "../application/create-book.service";
+import { CreateBookService } from "../application/create-book.service";
 import { toCreateBookCommand } from "./create-book.mapper";
 import type { CreateBookRequest } from "./create-book.mapper";
-import type { BookDto } from "./get-book.service";
-import { GetBookService } from "./get-book.service";
+import type { BookDto } from "../application/get-book.service";
+import { GetBookService } from "../application/get-book.service";
 import { toGetBookCommand } from "./get-book.mapper";
 import type { GetBookRequest } from "./get-book.mapper";
 

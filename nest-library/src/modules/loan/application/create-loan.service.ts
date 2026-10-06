@@ -1,11 +1,11 @@
 import { randomUUID } from "node:crypto";
 import { Injectable } from "@nestjs/common";
-import { AppResult, err, ok } from "../shared/app-result";
-import { Pipeline } from "../shared/pipeline";
-import type { Book } from "../book/book.entity";
-import { BookRepository } from "../book/book.repository";
-import type { Loan } from "./loan.entity";
-import { LoanRepository } from "./loan.repository";
+import { AppResult, err, ok } from "../../../shared/app-result";
+import { Pipeline } from "../../../shared/pipeline";
+import type { Book } from "../../book/domain/book.entity";
+import { BookRepository } from "../../book/infrastructure/book.repository";
+import type { Loan } from "../domain/loan.entity";
+import { LoanRepository } from "../infrastructure/loan.repository";
 
 export interface CreateLoanCommand {
   bookId: string;
