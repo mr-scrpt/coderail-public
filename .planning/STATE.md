@@ -3,8 +3,8 @@ gsd_state_version: "1.0"
 current_phase: 04
 current_phase_name: Эталонный мини-проект новой архитектуры
 status: executing
-stopped_at: "Сессия возобновлена (resume-work): фаза 4 ждёт согласования архитектуры человеком в чате по одному вопросу; GSD-команды запускает человек"
-last_updated: "2026-10-06T12:17:00.000Z"
+stopped_at: "Фаза 4, согласование: структура папок модулей согласована, ждёт /gsd-quick от человека на переезд nest-library/src; дальше следующий вопрос согласования"
+last_updated: "2026-10-06T14:03:33.000Z"
 last_activity: 2026-10-06
 last_activity_desc: Phase 04 execution started
 state_head: a27044d04bab7299318acf67a7125b33c1e11bbf
@@ -73,6 +73,7 @@ Recent decisions affecting current work:
 - [Phase 2] CR-01 закрыт через поле `Rule.dontIsClause`; формулировки DON'T правятся по тесту на дрейф (D-19): явное подлежащее «some method», без «or»
 - [Phase 2] Строки Decisions как правила `<CODE>-D<n>` (D-11), `{Action}` для dto (D-12); корпус 231 файл = 231 запись оракула, трап-файлы помечены `forInterest`
 - [Phase 2] Правило «ровно одно нарушение на файл»: SVC-6 через внутриклассовые хелперы, REP-5 без throw
+- [Phase 4] Человек согласовал (2026-10-06, первое согласованное решение по эталону): модули в `src/modules/<module>/` со слоями `domain/` (entity), `application/` (service), `infrastructure/` (repository + repo-result), `http/` (controller + mapper); `<module>.module.ts` в корне модуля; `shared/` плоский; имена файлов и таблица видов без изменений. Переезд — через /gsd-quick, запускает человек
 
 ### Pending Todos
 
@@ -100,6 +101,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-10-06T12:17:00.000Z
-Stopped at: Сессия возобновлена (resume-work): фаза 4 ждёт согласования архитектуры человеком в чате по одному вопросу; GSD-команды запускает человек
+Last session: 2026-10-06T14:03:33.000Z
+Stopped at: Фаза 4, согласование: структура папок модулей согласована, ждёт /gsd-quick от человека на переезд nest-library/src; дальше следующий вопрос согласования
 Resume file: .planning/phases/04-etalonnyy-mini-proekt-novoy-arhitektury/.continue-here.md
