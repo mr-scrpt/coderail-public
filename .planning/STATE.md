@@ -1,19 +1,19 @@
 ---
 gsd_state_version: "1.0"
-current_phase: 03
-current_phase_name: Таблица, вердикты по правилам и решение человека
+current_phase: 4
+current_phase_name: Эталонный мини-проект новой архитектуры
 status: executing
 stopped_at: "Фаза 3: все 5 планов выполнены и слиты, проверка фазы human_needed (46/48; осталось решение человека по записке, RESULT-04); дальше /gsd-verify-work 3"
-last_updated: "2026-10-05T13:02:41.105Z"
+last_updated: "2026-10-06T08:50:59.538Z"
 last_activity: 2026-10-05
 last_activity_desc: Phase 03 execution started
-state_head: b4a5852227fd67e7257fa62c61e784ae2b3697c5
+state_head: 944be2a92d872119149edf0f059cbc30eb37d026
 progress:
-  total_phases: 3
+  total_phases: 4
   completed_phases: 2
-  total_plans: 14
+  total_plans: 16
   completed_plans: 14
-  percent: 67
+  percent: 50
 ---
 
 # Project State
@@ -27,12 +27,12 @@ See: .planning/PROJECT.md (updated 2026-10-02)
 
 ## Current Position
 
-Phase: 03 (Таблица, вердикты по правилам и решение человека) — EXECUTING
+Phase: 4 (Эталонный мини-проект новой архитектуры) — READY TO EXECUTE
 Plan: 1 of 5
-Status: Executing Phase 03
+Status: Ready to execute
 Last activity: 2026-10-05 — Phase 03 execution started
 
-Progress: [███████░░░] 67%
+Progress: [█████░░░░░] 50%
 
 ## Performance Metrics
 
@@ -85,6 +85,10 @@ None yet.
 - ⚠️ [Phase 2] Пересечение REP-D1 «бросает ошибку» и REP-4 структурно одинаково (`02-05-SUMMARY.md`); кандидаты «не разделяет» для фазы 3: SVC-3, SVC-5, REP-3, REP-4, REP-5, CTL-4, CTL-6
 - ⚠️ [Phase 2] `/gsd-secure-phase 2` не запускался (security enforcement включён, SECURITY.md нет)
 - ⚠️ [Phase 1] Правила с квантором «each method» разделяются слабее: CTL-4 — разрыв меньше 0.1, CTL-6 у `reservation.controller.ts` падает только до 0.4–0.5 (зона неопределённости); правила уровня файла/класса разделяются резко. Решение (строить дальше / менять формат / откат на код) — человек в фазе 3
+
+### Roadmap Evolution
+
+- Phase 4 added: Эталонный мини-проект новой архитектуры (решение человека 2026-10-06: строить дальше на классификаторе, но проверять на настоящей архитектуре; сначала эталон без нарушений, спеки и корпус — следующей фазой)
 
 ## Deferred Items
 
