@@ -1,0 +1,37 @@
+{
+  "version": "1.0",
+  "timestamp": "2026-10-12T19:43:47.037Z",
+  "phase": "06",
+  "phase_name": "Привести эталон к контракту провода",
+  "phase_dir": ".planning/phases/06-privesti-etalon-k-kontraktu-provoda",
+  "plan": 3,
+  "task": 2,
+  "total_tasks": 2,
+  "status": "paused",
+  "completed_tasks": [
+    {"id": 1, "name": "06-01 документы контракта, зависимости, переезд shared, общая машинерия (14/14)", "status": "done", "commit": "508db76"},
+    {"id": 2, "name": "06-02 переворот ядра, модуль book, tracer POST /books (27/27)", "status": "done", "commit": "c834575"},
+    {"id": 3, "name": "06-03 модуль loan, README, статусы документов (34/34)", "status": "done", "commit": "37b1555"},
+    {"id": 4, "name": "обзор кода 06-REVIEW.md (1 critical, 6 warning, 4 info) + ведомость 06-REVIEW-DISPOSITION.md (все 11 open)", "status": "done", "commit": "0510384"},
+    {"id": 5, "name": "проверка фазы 06-VERIFICATION.md human_needed 10/10 + 06-UAT.md (4 пункта)", "status": "done", "commit": "fece4c9"}
+  ],
+  "remaining_tasks": [
+    {"id": 6, "name": "починить ВСЕ 11 находок обзора: /gsd-code-review 06 --fix --all (WR-05 через свой узкий порт «есть ли книга» в модуле loan с адаптером на MemoryStore, импорты из book убрать)", "status": "not_started"},
+    {"id": 7, "name": "после правок: npm --prefix nest-library run build && run smoke (34/34), проверить что throw один, new Map один, импорты по правилу §1 architecture.md (а не по скрипту плана)", "status": "not_started"},
+    {"id": 8, "name": "/gsd-secure-phase 06 (обязательный шаг безопасности, SECURITY.md нет)", "status": "not_started"},
+    {"id": 9, "name": "/gsd-verify-work 06 — проверка человеком по 06-UAT.md; VERIFICATION станет stale после правок кода, verify-work перезапустит верификатор", "status": "not_started"}
+  ],
+  "blockers": [],
+  "async_jobs": [],
+  "human_actions_pending": [
+    {"action": "Пройти 4 пункта 06-UAT.md ТОЛЬКО после правок находок обзора", "context": "решение человека 2026-10-12: сначала починить всё, потом проверять", "blocking": true}
+  ],
+  "decisions": [
+    {"decision": "Сначала починить все 11 находок обзора кода, и только потом проверка человеком", "rationale": "проверка фазы прошла 10/10, но WR-05 нарушает написанное правило импортов (скрипт плана мягче документа), CR-01 — дыра в пути ошибки (413 → 500), WR-02 задевает критерий 7 (skip обязателен), WR-06 — прогон печатает PASSED при провалах", "phase": "06"},
+    {"decision": "WR-05: модуль loan объявляет свой узкий порт «есть ли книга» с адаптером на той же таблице MemoryStore; импорты сущности и порта book из loan убираются", "rationale": "по контракту порт объявляет тот, кому он нужен; правило импортов §1 architecture.md не меняем", "phase": "06"},
+    {"decision": "Критерии 4 и 5 роадмапа уже, чем контракт §5 (@IsIn и @Min(0) остаются на краю по контракту) — выровнять формулировку роадмапа при закрытии фазы", "rationale": "замечание верификатора", "phase": "06"}
+  ],
+  "uncommitted_files": ["?? .claude/.gsd-profile","?? .claude/agents/","?? .claude/commands/","?? .claude/gsd-core/","?? .claude/gsd-file-manifest.json","?? .claude/gsd-install-state.json","?? .claude/hooks/","?? .claude/scripts/","?? .claude/settings.local.json","?? .planning/milestone.lock","?? .planning/phases/04-etalonnyy-mini-proekt-novoy-arhitektury/.gitkeep","?? .planning/state.json","?? spike/review/"],
+  "next_action": "/gsd-code-review 06 --fix --all — починить все 11 находок (прочитать 06-REVIEW.md и 06-REVIEW-DISPOSITION.md первыми), затем сборка и прогон, затем /gsd-secure-phase 06 и /gsd-verify-work 06",
+  "context_notes": "Все три плана слиты в master через worktree.cleanup-wave; worktree удалены; nest-library/node_modules установлены, dist собран. Исполнители в worktree не могут запускать составные команды с git/heredoc/bash file — проверки из планов надо сохранять файлами в scratchpad и запускать node <файл>. Проверка согласованности в 06-03 имеет дефект шаблона (check\\( не видит checkProblem(), поправка check(?:Problem)?\\(. Охрана удалений при слиянии считает переписанный после переноса файл удалённым — объявлять такие пути в манифесте заранее."
+}
