@@ -3,7 +3,7 @@ import { SERVER_CONFIG } from "../src/bootstrap/config/app-config.constant-token
 import type { ServerConfig } from "../src/bootstrap/config/app-config.constant-token";
 import { SERVER } from "../src/bootstrap/config/server.constant-tuning";
 
-const TOTAL_CASES = 1;
+const TOTAL_CASES = 3;
 
 let passed = 0;
 let performed = 0;
@@ -35,6 +35,27 @@ async function main(): Promise<void> {
       createBody.title === "Dune" &&
       createBody.author === "Frank Herbert",
     `expected=201 with non-empty id/title/author got=${createResponse.status} ${JSON.stringify(createBody)}`,
+  );
+
+  const getResponse = await fetch(`${baseUrl}/books/${createBody.id}`);
+  const getBody = (await getResponse.json()) as { id?: string; title?: string; author?: string };
+  check(
+    2,
+    "GET /books/:id 200",
+    getResponse.status === 200 &&
+      getBody.id === createBody.id &&
+      getBody.title === createBody.title &&
+      getBody.author === createBody.author,
+    `expected=200 with the same book got=${getResponse.status} ${JSON.stringify(getBody)}`,
+  );
+
+  const missingResponse = await fetch(`${baseUrl}/books/unknown`);
+  const missingBody = (await missingResponse.json()) as { error?: { kind?: string } };
+  check(
+    3,
+    "GET /books/unknown 404",
+    missingResponse.status === 404 && missingBody.error?.kind === "not-found",
+    `expected=404 with error.kind=not-found got=${missingResponse.status} ${JSON.stringify(missingBody)}`,
   );
 
   await app.close();
