@@ -3,11 +3,11 @@ gsd_state_version: "1.0"
 current_phase: 04
 current_phase_name: Эталонный мини-проект новой архитектуры
 status: executing
-stopped_at: "Архитектура эталона согласована и записана в docs/architecture.md; проект nest-library ей ещё не соответствует, следующий шаг — перестройка проекта под каталог видов"
-last_updated: "2026-10-12T09:13:51.000Z"
-last_activity: 2026-10-06
-last_activity_desc: "Согласована архитектура эталона, записана в docs/architecture.md"
-state_head: 0a76c7aaeee345a4c2f6b335c5fd48cd5c453566
+stopped_at: Архитектура эталона согласована и записана в docs/architecture.md; проект nest-library ей ещё не соответствует, следующий шаг — перестройка проекта под каталог видов
+last_updated: "2026-10-12T09:13:58.942Z"
+last_activity: 2026-10-12
+last_activity_desc: Согласована архитектура эталона, записана в docs/architecture.md
+state_head: 8ec96c4cfef955b2ab886aaae82e27eacd156208
 progress:
   total_phases: 4
   completed_phases: 2
@@ -93,6 +93,7 @@ None yet.
 | # | Description | Date | Commit | Directory |
 |---|-------------|------|--------|-----------|
 | 261006-npv | Переезд nest-library/src по слоям: модули в src/modules/<module>/ со слоями domain, application, infrastructure, http | 2026-10-06 | 0a76c7a | [261006-npv-perelozhit-nest-library-src-po-sloyam-mo](./quick/261006-npv-perelozhit-nest-library-src-po-sloyam-mo/) |
+| 2 | Записана согласованная архитектура эталона в docs/architecture.md | 2026-10-12 | 8ec96c4 | — |
 
 ### Roadmap Evolution
 
