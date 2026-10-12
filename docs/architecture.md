@@ -52,6 +52,8 @@ The sides are separated: `mutation` and `query`.
 
 **The write port is narrow**: add, remove, get by identifier. It returns entities. It has no list or search methods.
 
+Narrow does not mean "exactly three methods". A write port may have a deliberately named finder that returns an entity for a decision by a rule, for example "find the active loan by book", when a use case must decide whether the book can be loaned. This is acceptable because a business rule decision is made on the entity, not on a projection. What the write port does not have: lists, substring search, sorting and pages.
+
 **A reading port** has one method per use case, each with its own criteria, and returns a projection in a page container. List queries bypass the writing port: the aggregate repository is needed for loading under a command, not for lists.
 
 | What | Where it lives |
