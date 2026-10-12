@@ -3,3 +3,8 @@ export interface BookDtoResponse {
   title: string;
   author: string;
 }
+
+export interface BookPageDtoResponse {
+  items: BookDtoResponse[];
+  total: number;
+}
