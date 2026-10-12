@@ -3,7 +3,10 @@ import { Inject, Injectable } from "@nestjs/common";
 import type { AppResult } from "../../../shared/kernel/app-result";
 import { ok } from "../../../shared/kernel/app-result";
 import { Pipeline } from "../../../shared/kernel/pipeline";
+import { checkSchema } from "../../../shared/kernel/schema-check";
 import type { Book } from "../domain/book.entity";
+import { BOOK_INVALID_INPUT } from "./book.constant-error-codes";
+import { CreateBookCommandSchema } from "./create-book.command";
 import type { CreateBookCommand } from "./create-book.command";
 import type { CreatedBookOutcome } from "./created-book.outcome";
 import type { BookPortMutation } from "./book.port-mutation";
@@ -18,8 +21,9 @@ export class CreateBookMutation {
 
   async execute(command: CreateBookCommand): AppResult<CreatedBookOutcome> {
     return Pipeline.start<CreateBookCtx>()
+      .validate((ctx) => checkSchema(CreateBookCommandSchema, ctx.command, BOOK_INVALID_INPUT))
       .step((ctx) => this.addBook(ctx))
-      .step((ctx) => this.toOutcome(ctx))
+      .map((ctx) => this.toOutcome(ctx))
       .run({ command });
   }
 
@@ -28,7 +32,7 @@ export class CreateBookMutation {
     return ok({ ...ctx, book });
   }
 
-  private async toOutcome(ctx: AddedBookCtx): AppResult<CreatedBookOutcome> {
-    return ok({ id: ctx.book.id, title: ctx.book.title, author: ctx.book.author });
+  private toOutcome(ctx: AddedBookCtx): CreatedBookOutcome {
+    return { id: ctx.book.id, title: ctx.book.title, author: ctx.book.author };
   }
 }

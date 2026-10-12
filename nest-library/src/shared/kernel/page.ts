@@ -1,4 +1,11 @@
 export interface Page<T> {
   items: T[];
-  total: number;
+  nextPageToken: string;
+  totalSize: number;
+}
+
+export interface PageRequest {
+  pageSize: number;
+  pageToken: string;
+  skip: number;
 }

@@ -1,0 +1,42 @@
+import { err, ok } from "../../../kernel/app-result";
+import type { Err, Result } from "../../../kernel/app-result";
+import { APP_ERROR_DOMAIN, ERROR_REASONS } from "../../../kernel/error-reasons";
+import { FIELD_REASONS } from "../../../kernel/field-reasons";
+import type { FieldReason } from "../../../kernel/field-reasons";
+import type { Page, PageRequest } from "../../../kernel/page";
+import { decodeOffsetToken, encodeOffsetToken } from "../../pagination/page-token";
+import { PAGINATION } from "../../pagination/pagination-bounds";
+import type { PageBounds } from "../../pagination/pagination-bounds";
+
+function refusePage(field: string, reason: FieldReason, message: string): Err {
+  return err({
+    code: "VALIDATION_FAILED",
+    message,
+    reason: ERROR_REASONS.PAGE_REQUEST_INVALID,
+    domain: APP_ERROR_DOMAIN,
+    fieldViolations: [{ field, reason, message }],
+  });
+}
+
+export function readOffsetPage<R, T>(
+  sorted: readonly R[],
+  page: PageRequest,
+  bounds: PageBounds,
+  project: (record: R) => T,
+): Result<Page<T>> {
+  const limit = Math.min(bounds.maxPageSize, PAGINATION.maxPageSize);
+  if (!Number.isInteger(page.pageSize) || page.pageSize < 1 || page.pageSize > limit) {
+    return refusePage("pageSize", FIELD_REASONS.PAGE_SIZE_OUT_OF_BOUNDS, `pageSize must be an integer from 1 to ${limit}`);
+  }
+  const base = decodeOffsetToken(page.pageToken);
+  if (base === undefined) {
+    return refusePage("pageToken", FIELD_REASONS.PAGE_TOKEN_INVALID, "pageToken is not a token issued by this service");
+  }
+  const offset = base + page.skip;
+  const next = offset + page.pageSize;
+  return ok({
+    items: sorted.slice(offset, next).map((record) => project(record)),
+    nextPageToken: next < sorted.length ? encodeOffsetToken(next) : "",
+    totalSize: sorted.length,
+  });
+}

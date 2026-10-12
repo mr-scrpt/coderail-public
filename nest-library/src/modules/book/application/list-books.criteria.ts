@@ -1,8 +1,15 @@
-import type { BookSortKey } from "./book-sort-key.constant-sort-keys";
+import { z } from "zod";
+import { SORT_DIRECTIONS } from "../../../shared/kernel/sort-direction";
+import { BOOK_SORT_KEYS } from "./book-sort-key.constant-sort-keys";
+import { LIST_BOOKS } from "./list-books.constant-tuning";
 
-export interface ListBooksCriteria {
-  author: string | undefined;
-  search: string | undefined;
-  sort: { key: BookSortKey; direction: "asc" | "desc" };
-  page: { offset: number; size: number };
-}
+const FILTER_TEXT = z.string().min(1).max(LIST_BOOKS.maxTextLength).optional();
+
+export const ListBooksCriteriaSchema = z.object({
+  author: FILTER_TEXT,
+  search: FILTER_TEXT,
+  sort: z.object({ key: z.enum(BOOK_SORT_KEYS), direction: z.enum(SORT_DIRECTIONS) }),
+  page: z.object({ pageSize: z.number().int(), pageToken: z.string(), skip: z.number().int() }),
+});
+
+export type ListBooksCriteria = z.infer<typeof ListBooksCriteriaSchema>;
