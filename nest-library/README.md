@@ -1,6 +1,11 @@
 # nest-library
 
-The golden mini-project of the architecture: NestJS 11, TypeScript strict, in-memory storage. The shape was agreed by the human on 2026-10-12 and recorded in [`docs/architecture.md`](../docs/architecture.md) — that is the contract of decisions, and the README only shows how the contract landed in code. The project conforms to that document: layers and the direction of imports, port ownership, storage with one adapter per side, separation of reads and writes, the terminology `dto`/`outcome`/`view`/`criteria`/`record`, a catalog of twenty-four file kinds and configuration without magic values — everything from `docs/architecture.md` is implemented here.
+A golden mini-project of the architecture: NestJS 11, TypeScript strict, in-memory storage. The README shows how the contract landed in code. The contract itself is two documents:
+
+- [`docs/architecture.md`](../docs/architecture.md) — layers, ports, storage, reads and writes, terminology, kind catalog, configuration. **The project matches sections 1–7**: everything listed below is done here.
+- [`docs/wire-contract.md`](../docs/wire-contract.md) — conversation across the process boundary: request, successful response, error, which check goes where. Agreed later, after phase 5. **The project does not match it yet**: the gap is listed in section 13 of that document and is closed by a separate phase.
+
+In short, what is missing: request shape checks (request shapes are interfaces, so there is nothing to check with), meaning checks in use cases, nine error codes instead of three kinds, an error body per RFC 9457, a single `throw` in the replier instead of five in controllers, named step roles in the pipeline, a page on a token instead of an offset.
 
 ## How to build and run
 
@@ -39,7 +44,9 @@ The full list of fourteen `npm run smoke` run cases, in output order: `GET /book
 
 ## Catalog of twenty-four file kinds
 
-The kind is determined by the second-to-last dot-separated element of the file name: `<name>.<kind>.ts`. A module file (`*.module.ts`) and the page container (`shared/page.ts`) are not kinds.
+The kind is determined by the second-to-last dot-separated element of the file name: `<name>.<kind>.ts`. The only exception is the module file (`*.module.ts`). Files of shared machinery have no compound name part at all, and therefore are not a kind by the rule itself: `shared/app-result.ts`, `shared/pipeline.ts`, `shared/page.ts`.
+
+There is one violation of this rule in the project: `shared/app-error.filter.ts` is a shared file, but with a compound name part, so it reads as a twenty-fifth kind that is not in the catalog. Per `docs/wire-contract.md` §12 it is renamed to `app-error-filter.ts`; the rename is part of the same gap.
 
 ### Write side
 
@@ -95,6 +102,8 @@ The `criteria` and `query` kinds formally have two files each (one per book use 
 | `*.constant-tuning.ts` | varies | numbers: host, shutdown timeout, page and text limits | `nest-library/src/bootstrap/config/server.constant-tuning.ts`, `nest-library/src/modules/book/application/list-books.constant-tuning.ts` |
 
 Count by kind: `command` 2, `mutation` 2, `outcome` 2, `port-mutation` 2, `repository-mutation` 2, `criteria` 2, `query` 2, `view` 1, `port-query` 1, `repository-query` 1, `entity` 2, `record` 2, `mapper-persistence` 2, `constant-sort-keys` 1, `constant-sort-columns` 1, `dto-request` 4, `dto-response` 2, `mapper-request` 2, `mapper-response` 2, `controller` 2, `schema-config` 1, `module-config` 1, `constant-token` 3, `constant-tuning` 2. Total: 44 kind files.
+
+The twenty-fifth kind of the catalog — `*.constant-error-codes.ts`, the set of failure reasons of its own module — has no members in the project yet: it was introduced by the wire contract, which was agreed after phase 5.
 
 ## Files outside the kind catalog
 

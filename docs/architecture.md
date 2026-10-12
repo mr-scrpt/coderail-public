@@ -2,9 +2,14 @@
 
 ## Status
 
-Agreed by the human in the session of 2026-10-12. This is the contract for which the next phase writes the kind specs and the corpus of files with seeded violations.
+Agreed by the human in the 2026-10-12 session. This is the contract that the kind specs and the corpus of files with seeded violations are written against.
 
-The `nest-library/` project **does not yet conform** to this contract: it remains in the phase 4 shape (six kinds, types in the headers of the service and controller, a `Map`-based repository without a port, the server port as a literal). Appendix B in `docs/tz.md` describes an even earlier shape and also has to be rewritten.
+The contract consists of two documents, and they have equal standing:
+
+- **this one** — layers, port ownership, storage, reads and writes, terminology, the catalog of kinds, configuration;
+- **`docs/wire-contract.md`** — conversation across the process boundary: how data is requested, how successful responses are returned, how errors are returned, which check happens where. Agreed 2026-10-12, after phase 5.
+
+The `nest-library/` project **conforms to sections 1–7 of this document** — phase 5 rewrote it to match: twenty-four kinds, ports in `application`, adapters in `infrastructure`, separated reads and writes, configuration without magic values, run 14/14. **It does not conform to the wire contract**, because that was agreed later: the gap is listed in section 13 of `docs/wire-contract.md`. Appendix B in `docs/tz.md` describes an even earlier shape and also has to be rewritten.
 
 Basis for the decisions: the canon (Evans, Vernon, Fowler, Young, Cockburn, Martin), positions on anti-patterns (Ayende, Ben Morris, Microsoft EF Core), the practice of industrial stacks (Spring Data, Ardalis.Specification, Prisma) and the code of the user's production project. The specs and the canon format of the production project are **not copied**: everything here is formulated from scratch.
 
@@ -86,14 +91,14 @@ The word `result` is not used: it would collide with the `AppResult` wrapper.
 
 ## 6. Catalog of file kinds
 
-Twenty-four kinds. The module file and the page container are outside the kinds.
+Twenty-five kinds. **A kind is the dot-separated part of the file name, and this rule holds without exceptions.** The only exception is the module file `*.module.ts`. Files of shared machinery (result, pipeline, page, replayer, filter, error body, reason sets) have **no such name part at all**, and therefore do not get into the catalog by the rule itself, not by a list of exceptions — see `docs/wire-contract.md` §12.
 
 ### Write side
 
 | Kind | What it holds |
 |---|---|
 | `*.command.ts` | input of a write use case |
-| `*.mutation.ts` | a write use case on `Pipeline`; the header holds only the step contexts |
+| `*.mutation.ts` | a write use case on `Pipeline`, the header holds only the step contexts; the step roles are named, see below |
 | `*.outcome.ts` | output of a write use case |
 | `*.port-mutation.ts` | write interface and its token |
 | `*.repository-mutation.ts` | write adapter, technology at the start of the file name |
@@ -117,12 +122,13 @@ Twenty-four kinds. The module file and the page container are outside the kinds.
 | `*.mapper-persistence.ts` | `infrastructure` | entity and storage record in both directions, paired with the adapter |
 | `*.constant-sort-keys.ts` | `application` | the closed set of sort keys of its projection |
 | `*.constant-sort-columns.ts` | `infrastructure` | mapping of a sort key to a column or field |
+| `*.constant-error-codes.ts` | `application`, later `domain` too | the closed set of failure reasons of its own module, `UPPER_SNAKE` |
 
 ### HTTP
 
 | Kind | What it holds |
 |---|---|
-| `*.dto-request.ts` | the shape of the request body or parameters |
+| `*.dto-request.ts` | shape of the request body or parameters; **a class with shape checks**, not an interface — see `docs/wire-contract.md` §5 |
 | `*.dto-response.ts` | shape of the response body |
 | `*.mapper-request.ts` | request to command or to criteria |
 | `*.mapper-response.ts` | use case output to a response |
@@ -142,7 +148,11 @@ Twenty-four kinds. The module file and the page container are outside the kinds.
 - **Types do not pile up in headers.** Exactly one sort of type is allowed in a use case header: step contexts, and they are written through intersection, not interface inheritance: `type NextCtx = PrevCtx & { ... }`. Everything else moves to its own kind file.
 - **A controller declares no types and contains no private mappers.** The route body: build the input with the request mapper, call the use case once, project the response with the response mapper.
 - **A mapper is an object of pure functions**, not a class. Method names start with `to`.
+- **A request mapper does not validate.** It only transfers. The edge checks the shape, the validation step of the use case checks the meaning.
 - **A port carries its own token** in the same file. A separate token file is needed only for tokens that have no port.
+- **The roles of use case steps are named in the pipeline itself**, not guessed from the method body. A step that validates; a step that does work; an output assembly that by its type cannot fail. A single word `step` for all roles is not enough: identically named steps with different meanings are exactly the "kind with two faces" that must not exist.
+- **Checks are split into stages.** The edge checks only the shape: the type, presence of a field, validity of a value from a set, stripping of extra fields. Meaning — length, bounds, allowed state — is checked only inside. While there are no value objects, the meaning lives in a validation step in the use case; with the move to DDD it moves into value objects, and the step disappears. Details: `docs/wire-contract.md` §5.
+- **The storage technology is not visible above its adapter.** The module binds a port to an adapter — this is one binding line, and the adapter class name in it is legitimate. But the storage itself is created by the adapter, not by the module: `useFactory: () => new Map()` in the module is a technology leak into the assembly, because with a second adapter you would have to edit not just one binding line but also throw the factory away.
 
 ## 7. Configuration
 
@@ -154,9 +164,11 @@ Twenty-four kinds. The module file and the page container are outside the kinds.
 ## 8. What remains unresolved
 
 - Whether to build a second adapter right away, for example a file-based one next to the `Map`-based one, so that swapping is verifiable and the adapter kinds have two members each.
-- A list route with a filter, search, and a page is needed in the project: neither the criterion nor the projection comes into play when loading a single book by identifier.
 - Strictly speaking the word `repository-query` is inaccurate: a repository in DDD returns aggregates, while the read side returns projections. It is kept for symmetry with writes.
 - Appendix B in `docs/tz.md` describes the old shape of the project and must be rewritten for this contract.
+- Moving to DDD: value objects, invariants, specifications, a domain error as a separate type, accumulation of failures. Decided to do later; room for it is left (`docs/wire-contract.md` §11).
+
+Closed after the wire contract was agreed: the list route with filter, search and page was done in phase 5; ownership of request body validation is decided (review remark CR-01) — the edge checks the shape, the use case checks the meaning.
 
 ## 9. Sources
 
