@@ -4,13 +4,13 @@ current_phase: 3
 current_phase_name: Таблица, вердикты по правилам и решение человека
 status: planning
 stopped_at: Phase 05 complete, ready to plan Phase 3
-last_updated: "2026-10-12T14:51:28.572Z"
+last_updated: "2026-10-12T14:57:35.892Z"
 last_activity: 2026-10-12
 last_activity_desc: Phase 05 complete, transitioned to Phase 3
-state_head: 26791717ae995297bbc3c826f124a06f4e211a42
+state_head: 690de22614f949ff2fab4b68329ce15f1f392408
 progress:
-  total_phases: 5
-  completed_phases: 2
+  total_phases: 6
+  completed_phases: 3
   total_plans: 19
   completed_plans: 19
   percent: 50
@@ -32,7 +32,7 @@ Plan: Not started
 Status: Ready to plan
 Last activity: 2026-10-12 — Phase 05 complete, transitioned to Phase 3
 
-Progress: [████████████████████] 19/19 plans (100%)
+Progress: [████████████████████] 19/19 plans ([█████░░░░░] 50%)
 
 ## Performance Metrics
 
@@ -100,6 +100,7 @@ None yet.
 
 - Phase 4 added: Эталонный мини-проект новой архитектуры (решение человека 2026-10-06: строить дальше на классификаторе, но проверять на настоящей архитектуре; сначала эталон без нарушений, спеки и корпус — следующей фазой)
 - Phase 5 added: Перестройка эталона под согласованную архитектуру (2026-10-12): архитектура согласована и записана в `docs/architecture.md`, проект ей не соответствует. Критерии 2–4 фазы 4 устарели: они описывают прежние шесть видов файлов, их заменяют критерии фазы 5. Пункты проверки `04-UAT.md` закрываются фазой 5, а не повторным просмотром старой формы
+- Phase 6 added: Привести эталон к контракту провода — выросло из отложенных пунктов проверки фазы 5
 
 ## Deferred Items
 
