@@ -1,17 +1,49 @@
-import { ArgumentsHost, Catch, ExceptionFilter, HttpStatus } from "@nestjs/common";
-import type { Response } from "express";
-import { AppErrorException } from "../../kernel/app-result";
+import { ArgumentsHost, Catch, ExceptionFilter, HttpException, HttpStatus } from "@nestjs/common";
+import type { Request, Response } from "express";
+import type { AppError } from "../../kernel/app-error";
+import { APP_ERROR_DOMAIN, ERROR_REASONS } from "../../kernel/error-reasons";
+import { AppErrorException } from "./app-error-exception";
+import { PROBLEM_CONTENT_TYPE, toProblemDetails } from "./problem-details";
 
-const STATUS_BY_KIND = {
-  "not-found": HttpStatus.NOT_FOUND,
-  conflict: HttpStatus.CONFLICT,
-  "bad-request": HttpStatus.BAD_REQUEST,
+const INTERNAL_ERROR: AppError = {
+  code: "INTERNAL",
+  message: "Internal server error",
+  reason: ERROR_REASONS.INTERNAL_ERROR,
+  domain: APP_ERROR_DOMAIN,
 };
 
-@Catch(AppErrorException)
+const ERROR_BY_HTTP_STATUS: Readonly<Record<number, AppError>> = {
+  [HttpStatus.BAD_REQUEST]: {
+    code: "VALIDATION_FAILED",
+    message: "Request body is malformed",
+    reason: ERROR_REASONS.MALFORMED_REQUEST,
+    domain: APP_ERROR_DOMAIN,
+  },
+  [HttpStatus.NOT_FOUND]: {
+    code: "NOT_FOUND",
+    message: "Route not found",
+    reason: ERROR_REASONS.ROUTE_NOT_FOUND,
+    domain: APP_ERROR_DOMAIN,
+  },
+};
+
+function toAppError(exception: unknown): AppError {
+  if (exception instanceof AppErrorException) {
+    return exception.appError;
+  }
+  if (exception instanceof HttpException) {
+    return ERROR_BY_HTTP_STATUS[exception.getStatus()] ?? INTERNAL_ERROR;
+  }
+  return INTERNAL_ERROR;
+}
+
+@Catch()
 export class AppErrorFilter implements ExceptionFilter {
-  catch(exception: AppErrorException, host: ArgumentsHost): void {
-    const response = host.switchToHttp().getResponse<Response>();
-    response.status(STATUS_BY_KIND[exception.error.kind]).json({ error: { kind: exception.error.kind, message: exception.error.message } });
+  catch(exception: unknown, host: ArgumentsHost): void {
+    const http = host.switchToHttp();
+    const request = http.getRequest<Request>();
+    const response = http.getResponse<Response>();
+    const problem = toProblemDetails(toAppError(exception), request.path);
+    response.status(problem.status).header("Content-Type", PROBLEM_CONTENT_TYPE).json(problem);
   }
 }
