@@ -3,7 +3,7 @@ import { SERVER_CONFIG } from "../src/bootstrap/config/app-config.constant-token
 import type { ServerConfig } from "../src/bootstrap/config/app-config.constant-token";
 import { SERVER } from "../src/bootstrap/config/server.constant-tuning";
 
-const TOTAL_CASES = 11;
+const TOTAL_CASES = 14;
 
 let passed = 0;
 let performed = 0;
@@ -27,6 +27,13 @@ interface BookPageBody {
 
 interface ErrorBody {
   error?: { kind?: string };
+}
+
+interface LoanBody {
+  id?: string;
+  bookId?: string;
+  memberId?: string;
+  issuedAt?: string;
 }
 
 async function main(): Promise<void> {
@@ -168,6 +175,51 @@ async function main(): Promise<void> {
     "GET /books?search=long 400",
     badSearchResponse.status === 400 && badSearchBody.error?.kind === "bad-request",
     `expected=400 with error.kind=bad-request got=${badSearchResponse.status} ${JSON.stringify(badSearchBody)}`,
+  );
+
+  const loanResponse = await fetch(`${baseUrl}/loans`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ bookId: dune?.id, memberId: "member-1" }),
+  });
+  const loanBody = (await loanResponse.json()) as LoanBody;
+  check(
+    12,
+    "POST /loans 201",
+    loanResponse.status === 201 &&
+      typeof loanBody.id === "string" &&
+      loanBody.id.length > 0 &&
+      loanBody.bookId === dune?.id &&
+      loanBody.memberId === "member-1" &&
+      typeof loanBody.issuedAt === "string" &&
+      loanBody.issuedAt.length > 0,
+    `expected=201 with own id/bookId/memberId/issuedAt got=${loanResponse.status} ${JSON.stringify(loanBody)}`,
+  );
+
+  const conflictResponse = await fetch(`${baseUrl}/loans`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ bookId: dune?.id, memberId: "member-2" }),
+  });
+  const conflictBody = (await conflictResponse.json()) as ErrorBody;
+  check(
+    13,
+    "POST /loans 409",
+    conflictResponse.status === 409 && conflictBody.error?.kind === "conflict",
+    `expected=409 with error.kind=conflict got=${conflictResponse.status} ${JSON.stringify(conflictBody)}`,
+  );
+
+  const unknownLoanResponse = await fetch(`${baseUrl}/loans`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ bookId: "unknown", memberId: "member-3" }),
+  });
+  const unknownLoanBody = (await unknownLoanResponse.json()) as ErrorBody;
+  check(
+    14,
+    "POST /loans 404",
+    unknownLoanResponse.status === 404 && unknownLoanBody.error?.kind === "not-found",
+    `expected=404 with error.kind=not-found got=${unknownLoanResponse.status} ${JSON.stringify(unknownLoanBody)}`,
   );
 
   await app.close();

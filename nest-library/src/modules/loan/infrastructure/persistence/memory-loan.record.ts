@@ -1,3 +1,6 @@
-import type { Loan } from "../domain/loan.entity";
-
-export type InsertLoanResult = Loan;
+export interface MemoryLoanRecord {
+  id: string;
+  bookId: string;
+  memberId: string;
+  issuedAt: string;
+}

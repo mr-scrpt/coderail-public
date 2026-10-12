@@ -1,73 +1,58 @@
 import { randomUUID } from "node:crypto";
-import { Injectable } from "@nestjs/common";
-import { AppResult, err, ok } from "../../../shared/app-result";
+import { Inject, Injectable } from "@nestjs/common";
+import type { AppResult } from "../../../shared/app-result";
+import { err, ok } from "../../../shared/app-result";
 import { Pipeline } from "../../../shared/pipeline";
 import type { Book } from "../../book/domain/book.entity";
-import { BookRepository } from "../../book/infrastructure/book.repository";
+import type { BookPortMutation } from "../../book/application/book.port-mutation";
+import { BOOK_PORT_MUTATION } from "../../book/application/book.port-mutation";
 import type { Loan } from "../domain/loan.entity";
-import { LoanRepository } from "../infrastructure/loan.repository";
+import type { CreateLoanCommand } from "./create-loan.command";
+import type { CreatedLoanOutcome } from "./created-loan.outcome";
+import type { LoanPortMutation } from "./loan.port-mutation";
+import { LOAN_PORT_MUTATION } from "./loan.port-mutation";
 
-export interface CreateLoanCommand {
-  bookId: string;
-  memberId: string;
-}
-
-export interface CreatedLoanDto {
-  id: string;
-  bookId: string;
-  memberId: string;
-  issuedAt: string;
-}
-
-interface CreateLoanCtx {
-  cmd: CreateLoanCommand;
-}
-
-interface ResolvedBookCtx extends CreateLoanCtx {
-  book: Book;
-}
-
-interface CreatedLoanCtx extends ResolvedBookCtx {
-  loan: Loan;
-}
+type CreateLoanCtx = { command: CreateLoanCommand };
+type TakenBookCtx = CreateLoanCtx & { book: Book };
+type AddedLoanCtx = TakenBookCtx & { loan: Loan };
 
 @Injectable()
-export class CreateLoanService {
+export class CreateLoanMutation {
   constructor(
-    private readonly bookRepository: BookRepository,
-    private readonly loanRepository: LoanRepository,
+    @Inject(BOOK_PORT_MUTATION) private readonly books: BookPortMutation,
+    @Inject(LOAN_PORT_MUTATION) private readonly loans: LoanPortMutation,
   ) {}
 
-  async execute(cmd: CreateLoanCommand): AppResult<CreatedLoanDto> {
+  async execute(command: CreateLoanCommand): AppResult<CreatedLoanOutcome> {
     return Pipeline.start<CreateLoanCtx>()
-      .step((ctx) => this.resolveBook(ctx))
-      .step((ctx) => this.ensureBookAvailable(ctx))
-      .step((ctx) => this.insertLoan(ctx))
-      .step((ctx) => this.toDto(ctx))
-      .run({ cmd });
+      .step((ctx) => this.takeBook(ctx))
+      .step((ctx) => this.ensureBookFree(ctx))
+      .step((ctx) => this.addLoan(ctx))
+      .step((ctx) => this.toOutcome(ctx))
+      .run({ command });
   }
 
-  private async resolveBook(ctx: CreateLoanCtx): AppResult<ResolvedBookCtx> {
-    const book = await this.bookRepository.findById(ctx.cmd.bookId);
-    return book ? ok({ ...ctx, book }) : err("not-found", `book ${ctx.cmd.bookId} not found`);
+  private async takeBook(ctx: CreateLoanCtx): AppResult<TakenBookCtx> {
+    const book = await this.books.takeById(ctx.command.bookId);
+    return book ? ok({ ...ctx, book }) : err("not-found", `book ${ctx.command.bookId} not found`);
   }
 
-  private async ensureBookAvailable(ctx: ResolvedBookCtx): AppResult<ResolvedBookCtx> {
-    const activeLoan = await this.loanRepository.findActiveByBookId(ctx.cmd.bookId);
-    return activeLoan ? err("conflict", `book ${ctx.cmd.bookId} is already loaned`) : ok(ctx);
+  private async ensureBookFree(ctx: TakenBookCtx): AppResult<TakenBookCtx> {
+    const activeLoan = await this.loans.findActiveByBookId(ctx.command.bookId);
+    return activeLoan ? err("conflict", `book ${ctx.command.bookId} is already loaned`) : ok(ctx);
   }
 
-  private async insertLoan(ctx: ResolvedBookCtx): AppResult<CreatedLoanCtx> {
-    const loan = await this.loanRepository.insert({
+  private async addLoan(ctx: TakenBookCtx): AppResult<AddedLoanCtx> {
+    const loan = await this.loans.add({
       id: randomUUID(),
-      bookId: ctx.cmd.bookId,
-      memberId: ctx.cmd.memberId,
+      bookId: ctx.command.bookId,
+      memberId: ctx.command.memberId,
       issuedAt: new Date().toISOString(),
     });
     return ok({ ...ctx, loan });
   }
 
-  private async toDto(ctx: CreatedLoanCtx): AppResult<CreatedLoanDto> {
+  private async toOutcome(ctx: AddedLoanCtx): AppResult<CreatedLoanOutcome> {
     return ok({ id: ctx.loan.id, bookId: ctx.loan.bookId, memberId: ctx.loan.memberId, issuedAt: ctx.loan.issuedAt });
   }
 }
