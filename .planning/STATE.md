@@ -1,43 +1,43 @@
 ---
 gsd_state_version: "1.0"
-current_phase: 05
-current_phase_name: Перестройка эталона под согласованную архитектуру
-status: executing
-stopped_at: "Фаза 5: три плана составлены и закоммичены (410b532), волны последовательные; гейт plan-checker НЕ запускался. Волна 1 содержит блокирующий чекпоинт подлинности пакета zod. Следующий шаг: /gsd-execute-phase 5, по одной волне за сессию"
-last_updated: "2026-10-12T10:18:12.216Z"
+current_phase: 3
+current_phase_name: Таблица, вердикты по правилам и решение человека
+status: planning
+stopped_at: Phase 05 complete, ready to plan Phase 3
+last_updated: "2026-10-12T14:51:28.572Z"
 last_activity: 2026-10-12
-last_activity_desc: Phase 05 execution started
-state_head: f80c31375193fcd6fe4324f0c6f18f24e5f60579
+last_activity_desc: Phase 05 complete, transitioned to Phase 3
+state_head: 26791717ae995297bbc3c826f124a06f4e211a42
 progress:
   total_phases: 5
   completed_phases: 2
   total_plans: 19
-  completed_plans: 16
-  percent: 40
+  completed_plans: 19
+  percent: 50
 ---
 
 # Project State
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-10-02)
+See: .planning/PROJECT.md (updated 2026-10-12)
 
 **Core value:** Jev по тексту правил спеки надёжно отличает файл, который нарушает правило, от файла, который его соблюдает. Если это не так, остальная система не нужна.
-**Current focus:** Phase 05 — Перестройка эталона под согласованную архитектуру
+**Current focus:** следующая фаза — привести `nest-library/` к `docs/wire-contract.md` (бэклог роадмапа 999.1 и 999.2); фазы 3 и 4 ждут `/gsd-verify-work`
 
 ## Current Position
 
-Phase: 05 (Перестройка эталона под согласованную архитектуру) — EXECUTING
-Plan: 1 of 3
-Status: Executing Phase 05
-Last activity: 2026-10-12 — Phase 05 execution started
+Phase: 3 — Таблица, вердикты по правилам и решение человека
+Plan: Not started
+Status: Ready to plan
+Last activity: 2026-10-12 — Phase 05 complete, transitioned to Phase 3
 
-Progress: [████░░░░░░] 40%
+Progress: [████████████████████] 19/19 plans (100%)
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 9
+- Total plans completed: 12
 - Average duration: —
 - Total execution time: 0
 
@@ -47,6 +47,7 @@ Progress: [████░░░░░░] 40%
 |-------|-------|-------|----------|
 | 01 | 3 | - | - |
 | 02 | 6 | - | - |
+| 05 | 3 | - | - |
 
 **Recent Trend:**
 - Last 5 plans: —
@@ -111,5 +112,5 @@ Items acknowledged and deferred at milestone close, most recent first:
 ## Session Continuity
 
 Last session: 2026-10-12T10:05:14.000Z
-Stopped at: Фаза 5: три плана составлены (410b532); plan-checker не запускался; волна 1 с блокирующим чекпоинтом по zod. Следующий шаг — исполнение по одной волне
+Stopped at: Phase 05 complete, ready to plan Phase 3
 Resume file: .planning/phases/04-etalonnyy-mini-proekt-novoy-arhitektury/.continue-here.md
