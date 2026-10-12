@@ -13,7 +13,8 @@ export const bookMapperResponse = {
   toBookPageResponse(page: Page<BookView>): BookPageDtoResponse {
     return {
       items: page.items.map((view) => ({ id: view.id, title: view.title, author: view.author })),
-      total: page.total,
+      nextPageToken: page.nextPageToken,
+      totalSize: page.totalSize,
     };
   },
 };

@@ -1,9 +1,12 @@
 import { Inject, Injectable } from "@nestjs/common";
+import type { Result } from "../../../../shared/kernel/app-result";
+import type { Page } from "../../../../shared/kernel/page";
 import { MEMORY_STORE } from "../../../../shared/infrastructure/persistence/memory/memory-store";
 import type { MemoryStore } from "../../../../shared/infrastructure/persistence/memory/memory-store";
-import type { Page } from "../../../../shared/kernel/page";
+import { readOffsetPage } from "../../../../shared/infrastructure/persistence/memory/memory-read";
 import type { BookView } from "../../application/book.view";
 import type { GetBookCriteria } from "../../application/get-book.criteria";
+import { LIST_BOOKS } from "../../application/list-books.constant-tuning";
 import type { ListBooksCriteria } from "../../application/list-books.criteria";
 import type { BookPortQuery } from "../../application/book.port-query";
 import { MEMORY_BOOK_TABLE } from "./memory-book.record";
@@ -20,11 +23,11 @@ export class MemoryBookRepositoryQuery implements BookPortQuery {
   }
 
   async getBook(criteria: GetBookCriteria): Promise<BookView | undefined> {
-    const record = this.table.get(criteria.bookId);
+    const record = this.table.get(criteria.id);
     return record ? memoryBookMapperPersistence.toBookView(record) : undefined;
   }
 
-  async listBooks(criteria: ListBooksCriteria): Promise<Page<BookView>> {
+  async listBooks(criteria: ListBooksCriteria): Promise<Result<Page<BookView>>> {
     let records = Array.from(this.table.values());
 
     if (criteria.author !== undefined) {
@@ -42,11 +45,8 @@ export class MemoryBookRepositoryQuery implements BookPortQuery {
     const direction = criteria.sort.direction === "asc" ? 1 : -1;
     const sorted = [...records].sort((a, b) => direction * a[column].localeCompare(b[column]));
 
-    const total = sorted.length;
-    const items = sorted
-      .slice(criteria.page.offset, criteria.page.offset + criteria.page.size)
-      .map((record) => memoryBookMapperPersistence.toBookView(record));
-
-    return { items, total };
+    return readOffsetPage(sorted, criteria.page, { maxPageSize: LIST_BOOKS.maxPageSize }, (record) =>
+      memoryBookMapperPersistence.toBookView(record),
+    );
   }
 }

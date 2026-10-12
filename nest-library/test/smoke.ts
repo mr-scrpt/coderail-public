@@ -3,7 +3,9 @@ import { SERVER_CONFIG } from "../src/bootstrap/config/app-config.constant-token
 import type { ServerConfig } from "../src/bootstrap/config/app-config.constant-token";
 import { SERVER } from "../src/bootstrap/config/server.constant-tuning";
 
-const TOTAL_CASES = 7;
+const TOTAL_CASES = 27;
+
+const MISSING_BOOK_ID = "00000000-0000-0000-0000-000000000000";
 
 const ERROR_TYPE_BASE = "urn:nest-library:error";
 const PROBLEM_CONTENT_TYPE = "application/problem+json";
@@ -25,6 +27,12 @@ interface BookBody {
   id?: string;
   title?: string;
   author?: string;
+}
+
+interface BookPageBody {
+  items?: BookBody[];
+  nextPageToken?: string;
+  totalSize?: number;
 }
 
 interface ViolationBody {
@@ -125,6 +133,36 @@ function problemFaults(reply: Reply<ProblemBody>, expected: ExpectedProblem): st
   return faults.join("; ");
 }
 
+const LIST_DEFAULTS: Readonly<Record<string, string>> = {
+  pageSize: "20",
+  pageToken: "",
+  skip: "0",
+  sortKey: "title",
+  sortDir: "asc",
+};
+
+function listPath(overrides: Readonly<Record<string, string | undefined>>): string {
+  const params = new URLSearchParams();
+  for (const [key, value] of Object.entries({ ...LIST_DEFAULTS, ...overrides })) {
+    if (value !== undefined) {
+      params.set(key, value);
+    }
+  }
+  return `/books?${params.toString()}`;
+}
+
+function listBooks(baseUrl: string, overrides: Readonly<Record<string, string | undefined>>): Promise<Reply<BookPageBody>> {
+  return send<BookPageBody>(baseUrl, listPath(overrides));
+}
+
+function listProblem(baseUrl: string, overrides: Readonly<Record<string, string | undefined>>): Promise<Reply<ProblemBody>> {
+  return send<ProblemBody>(baseUrl, listPath(overrides));
+}
+
+function titlesOf(body: BookPageBody): string[] {
+  return (body.items ?? []).map((item) => item.title ?? "");
+}
+
 function checkProblem(n: number, name: string, reply: Reply<ProblemBody>, expected: ExpectedProblem): void {
   const faults = problemFaults(reply, expected);
   check(n, name, faults === "", `${faults} body=${JSON.stringify(reply.body)}`);
@@ -214,6 +252,198 @@ async function main(): Promise<void> {
     title: TITLE_NOT_FOUND,
     reason: "ROUTE_NOT_FOUND",
     instance: "/nope",
+  });
+
+  const [dune, duneMessiah, neuromancer] = created;
+
+  const getReply = await send<BookBody>(baseUrl, `/books/${dune?.id}`);
+  check(
+    8,
+    "GET /books/:id 200",
+    getReply.status === 200 && getReply.body.id === dune?.id && getReply.body.title === dune?.title,
+    `expected=200 with the same book got=${getReply.status} ${JSON.stringify(getReply.body)}`,
+  );
+
+  const missingPath = `/books/${MISSING_BOOK_ID}`;
+  checkProblem(9, "GET /books/:id missing 404", await send<ProblemBody>(baseUrl, missingPath), {
+    status: 404,
+    title: TITLE_NOT_FOUND,
+    reason: "BOOK_NOT_FOUND",
+    instance: missingPath,
+  });
+
+  checkProblem(10, "GET /books/unknown 400", await send<ProblemBody>(baseUrl, "/books/unknown"), {
+    status: 400,
+    title: TITLE_VALIDATION,
+    reason: "BOOK_INVALID",
+    instance: "/books/unknown",
+    violation: { field: "id", code: "INVALID_UUID" },
+  });
+
+  const all = await listBooks(baseUrl, {});
+  check(
+    11,
+    "GET /books 200",
+    all.status === 200 &&
+      all.body.totalSize === 3 &&
+      all.body.nextPageToken === "" &&
+      titlesOf(all.body).join("|") === "Dune|Dune Messiah|Neuromancer",
+    `expected=200 with all three books got=${all.status} ${JSON.stringify(all.body)}`,
+  );
+
+  const nobody = await listBooks(baseUrl, { author: "Nobody" });
+  check(
+    12,
+    "GET /books no match 200",
+    nobody.status === 200 &&
+      (nobody.body.items ?? []).length === 0 &&
+      nobody.body.totalSize === 0 &&
+      nobody.body.nextPageToken === "",
+    `expected=200 with an empty page got=${nobody.status} ${JSON.stringify(nobody.body)}`,
+  );
+
+  const byAuthor = await listBooks(baseUrl, { author: "Frank Herbert" });
+  check(
+    13,
+    "GET /books?author 200",
+    byAuthor.status === 200 &&
+      byAuthor.body.totalSize === 2 &&
+      (byAuthor.body.items ?? []).every((item) => item.author === "Frank Herbert"),
+    `expected=200 with total 2 of Frank Herbert got=${byAuthor.status} ${JSON.stringify(byAuthor.body)}`,
+  );
+
+  const bySearch = await listBooks(baseUrl, { search: "neuro" });
+  check(
+    14,
+    "GET /books?search 200",
+    bySearch.status === 200 && bySearch.body.totalSize === 1 && titlesOf(bySearch.body)[0] === neuromancer?.title,
+    `expected=200 with total 1 Neuromancer got=${bySearch.status} ${JSON.stringify(bySearch.body)}`,
+  );
+
+  const descending = await listBooks(baseUrl, { sortDir: "desc" });
+  const descendingTitles = titlesOf(descending.body);
+  check(
+    15,
+    "GET /books?sortDir=desc 200",
+    descending.status === 200 && descendingTitles[0] === "Neuromancer" && descendingTitles[2] === "Dune",
+    `expected=200 with Neuromancer first and Dune third got=${descending.status} ${JSON.stringify(descending.body)}`,
+  );
+
+  const firstPage = await listBooks(baseUrl, { pageSize: "1" });
+  const firstToken = firstPage.body.nextPageToken ?? "";
+  check(
+    16,
+    "GET /books first page 200",
+    firstPage.status === 200 &&
+      titlesOf(firstPage.body).join("|") === "Dune" &&
+      firstToken !== "" &&
+      firstPage.body.totalSize === 3,
+    `expected=200 with Dune and a next token got=${firstPage.status} ${JSON.stringify(firstPage.body)}`,
+  );
+
+  const nextPage = await listBooks(baseUrl, { pageSize: "1", pageToken: firstToken });
+  const nextToken = nextPage.body.nextPageToken ?? "";
+  check(
+    17,
+    "GET /books next page 200",
+    nextPage.status === 200 && titlesOf(nextPage.body).join("|") === duneMessiah?.title && nextToken !== "",
+    `expected=200 with Dune Messiah and a next token got=${nextPage.status} ${JSON.stringify(nextPage.body)}`,
+  );
+
+  const lastPage = await listBooks(baseUrl, { pageSize: "1", pageToken: nextToken });
+  check(
+    18,
+    "GET /books last page 200",
+    lastPage.status === 200 &&
+      titlesOf(lastPage.body).join("|") === "Neuromancer" &&
+      lastPage.body.nextPageToken === "",
+    `expected=200 with Neuromancer and no next token got=${lastPage.status} ${JSON.stringify(lastPage.body)}`,
+  );
+
+  const skipped = await listBooks(baseUrl, { pageSize: "1", skip: "1" });
+  check(
+    19,
+    "GET /books?skip 200",
+    skipped.status === 200 &&
+      titlesOf(skipped.body).join("|") === "Dune Messiah" &&
+      skipped.body.nextPageToken === nextToken &&
+      skipped.body.totalSize === 3,
+    `expected=200 with Dune Messiah and the token of case 17 got=${skipped.status} ${JSON.stringify(skipped.body)}`,
+  );
+
+  const pastEnd = await listBooks(baseUrl, { skip: "100" });
+  check(
+    20,
+    "GET /books skip past end 200",
+    pastEnd.status === 200 &&
+      (pastEnd.body.items ?? []).length === 0 &&
+      pastEnd.body.nextPageToken === "" &&
+      pastEnd.body.totalSize === 3,
+    `expected=200 with an empty page and total 3 got=${pastEnd.status} ${JSON.stringify(pastEnd.body)}`,
+  );
+
+  checkProblem(21, "GET /books without pageSize 400", await listProblem(baseUrl, { pageSize: undefined }), {
+    status: 400,
+    title: TITLE_VALIDATION,
+    reason: "REQUEST_VALIDATION_FAILED",
+    instance: "/books",
+    violation: { field: "pageSize", code: "FIELD_REQUIRED" },
+  });
+
+  checkProblem(22, "GET /books?sortKey=unknown 400", await listProblem(baseUrl, { sortKey: "unknown" }), {
+    status: 400,
+    title: TITLE_VALIDATION,
+    reason: "REQUEST_VALIDATION_FAILED",
+    instance: "/books",
+    violation: { field: "sortKey", code: "VALUE_NOT_ALLOWED" },
+  });
+
+  checkProblem(23, "GET /books extra param 400", await listProblem(baseUrl, { bogus: "1" }), {
+    status: 400,
+    title: TITLE_VALIDATION,
+    reason: "REQUEST_VALIDATION_FAILED",
+    instance: "/books",
+    violation: { field: "bogus", code: "VALUE_NOT_ALLOWED" },
+  });
+
+  const boundsExpected: ExpectedProblem = {
+    status: 400,
+    title: TITLE_VALIDATION,
+    reason: "PAGE_REQUEST_INVALID",
+    instance: "/books",
+    violation: { field: "pageSize", code: "PAGE_SIZE_OUT_OF_BOUNDS" },
+  };
+  const tooBig = problemFaults(await listProblem(baseUrl, { pageSize: "51" }), boundsExpected);
+  const zero = problemFaults(await listProblem(baseUrl, { pageSize: "0" }), boundsExpected);
+  check(
+    24,
+    "GET /books?pageSize out of bounds 400",
+    tooBig === "" && zero === "",
+    `pageSize=51: ${tooBig || "ok"}; pageSize=0: ${zero || "ok"}`,
+  );
+
+  checkProblem(25, "GET /books?pageToken=bad 400", await listProblem(baseUrl, { pageToken: "not-a-token" }), {
+    status: 400,
+    title: TITLE_VALIDATION,
+    reason: "PAGE_REQUEST_INVALID",
+    instance: "/books",
+    violation: { field: "pageToken", code: "PAGE_TOKEN_INVALID" },
+  });
+
+  checkProblem(26, "GET /books?search=long 400", await listProblem(baseUrl, { search: "x".repeat(101) }), {
+    status: 400,
+    title: TITLE_VALIDATION,
+    reason: "BOOK_INVALID",
+    instance: "/books",
+    violation: { field: "search", code: "LENGTH_OUT_OF_RANGE" },
+  });
+
+  checkProblem(27, "GET /books?author=empty 400", await listProblem(baseUrl, { author: "" }), {
+    status: 400,
+    title: TITLE_VALIDATION,
+    reason: "BOOK_INVALID",
+    instance: "/books",
+    violation: { field: "author", code: "LENGTH_OUT_OF_RANGE" },
   });
 
   await app.close();

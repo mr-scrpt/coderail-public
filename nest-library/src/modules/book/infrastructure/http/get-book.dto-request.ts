@@ -1,3 +1,7 @@
-export interface GetBookDtoRequest {
-  id: string;
+import { IsNotEmpty, IsString } from "class-validator";
+
+export class GetBookDtoRequest {
+  @IsString()
+  @IsNotEmpty()
+  id!: string;
 }

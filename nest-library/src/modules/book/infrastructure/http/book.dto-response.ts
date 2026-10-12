@@ -6,5 +6,6 @@ export interface BookDtoResponse {
 
 export interface BookPageDtoResponse {
   items: BookDtoResponse[];
-  total: number;
+  nextPageToken: string;
+  totalSize: number;
 }
