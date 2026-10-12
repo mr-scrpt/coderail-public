@@ -3,7 +3,7 @@ gsd_state_version: "1.0"
 current_phase: 05
 current_phase_name: Перестройка эталона под согласованную архитектуру
 status: planning
-stopped_at: Архитектура эталона согласована и записана в docs/architecture.md; проект nest-library ей ещё не соответствует, следующий шаг — перестройка проекта под каталог видов
+stopped_at: "Фаза 5 добавлена в роадмап с целью и критериями; следующий шаг — планирование фазы"
 last_updated: "2026-10-12T09:26:31.000Z"
 last_activity: 2026-10-12
 last_activity_desc: Согласована архитектура эталона, записана в docs/architecture.md
