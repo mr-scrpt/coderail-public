@@ -1,6 +1,6 @@
 import { ArgumentsHost, Catch, ExceptionFilter, HttpStatus } from "@nestjs/common";
 import type { Response } from "express";
-import { AppErrorException } from "./app-result";
+import { AppErrorException } from "../../kernel/app-result";
 
 const STATUS_BY_KIND = {
   "not-found": HttpStatus.NOT_FOUND,

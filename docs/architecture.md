@@ -19,10 +19,37 @@ Dependencies go only from the outside in. The inner never knows about the outer.
 
 | Layer | What it contains | What it imports | What it never imports |
 |---|---|---|---|
-| `domain` | entities and their rules | nothing from the project layers | `application`, `infrastructure`, `bootstrap` |
-| `application` | use cases, inputs, outputs, **all ports** | `domain` | `infrastructure`, `bootstrap`, transport |
-| `infrastructure` | adapters: controller, mappers, repositories | `application`, `domain` | `bootstrap`, a neighboring adapter |
+| `domain` | entities and their rules | the `zod` library; from the project only `shared/kernel` | `application`, `infrastructure`, `bootstrap` |
+| `application` | use cases, inputs, outputs, **all ports** | `domain`, `shared/kernel` | `infrastructure`, `bootstrap`, transport |
+| `infrastructure` | adapters: controller, mappers, repositories | `application`, `domain`, `shared/kernel`, `shared/infrastructure` | `bootstrap`, a neighboring adapter |
 | `bootstrap` | modules, config, server | all layers | no restrictions |
+
+### Shared layer `shared/` and the import rule
+
+Shared machinery lives in `src/shared/` and is split into layers, like the modules (phase 6, D-16):
+
+```
+src/shared/
+  kernel/                       # no Nest, no HTTP, no storage
+    app-result.ts  app-error.ts  error-reasons.ts  field-reasons.ts
+    pipeline.ts  schema-check.ts  page.ts  sort-direction.ts
+  infrastructure/
+    http/         http-replier.ts  app-error-exception.ts  problem-details.ts  app-error-filter.ts  validation-exception-factory.ts
+    pagination/   page-token.ts  pagination-bounds.ts
+    persistence/memory/   memory-store.ts  memory-persistence.module.ts  memory-read.ts
+```
+
+The import rule continues the phase 5 rule and is checked mechanically:
+
+| From | Where it may import |
+|---|---|
+| `shared/kernel` | nothing from the project; from packages only `zod`; no Nest, no HTTP, no storage |
+| `shared/infrastructure` | only `shared/kernel` |
+| `modules/*/application` | only `shared/kernel` (and its own `domain`) |
+| `modules/*/infrastructure` | `shared/kernel` and `shared/infrastructure` |
+| `bootstrap/`, `app.ts`, `main.ts`, `*.module.ts` | anything |
+
+The first layer is named `kernel`, the shared core, as in the production project: domain and application may import it, whereas the word `application` would forbid that by its meaning. Folder names are lowercase, hyphenated, singular (`memory`, not `inMemory`, to match the adapter prefix `memory-book.*`). File names and paths are in `docs/wire-contract.md` §12.
 
 ## 2. Port ownership
 
@@ -51,6 +78,8 @@ What follows from this:
 - **The shape of the record belongs to the adapter**, not to the entity. A common record shape per entity would force all adapters to agree on one shape, and the very first Postgres breaks it with its column names, date types and keys. The entity crosses the boundary; the storage record never does.
 - For an adapter on a `Map` the record will almost match the entity, and the mapper will be almost an identity. That is no reason to skip them: they are the boundary.
 
+The storage technology is born in the shared machinery (phase 6, D-15): `shared/infrastructure/persistence/memory/memory-store.ts` is the `MemoryStore` class with named tables, the only place in the project where a `Map` is created. `memory-persistence.module.ts` creates it and provides it under the `MEMORY_STORE` token; an adapter takes a table by name, and the table name lives next to the record shape in `*.record.ts`. `MemoryStore` is a technology, like a database connection pool, not a shared storage layer: it knows no entities, conditions or pages; conditions and the record shape are still built by each adapter, so the ban on a shared storage layer above still holds. A subject module is an import of the technology module plus port bindings; tomorrow `postgres/` and `disk/` will sit next to `memory/` with the same shape.
+
 ## 4. Reads and writes
 
 The sides are separated: `mutation` and `query`.
@@ -59,7 +88,7 @@ The sides are separated: `mutation` and `query`.
 
 Narrow does not mean "exactly three methods". A write port may have a deliberately named finder that returns an entity for a decision by a rule, for example "find the active loan by book", when a use case must decide whether the book can be loaned. This is acceptable because a business rule decision is made on the entity, not on a projection. What the write port does not have: lists, substring search, sorting and pages.
 
-**A reading port** has one method per use case, each with its own criteria, and returns a projection in a page container. List queries bypass the writing port: the aggregate repository is needed for loading under a command, not for lists.
+**The read port** has one method per use case, each with its own criteria, and returns a projection in a page container. A list method returns `Promise<Result<Page<View>>>`: the slice, the bookmark and the limit are produced by the shared `readOffsetPage` machinery that the adapter calls, and it can fail; the application sees neither the offset nor the bookmark. The container is `{ items, nextPageToken, totalSize }`. List queries bypass the write port: an aggregate repository is needed for loading under a command, not for lists.
 
 | What | Where it lives |
 |---|---|
@@ -91,14 +120,14 @@ The word `result` is not used: it would collide with the `AppResult` wrapper.
 
 ## 6. Catalog of file kinds
 
-Twenty-five kinds. **A kind is the dot-separated part of the file name, and this rule holds without exceptions.** The only exception is the module file `*.module.ts`. Files of shared machinery (result, pipeline, page, replayer, filter, error body, reason sets) have **no such name part at all**, and therefore do not get into the catalog by the rule itself, not by a list of exceptions — see `docs/wire-contract.md` §12.
+Twenty-five kinds. **A kind is the part of the file name after the dot, and this rule holds without exceptions.** The only exception is the module file `*.module.ts`. Files of the shared machinery (result, pipeline, page, replayer, filter, error body, reason sets, schema check helper, edge failure factory, page machinery, in-memory store) have **no such name part at all** and so fall outside the catalog by the rule itself, not by an exception list; see `docs/wire-contract.md` §12.
 
 ### Write side
 
 | Kind | What it holds |
 |---|---|
-| `*.command.ts` | input of a write use case |
-| `*.mutation.ts` | a write use case on `Pipeline`, the header holds only the step contexts; the step roles are named, see below |
+| `*.command.ts` | input of a write use case: a schema built from entity fields (`.pick`) and the type derived from it |
+| `*.mutation.ts` | write use case on `Pipeline` with the roles `validate` / `step` / `map`, the header holds only step contexts; step roles are named, see below |
 | `*.outcome.ts` | output of a write use case |
 | `*.port-mutation.ts` | write interface and its token |
 | `*.repository-mutation.ts` | write adapter, technology at the start of the file name |
@@ -107,8 +136,8 @@ Twenty-five kinds. **A kind is the dot-separated part of the file name, and this
 
 | Kind | What it holds |
 |---|---|
-| `*.criteria.ts` | input of a read: filter, search, sorting, page |
-| `*.query.ts` | a read use case |
+| `*.criteria.ts` | read input: a schema with read rules (filter lengths, sort keys, page) and the type derived from it |
+| `*.query.ts` | read use case on `Pipeline` with the roles `validate` / `step` / `map` |
 | `*.view.ts` | read projection |
 | `*.port-query.ts` | read interface and its token |
 | `*.repository-query.ts` | read adapter, technology at the start of the file name |
@@ -117,8 +146,8 @@ Twenty-five kinds. **A kind is the dot-separated part of the file name, and this
 
 | Kind | Layer | What it holds |
 |---|---|---|
-| `*.entity.ts` | `domain` | entity interface |
-| `*.record.ts` | `infrastructure` | record shape of a single adapter |
+| `*.entity.ts` | `domain` | zod schema of the entity and the `z.infer` type from it, the single source of rules (D-08) |
+| `*.record.ts` | `infrastructure` | record shape of one adapter and the name of its table |
 | `*.mapper-persistence.ts` | `infrastructure` | entity and storage record in both directions, paired with the adapter |
 | `*.constant-sort-keys.ts` | `application` | the closed set of sort keys of its projection |
 | `*.constant-sort-columns.ts` | `infrastructure` | mapping of a sort key to a column or field |
@@ -128,7 +157,7 @@ Twenty-five kinds. **A kind is the dot-separated part of the file name, and this
 
 | Kind | What it holds |
 |---|---|
-| `*.dto-request.ts` | shape of the request body or parameters; **a class with shape checks**, not an interface — see `docs/wire-contract.md` §5 |
+| `*.dto-request.ts` | shape of the request body or parameters; **a class with shape checks**: type, presence, closed set; the rest is the schema. See `docs/wire-contract.md` §5 |
 | `*.dto-response.ts` | shape of the response body |
 | `*.mapper-request.ts` | request to command or to criteria |
 | `*.mapper-response.ts` | use case output to a response |
@@ -150,9 +179,9 @@ Twenty-five kinds. **A kind is the dot-separated part of the file name, and this
 - **A mapper is an object of pure functions**, not a class. Method names start with `to`.
 - **A request mapper does not validate.** It only transfers. The edge checks the shape, the validation step of the use case checks the meaning.
 - **A port carries its own token** in the same file. A separate token file is needed only for tokens that have no port.
-- **The roles of use case steps are named in the pipeline itself**, not guessed from the method body. A step that validates; a step that does work; an output assembly that by its type cannot fail. A single word `step` for all roles is not enough: identically named steps with different meanings are exactly the "kind with two faces" that must not exist.
-- **Checks are split into stages.** The edge checks only the shape: the type, presence of a field, validity of a value from a set, stripping of extra fields. Meaning — length, bounds, allowed state — is checked only inside. While there are no value objects, the meaning lives in a validation step in the use case; with the move to DDD it moves into value objects, and the step disappears. Details: `docs/wire-contract.md` §5.
-- **The storage technology is not visible above its adapter.** The module binds a port to an adapter — this is one binding line, and the adapter class name in it is legitimate. But the storage itself is created by the adapter, not by the module: `useFactory: () => new Map()` in the module is a technology leak into the assembly, because with a second adapter you would have to edit not just one binding line but also throw the factory away.
+- **The roles of use case steps are named in the pipeline itself**, not guessed from the method body. A step that validates; a step that does the work; an output assembly that by type cannot fail. The single word `step` for all roles is not enough: identically named steps of different meaning are exactly the "kind with two faces" that must not exist. Three roles and three chain states by type (D-05…D-07): `Pipeline.start<Ctx>()` opens a state with only `validate`; after it, `step` and `map`; after `map`, only `run`. A forgotten `validate`, a second `validate` and a `step` after `map` do not compile. `validate` is exactly one and first, and checks only the input against the schema (`checkSchema`); state checks ("the book exists", "the book is free") are a `step`; `map` cannot fail. Read use cases are built with the same chain.
+- **Checks are split across steps.** The edge checks only the shape, four checks and the list is closed: field type (`WRONG_TYPE`), presence of a required field (`FIELD_REQUIRED`), admissibility of a value from a set and rejection of extra fields (`VALUE_NOT_ALLOWED`). Meaning — length, bounds, admissible state — only inside. While there are no value objects, the meaning lives in a check step in the use case; with the move to DDD it moves into value objects and the step disappears. Details: `docs/wire-contract.md` §5.
+- **The storage technology is not visible above its adapter.** A subject module imports `MemoryPersistenceModule` and binds a port to an adapter; this is a single binding line, and the adapter class name in it is legitimate; there is nothing else in the module. The storage is born in the shared machinery (`MemoryStore`), and the adapter takes its table by name. With a second adapter, one import line and the adapter class names change; nothing changes above the adapters.
 
 ## 7. Configuration
 
@@ -168,7 +197,7 @@ Twenty-five kinds. **A kind is the dot-separated part of the file name, and this
 - Appendix B in `docs/tz.md` describes the old shape of the project and must be rewritten for this contract.
 - Moving to DDD: value objects, invariants, specifications, a domain error as a separate type, accumulation of failures. Decided to do later; room for it is left (`docs/wire-contract.md` §11).
 
-Closed after the wire contract was agreed: the list route with filter, search and page was done in phase 5; ownership of request body validation is decided (review remark CR-01) — the edge checks the shape, the use case checks the meaning.
+Closed by phase 6: shape validation at the edge (request classes) and meaning validation in the use case (the `validate` step by schema) are done; the store is born in the shared machinery, not in the module (backlog 999.2). The list route with filter, search and page was done in phase 5.
 
 ## 9. Sources
 

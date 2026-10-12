@@ -1,8 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { Inject, Injectable } from "@nestjs/common";
-import type { AppResult } from "../../../shared/app-result";
-import { err, ok } from "../../../shared/app-result";
-import { Pipeline } from "../../../shared/pipeline";
+import type { AppResult } from "../../../shared/kernel/app-result";
+import { err, ok } from "../../../shared/kernel/app-result";
+import { Pipeline } from "../../../shared/kernel/pipeline";
 import type { Book } from "../../book/domain/book.entity";
 import type { BookPortMutation } from "../../book/application/book.port-mutation";
 import { BOOK_PORT_MUTATION } from "../../book/application/book.port-mutation";

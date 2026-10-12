@@ -1,5 +1,5 @@
-import type { Result } from "../../../../shared/app-result";
-import { err, ok } from "../../../../shared/app-result";
+import type { Result } from "../../../../shared/kernel/app-result";
+import { err, ok } from "../../../../shared/kernel/app-result";
 import type { CreateBookCommand } from "../../application/create-book.command";
 import type { CreateBookDtoRequest } from "./create-book.dto-request";
 import type { GetBookCriteria } from "../../application/get-book.criteria";

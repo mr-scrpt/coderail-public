@@ -4,7 +4,7 @@ How data is requested, how successful responses are returned, how errors are ret
 
 ## Status
 
-**Approved by the human 2026-10-12.** This is a contract, on a par with `docs/architecture.md`. `nest-library/` does **not yet match** it; the gap is listed in section 12.
+**Agreed by the human on 2026-10-12.** This is a contract, on a par with `docs/architecture.md`. `nest-library/` does **not** comply with it yet — the gap is listed in section 13.
 
 The basis is a production project: `github.com/mr-scrpt/email-platform-services`, branch `gsd/phase-44-campaign-definition-and-roster-materialization`. There this contract is **frozen by decision** — `.planning/adrs/ADR-api-response-error-canon.md` (accepted 2026-06-05, phases 33.1 and 33.4), decisions D-01…D-13. What follows is taken from there and rechecked against the code. The canon format of that project is not copied: what is taken here is the choice of standard and its consequences, not their text.
 
@@ -50,7 +50,7 @@ const APP_ERROR_CODE_TO_GRPC: Record<AppErrorCode, GrpcStatus> = { VALIDATION_FA
 
 | Field | What it is | How it is filled in production |
 |---|---|---|
-| `type` | an identifying mark of the **kind** of error, by which the client tells errors apart by machine | `urn:email-platform:error:<reason>`; for a plain failure, `about:blank`, as the RFC prescribes |
+| `type` | an identifying mark of the **kind** of error, by which the client distinguishes it by machine | `urn:email-platform:error/<reason>`; for a plain failure — `about:blank`, as the RFC dictates |
 | `status` | HTTP code | from the table by error code |
 | `title` | short name of the error kind | from the table by code: `Validation failed`, `Resource not found`… |
 | `detail` | what happened in this particular case | the error text |
@@ -58,6 +58,15 @@ const APP_ERROR_CODE_TO_GRPC: Record<AppErrorCode, GrpcStatus> = { VALIDATION_FA
 | `errors[]` | per-field violations — an RFC extension | see section 4 |
 
 **Proposal:** take all five. I am withdrawing my earlier proposal to drop `type` and `instance` — that was exactly the kind of cutting down of the standard that must not be done. For now `instance` will be the request path (the RFC explicitly allows this: "a reference that identifies the specific occurrence"), and it will become the request trace once one exists.
+
+**Ours (decided in phase 6, D-03):**
+
+- `type` = `urn:nest-library:error/<reason>`, where the reason is the top-level reason of the error (`REQUEST_VALIDATION_FAILED`, `BOOK_NOT_FOUND` and so on); for an `INTERNAL` failure — `about:blank`, a generic `detail` without the error text and without `errors[]`.
+- `status` and `title` come from two `Record<AppErrorCode, …>` tables — a missing code does not compile: `VALIDATION_FAILED 400 Validation failed`, `NOT_FOUND 404 Resource not found`, `ALREADY_EXISTS 409 Resource already exists`, `FAILED_PRECONDITION 400 Precondition failed`, `ABORTED 409 Operation aborted`, `FORBIDDEN 403 Operation not permitted`, `UNAUTHORIZED 401 Authentication required`, `INTERNAL 500 Internal server error`, `UNAVAILABLE 503 Service temporarily unavailable`.
+- `detail` — the error text.
+- `instance` — the request path, `request.path` without the query string: the query string may contain `pageToken`, which does not belong in an error body.
+- Content type — `application/problem+json`.
+- The `domain` field is not put in the body: it lives in the error model, and on the wire the pair "reason + domain" is observed through `type`.
 
 ## 4. Field violations
 
@@ -82,19 +91,38 @@ The "data or error" discriminator is the **HTTP code**, not a field in the body.
 
 | Where | What it checks | By what |
 |---|---|---|
-| edge | **shape only**: type, presence, whether the value is allowed from a set, stripping of extra fields | `@IsString`, `@IsNotEmpty`, `@IsUUID`, `@IsEnum` plus `whitelist` and `forbidNonWhitelisted` |
-| inside | **meaning only**: is the address correct, is the length within bounds, is the state allowed | in the production project: value objects and the aggregate; **here, for now, a check step in the use case** |
+| edge | **shape only**, four checks, closed list (D-10) | a `*.dto-request.ts` class plus the global setup, table below |
+| inside | **meaning only**: is the address correct, is the length within bounds, is the state allowed | in production — value objects and the aggregate; **for us — the `validate` step of the use case against the zod schema of the entity, command or criterion (D-08)** |
 
-The production project did not arrive at this at once: at first the edge also carried meaning checks (`@IsEmail`, `@IsIn`, length), and because of that domain errors never reached the client, since the edge rejected first. The meaning checks were **removed** from the edge.
+The four edge checks and the reason for each:
+
+| Check | By what | Reason |
+|---|---|---|
+| field type: string; integer not less than zero; yes/no | `@IsString()`; `@Type(() => Number)` + `@Min(0)` + `@IsInt()`; `@IsBoolean()` | `WRONG_TYPE`; `@Min` gives `VALUE_NOT_ALLOWED` |
+| presence of a required field | `@IsNotEmpty()` for strings, `@IsDefined()` for numbers and for `pageToken`; exception — `pageToken`: an empty string = the first page | `FIELD_REQUIRED` |
+| value from a closed constant set (`sortKey`, `sortDir`) | `@IsIn(...)` | `VALUE_NOT_ALLOWED` |
+| extra fields — a rejection, not silent stripping | globally `whitelist` + `forbidNonWhitelisted` | `VALUE_NOT_ALLOWED` |
+
+The production project did not get here at once: at first the edge also carried meaning checks (`@IsEmail`, length), and because of that domain errors never reached the client — the edge rejected first. The meaning checks were **removed** from the edge. Membership in a closed set stays at the edge: the set is part of the request shape.
+
+The edge **does not check** formats (UUID, date, address), lengths and bounds, relations between fields, or state — all of that is the schema in the `validate` step. Both stages give the code `VALIDATION_FAILED` and status 400; the client tells the stage apart by the reason family:
+
+- edge — `WRONG_TYPE`, `FIELD_REQUIRED`, `VALUE_NOT_ALLOWED`;
+- schema — `LENGTH_OUT_OF_RANGE`, `INVALID_UUID`, `INVALID_FORMAT`;
+- page machinery — `PAGE_SIZE_OUT_OF_BOUNDS`, `PAGE_TOKEN_INVALID`.
+
+Consequence: `id` and `bookId` at the edge are non-empty strings; that they are UUIDs is the schema's job. `GET /books/unknown` answers 400 `VALIDATION_FAILED` with `errors[{ field: "id", … }]`, and 404 happens only for a valid UUID that does not exist.
+
+Global validation: `whitelist`, `forbidNonWhitelisted`, `stopAtFirstError` and `transform` — without implicit type conversion (`enableImplicitConversion` turns the string `false` into `true`). `class-validator` decorators run bottom to top, so the presence check is written lowest — that way the reason matches the meaning of the rejection: a missing required field gives `FIELD_REQUIRED`, not `WRONG_TYPE`.
 
 Two ordering rules:
 
 - **within one stage rejections accumulate** — all bad fields at once, one response with several records;
 - **between stages, fail on the first**: if the edge rejected, the inner stage never ran, so its errors do not exist. Hence a response is either entirely about shape or entirely about meaning, never mixed.
 
-Their record shapes are identical and differ only by code family: shape gives `WRONG_TYPE`, `FIELD_REQUIRED`, `VALUE_NOT_ALLOWED`; meaning gives `INVALID_EMAIL`, `LENGTH_OUT_OF_RANGE` and so on. The client has a single parsing path.
+Their record shapes are the same and differ only in the code family: shape gives `WRONG_TYPE`, `FIELD_REQUIRED`, `VALUE_NOT_ALLOWED`; meaning gives `INVALID_UUID`, `LENGTH_OUT_OF_RANGE` and so on. The client has a single parsing path.
 
-**Our simplification:** we do not accumulate for now; we fail on the first error, even within a stage. But `errors[]` stays an array so that enabling accumulation later does not change the response shape.
+**Our simplification:** we do not accumulate yet — we fail on the first one within a stage too. The pipe returns one record per bad field (`stopAtFirstError` works within a field); the edge rejection factory takes the first record and its first constraint, and the schema helper takes the first zod issue. But `errors[]` stays an array, so that turning accumulation on later does not change the response shape.
 
 ## 6. Reason codes — how they are set up
 
@@ -106,35 +134,47 @@ Everywhere `UPPER_SNAKE` in `as const`, three levels:
 | shared system-level reasons | `kernel/error-reasons.ts` | `DB_WRITE_FAILED`, `DB_TIMEOUT`, `NOT_FOUND`, `UPSTREAM_DOWN`, `RATE_LIMITED`, `CONCURRENT_MODIFICATION` |
 | reasons of its own subject and its own service | `*.constant-error-codes.ts` | `GROUP_INVALID`, `SUPPRESSION_INVALID`; `GROUP_NAME_TAKEN`, `GROUP_NOT_EMPTY` |
 
-In addition to the reason, an error carries `domain`, the name of the service that produced it (this is a field of `google.rpc.ErrorInfo`). The pair "reason + domain" is what identifies the error by machine.
+In addition to the reason, an error carries `domain` — the name of the module that produced the error (this is a `google.rpc.ErrorInfo` field; D-02). The pair "reason + domain" is what identifies an error for machines.
 
 **Proposal:** shared reasons go in our shared layer, one file each; reasons of a module's own subject go in `*.constant-error-codes.ts`, one file per module, and the kind in the catalog gets two members at once.
 
+**Ours:**
+
+- shared field reasons — `shared/kernel/field-reasons.ts`, eight reasons: `FIELD_REQUIRED`, `WRONG_TYPE`, `VALUE_NOT_ALLOWED`, `LENGTH_OUT_OF_RANGE`, `INVALID_UUID`, `INVALID_FORMAT`, `PAGE_SIZE_OUT_OF_BOUNDS`, `PAGE_TOKEN_INVALID`;
+- system-level reasons — `shared/kernel/error-reasons.ts`, five reasons: `REQUEST_VALIDATION_FAILED`, `PAGE_REQUEST_INVALID`, `MALFORMED_REQUEST`, `ROUTE_NOT_FOUND`, `INTERNAL_ERROR`; next to them the application domain `APP_ERROR_DOMAIN = "nest-library"` for failures with no module (the edge, the page machinery, the filter);
+- module reasons — `*.constant-error-codes.ts` with a domain constant `<MODULE>_ERROR_DOMAIN` (`BOOK_ERROR_DOMAIN = "book"`, `LOAN_ERROR_DOMAIN = "loan"`) and the origin of schema rejections (`BOOK_INVALID_INPUT`, a "domain + reason" pair).
+
+Each reason's value equals its key.
+
 ## 7. How data is requested
 
-A single list request shape. Checked against the six request shapes of the production project:
+A single shape for a list request. Checked against six request shapes of the production project; our version is decision D-11:
 
 | Field | What it is | Required |
 |---|---|---|
 | `pageSize` | how many records per page | **yes** |
 | `pageToken` | opaque page token; **an empty string is the first page** | **yes** |
+| `skip` | how many records to skip; `0` means no skip; counted in records and added to the offset from the token | **yes** |
 | `sortKey` | sort key from a closed set | **yes** |
 | `sortDir` | `asc` or `desc` | **yes** |
-| search (`nameQuery`) | substring | **yes**, in search routes |
-| filters (`groupId`, `excludeSuppressed`) | narrowing the selection | **no, the only optional ones** |
+| `author` filter | exact match on the author | **no — the only optional one** |
+| `search` filter | substring match on title and author | **no — the only optional one** |
 
-The rule: **everything is required except filters.** The absence of a value is not expressed by an absent field: the first page is an empty token, not an omitted `pageToken`. The request shape is the same whatever the page in the response looks like.
+Rule: **everything is required except filters.** A missing value is not expressed by a missing field: the first page is an empty token, not an omitted `pageToken`, and no skip is `skip=0`. The request shape is the same whatever the page in the response is. Search is a filter too: AIP-160 keeps a single `filter` field with search inside it, and we do not build a filter language.
 
-```ts
-export class ListRecipientsQuery {
-  @IsOptional() @IsUUID()              groupId?: string;            // filter: may be omitted
-  @Transform(...) @IsBoolean()         excludeSuppressed!: boolean;
-  @Type(() => Number) @IsInt() @Min(0) pageSize!: number;
-  @IsString()                          pageToken!: string;          // without IsNotEmpty: empty = first
-  @IsString() @IsNotEmpty()            sortKey!: string;
-  @IsIn(SORT_DIRECTIONS)               sortDir!: SortDirection;
-}
+Four book list addresses:
+
 ```
+GET /books?pageSize=20&pageToken=&skip=0&sortKey=title&sortDir=asc
+GET /books?pageSize=20&pageToken=&skip=0&sortKey=title&sortDir=asc&author=Tolkien
+GET /books?pageSize=20&pageToken=&skip=0&sortKey=title&sortDir=asc&search=ring
+GET /books?pageSize=20&pageToken=&skip=40&sortKey=author&sortDir=desc&author=Tolkien&search=ring
+```
+
+Filter rules:
+
+- whether a filter is present is checked only in the adapter when building conditions; the use case does not touch filters;
+- an empty filter value (`author=`) passes the edge (it is a string), but the criterion schema rejects it: a filter that is present must have a length from 1 to `maxTextLength` → `LENGTH_OUT_OF_RANGE`. A filter is either present and non-empty, or absent.
 
 ### Page size limit
 
@@ -146,9 +186,13 @@ It is neither at the edge nor in business logic. In the production project it is
 - only `@IsInt() @Min(0)` remains at the edge — that is the shape;
 - a separate test checks that no configured page size exceeds the common ceiling.
 
-That is exactly what the human said: the limit is a protection, it lives in the machinery configuration, not in application code. **Proposal:** do the same: the ceiling as a constant in the shared layer, the check inside the shared read machinery, and at the edge only "an integer and not negative".
+That is exactly what the human said: the limit is protection, and it lives in the machinery configuration, not in application code.
+
+**In our project:** the shared ceiling `PAGINATION.maxPageSize = 100` lives in `shared/infrastructure/pagination/pagination-bounds.ts`; the read limit `maxPageSize: 50` is in `list-books.constant-tuning.ts`. It is checked by `readOffsetPage` from `shared/infrastructure/persistence/memory/memory-read.ts`, which the read adapter calls, comparing the size against the smaller of the two limits: a size outside `1..min(read limit, ceiling)` → failure `PAGE_SIZE_OUT_OF_BOUNDS` on the field `pageSize`. At the edge only "an integer not less than zero" is checked. Instead of the production project's separate test "no limit is above the ceiling", the machinery itself takes the smaller of the two.
 
 ## 8. Page in the response
+
+The production project has two containers:
 
 ```ts
 interface OffsetPage<T> { readonly items: ReadonlyArray<T>; readonly totalSize: number | null; }
@@ -166,25 +210,35 @@ The token is not a plain offset but a versioned structure in `base64url`, and th
 
 The choice is hidden behind a strategy: `PAGE_TOKEN_STRATEGY.offset` and `.keyset`, each with its own `nextToken`, plus `selectPageTokenKind`. Application code knows nothing about `base64url` or the token version.
 
-**Decision:** we take only the offset, and `totalSize` in the response, as in the production project (approved). The container, the versioned token and the strategy are built the same way, so that a cursor is added as a separate member of the kind rather than by rewriting routes.
+**Decision (D-12, D-13, D-14):** we have one container `Page<T>` = `{ items, nextPageToken, totalSize }` for any page kind (AIP-132/158: `next_page_token` must be in every list response; `total_size` — where it can be counted). On the last page `nextPageToken` is an empty string, not `null`: the rule is "no value — empty string"; this is a deviation from the production project.
+
+- The token is `{ v: 1, offset }` in `base64url`; an empty string is the first page; the client does not parse the token.
+- `offset = bookmark.offset + skip`; when following `nextPageToken` the client sends `skip=0` — the next bookmark has already accounted for the skip.
+- An unparseable bookmark → rejection `PAGE_TOKEN_INVALID` on the `pageToken` field.
+- `skip` past the end of the set → 200, empty `items`, empty `nextPageToken`.
+- Numbered pages: `totalSize` says how many pages there are, and `skip` makes the jump.
+- The page kind is determined by which machinery function the adapter calls: `readOffsetPage` (a cursor would be a second function later, the wire shape does not change). There is no kind setting.
+
+The cursor is not built in this phase: the container and the versioned token are ready to accept it as a separate member, without rewriting routes.
 
 ## 9. The error path and the single `throw`
 
 ```
-edge: request shape — type, presence, allowed value, stripping of extra fields
-  ↓ rejection → application error, code "validation failed", shape code family
+edge: global ValidationPipe — type, presence, allowed value, stripping of extras
+  ↓ finding → exceptionFactory (validation-exception-factory.ts) RETURNS an AppErrorException,
+    the pipe itself throws it; code "validation failed", the shape code family
 use case: validation step — meaning
   ↓ finding → application error with a code, a reason and per-field violations
 use case, ports, adapters — the result travels as a VALUE, no throw anywhere
 controller — hands the result to the replier, does not throw itself
-replier — the ONLY place with throw
+the replier (http-replier.ts) is the ONLY place with a throw in our code
 filter — the "code → status" table, closed with a type
 error body — the five RFC 9457 fields plus errors[]
 ```
 
 In production there is no `throw` at all in the domain, use cases and adapters. The only one is inside the replier, one file per transport (`http-replier.ts`, `grpc-replier.ts`, `queued-replier.ts`), because the Nest machinery that runs afterwards understands only exceptions.
 
-It is not so for us now: `unwrap()` is itself the `throw`, and it is called **in five places, in all controllers** (`book.controller.ts:23,29,30,36`, `loan.controller.ts:15`). Also `STATUS_BY_KIND` in the filter is not closed by a type: a new kind of error slips through silently and crashes the request at runtime (review finding WR-02).
+Before phase 6 it was different: `unwrap()` is itself the `throw`, and it was called **in five places, in all controllers** (`book.controller.ts:23,29,30,36`, `loan.controller.ts:15`). Also `STATUS_BY_KIND` in the filter was not closed by type: it silently let a new error kind through and crashed the request at runtime (review remark WR-02).
 
 ## 10. What is shared and what is application-specific
 
@@ -194,14 +248,19 @@ Hence the split: shared things are files in the shared layer, **not kinds**; app
 
 | Name | Shared or kind | What is in it |
 |---|---|---|
-| application error model, nine codes | shared layer | code, reason, domain, per-field violations |
-| page container | shared layer | `OffsetPage`, later `CursorPage` |
-| page token and strategy | shared layer | encoding, version, next token |
-| machinery for reading with a page limit | shared layer | check of the page size against the ceiling |
-| replier | shared layer | the only place with `throw` |
-| transport filter | shared layer | exception into the transport response |
-| error body | shared layer | five fields and `errors[]` |
+| application error model, nine codes | shared layer, `shared/kernel/app-error.ts` | code, reason, domain, per-field violations |
+| page container | shared layer, `shared/kernel/page.ts` | `{ items, nextPageToken, totalSize }` for any kind of page |
+| page token | shared layer, `page-token.ts` | encoding, version, bookmark parsing |
+| read limit and machinery | shared layer, `pagination-bounds.ts` and `memory-read.ts` | page ceiling, size check, slice and bookmark |
+| replier | shared layer, `http-replier.ts` | the only place with `throw` |
+| transport filter | shared layer, `app-error-filter.ts` | exception into a transport response |
+| error body | shared layer, `problem-details.ts` | five fields and `errors[]` |
 | field and system-level reasons | shared layer | `UPPER_SNAKE` sets |
+| schema check helper | shared layer, `schema-check.ts` | zod result into a `VALIDATION_FAILED` error |
+| sort directions | shared layer, `sort-direction.ts` | `asc`, `desc` |
+| edge rejection factory | shared layer, `validation-exception-factory.ts` | pipe rejection into an application error |
+| wrapper exception | shared layer, `app-error-exception.ts` | carries an application error through the Nest machinery |
+| in-memory store | shared layer, `memory-store.ts` and `memory-persistence.module.ts` | named tables, the `MEMORY_STORE` token |
 | `*.constant-error-codes.ts` | **kind** | reasons of its own module |
 | `*.constant-sort-keys.ts` | **kind** | closed set of sort keys (already exists) |
 | `*.constant-sort-columns.ts` | **kind** | sort key to column or field (already exists) |
@@ -210,7 +269,7 @@ Hence the split: shared things are files in the shared layer, **not kinds**; app
 | `*.mapper-persistence-error.ts` | **kind** | storage error into an application error; we do not need it yet |
 | `*.mapper-client-error.ts` | **kind** | external service error; not needed by us yet |
 
-Hence the answer about `app-error.filter.ts`: the role is real, and such files exist in the production codebase — but there they are **shared files, not kinds**: `http-replier.ts`, `problem-details.ts`, `offset-page.ts` have no name component at all. Our `app-error.filter.ts` has one, and by the rule "a kind is a name component" it reads as a twenty-fifth kind that is not in the catalog. Rename it so that the name component does not read as a kind.
+Hence the answer about `app-error.filter.ts`: the role is real, and production has such files — but there they are **shared files, not kinds**: `http-replier.ts`, `problem-details.ts`, `offset-page.ts` have no dotted name part at all. Our `app-error.filter.ts` has one, and by the rule "a kind is a name part" it reads as a twenty-fifth kind that is not in the catalog. Rename it so that no name part reads as a kind: hence it was renamed to `app-error-filter.ts`.
 
 ## 11. What we take now, what we defer
 
@@ -223,17 +282,20 @@ Hence the answer about `app-error.filter.ts`: the role is real, and such files e
 | shape is checked at the edge, meaning inside | **yes** | otherwise errors from inside would not reach the client |
 | failure between stages | **yes** | causal: the edge rejected — the inner part was never run |
 | list request shape, filters are optional | **yes** | the standardization in question |
+| `skip` is a required field of the list request | **yes** | D-11: there are no optional values except filters |
 | empty token as the first page | **yes** | otherwise "no value" is expressed by the absence of the field |
+| `nextPageToken` in every list response, empty string on the last one | **yes** | D-12: AIP-132/158 |
 | token as a structure with a version in `base64url` | **yes** | otherwise moving to a cursor would break clients |
 | page limit in the read machinery | **yes** | a safeguard, belongs in configuration, not in logic |
-| offset page with `totalSize` | **yes** | agreed |
+| page `{ items, nextPageToken, totalSize }` | **yes** | D-12: one container for any kind of page |
+| three deliberate deviations from AIP-158: required fields instead of defaults, a size above the limit is a rejection rather than a cut, `base64url` without a signature | **yes** | D-13: the human's decision, do not touch |
 | successful response without an envelope | **yes** | already the case |
 | tables "code → status", closed by type | **yes** | closes WR-02 |
 | the replier as the only place with `throw` | **yes** | because of this `throw` is currently in five places |
 | accumulating rejections within a stage | no | the human's decision; the shape of `errors[]` remains an array |
 | cursor-based page | no | the container and the strategy are ready to accept it |
 | `localized_message` in a violation | no | there is one language; the place in the standard remains |
-| domain error as a separate type, value objects, invariants, specifications | no | there is no domain, the entity is an empty interface |
+| domain error as a separate type, value objects, invariants, specifications | no | the entity is a zod schema (D-08), the rules will move to DDD without duplication |
 | `instance` as a request trace | no | there is no trace; for now the request path, as RFC allows |
 | translation of a storage and external service error | no | `Map` does not fail, there are no external calls |
 | transports other than HTTP, gRPC trailer, `Status` codec | no | the project has only HTTP |
@@ -243,26 +305,38 @@ The deferred items are not discarded: each one fits into a ready place without r
 
 ## 12. File names of shared machinery
 
-Six questions were settled by the standard and the production code — there was nothing to choose, and that is the right outcome. The last question — the name `app-error.filter.ts` — is settled by a rule, not by a list of exceptions:
+Six questions were closed by the standard and the production code — there was nothing to choose, and that is the right outcome. The last question — the name `app-error.filter.ts` (now `app-error-filter.ts`) — is closed by a rule, not by a list of exceptions:
 
 > **A shared machinery file has no member part in its name at all.** The kind is the part of the name after the dot, and this rule is now true without caveats. The only exception is `*.module.ts`.
 
 In the production project the analogue is called `grpc-to-http.filter.ts`, so it does have a name part there — but there the catalog of kinds is built by a separate taxonomy (`platform/conformance/taxonomy.json`), not by a single rule. We have one rule, and it is cheaper to keep it exact than to maintain a list of exceptions: a list has to be checked against every new shared file, while a name without a dot needs no checking at all.
 
-Hence the rename and the names of the new shared files:
+The shared layer is split into layers, like the modules (D-16). Full paths of all eighteen files:
 
-| Was or will be | Name |
+| Layer | Path |
 |---|---|
-| `shared/app-error.filter.ts` | `shared/app-error-filter.ts` |
-| application error model | `shared/app-error.ts` |
-| replier | `shared/http-replier.ts` |
-| error body | `shared/problem-details.ts` |
-| page container | `shared/offset-page.ts` |
-| page token and strategy | `shared/page-token.ts` |
-| page size limit | `shared/pagination-bounds.ts` |
-| field-level and system-level reasons | `shared/field-reasons.ts`, `shared/error-reasons.ts` |
+| `kernel` | `shared/kernel/app-result.ts` |
+| `kernel` | `shared/kernel/app-error.ts` |
+| `kernel` | `shared/kernel/error-reasons.ts` |
+| `kernel` | `shared/kernel/field-reasons.ts` |
+| `kernel` | `shared/kernel/pipeline.ts` |
+| `kernel` | `shared/kernel/schema-check.ts` |
+| `kernel` | `shared/kernel/page.ts` |
+| `kernel` | `shared/kernel/sort-direction.ts` |
+| `infrastructure/http` | `shared/infrastructure/http/http-replier.ts` |
+| `infrastructure/http` | `shared/infrastructure/http/app-error-exception.ts` |
+| `infrastructure/http` | `shared/infrastructure/http/problem-details.ts` |
+| `infrastructure/http` | `shared/infrastructure/http/app-error-filter.ts` |
+| `infrastructure/http` | `shared/infrastructure/http/validation-exception-factory.ts` |
+| `infrastructure/pagination` | `shared/infrastructure/pagination/page-token.ts` |
+| `infrastructure/pagination` | `shared/infrastructure/pagination/pagination-bounds.ts` |
+| `infrastructure/persistence/memory` | `shared/infrastructure/persistence/memory/memory-store.ts` |
+| `infrastructure/persistence/memory` | `shared/infrastructure/persistence/memory/memory-persistence.module.ts` |
+| `infrastructure/persistence/memory` | `shared/infrastructure/persistence/memory/memory-read.ts` |
 
-The already existing `shared/app-result.ts`, `shared/pipeline.ts`, `shared/page.ts` comply with this rule and are not renamed (`page.ts` is absorbed by `offset-page.ts`).
+Rename: `shared/app-error.filter.ts` → `shared/infrastructure/http/app-error-filter.ts`. The existing `app-result.ts`, `pipeline.ts`, `page.ts` already follow this rule and are not renamed, only their paths move. `page.ts` stays: the container is shared by any kind of page (D-16).
+
+Folder name rule: lowercase, hyphenated, singular (`memory`, not `inMemory`, to fit the adapter prefix `memory-book.*`). `*.module.ts` is the only exception to the rule "a shared file has no compound part in its name".
 
 ## 13. The gap between the contract and `nest-library/`
 

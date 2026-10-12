@@ -1,5 +1,5 @@
 import { Body, Controller, Post } from "@nestjs/common";
-import { unwrap } from "../../../../shared/app-result";
+import { unwrap } from "../../../../shared/kernel/app-result";
 import { CreateLoanMutation } from "../../application/create-loan.mutation";
 import { loanMapperRequest } from "./loan.mapper-request";
 import type { CreateLoanDtoRequest } from "./create-loan.dto-request";

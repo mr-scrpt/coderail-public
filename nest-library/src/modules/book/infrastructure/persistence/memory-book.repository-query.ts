@@ -1,5 +1,5 @@
 import { Inject, Injectable } from "@nestjs/common";
-import type { Page } from "../../../../shared/page";
+import type { Page } from "../../../../shared/kernel/page";
 import type { BookView } from "../../application/book.view";
 import type { GetBookCriteria } from "../../application/get-book.criteria";
 import type { ListBooksCriteria } from "../../application/list-books.criteria";

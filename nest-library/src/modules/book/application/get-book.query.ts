@@ -1,6 +1,6 @@
 import { Inject, Injectable } from "@nestjs/common";
-import type { AppResult } from "../../../shared/app-result";
-import { err, ok } from "../../../shared/app-result";
+import type { AppResult } from "../../../shared/kernel/app-result";
+import { err, ok } from "../../../shared/kernel/app-result";
 import type { BookView } from "./book.view";
 import type { GetBookCriteria } from "./get-book.criteria";
 import type { BookPortQuery } from "./book.port-query";
