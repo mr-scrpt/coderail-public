@@ -5,6 +5,7 @@ import { AppErrorException } from "./app-result";
 const STATUS_BY_KIND = {
   "not-found": HttpStatus.NOT_FOUND,
   conflict: HttpStatus.CONFLICT,
+  "bad-request": HttpStatus.BAD_REQUEST,
 };
 
 @Catch(AppErrorException)

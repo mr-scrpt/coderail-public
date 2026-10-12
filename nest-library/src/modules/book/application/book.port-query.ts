@@ -1,8 +1,11 @@
+import type { Page } from "../../../shared/page";
 import type { BookView } from "./book.view";
 import type { GetBookCriteria } from "./get-book.criteria";
+import type { ListBooksCriteria } from "./list-books.criteria";
 
 export interface BookPortQuery {
   getBook(criteria: GetBookCriteria): Promise<BookView | undefined>;
+  listBooks(criteria: ListBooksCriteria): Promise<Page<BookView>>;
 }
 
 export const BOOK_PORT_QUERY = Symbol("BookPortQuery");

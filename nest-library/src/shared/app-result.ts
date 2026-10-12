@@ -1,5 +1,5 @@
 export interface AppError {
-  kind: "not-found" | "conflict";
+  kind: "not-found" | "conflict" | "bad-request";
   message: string;
 }
 

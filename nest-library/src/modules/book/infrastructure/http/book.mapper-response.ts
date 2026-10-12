@@ -1,6 +1,7 @@
 import type { CreatedBookOutcome } from "../../application/created-book.outcome";
 import type { BookView } from "../../application/book.view";
-import type { BookDtoResponse } from "./book.dto-response";
+import type { Page } from "../../../../shared/page";
+import type { BookDtoResponse, BookPageDtoResponse } from "./book.dto-response";
 
 export const bookMapperResponse = {
   toCreatedBookResponse(outcome: CreatedBookOutcome): BookDtoResponse {
@@ -8,5 +9,11 @@ export const bookMapperResponse = {
   },
   toBookResponse(view: BookView): BookDtoResponse {
     return { id: view.id, title: view.title, author: view.author };
+  },
+  toBookPageResponse(page: Page<BookView>): BookPageDtoResponse {
+    return {
+      items: page.items.map((view) => ({ id: view.id, title: view.title, author: view.author })),
+      total: page.total,
+    };
   },
 };
