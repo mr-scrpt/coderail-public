@@ -3,7 +3,7 @@ import { SERVER_CONFIG } from "../src/bootstrap/config/app-config.constant-token
 import type { ServerConfig } from "../src/bootstrap/config/app-config.constant-token";
 import { SERVER } from "../src/bootstrap/config/server.constant-tuning";
 
-const TOTAL_CASES = 27;
+const TOTAL_CASES = 34;
 
 const MISSING_BOOK_ID = "00000000-0000-0000-0000-000000000000";
 
@@ -13,6 +13,7 @@ const PROBLEM_KEYS = ["type", "status", "title", "detail", "instance", "errors"]
 const PROBLEM_REQUIRED_KEYS = ["type", "status", "title", "detail", "instance"];
 const TITLE_VALIDATION = "Validation failed";
 const TITLE_NOT_FOUND = "Resource not found";
+const TITLE_PRECONDITION = "Precondition failed";
 
 let passed = 0;
 let performed = 0;
@@ -33,6 +34,13 @@ interface BookPageBody {
   items?: BookBody[];
   nextPageToken?: string;
   totalSize?: number;
+}
+
+interface LoanBody {
+  id?: string;
+  bookId?: string;
+  memberId?: string;
+  issuedAt?: string;
 }
 
 interface ViolationBody {
@@ -445,6 +453,81 @@ async function main(): Promise<void> {
     instance: "/books",
     violation: { field: "author", code: "LENGTH_OUT_OF_RANGE" },
   });
+
+  const loanReply = await postJson<LoanBody>(baseUrl, "/loans", { bookId: dune?.id, memberId: "member-1" });
+  check(
+    28,
+    "POST /loans 201",
+    loanReply.status === 201 &&
+      typeof loanReply.body.id === "string" &&
+      loanReply.body.id.length > 0 &&
+      typeof loanReply.body.issuedAt === "string" &&
+      loanReply.body.issuedAt.length > 0 &&
+      loanReply.body.bookId === dune?.id &&
+      loanReply.body.memberId === "member-1",
+    `expected=201 with own id/issuedAt and the same bookId/memberId got=${loanReply.status} ${JSON.stringify(loanReply.body)}`,
+  );
+
+  checkProblem(29, "POST /loans again 400", await postJson<ProblemBody>(baseUrl, "/loans", { bookId: dune?.id, memberId: "member-2" }), {
+    status: 400,
+    title: TITLE_PRECONDITION,
+    reason: "BOOK_ALREADY_LOANED",
+    instance: "/loans",
+  });
+
+  checkProblem(
+    30,
+    "POST /loans missing book 404",
+    await postJson<ProblemBody>(baseUrl, "/loans", { bookId: MISSING_BOOK_ID, memberId: "member-3" }),
+    {
+      status: 404,
+      title: TITLE_NOT_FOUND,
+      reason: "BOOK_NOT_FOUND",
+      instance: "/loans",
+    },
+  );
+
+  checkProblem(31, "POST /loans empty body 400", await postJson<ProblemBody>(baseUrl, "/loans", {}), {
+    status: 400,
+    title: TITLE_VALIDATION,
+    reason: "REQUEST_VALIDATION_FAILED",
+    instance: "/loans",
+    violation: { field: "bookId", code: "FIELD_REQUIRED" },
+  });
+
+  checkProblem(
+    32,
+    "POST /loans wrong types 400",
+    await postJson<ProblemBody>(baseUrl, "/loans", { bookId: neuromancer?.id, memberId: 2 }),
+    {
+      status: 400,
+      title: TITLE_VALIDATION,
+      reason: "REQUEST_VALIDATION_FAILED",
+      instance: "/loans",
+      violation: { field: "memberId", code: "WRONG_TYPE" },
+    },
+  );
+
+  checkProblem(
+    33,
+    "POST /loans unknown book id 400",
+    await postJson<ProblemBody>(baseUrl, "/loans", { bookId: "unknown", memberId: "member-4" }),
+    {
+      status: 400,
+      title: TITLE_VALIDATION,
+      reason: "LOAN_INVALID",
+      instance: "/loans",
+      violation: { field: "bookId", code: "INVALID_UUID" },
+    },
+  );
+
+  const afterRefusals = await postJson<LoanBody>(baseUrl, "/loans", { bookId: neuromancer?.id, memberId: "member-5" });
+  check(
+    34,
+    "POST /loans after refusals 201",
+    afterRefusals.status === 201 && afterRefusals.body.bookId === neuromancer?.id,
+    `expected=201 for Neuromancer got=${afterRefusals.status} ${JSON.stringify(afterRefusals.body)}`,
+  );
 
   await app.close();
 
