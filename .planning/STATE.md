@@ -3,10 +3,10 @@ gsd_state_version: "1.0"
 current_phase: 04
 current_phase_name: Эталонный мини-проект новой архитектуры
 status: executing
-stopped_at: "Фаза 4: структура папок переложена по слоям (quick 261006-npv); дальше следующий вопрос согласования — шесть видов файлов"
-last_updated: "2026-10-06T14:32:31.000Z"
+stopped_at: "Архитектура эталона согласована и записана в docs/architecture.md; проект nest-library ей ещё не соответствует, следующий шаг — перестройка проекта под каталог видов"
+last_updated: "2026-10-12T09:13:51.000Z"
 last_activity: 2026-10-06
-last_activity_desc: "Quick 261006-npv: nest-library/src переложен по слоям"
+last_activity_desc: "Согласована архитектура эталона, записана в docs/architecture.md"
 state_head: 0a76c7aaeee345a4c2f6b335c5fd48cd5c453566
 progress:
   total_phases: 4
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-10-02)
 Phase: 04 (Эталонный мини-проект новой архитектуры) — EXECUTING
 Plan: 1 of 2
 Status: Executing Phase 04
-Last activity: 2026-10-06 — Completed quick task 261006-npv: nest-library/src переложен по слоям
+Last activity: 2026-10-12 — Согласована архитектура эталона, записана в docs/architecture.md
 
 Progress: [█████░░░░░] 50%
 
@@ -74,6 +74,7 @@ Recent decisions affecting current work:
 - [Phase 2] Строки Decisions как правила `<CODE>-D<n>` (D-11), `{Action}` для dto (D-12); корпус 231 файл = 231 запись оракула, трап-файлы помечены `forInterest`
 - [Phase 2] Правило «ровно одно нарушение на файл»: SVC-6 через внутриклассовые хелперы, REP-5 без throw
 - [Phase 4] Человек согласовал (2026-10-06, первое согласованное решение по эталону): модули в `src/modules/<module>/` со слоями `domain/` (entity), `application/` (service), `infrastructure/` (repository + repo-result), `http/` (controller + mapper); `<module>.module.ts` в корне модуля; `shared/` плоский; имена файлов и таблица видов без изменений. Переезд выполнен quick-задачей 261006-npv (коммиты 329df4b book, f225291 loan, b0becae README; слияние 0a76c7a): изменились только строки импортов, сборка и smoke 6/6 зелёные, история файлов прослеживается при -M30%
+- [Phase 4] Человек согласовал (2026-10-12): хранилище строим на портах и адаптерах — репозиторий не знает своего хранилища, работает через порт хранилища, а память, файл и Postgres это сменные адаптеры под ним; - [Phase 4] Человек согласовал (2026-10-12) каталог видов и раскладку архитектуры, записано в `docs/architecture.md`: порты в application, адаптеры в infrastructure, вложенных портов нет; один контракт на сторону и по адаптеру на хранилище (общий слой хранилища под репозиториями отвергнут как обобщённый репозиторий); форма записи принадлежит адаптеру; чтение и запись разделены на query и mutation, пишущий порт узкий, списки идут мимо него; критерий, ключи сортировки и страница живут в application, колонки и условие только в адаптере; слово dto закреплено за проводом, внутренние формы это outcome, view, criteria, record; 24 вида файлов; конфиг через zod без default и optional, env читается в одном месте
 
 ### Pending Todos
 
@@ -107,6 +108,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-10-06T14:32:31.000Z
-Stopped at: Фаза 4: структура папок переложена по слоям (quick 261006-npv); дальше следующий вопрос согласования — шесть видов файлов
+Last session: 2026-10-12T09:13:51.000Z
+Stopped at: Архитектура эталона согласована и записана в docs/architecture.md; проект nest-library ей ещё не соответствует, следующий шаг — перестройка проекта под каталог видов
 Resume file: .planning/phases/04-etalonnyy-mini-proekt-novoy-arhitektury/.continue-here.md

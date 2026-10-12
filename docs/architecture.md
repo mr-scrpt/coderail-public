@@ -1,0 +1,168 @@
+# Architecture of the golden project — agreed 2026-10-12
+
+## Status
+
+Agreed by the human in the session of 2026-10-12. This is the contract for which the next phase writes the kind specs and the corpus of files with seeded violations.
+
+The `nest-library/` project **does not yet conform** to this contract: it remains in the phase 4 shape (six kinds, types in the headers of the service and controller, a `Map`-based repository without a port, the server port as a literal). Appendix B in `docs/tz.md` describes an even earlier shape and also has to be rewritten.
+
+Basis for the decisions: the canon (Evans, Vernon, Fowler, Young, Cockburn, Martin), positions on anti-patterns (Ayende, Ben Morris, Microsoft EF Core), the practice of industrial stacks (Spring Data, Ardalis.Specification, Prisma) and the code of the user's production project. The specs and the canon format of the production project are **not copied**: everything here is formulated from scratch.
+
+## 1. Layers and the direction of imports
+
+Dependencies go only from the outside in. The inner never knows about the outer.
+
+| Layer | What it contains | What it imports | What it never imports |
+|---|---|---|---|
+| `domain` | entities and their rules | nothing from the project layers | `application`, `infrastructure`, `bootstrap` |
+| `application` | use cases, inputs, outputs, **all ports** | `domain` | `infrastructure`, `bootstrap`, transport |
+| `infrastructure` | adapters: controller, mappers, repositories | `application`, `domain` | `bootstrap`, a neighboring adapter |
+| `bootstrap` | modules, config, server | all layers | no restrictions |
+
+## 2. Port ownership
+
+There is one rule: **a port is declared by whoever needs it, and it is always the inner side that needs it.** Hence all ports live in `application` and all adapters in `infrastructure`.
+
+There are no nested ports. A port under an adapter is not a port: it is an internal coupling of the adapter, and calling it a port blurs the boundary we are describing.
+
+The shape of a port is determined by the purpose of the conversation, not by the storage technology. So there are as many ports as there are use cases that differ in meaning, not one universal port for all cases.
+
+## 3. Storage
+
+**One contract per side, several implementations — one per storage.** Swapping the storage is swapping the adapter, a single binding line in the module.
+
+| File | What it is |
+|---|---|
+| `book.port-mutation.ts` | the write interface, a single one, lives in `application` |
+| `memory-book.repository-mutation.ts` | in-memory implementation |
+| `pg-book.repository-mutation.ts` | Postgres implementation, when we get there |
+
+The same for reads: one `book.port-query.ts` and one class per storage.
+
+What follows from this:
+
+- **There is no shared storage layer under the repositories.** Each adapter knows its own technology, that is its job. The option of "one repository plus a storage abstraction under it" was rejected: it is a generic repository, a known anti-pattern. A common interface of the "find by condition" kind defines no contract and leaks details, and filtering would have to be done either in memory, which is wrong for a database, or by handing the storage a query language of our own.
+- **We do not write our own query language.** Evans himself calls translating a specification into the language of the storage a hard special task, and an ORM translates only an expression tree, not arbitrary predicate code. The price is two parallel representations of one rule.
+- **The shape of the record belongs to the adapter**, not to the entity. A common record shape per entity would force all adapters to agree on one shape, and the very first Postgres breaks it with its column names, date types and keys. The entity crosses the boundary; the storage record never does.
+- For an adapter on a `Map` the record will almost match the entity, and the mapper will be almost an identity. That is no reason to skip them: they are the boundary.
+
+## 4. Reads and writes
+
+The sides are separated: `mutation` and `query`.
+
+**The write port is narrow**: add, remove, get by identifier. It returns entities. It has no list or search methods.
+
+**A reading port** has one method per use case, each with its own criteria, and returns a projection in a page container. List queries bypass the writing port: the aggregate repository is needed for loading under a command, not for lists.
+
+| What | Where it lives |
+|---|---|
+| criteria: filter, search, sorting, page | `application`, part of the port contract |
+| sort keys | `application`, a closed set, typed from its own projection |
+| condition, column names, `limit`, indexes, shape of the record | the adapter only |
+| mapping of a sort key to a column or a field | the adapter only |
+
+The application knows nothing about columns, and the adapter does not invent sort keys.
+
+The page container lives in the shared layer and is not a kind. The page kind is chosen per query: offset allows jumping to any page but degrades with depth on Postgres; a cursor keeps speed at any depth but requires sorting by a unique field.
+
+## 5. Terminology: what is a dto and what is not
+
+By the original definition, a dto carries data across a process boundary: it is serialized, it has no behavior, and it exists for a call across the boundary. Inside one process it is not a dto but a data shape.
+
+| Kind | A real dto | Why |
+|---|---|---|
+| `dto-request` | yes | arrives over the network, deserialized from the request body |
+| `dto-response` | yes | serialized and sent over the network |
+| `outcome` | no | does not leave the process, it is the output of a write use case |
+| `view` | no | does not leave the process, it is a read projection |
+| `criteria` | no | does not leave the process, it is the input of a read use case |
+| `record` | no | does not leave the process and does not leave its adapter |
+
+So `dto` is reserved for the wire only. The family gets a checkable meaning: a file of the `dto` family declares a shape that crosses the process boundary, is serializable and contains no behavior.
+
+The word `result` is not used: it would collide with the `AppResult` wrapper.
+
+## 6. Catalog of file kinds
+
+Twenty-four kinds. The module file and the page container are outside the kinds.
+
+### Write side
+
+| Kind | What it holds |
+|---|---|
+| `*.command.ts` | input of a write use case |
+| `*.mutation.ts` | a write use case on `Pipeline`; the header holds only the step contexts |
+| `*.outcome.ts` | output of a write use case |
+| `*.port-mutation.ts` | write interface and its token |
+| `*.repository-mutation.ts` | write adapter, technology at the start of the file name |
+
+### Read side
+
+| Kind | What it holds |
+|---|---|
+| `*.criteria.ts` | input of a read: filter, search, sorting, page |
+| `*.query.ts` | a read use case |
+| `*.view.ts` | read projection |
+| `*.port-query.ts` | read interface and its token |
+| `*.repository-query.ts` | read adapter, technology at the start of the file name |
+
+### Domain, storage, dictionaries
+
+| Kind | Layer | What it holds |
+|---|---|---|
+| `*.entity.ts` | `domain` | entity interface |
+| `*.record.ts` | `infrastructure` | record shape of a single adapter |
+| `*.mapper-persistence.ts` | `infrastructure` | entity and storage record in both directions, paired with the adapter |
+| `*.constant-sort-keys.ts` | `application` | the closed set of sort keys of its projection |
+| `*.constant-sort-columns.ts` | `infrastructure` | mapping of a sort key to a column or field |
+
+### HTTP
+
+| Kind | What it holds |
+|---|---|
+| `*.dto-request.ts` | the shape of the request body or parameters |
+| `*.dto-response.ts` | shape of the response body |
+| `*.mapper-request.ts` | request to command or to criteria |
+| `*.mapper-response.ts` | use case output to a response |
+| `*.controller.ts` | only imports and one class |
+
+### Assembly
+
+| Kind | What it holds |
+|---|---|
+| `*.schema-config.ts` | zod schema of the environment |
+| `*.module-config.ts` | assembly of the config and its delivery through a token |
+| `*.constant-token.ts` | tokens that have no port of their own |
+| `*.constant-tuning.ts` | numbers: host, shutdown timeout |
+
+### Rules shared by several kinds
+
+- **Types do not pile up in headers.** Exactly one sort of type is allowed in a use case header: step contexts, and they are written through intersection, not interface inheritance: `type NextCtx = PrevCtx & { ... }`. Everything else moves to its own kind file.
+- **A controller declares no types and contains no private mappers.** The route body: build the input with the request mapper, call the use case once, project the response with the response mapper.
+- **A mapper is an object of pure functions**, not a class. Method names start with `to`.
+- **A port carries its own token** in the same file. A separate token file is needed only for tokens that have no port.
+
+## 7. Configuration
+
+- One zod schema per application, with no default values and no `optional`: a missing variable must fail, not be substituted silently.
+- Environment variables are read in **exactly one place**. A variable name never appears as a string in application code.
+- A value reaches the application through an injection token. The consumer is given a narrow slice, not the whole set.
+- Magic values are: a port literal, a host without a constant, a string injection token instead of a symbol, an inline numeric timeout.
+
+## 8. What remains unresolved
+
+- Whether to build a second adapter right away, for example a file-based one next to the `Map`-based one, so that swapping is verifiable and the adapter kinds have two members each.
+- A list route with a filter, search, and a page is needed in the project: neither the criterion nor the projection comes into play when loading a single book by identifier.
+- Strictly speaking the word `repository-query` is inaccurate: a repository in DDD returns aggregates, while the read side returns projections. It is kept for symmetry with writes.
+- Appendix B in `docs/tz.md` describes the old shape of the project and must be rewritten for this contract.
+
+## 9. Sources
+
+- Eric Evans, Domain-Driven Design, 2003: ch. 6 on the repository, ch. 9 on the specification. The repository does not give the client the flexibility of a query language; translating a specification into the store language is a hard special task.
+- Vaughn Vernon, Implementing Domain-Driven Design, 2013, ch. 12: a query optimal for the use case; pagination as a parameter of a specific method.
+- Martin Fowler, Patterns of Enterprise Application Architecture, 2002: Query Object and how it differs from the repository. Plus Role Interface, 2006: narrow interfaces per interaction instead of one general one.
+- Greg Young: a specification answers yes or no about one object and lives in the domain, a query object does the selection and lives in infrastructure. A thin read layer bypassing the repository.
+- Alistair Cockburn, Hexagonal Architecture, 2005: a port as a designated conversation, ports are owned by the application, there are no nested ports.
+- Robert C. Martin, The Clean Architecture, 2012: the data access interface in the inner circle, all SQL confined to the outer layer.
+- Ayende Rahien and Ben Morris: the generic repository as an anti-pattern. Microsoft, EF Core documentation: the section on the repository not being required.
+- Prisma, pagination documentation: offset versus cursor and the limits of their applicability.
