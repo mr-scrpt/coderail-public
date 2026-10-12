@@ -1,15 +1,15 @@
 ---
 gsd_state_version: "1.0"
-current_phase: 04
-current_phase_name: Эталонный мини-проект новой архитектуры
-status: executing
+current_phase: 05
+current_phase_name: Перестройка эталона под согласованную архитектуру
+status: planning
 stopped_at: Архитектура эталона согласована и записана в docs/architecture.md; проект nest-library ей ещё не соответствует, следующий шаг — перестройка проекта под каталог видов
-last_updated: "2026-10-12T09:13:58.942Z"
+last_updated: "2026-10-12T09:26:31.000Z"
 last_activity: 2026-10-12
 last_activity_desc: Согласована архитектура эталона, записана в docs/architecture.md
 state_head: 8ec96c4cfef955b2ab886aaae82e27eacd156208
 progress:
-  total_phases: 4
+  total_phases: 5
   completed_phases: 2
   total_plans: 16
   completed_plans: 16
@@ -23,13 +23,13 @@ progress:
 See: .planning/PROJECT.md (updated 2026-10-02)
 
 **Core value:** Jev по тексту правил спеки надёжно отличает файл, который нарушает правило, от файла, который его соблюдает. Если это не так, остальная система не нужна.
-**Current focus:** Phase 04 — Эталонный мини-проект новой архитектуры
+**Current focus:** Phase 05 — перестройка nest-library под контракт docs/architecture.md
 
 ## Current Position
 
-Phase: 04 (Эталонный мини-проект новой архитектуры) — EXECUTING
-Plan: 1 of 2
-Status: Executing Phase 04
+Phase: 05 (Перестройка эталона под согласованную архитектуру) — PLANNING
+Plan: план ещё не составлен
+Status: Planning Phase 05
 Last activity: 2026-10-12 — Согласована архитектура эталона, записана в docs/architecture.md
 
 Progress: [█████░░░░░] 50%
@@ -98,6 +98,7 @@ None yet.
 ### Roadmap Evolution
 
 - Phase 4 added: Эталонный мини-проект новой архитектуры (решение человека 2026-10-06: строить дальше на классификаторе, но проверять на настоящей архитектуре; сначала эталон без нарушений, спеки и корпус — следующей фазой)
+- Phase 5 added: Перестройка эталона под согласованную архитектуру (2026-10-12): архитектура согласована и записана в `docs/architecture.md`, проект ей не соответствует. Критерии 2–4 фазы 4 устарели: они описывают прежние шесть видов файлов, их заменяют критерии фазы 5. Пункты проверки `04-UAT.md` закрываются фазой 5, а не повторным просмотром старой формы
 
 ## Deferred Items
 
@@ -110,5 +111,5 @@ Items acknowledged and deferred at milestone close, most recent first:
 ## Session Continuity
 
 Last session: 2026-10-12T09:13:51.000Z
-Stopped at: Архитектура эталона согласована и записана в docs/architecture.md; проект nest-library ей ещё не соответствует, следующий шаг — перестройка проекта под каталог видов
+Stopped at: Фаза 5 добавлена в роадмап с целью и критериями; следующий шаг — планирование фазы
 Resume file: .planning/phases/04-etalonnyy-mini-proekt-novoy-arhitektury/.continue-here.md
