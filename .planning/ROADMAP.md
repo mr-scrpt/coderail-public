@@ -186,3 +186,21 @@ Plans:
 
 **UI hint**: no
 **Notes**: Контекст фазы уже согласован человеком в сессии 2026-10-12 и записан в `docs/architecture.md` — отдельное обсуждение не нужно, этот документ и есть контекст. Второй адаптер хранилища в фазу НЕ входит: решения человека по нему нет, в фазе один адаптер на сторону — на памяти, но добавление второго позже не должно менять ни один файл выше адаптера. Точность слова `repository-query` оставлена как есть. Маршрут списка обязателен: на выдаче одной книги критерий и проекция не раскрываются. Спеки видов, корпус нарушений и прогоны классификатора в фазу не входят. Приложение B в `docs/tz.md` переписывается после этой фазы.
+
+## Backlog
+
+### Phase 999.1: Follow-up — Phase 05 deferred UAT follow-up: Test 1 (BACKLOG)
+
+**Goal:** Resolve the UAT checkpoint deferred during Phase 05 verification
+**Source phase:** 05
+**Deferred at:** 2026-10-12 during /gsd-verify-work 5 session completion
+**Follow-ups:**
+- [ ] Test 1: Делай отдельной фазой — привести nest-library к контракту провода: реплаер как единственное место с throw вместо пяти unwrap в контроллерах; девять кодов ошибки из google.rpc.Code вместо трёх видов; причина, домен и нарушения по полям; таблица «код → статус», закрытая типом (WR-02); тело ошибки по RFC 9457 отдельным файлом; наборы причин UPPER_SNAKE; dto-request классом с проверками формы (CR-01); смысловые проверки шагом проверки в сценарии; маппер запроса перестаёт проверять; названные роли шагов в пайплайне; форма запроса списка на токене с обязательными полями; страница с totalSize; предел размера страницы в общей машинерии чтения; переименование общих файлов по wire-contract.md §12 (deferred 2026-10-12)
+
+### Phase 999.2: Follow-up — Phase 05 deferred UAT follow-up: Test 3 (BACKLOG)
+
+**Goal:** Resolve the UAT checkpoint deferred during Phase 05 verification
+**Source phase:** 05
+**Deferred at:** 2026-10-12 during /gsd-verify-work 5 session completion
+**Follow-ups:**
+- [ ] Test 3: Делай отдельной фазой — создание хранилища перенести из модуля внутрь infrastructure/persistence/ своего модуля: убрать useFactory: () => new Map() из book.module.ts и loan.module.ts, в модуле оставить только привязку порта к адаптеру (deferred 2026-10-12)
