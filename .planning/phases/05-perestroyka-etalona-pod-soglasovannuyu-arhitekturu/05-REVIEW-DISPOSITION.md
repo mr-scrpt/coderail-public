@@ -5,7 +5,7 @@ titles: json
 findings:
   - id: CR-01
     severity: critical
-    disposition: open
+    disposition: deferred
     title: "POST /books and POST /loans accept unvalidated bodies, which can later crash GET /books"
   - id: WR-01
     severity: warning
@@ -13,7 +13,7 @@ findings:
     title: "SIGTERM handler has no error path if `app.close()` rejects"
   - id: WR-02
     severity: warning
-    disposition: open
+    disposition: deferred
     title: "`STATUS_BY_KIND` has no type binding to `AppError[\"kind\"]`, so a missed status mapping fails silently at runtime"
   - id: IN-01
     severity: info
@@ -27,7 +27,7 @@ findings:
     severity: info
     disposition: open
     title: "`add()` on both mutation adapters returns the input entity directly instead of round-tripping it through the persistence mapper"
-open: 6
+open: 4
 total: 6
 recorded: 2026-10-12T11:40:20.503Z
 ---
@@ -36,9 +36,9 @@ recorded: 2026-10-12T11:40:20.503Z
 
 | Finding | Severity | Disposition | Source |
 |---------|----------|-------------|--------|
-| CR-01 | critical | open | - |
+| CR-01 | critical | deferred | Владение решено 2026-10-12: форму проверяет край (dto-request классом), смысл — шаг проверки сценария. Записано в docs/wire-contract.md §5; работа по коду — раздел 13 там же |
 | WR-01 | warning | open | - |
-| WR-02 | warning | open | - |
+| WR-02 | warning | deferred | Решено 2026-10-12: таблица «код → статус» закрывается типом по набору кодов ошибки. Записано в docs/wire-contract.md §2; работа по коду — раздел 13 там же |
 | IN-01 | info | open | - |
 | IN-02 | info | open | - |
 | IN-03 | info | open | - |
