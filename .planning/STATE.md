@@ -3,8 +3,8 @@ gsd_state_version: "1.0"
 current_phase: 05
 current_phase_name: Перестройка эталона под согласованную архитектуру
 status: planning
-stopped_at: "Фаза 5 добавлена в роадмап с целью и критериями; следующий шаг — планирование фазы"
-last_updated: "2026-10-12T09:26:31.000Z"
+stopped_at: "Фаза 5: планировщик составляет планы в .planning/phases/05-*; гейт plan-checker НЕ запускался. Следующий шаг выбирает человек: проверка планов или /gsd-execute-phase 5 --wave 1"
+last_updated: "2026-10-12T09:57:00.000Z"
 last_activity: 2026-10-12
 last_activity_desc: Согласована архитектура эталона, записана в docs/architecture.md
 state_head: 8ec96c4cfef955b2ab886aaae82e27eacd156208
@@ -110,6 +110,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-10-12T09:13:51.000Z
-Stopped at: Фаза 5 добавлена в роадмап с целью и критериями; следующий шаг — планирование фазы
+Last session: 2026-10-12T09:57:00.000Z
+Stopped at: Фаза 5: планировщик составляет планы; гейт plan-checker не запускался. Следующий шаг выбирает человек
 Resume file: .planning/phases/04-etalonnyy-mini-proekt-novoy-arhitektury/.continue-here.md
