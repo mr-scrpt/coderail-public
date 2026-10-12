@@ -1,4 +1,4 @@
-import type { Page } from "../../../shared/page";
+import type { Page } from "../../../shared/kernel/page";
 import type { BookView } from "./book.view";
 import type { GetBookCriteria } from "./get-book.criteria";
 import type { ListBooksCriteria } from "./list-books.criteria";

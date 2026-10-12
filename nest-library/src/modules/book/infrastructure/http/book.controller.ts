@@ -1,5 +1,5 @@
 import { Body, Controller, Get, Param, Post, Query } from "@nestjs/common";
-import { unwrap } from "../../../../shared/app-result";
+import { unwrap } from "../../../../shared/kernel/app-result";
 import { CreateBookMutation } from "../../application/create-book.mutation";
 import { GetBookQuery } from "../../application/get-book.query";
 import { ListBooksQuery } from "../../application/list-books.query";

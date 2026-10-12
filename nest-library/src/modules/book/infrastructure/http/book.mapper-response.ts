@@ -1,6 +1,6 @@
 import type { CreatedBookOutcome } from "../../application/created-book.outcome";
 import type { BookView } from "../../application/book.view";
-import type { Page } from "../../../../shared/page";
+import type { Page } from "../../../../shared/kernel/page";
 import type { BookDtoResponse, BookPageDtoResponse } from "./book.dto-response";
 
 export const bookMapperResponse = {
