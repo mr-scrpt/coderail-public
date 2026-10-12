@@ -3,8 +3,8 @@ gsd_state_version: "1.0"
 current_phase: 05
 current_phase_name: Перестройка эталона под согласованную архитектуру
 status: planning
-stopped_at: "Фаза 5: планировщик составляет планы в .planning/phases/05-*; гейт plan-checker НЕ запускался. Следующий шаг выбирает человек: проверка планов или /gsd-execute-phase 5 --wave 1"
-last_updated: "2026-10-12T09:57:00.000Z"
+stopped_at: "Фаза 5: три плана составлены и закоммичены (410b532), волны последовательные; гейт plan-checker НЕ запускался. Волна 1 содержит блокирующий чекпоинт подлинности пакета zod. Следующий шаг: /gsd-execute-phase 5, по одной волне за сессию"
+last_updated: "2026-10-12T10:05:14.000Z"
 last_activity: 2026-10-12
 last_activity_desc: Согласована архитектура эталона, записана в docs/architecture.md
 state_head: 8ec96c4cfef955b2ab886aaae82e27eacd156208
@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-10-02)
 ## Current Position
 
 Phase: 05 (Перестройка эталона под согласованную архитектуру) — PLANNING
-Plan: план ещё не составлен
+Plan: 0 of 3
 Status: Planning Phase 05
 Last activity: 2026-10-12 — Согласована архитектура эталона, записана в docs/architecture.md
 
@@ -110,6 +110,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-10-12T09:57:00.000Z
-Stopped at: Фаза 5: планировщик составляет планы; гейт plan-checker не запускался. Следующий шаг выбирает человек
+Last session: 2026-10-12T10:05:14.000Z
+Stopped at: Фаза 5: три плана составлены (410b532); plan-checker не запускался; волна 1 с блокирующим чекпоинтом по zod. Следующий шаг — исполнение по одной волне
 Resume file: .planning/phases/04-etalonnyy-mini-proekt-novoy-arhitektury/.continue-here.md
