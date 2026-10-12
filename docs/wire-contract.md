@@ -4,7 +4,7 @@ How data is requested, how successful responses are returned, how errors are ret
 
 ## Status
 
-**Agreed by the human on 2026-10-12.** This is a contract, on a par with `docs/architecture.md`. `nest-library/` does **not** comply with it yet — the gap is listed in section 13.
+**Approved by the human on 2026-10-12.** This is a contract, on a par with `docs/architecture.md`. `nest-library/` **conforms** to it since phase 6; section 13 is kept as a history of what the phase closed.
 
 The basis is a production project: `github.com/mr-scrpt/email-platform-services`, branch `gsd/phase-44-campaign-definition-and-roster-materialization`. There this contract is **frozen by decision** — `.planning/adrs/ADR-api-response-error-canon.md` (accepted 2026-06-05, phases 33.1 and 33.4), decisions D-01…D-13. What follows is taken from there and rechecked against the code. The canon format of that project is not copied: what is taken here is the choice of standard and its consequences, not their text.
 
