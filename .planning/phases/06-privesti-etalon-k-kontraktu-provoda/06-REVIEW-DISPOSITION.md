@@ -1,0 +1,73 @@
+---
+phase: 06
+review: 06-REVIEW.md
+titles: json
+findings:
+  - id: CR-01
+    severity: critical
+    disposition: open
+    title: "Client errors outside \"400 / 404\" are reported as 500 INTERNAL"
+  - id: WR-01
+    severity: warning
+    disposition: open
+    title: "Every INTERNAL failure is swallowed without a trace"
+  - id: WR-02
+    severity: warning
+    disposition: open
+    title: "Empty or whitespace numeric query values are silently coerced to 0 (`skip=`, `pageSize=`)"
+  - id: WR-03
+    severity: warning
+    disposition: open
+    title: "Negative `skip` reaches `slice()` through the use-case boundary (wraps from the end of the set)"
+  - id: WR-04
+    severity: warning
+    disposition: open
+    title: "Reason sets are not enforced by type; `AppError.reason` is a plain `string`"
+  - id: WR-05
+    severity: warning
+    disposition: open
+    title: "Loan application layer imports another module's domain and port, against the written import rule"
+  - id: WR-06
+    severity: warning
+    disposition: open
+    title: "The smoke runner can hang, prints PASSED on failures, and under-tests the contract"
+  - id: IN-01
+    severity: info
+    disposition: open
+    title: "Whitespace-only text passes every check"
+  - id: IN-02
+    severity: info
+    disposition: open
+    title: "`findActiveByBookId` returns any loan for the book"
+  - id: IN-03
+    severity: info
+    disposition: open
+    title: "Malformed percent-encoding in the path is described as a malformed \"body\""
+  - id: IN-04
+    severity: info
+    disposition: open
+    title: "Page-token decoding accepts non-canonical input"
+open: 11
+total: 11
+recorded: 2026-10-12T19:29:49.517Z
+---
+
+# Phase 06: Code Review Disposition
+
+| Finding | Severity | Disposition | Source |
+|---------|----------|-------------|--------|
+| CR-01 | critical | open | - |
+| WR-01 | warning | open | - |
+| WR-02 | warning | open | - |
+| WR-03 | warning | open | - |
+| WR-04 | warning | open | - |
+| WR-05 | warning | open | - |
+| WR-06 | warning | open | - |
+| IN-01 | info | open | - |
+| IN-02 | info | open | - |
+| IN-03 | info | open | - |
+| IN-04 | info | open | - |
+
+Dispositions: `open` (recorded, not yet triaged), `fixed`, `skipped`, `deferred`.
+Set `deferred` by hand and put the reason in the Source cell; both are preserved. A `|` in the reason is kept as prose and escaped on the next run.
+Re-running the gate keeps every row it can. A row the current review no longer reports is kept and its Source cell flagged, so a finding does not leave this record silently. ONE exception: when a finding id is REUSED by a different finding, the earlier decision cannot keep a row — the id is taken — and it is dropped. A RECORDED decision (anything but `open`) is named on the console when that happens; a row still at `open` is replaced silently, because `open` records no decision to lose.
