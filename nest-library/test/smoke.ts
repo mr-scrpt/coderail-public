@@ -1,9 +1,14 @@
-import { createApp } from "../src/app";
+import type { INestApplication } from "@nestjs/common";
+import { Test } from "@nestjs/testing";
+import { configureApp, createApp } from "../src/app";
+import { AppModule } from "../src/app.module";
 import { SERVER_CONFIG } from "../src/bootstrap/config/app-config.constant-token";
 import type { ServerConfig } from "../src/bootstrap/config/app-config.constant-token";
 import { SERVER } from "../src/bootstrap/config/server.constant-tuning";
+import { BOOK_PORT_QUERY } from "../src/modules/book/application/book.port-query";
+import type { BookPortQuery } from "../src/modules/book/application/book.port-query";
 
-const TOTAL_CASES = 34;
+const TOTAL_CASES = 35;
 
 const MISSING_BOOK_ID = "00000000-0000-0000-0000-000000000000";
 
@@ -14,6 +19,9 @@ const PROBLEM_REQUIRED_KEYS = ["type", "status", "title", "detail", "instance"];
 const TITLE_VALIDATION = "Validation failed";
 const TITLE_NOT_FOUND = "Resource not found";
 const TITLE_PRECONDITION = "Precondition failed";
+const TITLE_INTERNAL = "Internal server error";
+const BLANK_TYPE = "about:blank";
+const STORAGE_FAILURE = "smoke storage failure marker";
 
 let passed = 0;
 let performed = 0;
@@ -72,9 +80,10 @@ interface ExpectedViolation {
 interface ExpectedProblem {
   status: number;
   title: string;
-  reason: string;
+  reason?: string;
   instance: string;
   violation?: ExpectedViolation;
+  hidden?: string;
 }
 
 async function send<T>(baseUrl: string, path: string, init?: RequestInit): Promise<Reply<T>> {
@@ -113,8 +122,12 @@ function problemFaults(reply: Reply<ProblemBody>, expected: ExpectedProblem): st
   if (body.title !== expected.title) {
     faults.push(`title=${body.title} want ${expected.title}`);
   }
-  if (body.type !== `${ERROR_TYPE_BASE}/${expected.reason}`) {
-    faults.push(`type=${body.type} want ${ERROR_TYPE_BASE}/${expected.reason}`);
+  const expectedType = expected.reason === undefined ? BLANK_TYPE : `${ERROR_TYPE_BASE}/${expected.reason}`;
+  if (body.type !== expectedType) {
+    faults.push(`type=${body.type} want ${expectedType}`);
+  }
+  if (expected.hidden !== undefined && JSON.stringify(body).includes(expected.hidden)) {
+    faults.push(`body leaks ${expected.hidden}`);
   }
   if (body.instance !== expected.instance) {
     faults.push(`instance=${body.instance} want ${expected.instance}`);
@@ -176,12 +189,30 @@ function checkProblem(n: number, name: string, reply: Reply<ProblemBody>, expect
   check(n, name, faults === "", `${faults} body=${JSON.stringify(reply.body)}`);
 }
 
-async function main(): Promise<void> {
-  const app = await createApp();
-  const config = app.get<ServerConfig>(SERVER_CONFIG);
-  await app.listen(config.port, SERVER.host);
-  const baseUrl = await app.getUrl();
+const failingBookPort: BookPortQuery = {
+  getBook: () => Promise.reject(new Error(STORAGE_FAILURE)),
+  listBooks: () => Promise.reject(new Error(STORAGE_FAILURE)),
+};
 
+async function createFailingApp(): Promise<INestApplication> {
+  const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
+    .overrideProvider(BOOK_PORT_QUERY)
+    .useValue(failingBookPort)
+    .compile();
+  return configureApp(moduleRef.createNestApplication());
+}
+
+async function serve(app: INestApplication, run: (baseUrl: string) => Promise<void>): Promise<void> {
+  try {
+    const config = app.get<ServerConfig>(SERVER_CONFIG);
+    await app.listen(config.port, SERVER.host);
+    await run(await app.getUrl());
+  } finally {
+    await app.close();
+  }
+}
+
+async function libraryCases(baseUrl: string): Promise<void> {
   const seeds = [
     { title: "Dune", author: "Frank Herbert" },
     { title: "Dune Messiah", author: "Frank Herbert" },
@@ -529,7 +560,21 @@ async function main(): Promise<void> {
     `expected=201 for Neuromancer got=${afterRefusals.status} ${JSON.stringify(afterRefusals.body)}`,
   );
 
-  await app.close();
+}
+
+async function failureCases(baseUrl: string): Promise<void> {
+  const path = `/books/${MISSING_BOOK_ID}`;
+  checkProblem(35, "GET /books/:id storage failure 500", await send<ProblemBody>(baseUrl, path), {
+    status: 500,
+    title: TITLE_INTERNAL,
+    instance: path,
+    hidden: STORAGE_FAILURE,
+  });
+}
+
+async function main(): Promise<void> {
+  await serve(await createApp(), libraryCases);
+  await serve(await createFailingApp(), failureCases);
 
   if (performed !== TOTAL_CASES) {
     console.log(`SMOKE PASSED ${passed}/${performed} declared ${TOTAL_CASES}`);
