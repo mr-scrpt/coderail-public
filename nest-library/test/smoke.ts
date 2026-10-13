@@ -8,7 +8,7 @@ import { SERVER } from "../src/bootstrap/config/server.constant-tuning";
 import { BOOK_PORT_QUERY } from "../src/modules/book/application/book.port-query";
 import type { BookPortQuery } from "../src/modules/book/application/book.port-query";
 
-const TOTAL_CASES = 35;
+const TOTAL_CASES = 36;
 
 const MISSING_BOOK_ID = "00000000-0000-0000-0000-000000000000";
 
@@ -26,10 +26,15 @@ const STORAGE_FAILURE = "smoke storage failure marker";
 let passed = 0;
 let performed = 0;
 
-function check(n: number, name: string, ok: boolean, detail: string): void {
+function check(name: string, ok: boolean, detail: string): void {
   performed += 1;
   passed += ok ? 1 : 0;
-  console.log(ok ? `SMOKE ${n} ${name} OK` : `SMOKE ${n} ${name} FAILED ${detail}`);
+  console.log(ok ? `SMOKE ${performed} ${name} OK` : `SMOKE ${performed} ${name} FAILED ${detail}`);
+}
+
+function failLabel(): string {
+  const label = `SMOKE FAILED ${passed}/${TOTAL_CASES}`;
+  return performed === TOTAL_CASES ? label : `${label} performed ${performed}`;
 }
 
 interface BookBody {
@@ -184,9 +189,9 @@ function titlesOf(body: BookPageBody): string[] {
   return (body.items ?? []).map((item) => item.title ?? "");
 }
 
-function checkProblem(n: number, name: string, reply: Reply<ProblemBody>, expected: ExpectedProblem): void {
+function checkProblem(name: string, reply: Reply<ProblemBody>, expected: ExpectedProblem): void {
   const faults = problemFaults(reply, expected);
-  check(n, name, faults === "", `${faults} body=${JSON.stringify(reply.body)}`);
+  check(name, faults === "", `${faults} body=${JSON.stringify(reply.body)}`);
 }
 
 const failingBookPort: BookPortQuery = {
@@ -235,9 +240,9 @@ async function libraryCases(baseUrl: string): Promise<void> {
       createDetail += `expected=201 with own id/title/author for ${seed.title} got=${reply.status} ${JSON.stringify(reply.body)}; `;
     }
   }
-  check(1, "POST /books x3 201", createOk, createDetail);
+  check("POST /books x3 201", createOk, createDetail);
 
-  checkProblem(2, "POST /books empty body 400", await postJson<ProblemBody>(baseUrl, "/books", {}), {
+  checkProblem("POST /books empty body 400", await postJson<ProblemBody>(baseUrl, "/books", {}), {
     status: 400,
     title: TITLE_VALIDATION,
     reason: "REQUEST_VALIDATION_FAILED",
@@ -245,7 +250,7 @@ async function libraryCases(baseUrl: string): Promise<void> {
     violation: { field: "title", code: "FIELD_REQUIRED" },
   });
 
-  checkProblem(3, "POST /books wrong types 400", await postJson<ProblemBody>(baseUrl, "/books", { title: 1, author: 2 }), {
+  checkProblem("POST /books wrong types 400", await postJson<ProblemBody>(baseUrl, "/books", { title: 1, author: 2 }), {
     status: 400,
     title: TITLE_VALIDATION,
     reason: "REQUEST_VALIDATION_FAILED",
@@ -254,7 +259,6 @@ async function libraryCases(baseUrl: string): Promise<void> {
   });
 
   checkProblem(
-    4,
     "POST /books extra field 400",
     await postJson<ProblemBody>(baseUrl, "/books", { title: "Solaris", author: "Stanislaw Lem", extra: 1 }),
     {
@@ -267,7 +271,6 @@ async function libraryCases(baseUrl: string): Promise<void> {
   );
 
   checkProblem(
-    5,
     "POST /books long title 400",
     await postJson<ProblemBody>(baseUrl, "/books", { title: "x".repeat(201), author: "Someone" }),
     {
@@ -279,14 +282,14 @@ async function libraryCases(baseUrl: string): Promise<void> {
     },
   );
 
-  checkProblem(6, "POST /books malformed json 400", await postJson<ProblemBody>(baseUrl, "/books", '{"title":'), {
+  checkProblem("POST /books malformed json 400", await postJson<ProblemBody>(baseUrl, "/books", '{"title":'), {
     status: 400,
     title: TITLE_VALIDATION,
     reason: "MALFORMED_REQUEST",
     instance: "/books",
   });
 
-  checkProblem(7, "GET /nope 404", await send<ProblemBody>(baseUrl, "/nope"), {
+  checkProblem("GET /nope 404", await send<ProblemBody>(baseUrl, "/nope"), {
     status: 404,
     title: TITLE_NOT_FOUND,
     reason: "ROUTE_NOT_FOUND",
@@ -297,21 +300,20 @@ async function libraryCases(baseUrl: string): Promise<void> {
 
   const getReply = await send<BookBody>(baseUrl, `/books/${dune?.id}`);
   check(
-    8,
     "GET /books/:id 200",
     getReply.status === 200 && getReply.body.id === dune?.id && getReply.body.title === dune?.title,
     `expected=200 with the same book got=${getReply.status} ${JSON.stringify(getReply.body)}`,
   );
 
   const missingPath = `/books/${MISSING_BOOK_ID}`;
-  checkProblem(9, "GET /books/:id missing 404", await send<ProblemBody>(baseUrl, missingPath), {
+  checkProblem("GET /books/:id missing 404", await send<ProblemBody>(baseUrl, missingPath), {
     status: 404,
     title: TITLE_NOT_FOUND,
     reason: "BOOK_NOT_FOUND",
     instance: missingPath,
   });
 
-  checkProblem(10, "GET /books/unknown 400", await send<ProblemBody>(baseUrl, "/books/unknown"), {
+  checkProblem("GET /books/unknown 400", await send<ProblemBody>(baseUrl, "/books/unknown"), {
     status: 400,
     title: TITLE_VALIDATION,
     reason: "BOOK_INVALID",
@@ -321,7 +323,6 @@ async function libraryCases(baseUrl: string): Promise<void> {
 
   const all = await listBooks(baseUrl, {});
   check(
-    11,
     "GET /books 200",
     all.status === 200 &&
       all.body.totalSize === 3 &&
@@ -332,7 +333,6 @@ async function libraryCases(baseUrl: string): Promise<void> {
 
   const nobody = await listBooks(baseUrl, { author: "Nobody" });
   check(
-    12,
     "GET /books no match 200",
     nobody.status === 200 &&
       (nobody.body.items ?? []).length === 0 &&
@@ -343,7 +343,6 @@ async function libraryCases(baseUrl: string): Promise<void> {
 
   const byAuthor = await listBooks(baseUrl, { author: "Frank Herbert" });
   check(
-    13,
     "GET /books?author 200",
     byAuthor.status === 200 &&
       byAuthor.body.totalSize === 2 &&
@@ -353,7 +352,6 @@ async function libraryCases(baseUrl: string): Promise<void> {
 
   const bySearch = await listBooks(baseUrl, { search: "neuro" });
   check(
-    14,
     "GET /books?search 200",
     bySearch.status === 200 && bySearch.body.totalSize === 1 && titlesOf(bySearch.body)[0] === neuromancer?.title,
     `expected=200 with total 1 Neuromancer got=${bySearch.status} ${JSON.stringify(bySearch.body)}`,
@@ -362,7 +360,6 @@ async function libraryCases(baseUrl: string): Promise<void> {
   const descending = await listBooks(baseUrl, { sortDir: "desc" });
   const descendingTitles = titlesOf(descending.body);
   check(
-    15,
     "GET /books?sortDir=desc 200",
     descending.status === 200 && descendingTitles[0] === "Neuromancer" && descendingTitles[2] === "Dune",
     `expected=200 with Neuromancer first and Dune third got=${descending.status} ${JSON.stringify(descending.body)}`,
@@ -371,7 +368,6 @@ async function libraryCases(baseUrl: string): Promise<void> {
   const firstPage = await listBooks(baseUrl, { pageSize: "1" });
   const firstToken = firstPage.body.nextPageToken ?? "";
   check(
-    16,
     "GET /books first page 200",
     firstPage.status === 200 &&
       titlesOf(firstPage.body).join("|") === "Dune" &&
@@ -383,7 +379,6 @@ async function libraryCases(baseUrl: string): Promise<void> {
   const nextPage = await listBooks(baseUrl, { pageSize: "1", pageToken: firstToken });
   const nextToken = nextPage.body.nextPageToken ?? "";
   check(
-    17,
     "GET /books next page 200",
     nextPage.status === 200 && titlesOf(nextPage.body).join("|") === duneMessiah?.title && nextToken !== "",
     `expected=200 with Dune Messiah and a next token got=${nextPage.status} ${JSON.stringify(nextPage.body)}`,
@@ -391,7 +386,6 @@ async function libraryCases(baseUrl: string): Promise<void> {
 
   const lastPage = await listBooks(baseUrl, { pageSize: "1", pageToken: nextToken });
   check(
-    18,
     "GET /books last page 200",
     lastPage.status === 200 &&
       titlesOf(lastPage.body).join("|") === "Neuromancer" &&
@@ -401,18 +395,16 @@ async function libraryCases(baseUrl: string): Promise<void> {
 
   const skipped = await listBooks(baseUrl, { pageSize: "1", skip: "1" });
   check(
-    19,
     "GET /books?skip 200",
     skipped.status === 200 &&
       titlesOf(skipped.body).join("|") === "Dune Messiah" &&
       skipped.body.nextPageToken === nextToken &&
       skipped.body.totalSize === 3,
-    `expected=200 with Dune Messiah and the token of case 17 got=${skipped.status} ${JSON.stringify(skipped.body)}`,
+    `expected=200 with Dune Messiah and the token of the next page got=${skipped.status} ${JSON.stringify(skipped.body)}`,
   );
 
   const pastEnd = await listBooks(baseUrl, { skip: "100" });
   check(
-    20,
     "GET /books skip past end 200",
     pastEnd.status === 200 &&
       (pastEnd.body.items ?? []).length === 0 &&
@@ -421,7 +413,7 @@ async function libraryCases(baseUrl: string): Promise<void> {
     `expected=200 with an empty page and total 3 got=${pastEnd.status} ${JSON.stringify(pastEnd.body)}`,
   );
 
-  checkProblem(21, "GET /books without pageSize 400", await listProblem(baseUrl, { pageSize: undefined }), {
+  checkProblem("GET /books without pageSize 400", await listProblem(baseUrl, { pageSize: undefined }), {
     status: 400,
     title: TITLE_VALIDATION,
     reason: "REQUEST_VALIDATION_FAILED",
@@ -429,7 +421,7 @@ async function libraryCases(baseUrl: string): Promise<void> {
     violation: { field: "pageSize", code: "FIELD_REQUIRED" },
   });
 
-  checkProblem(22, "GET /books?sortKey=unknown 400", await listProblem(baseUrl, { sortKey: "unknown" }), {
+  checkProblem("GET /books?sortKey=unknown 400", await listProblem(baseUrl, { sortKey: "unknown" }), {
     status: 400,
     title: TITLE_VALIDATION,
     reason: "REQUEST_VALIDATION_FAILED",
@@ -437,7 +429,7 @@ async function libraryCases(baseUrl: string): Promise<void> {
     violation: { field: "sortKey", code: "VALUE_NOT_ALLOWED" },
   });
 
-  checkProblem(23, "GET /books extra param 400", await listProblem(baseUrl, { bogus: "1" }), {
+  checkProblem("GET /books extra param 400", await listProblem(baseUrl, { bogus: "1" }), {
     status: 400,
     title: TITLE_VALIDATION,
     reason: "REQUEST_VALIDATION_FAILED",
@@ -452,16 +444,11 @@ async function libraryCases(baseUrl: string): Promise<void> {
     instance: "/books",
     violation: { field: "pageSize", code: "PAGE_SIZE_OUT_OF_BOUNDS" },
   };
-  const tooBig = problemFaults(await listProblem(baseUrl, { pageSize: "51" }), boundsExpected);
-  const zero = problemFaults(await listProblem(baseUrl, { pageSize: "0" }), boundsExpected);
-  check(
-    24,
-    "GET /books?pageSize out of bounds 400",
-    tooBig === "" && zero === "",
-    `pageSize=51: ${tooBig || "ok"}; pageSize=0: ${zero || "ok"}`,
-  );
+  checkProblem("GET /books?pageSize=51 400", await listProblem(baseUrl, { pageSize: "51" }), boundsExpected);
 
-  checkProblem(25, "GET /books?pageToken=bad 400", await listProblem(baseUrl, { pageToken: "not-a-token" }), {
+  checkProblem("GET /books?pageSize=0 400", await listProblem(baseUrl, { pageSize: "0" }), boundsExpected);
+
+  checkProblem("GET /books?pageToken=bad 400", await listProblem(baseUrl, { pageToken: "not-a-token" }), {
     status: 400,
     title: TITLE_VALIDATION,
     reason: "PAGE_REQUEST_INVALID",
@@ -469,7 +456,7 @@ async function libraryCases(baseUrl: string): Promise<void> {
     violation: { field: "pageToken", code: "PAGE_TOKEN_INVALID" },
   });
 
-  checkProblem(26, "GET /books?search=long 400", await listProblem(baseUrl, { search: "x".repeat(101) }), {
+  checkProblem("GET /books?search=long 400", await listProblem(baseUrl, { search: "x".repeat(101) }), {
     status: 400,
     title: TITLE_VALIDATION,
     reason: "BOOK_INVALID",
@@ -477,7 +464,7 @@ async function libraryCases(baseUrl: string): Promise<void> {
     violation: { field: "search", code: "LENGTH_OUT_OF_RANGE" },
   });
 
-  checkProblem(27, "GET /books?author=empty 400", await listProblem(baseUrl, { author: "" }), {
+  checkProblem("GET /books?author=empty 400", await listProblem(baseUrl, { author: "" }), {
     status: 400,
     title: TITLE_VALIDATION,
     reason: "BOOK_INVALID",
@@ -487,7 +474,6 @@ async function libraryCases(baseUrl: string): Promise<void> {
 
   const loanReply = await postJson<LoanBody>(baseUrl, "/loans", { bookId: dune?.id, memberId: "member-1" });
   check(
-    28,
     "POST /loans 201",
     loanReply.status === 201 &&
       typeof loanReply.body.id === "string" &&
@@ -499,7 +485,7 @@ async function libraryCases(baseUrl: string): Promise<void> {
     `expected=201 with own id/issuedAt and the same bookId/memberId got=${loanReply.status} ${JSON.stringify(loanReply.body)}`,
   );
 
-  checkProblem(29, "POST /loans again 400", await postJson<ProblemBody>(baseUrl, "/loans", { bookId: dune?.id, memberId: "member-2" }), {
+  checkProblem("POST /loans again 400", await postJson<ProblemBody>(baseUrl, "/loans", { bookId: dune?.id, memberId: "member-2" }), {
     status: 400,
     title: TITLE_PRECONDITION,
     reason: "BOOK_ALREADY_LOANED",
@@ -507,7 +493,6 @@ async function libraryCases(baseUrl: string): Promise<void> {
   });
 
   checkProblem(
-    30,
     "POST /loans missing book 404",
     await postJson<ProblemBody>(baseUrl, "/loans", { bookId: MISSING_BOOK_ID, memberId: "member-3" }),
     {
@@ -518,7 +503,7 @@ async function libraryCases(baseUrl: string): Promise<void> {
     },
   );
 
-  checkProblem(31, "POST /loans empty body 400", await postJson<ProblemBody>(baseUrl, "/loans", {}), {
+  checkProblem("POST /loans empty body 400", await postJson<ProblemBody>(baseUrl, "/loans", {}), {
     status: 400,
     title: TITLE_VALIDATION,
     reason: "REQUEST_VALIDATION_FAILED",
@@ -527,7 +512,6 @@ async function libraryCases(baseUrl: string): Promise<void> {
   });
 
   checkProblem(
-    32,
     "POST /loans wrong types 400",
     await postJson<ProblemBody>(baseUrl, "/loans", { bookId: neuromancer?.id, memberId: 2 }),
     {
@@ -540,7 +524,6 @@ async function libraryCases(baseUrl: string): Promise<void> {
   );
 
   checkProblem(
-    33,
     "POST /loans unknown book id 400",
     await postJson<ProblemBody>(baseUrl, "/loans", { bookId: "unknown", memberId: "member-4" }),
     {
@@ -554,7 +537,6 @@ async function libraryCases(baseUrl: string): Promise<void> {
 
   const afterRefusals = await postJson<LoanBody>(baseUrl, "/loans", { bookId: neuromancer?.id, memberId: "member-5" });
   check(
-    34,
     "POST /loans after refusals 201",
     afterRefusals.status === 201 && afterRefusals.body.bookId === neuromancer?.id,
     `expected=201 for Neuromancer got=${afterRefusals.status} ${JSON.stringify(afterRefusals.body)}`,
@@ -564,7 +546,7 @@ async function libraryCases(baseUrl: string): Promise<void> {
 
 async function failureCases(baseUrl: string): Promise<void> {
   const path = `/books/${MISSING_BOOK_ID}`;
-  checkProblem(35, "GET /books/:id storage failure 500", await send<ProblemBody>(baseUrl, path), {
+  checkProblem("GET /books/:id storage failure 500", await send<ProblemBody>(baseUrl, path), {
     status: 500,
     title: TITLE_INTERNAL,
     instance: path,
@@ -576,20 +558,17 @@ async function main(): Promise<void> {
   await serve(await createApp(), libraryCases);
   await serve(await createFailingApp(), failureCases);
 
-  if (performed !== TOTAL_CASES) {
-    console.log(`SMOKE PASSED ${passed}/${performed} declared ${TOTAL_CASES}`);
-    process.exitCode = 1;
+  if (performed === TOTAL_CASES && passed === performed) {
+    console.log(`SMOKE PASSED ${passed}/${TOTAL_CASES}`);
     return;
   }
 
-  console.log(`SMOKE PASSED ${passed}/${TOTAL_CASES}`);
-
-  if (passed !== TOTAL_CASES) {
-    process.exitCode = 1;
-  }
+  console.log(failLabel());
+  process.exitCode = 1;
 }
 
 main().catch((error) => {
   console.error(error);
+  console.log(failLabel());
   process.exitCode = 1;
 });
