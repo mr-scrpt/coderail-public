@@ -17,7 +17,7 @@ findings:
     title: "Empty or whitespace numeric query values are silently coerced to 0 (`skip=`, `pageSize=`)"
   - id: WR-03
     severity: warning
-    disposition: open
+    disposition: skipped
     title: "Negative `skip` reaches `slice()` through the use-case boundary (wraps from the end of the set)"
   - id: WR-04
     severity: warning
@@ -47,7 +47,7 @@ findings:
     severity: info
     disposition: open
     title: "Page-token decoding accepts non-canonical input"
-open: 11
+open: 10
 total: 11
 recorded: 2026-10-12T19:29:49.517Z
 ---
@@ -59,7 +59,7 @@ recorded: 2026-10-12T19:29:49.517Z
 | CR-01 | critical | open | - |
 | WR-01 | warning | open | - |
 | WR-02 | warning | open | - |
-| WR-03 | warning | open | - |
+| WR-03 | warning | skipped | human 2026-10-13: not a defect, non-negativity is a form rule and lives at the edge (wire-contract §5); see 06-REVIEW.md decision |
 | WR-04 | warning | open | - |
 | WR-05 | warning | open | - |
 | WR-06 | warning | open | - |
