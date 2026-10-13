@@ -5,8 +5,7 @@ import { AppModule } from "./app.module";
 import { AppErrorFilter } from "./shared/infrastructure/http/app-error-filter";
 import { validationExceptionFactory } from "./shared/infrastructure/http/validation-exception-factory";
 
-export async function createApp(): Promise<INestApplication> {
-  const app = await NestFactory.create(AppModule);
+export function configureApp(app: INestApplication): INestApplication {
   app.useGlobalPipes(
     new ValidationPipe({
       whitelist: true,
@@ -18,4 +17,8 @@ export async function createApp(): Promise<INestApplication> {
   );
   app.useGlobalFilters(new AppErrorFilter());
   return app;
+}
+
+export async function createApp(): Promise<INestApplication> {
+  return configureApp(await NestFactory.create(AppModule));
 }
