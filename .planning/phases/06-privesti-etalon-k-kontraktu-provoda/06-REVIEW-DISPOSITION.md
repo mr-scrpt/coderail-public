@@ -29,7 +29,7 @@ findings:
     title: "Loan application layer imports another module's domain and port, against the written import rule"
   - id: WR-06
     severity: warning
-    disposition: open
+    disposition: fixed
     title: "The smoke runner can hang, prints PASSED on failures, and under-tests the contract"
   - id: IN-01
     severity: info
@@ -47,7 +47,7 @@ findings:
     severity: info
     disposition: open
     title: "Page-token decoding accepts non-canonical input"
-open: 10
+open: 9
 total: 11
 recorded: 2026-10-12T19:29:49.517Z
 ---
@@ -62,7 +62,7 @@ recorded: 2026-10-12T19:29:49.517Z
 | WR-03 | warning | skipped | human 2026-10-13: not a defect, non-negativity is a form rule and lives at the edge (wire-contract §5); see 06-REVIEW.md decision |
 | WR-04 | warning | open | - |
 | WR-05 | warning | open | - |
-| WR-06 | warning | open | - |
+| WR-06 | warning | fixed | quick 261013-fx1: 0820f8b, a659e07, 9dd1782 (merge 54a5914); smoke 36/36 |
 | IN-01 | info | open | - |
 | IN-02 | info | open | - |
 | IN-03 | info | open | - |
