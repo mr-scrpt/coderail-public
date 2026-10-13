@@ -16,7 +16,7 @@ npm run smoke
 npm start
 ```
 
-`npm run build` compiles the project with strict `tsc` into `dist/`. `npm run smoke` starts the application inside the process (without a separate port and without network, except local HTTP) and runs thirty-four cases in a row over four routes; on a full match the last line is `SMOKE PASSED 34/34`, any mismatch results in a non-zero exit code and a line with the word `FAILED`. `npm start` starts the application for manual checking, but only if the `PORT` environment variable is set: without it the application fails deliberately instead of silently substituting a port (section 7 of `docs/architecture.md`). Example: `PORT=3000 npm start`.
+`npm run build` compiles the project with strict `tsc` into `dist/`. `npm run smoke` starts the application in-process (no separate port and no network except local HTTP) and runs thirty-six cases in a row across four routes; the last case runs on a second application instance built through the Nest testing module (`@nestjs/testing`) with the book read port replaced — this is how the `INTERNAL` failure path is checked without test routes in the application itself. The run assigns the case numbers itself, and the expected number of cases is recorded in the run and checked at the end. On a full match the last line is `SMOKE PASSED 36/36`; any mismatch, shortfall or excess of cases, and any exception inside the run, gives a non-zero exit code and the last line `SMOKE FAILED <passed>/36`; the application is closed in every outcome. `npm start` starts the application for manual checking, but only if the `PORT` environment variable is set: without it the application fails deliberately, rather than silently substituting a port (section 7 of `docs/architecture.md`). Example: `PORT=3000 npm start`.
 
 ## Layers and import direction
 
@@ -102,7 +102,7 @@ The failure reasons of a module live in `*.constant-error-codes.ts`: books have 
 
 ## Run cases
 
-Thirty-four cases of `npm run smoke`, in output order, grouped by route.
+The thirty-six cases of `npm run smoke`, in output order, by route.
 
 `POST /books`:
 
@@ -138,20 +138,25 @@ A route that does not exist:
 21. `GET /books without pageSize 400`
 22. `GET /books?sortKey=unknown 400`
 23. `GET /books extra param 400`
-24. `GET /books?pageSize out of bounds 400`
-25. `GET /books?pageToken=bad 400`
-26. `GET /books?search=long 400`
-27. `GET /books?author=empty 400`
+24. `GET /books?pageSize=51 400`
+25. `GET /books?pageSize=0 400`
+26. `GET /books?pageToken=bad 400`
+27. `GET /books?search=long 400`
+28. `GET /books?author=empty 400`
 
 `POST /loans`:
 
-28. `POST /loans 201`
-29. `POST /loans again 400`
-30. `POST /loans missing book 404`
-31. `POST /loans empty body 400`
-32. `POST /loans wrong types 400`
-33. `POST /loans unknown book id 400`
-34. `POST /loans after refusals 201`
+29. `POST /loans 201`
+30. `POST /loans again 400`
+31. `POST /loans missing book 404`
+32. `POST /loans empty body 400`
+33. `POST /loans wrong types 400`
+34. `POST /loans unknown book id 400`
+35. `POST /loans after refusals 201`
+
+Storage failure (a second instance of the application, the book read port is replaced in the run):
+
+36. `GET /books/:id storage failure 500`
 
 ## Catalog of twenty-five file kinds
 
@@ -218,7 +223,7 @@ Twenty-three `src` files belong to no kind: five modules and entry points and ei
 Modules and entry points:
 
 - `nest-library/src/main.ts` — the process entry point: takes the config, starts the application, listens for `SIGTERM`
-- `nest-library/src/app.ts` — builds the Nest application instance: the global shape-validation pipe and `AppErrorFilter`
+- `nest-library/src/app.ts` — builds the Nest application instance: a global shape-validation pipe and `AppErrorFilter`; exposes the pipe and filter setup as a separate `configureApp` function so that the run can apply the same setup to a test module with a replaced provider
 - `nest-library/src/app.module.ts` — root module, assembles `AppConfigModule`, `BookModule`, `LoanModule`
 - `nest-library/src/modules/book/book.module.ts` — book module: imports the storage technology, binds ports to adapters, replayer
 - `nest-library/src/modules/loan/loan.module.ts` — loan module: imports the book module for its write port and the storage technology, binds the port to the adapter, replayer
