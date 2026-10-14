@@ -48,7 +48,9 @@ Architecture not yet mapped. Follow existing patterns found in the codebase.
 
 ## Project Skills
 
-No project skills found. Add skills to any of: `.claude/skills/`, `.agents/skills/`, `.cursor/skills/`, `.github/skills/`, or `.codex/skills/` with a `SKILL.md` index file.
+| Skill | Description | Path |
+|-------|-------------|------|
+| symmetry | Symmetry of decisions in the golden code and future projects. Apply before adding a file, a port method, error handling, or a new shape of solution in any module, and during code review. Step one — find how the same question is already solved in a neighboring module and in docs/architecture.md; repeat the shape or change it everywhere with one recorded decision. Similar but not identical is a violation. | `.claude/skills/symmetry/SKILL.md` |
 <!-- GSD:skills-end -->
 
 <!-- GSD:workflow-start source:GSD defaults -->
