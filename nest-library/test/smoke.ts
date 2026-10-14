@@ -8,7 +8,7 @@ import { SERVER } from "../src/bootstrap/config/server.constant-tuning";
 import { BOOK_PORT_QUERY } from "../src/modules/book/application/book.port-query";
 import type { BookPortQuery } from "../src/modules/book/application/book.port-query";
 
-const TOTAL_CASES = 44;
+const TOTAL_CASES = 52;
 
 const MISSING_BOOK_ID = "00000000-0000-0000-0000-000000000000";
 
@@ -483,6 +483,70 @@ async function libraryCases(baseUrl: string): Promise<void> {
     reason: "REQUEST_VALIDATION_FAILED",
     instance: "/books",
     violation: { field: "pageSize", code: "FIELD_REQUIRED" },
+  });
+
+  checkProblem("GET /books?pageSize=empty 400", await listProblem(baseUrl, { pageSize: "" }), {
+    status: 400,
+    title: TITLE_VALIDATION,
+    reason: "REQUEST_VALIDATION_FAILED",
+    instance: "/books",
+    violation: { field: "pageSize", code: "FIELD_REQUIRED" },
+  });
+
+  checkProblem("GET /books without pageToken 400", await listProblem(baseUrl, { pageToken: undefined }), {
+    status: 400,
+    title: TITLE_VALIDATION,
+    reason: "REQUEST_VALIDATION_FAILED",
+    instance: "/books",
+    violation: { field: "pageToken", code: "FIELD_REQUIRED" },
+  });
+
+  checkProblem("GET /books without skip 400", await listProblem(baseUrl, { skip: undefined }), {
+    status: 400,
+    title: TITLE_VALIDATION,
+    reason: "REQUEST_VALIDATION_FAILED",
+    instance: "/books",
+    violation: { field: "skip", code: "FIELD_REQUIRED" },
+  });
+
+  checkProblem("GET /books?skip=empty 400", await listProblem(baseUrl, { skip: "" }), {
+    status: 400,
+    title: TITLE_VALIDATION,
+    reason: "REQUEST_VALIDATION_FAILED",
+    instance: "/books",
+    violation: { field: "skip", code: "FIELD_REQUIRED" },
+  });
+
+  checkProblem("GET /books without sortKey 400", await listProblem(baseUrl, { sortKey: undefined }), {
+    status: 400,
+    title: TITLE_VALIDATION,
+    reason: "REQUEST_VALIDATION_FAILED",
+    instance: "/books",
+    violation: { field: "sortKey", code: "FIELD_REQUIRED" },
+  });
+
+  checkProblem("GET /books without sortDir 400", await listProblem(baseUrl, { sortDir: undefined }), {
+    status: 400,
+    title: TITLE_VALIDATION,
+    reason: "REQUEST_VALIDATION_FAILED",
+    instance: "/books",
+    violation: { field: "sortDir", code: "FIELD_REQUIRED" },
+  });
+
+  checkProblem("GET /books?pageSize=1e1 400", await listProblem(baseUrl, { pageSize: "1e1" }), {
+    status: 400,
+    title: TITLE_VALIDATION,
+    reason: "REQUEST_VALIDATION_FAILED",
+    instance: "/books",
+    violation: { field: "pageSize", code: "WRONG_TYPE" },
+  });
+
+  checkProblem("GET /books?skip=-1 400", await listProblem(baseUrl, { skip: "-1" }), {
+    status: 400,
+    title: TITLE_VALIDATION,
+    reason: "REQUEST_VALIDATION_FAILED",
+    instance: "/books",
+    violation: { field: "skip", code: "VALUE_NOT_ALLOWED" },
   });
 
   checkProblem("GET /books?sortKey=unknown 400", await listProblem(baseUrl, { sortKey: "unknown" }), {
