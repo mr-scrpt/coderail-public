@@ -3,11 +3,11 @@ gsd_state_version: "1.0"
 current_phase: 06
 current_phase_name: Привести эталон к контракту провода
 status: executing
-stopped_at: Quick 261014-jfm (symmetry rule, outside the six) closed — verified 6/6, merge 0f29383; next symmetry review of the reference by the skill, then quicks 5 (WR-02) and 6 (IN-01, IN-02, IN-04)
-last_updated: "2026-10-14T11:24:27.218Z"
+stopped_at: Quick 261014-k5o (loan symmetry + normalization level + IN-04) closed — verified 11/11, merge 158540b; ledger open 1 (WR-02); next quick 5 (WR-02), then /gsd-execute-phase 06 and /gsd-verify-work 06
+last_updated: "2026-10-14T13:28:44.882Z"
 last_activity: 2026-10-14
 last_activity_desc: Phase 06 execution started
-state_head: 0f293838329f921fb6bfadba9b9f75021a9c5356
+state_head: 158540b6c7b09cb11feaca40ed9c4680a201176e
 progress:
   total_phases: 6
   completed_phases: 3
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-10-12)
 Phase: 06 (Привести эталон к контракту провода) — EXECUTING
 Plan: 1 of 3
 Status: Executing Phase 06
-Last activity: 2026-10-14 - Completed quick task 261014-jfm: symmetry rule as a cross-cutting project rule (root CLAUDE.md + skill .claude/skills/symmetry), verified 6/6; next: symmetry review of the reference, then quicks 5 and 6
+Last activity: 2026-10-14 - Completed quick task 261014-k5o: loan symmetry (existsBy<Field> reading ports, writing ports add only) and the normalization level (domain normalizers, mandatory normalize role), IN-04; verified 11/11; next: quick 5 (WR-02), then execute-phase 06 gates and verify-work 06
 
 Progress: [████████████████████] 19/19 plans ([█████░░░░░] 50%)
 
@@ -100,6 +100,7 @@ None yet.
 | 261014-cdk | Фильтр ошибок по решению CR-01 (плюс WR-01, IN-03) в .planning/phases/06-privesti-etalon-k-kontraktu-provoda/06-REVIEW.md: два рода в app-error-filter.ts — ошибки приложения (девять кодов, статус из таблицы) и отказы транспорта (статус транспорта, причины MALFORMED_REQUEST, ROUTE_NOT_FOUND, PAYLOAD_TOO_LARGE, UNSUPPORTED_MEDIA_TYPE из ERROR_REASONS, title из STATUS_CODES node:http, без errors), прочие 4xx about:blank, 5xx и неизвестное 500 плюс Logger.error, detail для 400 «Request is malformed»; wire-contract §6 и §9; smoke: тело больше 100 КБ → 413, charset=utf-16 → 415 | 2026-10-14 | 3ed63fa | [261014-cdk-filtr-oshibok-po-resheniyu-cr-01-plyus-w](./quick/261014-cdk-filtr-oshibok-po-resheniyu-cr-01-plyus-w/) |
 | 261014-cz3 | Свой порт книги в модуле loan по решению WR-05 в .planning/phases/06-privesti-etalon-k-kontraktu-provoda/06-REVIEW.md: port-query exists(bookId) в loan/application, адаптер на таблице books через MEMORY_STORE в loan/infrastructure/persistence со своим record-файлом, убрать импорты book из create-loan.mutation.ts, BookModule из LoanModule и exports BOOK_PORT_MUTATION; плюс nest-library/test/check-imports.ts по таблице §1 architecture.md для всех модулей и shared, вызывается из smoke, красный до правки и зелёный после | 2026-10-14 | 23499d1 | [261014-cz3-svoy-port-knigi-v-module-loan-po-resheni](./quick/261014-cz3-svoy-port-knigi-v-module-loan-po-resheni/) |
 | 261014-jfm | Правило симметрии как сквозное правило проекта: (1) новый корневой CLAUDE.md, ручной, не больше 40 строк, только сквозные правила по абзацу на правило, первое — «Симметрия решений», текст и заготовка скила в блоке <symmetry_quick_draft> файла .planning/phases/06-privesti-etalon-k-kontraktu-provoda/.continue-here.md; (2) скил .claude/skills/symmetry/SKILL.md не больше 100 строк с frontmatter name и description (до 1500 знаков), плюс examples.md рядом с двумя-тремя примерами из nest-library (проверка наличия: отдельный exists на читающем порте против «дай сущность и отбрось её»; один вопрос — одни и те же виды файлов в book и loan); (3) в .claude/CLAUDE.md раздел «Project Skills» заменить таблицей \| Skill \| Description \| Path \| в формате generateSkillsSection (.claude/gsd-core/bin/lib/profile-output.cjs:467-472), остальной файл байт в байт; (4) .planning/config.json не трогать — agent_skills не нужен, агенты GSD читают каждый SKILL.md сами (gsd-core/references/project-skills-discovery.md); (5) закоммитить CLAUDE.md, .claude/skills/symmetry/ и .claude/CLAUDE.md, остальное в .claude/ остаётся незатреканным. Проверка: wc -l CLAUDE.md не больше 40, SKILL.md не больше 100, в .claude/CLAUDE.md строка таблицы со словом symmetry, git ls-files видит .claude/skills/symmetry/SKILL.md и examples.md, npm --prefix nest-library run smoke по-прежнему IMPORTS PASSED и SMOKE PASSED 39/39 | 2026-10-14 | 0f29383 | [261014-jfm-pravilo-simmetrii-kak-skvoznoe-pravilo-p](./quick/261014-jfm-pravilo-simmetrii-kak-skvoznoe-pravilo-p/) |
+| 261014-k5o | Симметрия выдач и уровень нормализации по addendum'ам IN-02 и IN-01 (2026-10-14) плюс IN-04: LoanPortQuery.existsByBookId и LoanBookPortQuery.existsById, пишущие порты только add (takeById и findActiveByBookId удалены); новый вид domain/*.normalizer.ts как таблица поле → примитив ядра normalizeText, роль normalize обязательная первая в Pipeline (по типам); page-token каноничная форма; 5 smoke-случаев (44/44), IMPORTS PASSED 75 files; architecture §1/§4/§6, wire-contract §5/§12, README, пример скила symmetry | 2026-10-14 | 158540b | [261014-k5o-simmetriya-vydach-i-dve-melochi-po-reshe](./quick/261014-k5o-simmetriya-vydach-i-dve-melochi-po-reshe/) |
 
 ### Roadmap Evolution
 
@@ -118,5 +119,5 @@ Items acknowledged and deferred at milestone close, most recent first:
 ## Session Continuity
 
 Last session: 2026-10-14T07:18:55.000Z
-Stopped at: Quick 261014-jfm (symmetry rule) closed and verified 6/6; next symmetry review of the reference by .claude/skills/symmetry/SKILL.md, then quicks 5 (WR-02) and 6 (IN-01, IN-02, IN-04), commands in 06/.continue-here.md
+Stopped at: Quick 261014-k5o closed and verified 11/11; ledger open: 1 (WR-02); next quick 5 (WR-02), command in 06/.continue-here.md, then /gsd-execute-phase 06 and /gsd-verify-work 06
 Resume file: .planning/phases/06-privesti-etalon-k-kontraktu-provoda/.continue-here.md
