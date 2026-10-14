@@ -13,7 +13,7 @@ findings:
     title: "Every INTERNAL failure is swallowed without a trace"
   - id: WR-02
     severity: warning
-    disposition: open
+    disposition: fixed
     title: "Empty or whitespace numeric query values are silently coerced to 0 (`skip=`, `pageSize=`)"
   - id: WR-03
     severity: warning
@@ -47,7 +47,7 @@ findings:
     severity: info
     disposition: fixed
     title: "Page-token decoding accepts non-canonical input"
-open: 1
+open: 0
 total: 11
 recorded: 2026-10-12T19:29:49.517Z
 ---
@@ -58,7 +58,7 @@ recorded: 2026-10-12T19:29:49.517Z
 |---------|----------|-------------|--------|
 | CR-01 | critical | fixed | quick 261014-cdk: 8b4d794, 4409d24, e1a59a8 (merge 3ed63fa); verified 9/9; smoke 39/39 |
 | WR-01 | warning | fixed | quick 261014-cdk: 8b4d794, 4409d24, e1a59a8 (merge 3ed63fa); verified 9/9; smoke 39/39 |
-| WR-02 | warning | open | - |
+| WR-02 | warning | fixed | quick 261014-o13, commits c593be6+a6e7dd8+8b789d7, merge ef8fa8b |
 | WR-03 | warning | skipped | human 2026-10-13: not a defect, non-negativity is a form rule and lives at the edge (wire-contract §5); see 06-REVIEW.md decision |
 | WR-04 | warning | fixed | quick 261013-gbn: 65e2ba9, 7589e16, 45eb55a, 0ed1463 (merge 7be2a1b); factories only, reason stays string |
 | WR-05 | warning | fixed | quick 261014-cz3: ea66fdb, 369369c, 90a4aa9, b764e69 (merge 23499d1); verified 8/8; check:imports 70 files, smoke 39/39; §4 architecture: presence check as third read-port form (owner 2026-10-14) |

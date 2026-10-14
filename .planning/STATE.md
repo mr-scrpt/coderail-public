@@ -3,11 +3,11 @@ gsd_state_version: "1.0"
 current_phase: 06
 current_phase_name: Привести эталон к контракту провода
 status: executing
-stopped_at: Quick 261014-k5o (loan symmetry + normalization level + IN-04) closed — verified 11/11, merge 158540b; ledger open 1 (WR-02); next quick 5 (WR-02), then /gsd-execute-phase 06 and /gsd-verify-work 06
-last_updated: "2026-10-14T13:28:44.882Z"
+stopped_at: All review-fix quicks of phase 06 merged (last 261014-o13, WR-02, verified 8/8, merge ef8fa8b); ledger open 0; next /gsd-execute-phase 06 (gates) and /gsd-verify-work 06
+last_updated: "2026-10-14T14:45:06.519Z"
 last_activity: 2026-10-14
 last_activity_desc: Phase 06 execution started
-state_head: 158540b6c7b09cb11feaca40ed9c4680a201176e
+state_head: ef8fa8b1ac00438b71b17eced4d3faf0cb1e7fe0
 progress:
   total_phases: 6
   completed_phases: 3
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-10-12)
 Phase: 06 (Привести эталон к контракту провода) — EXECUTING
 Plan: 1 of 3
 Status: Executing Phase 06
-Last activity: 2026-10-14 - Completed quick task 261014-k5o: loan symmetry (existsBy<Field> reading ports, writing ports add only) and the normalization level (domain normalizers, mandatory normalize role), IN-04; verified 11/11; next: quick 5 (WR-02), then execute-phase 06 gates and verify-work 06
+Last activity: 2026-10-14 - Completed quick task 261014-o13: list edge per WR-02 (canonical integer at the edge, empty number = missing field), verified 8/8; all review-fix quicks merged, ledger open 0; next: /gsd-execute-phase 06 gates, then /gsd-verify-work 06
 
 Progress: [████████████████████] 19/19 plans ([█████░░░░░] 50%)
 
@@ -101,6 +101,7 @@ None yet.
 | 261014-cz3 | Свой порт книги в модуле loan по решению WR-05 в .planning/phases/06-privesti-etalon-k-kontraktu-provoda/06-REVIEW.md: port-query exists(bookId) в loan/application, адаптер на таблице books через MEMORY_STORE в loan/infrastructure/persistence со своим record-файлом, убрать импорты book из create-loan.mutation.ts, BookModule из LoanModule и exports BOOK_PORT_MUTATION; плюс nest-library/test/check-imports.ts по таблице §1 architecture.md для всех модулей и shared, вызывается из smoke, красный до правки и зелёный после | 2026-10-14 | 23499d1 | [261014-cz3-svoy-port-knigi-v-module-loan-po-resheni](./quick/261014-cz3-svoy-port-knigi-v-module-loan-po-resheni/) |
 | 261014-jfm | Правило симметрии как сквозное правило проекта: (1) новый корневой CLAUDE.md, ручной, не больше 40 строк, только сквозные правила по абзацу на правило, первое — «Симметрия решений», текст и заготовка скила в блоке <symmetry_quick_draft> файла .planning/phases/06-privesti-etalon-k-kontraktu-provoda/.continue-here.md; (2) скил .claude/skills/symmetry/SKILL.md не больше 100 строк с frontmatter name и description (до 1500 знаков), плюс examples.md рядом с двумя-тремя примерами из nest-library (проверка наличия: отдельный exists на читающем порте против «дай сущность и отбрось её»; один вопрос — одни и те же виды файлов в book и loan); (3) в .claude/CLAUDE.md раздел «Project Skills» заменить таблицей \| Skill \| Description \| Path \| в формате generateSkillsSection (.claude/gsd-core/bin/lib/profile-output.cjs:467-472), остальной файл байт в байт; (4) .planning/config.json не трогать — agent_skills не нужен, агенты GSD читают каждый SKILL.md сами (gsd-core/references/project-skills-discovery.md); (5) закоммитить CLAUDE.md, .claude/skills/symmetry/ и .claude/CLAUDE.md, остальное в .claude/ остаётся незатреканным. Проверка: wc -l CLAUDE.md не больше 40, SKILL.md не больше 100, в .claude/CLAUDE.md строка таблицы со словом symmetry, git ls-files видит .claude/skills/symmetry/SKILL.md и examples.md, npm --prefix nest-library run smoke по-прежнему IMPORTS PASSED и SMOKE PASSED 39/39 | 2026-10-14 | 0f29383 | [261014-jfm-pravilo-simmetrii-kak-skvoznoe-pravilo-p](./quick/261014-jfm-pravilo-simmetrii-kak-skvoznoe-pravilo-p/) |
 | 261014-k5o | Симметрия выдач и уровень нормализации по addendum'ам IN-02 и IN-01 (2026-10-14) плюс IN-04: LoanPortQuery.existsByBookId и LoanBookPortQuery.existsById, пишущие порты только add (takeById и findActiveByBookId удалены); новый вид domain/*.normalizer.ts как таблица поле → примитив ядра normalizeText, роль normalize обязательная первая в Pipeline (по типам); page-token каноничная форма; 5 smoke-случаев (44/44), IMPORTS PASSED 75 files; architecture §1/§4/§6, wire-contract §5/§12, README, пример скила symmetry | 2026-10-14 | 158540b | [261014-k5o-simmetriya-vydach-i-dve-melochi-po-reshe](./quick/261014-k5o-simmetriya-vydach-i-dve-melochi-po-reshe/) |
+| 261014-o13 | Край списка по решению WR-02: list-books.dto-request.ts переводит число только из каноничной формы целого (@Transform вместо @Type), @IsNotEmpty нижним у pageSize и skip (пустое = FIELD_REQUIRED), @IsInt → WRONG_TYPE, @Min(0) → VALUE_NOT_ALLOWED; строки §5 wire-contract; восемь smoke-случаев (52/52); README и architecture | 2026-10-14 | ef8fa8b | [261014-o13-kray-spiska-po-resheniyu-wr-02-v-plannin](./quick/261014-o13-kray-spiska-po-resheniyu-wr-02-v-plannin/) |
 
 ### Roadmap Evolution
 
@@ -119,5 +120,5 @@ Items acknowledged and deferred at milestone close, most recent first:
 ## Session Continuity
 
 Last session: 2026-10-14T07:18:55.000Z
-Stopped at: Quick 261014-k5o closed and verified 11/11; ledger open: 1 (WR-02); next quick 5 (WR-02), command in 06/.continue-here.md, then /gsd-execute-phase 06 and /gsd-verify-work 06
+Stopped at: All review-fix quicks merged, ledger open 0; next /gsd-execute-phase 06 (gates: stale verification, re-review, security) then /gsd-verify-work 06; see 06/.continue-here.md
 Resume file: .planning/phases/06-privesti-etalon-k-kontraktu-provoda/.continue-here.md
