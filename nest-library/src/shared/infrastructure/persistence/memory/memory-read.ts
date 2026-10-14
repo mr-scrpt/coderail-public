@@ -1,3 +1,4 @@
+import { AppErrors } from "../../../kernel/app-error";
 import { err, ok } from "../../../kernel/app-result";
 import type { Err, Result } from "../../../kernel/app-result";
 import { APP_ERROR_DOMAIN, ERROR_REASONS } from "../../../kernel/error-reasons";
@@ -9,13 +10,13 @@ import { PAGINATION } from "../../pagination/pagination-bounds";
 import type { PageBounds } from "../../pagination/pagination-bounds";
 
 function refusePage(field: string, reason: FieldReason, message: string): Err {
-  return err({
-    code: "VALIDATION_FAILED",
-    message,
-    reason: ERROR_REASONS.PAGE_REQUEST_INVALID,
-    domain: APP_ERROR_DOMAIN,
-    fieldViolations: [{ field, reason, message }],
-  });
+  return err(
+    AppErrors.validationFailed(message, {
+      reason: ERROR_REASONS.PAGE_REQUEST_INVALID,
+      domain: APP_ERROR_DOMAIN,
+      fieldViolations: [{ field, reason, message }],
+    }),
+  );
 }
 
 export function readOffsetPage<R, T>(

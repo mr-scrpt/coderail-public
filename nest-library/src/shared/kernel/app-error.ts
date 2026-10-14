@@ -28,9 +28,7 @@ export interface AppError {
 
 export type AppErrorOrigin = Pick<AppError, "domain" | "reason">;
 
-export type AppErrorOptions = AppErrorOrigin & {
-  readonly fieldViolations?: ReadonlyArray<AppFieldViolation>;
-};
+export type AppErrorOptions = AppErrorOrigin & { readonly fieldViolations?: ReadonlyArray<AppFieldViolation> };
 
 export const AppErrors = {
   validationFailed: (message: string, opts: AppErrorOptions): AppError => ({ code: "VALIDATION_FAILED", message, ...opts }),

@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { Inject, Injectable } from "@nestjs/common";
+import { AppErrors } from "../../../shared/kernel/app-error";
 import type { AppResult } from "../../../shared/kernel/app-result";
 import { err, ok } from "../../../shared/kernel/app-result";
 import { Pipeline } from "../../../shared/kernel/pipeline";
@@ -40,23 +41,23 @@ export class CreateLoanMutation {
     const book = await this.books.takeById(ctx.command.bookId);
     return book
       ? ok({ ...ctx, book })
-      : err({
-          code: "NOT_FOUND",
-          message: `book ${ctx.command.bookId} not found`,
-          reason: LOAN_ERROR_REASONS.BOOK_NOT_FOUND,
-          domain: LOAN_ERROR_DOMAIN,
-        });
+      : err(
+          AppErrors.notFound(`book ${ctx.command.bookId} not found`, {
+            reason: LOAN_ERROR_REASONS.BOOK_NOT_FOUND,
+            domain: LOAN_ERROR_DOMAIN,
+          }),
+        );
   }
 
   private async ensureBookFree(ctx: TakenBookCtx): AppResult<TakenBookCtx> {
     const activeLoan = await this.loans.findActiveByBookId(ctx.command.bookId);
     return activeLoan
-      ? err({
-          code: "FAILED_PRECONDITION",
-          message: `book ${ctx.command.bookId} is already loaned`,
-          reason: LOAN_ERROR_REASONS.BOOK_ALREADY_LOANED,
-          domain: LOAN_ERROR_DOMAIN,
-        })
+      ? err(
+          AppErrors.failedPrecondition(`book ${ctx.command.bookId} is already loaned`, {
+            reason: LOAN_ERROR_REASONS.BOOK_ALREADY_LOANED,
+            domain: LOAN_ERROR_DOMAIN,
+          }),
+        )
       : ok(ctx);
   }
 
