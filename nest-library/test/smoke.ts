@@ -8,7 +8,7 @@ import { SERVER } from "../src/bootstrap/config/server.constant-tuning";
 import { BOOK_PORT_QUERY } from "../src/modules/book/application/book.port-query";
 import type { BookPortQuery } from "../src/modules/book/application/book.port-query";
 
-const TOTAL_CASES = 37;
+const TOTAL_CASES = 39;
 
 const MISSING_BOOK_ID = "00000000-0000-0000-0000-000000000000";
 
@@ -23,7 +23,9 @@ const TITLE_INTERNAL = "Internal server error";
 const TITLE_BAD_REQUEST = "Bad Request";
 const TITLE_STATUS_NOT_FOUND = "Not Found";
 const TITLE_PAYLOAD_TOO_LARGE = "Payload Too Large";
+const TITLE_UNSUPPORTED_MEDIA_TYPE = "Unsupported Media Type";
 const DETAIL_MALFORMED = "Request is malformed";
+const DETAIL_UNSUPPORTED_ENCODING = "Request body encoding is not supported";
 const DETAIL_TOO_LARGE = "Request body is too large";
 const BLANK_TYPE = "about:blank";
 const STORAGE_FAILURE = "smoke storage failure marker";
@@ -313,6 +315,23 @@ async function libraryCases(baseUrl: string): Promise<void> {
     },
   );
 
+  checkProblem(
+    "POST /books charset=iso-8859-1 415",
+    await send<ProblemBody>(baseUrl, "/books", {
+      method: "POST",
+      headers: { "content-type": "application/json; charset=iso-8859-1" },
+      body: JSON.stringify({ title: "Solaris", author: "Stanislaw Lem" }),
+    }),
+    {
+      status: 415,
+      title: TITLE_UNSUPPORTED_MEDIA_TYPE,
+      reason: "UNSUPPORTED_MEDIA_TYPE",
+      instance: "/books",
+      detail: DETAIL_UNSUPPORTED_ENCODING,
+      hidden: "unsupported charset",
+    },
+  );
+
   checkProblem("GET /nope 404", await send<ProblemBody>(baseUrl, "/nope"), {
     status: 404,
     title: TITLE_STATUS_NOT_FOUND,
@@ -343,6 +362,15 @@ async function libraryCases(baseUrl: string): Promise<void> {
     reason: "BOOK_INVALID",
     instance: "/books/unknown",
     violation: { field: "id", code: "INVALID_UUID" },
+  });
+
+  checkProblem("GET /books/%FF 400", await send<ProblemBody>(baseUrl, "/books/%FF"), {
+    status: 400,
+    title: TITLE_BAD_REQUEST,
+    reason: "MALFORMED_REQUEST",
+    instance: "/books/%FF",
+    detail: DETAIL_MALFORMED,
+    hidden: "Failed to decode param",
   });
 
   const all = await listBooks(baseUrl, {});
