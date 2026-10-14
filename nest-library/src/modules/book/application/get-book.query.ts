@@ -1,4 +1,5 @@
 import { Inject, Injectable } from "@nestjs/common";
+import { AppErrors } from "../../../shared/kernel/app-error";
 import type { AppResult } from "../../../shared/kernel/app-result";
 import { err, ok } from "../../../shared/kernel/app-result";
 import { Pipeline } from "../../../shared/kernel/pipeline";
@@ -29,12 +30,12 @@ export class GetBookQuery {
     const view = await this.books.getBook(ctx.criteria);
     return view
       ? ok({ ...ctx, view })
-      : err({
-          code: "NOT_FOUND",
-          message: `book ${ctx.criteria.id} not found`,
-          reason: BOOK_ERROR_REASONS.BOOK_NOT_FOUND,
-          domain: BOOK_ERROR_DOMAIN,
-        });
+      : err(
+          AppErrors.notFound(`book ${ctx.criteria.id} not found`, {
+            reason: BOOK_ERROR_REASONS.BOOK_NOT_FOUND,
+            domain: BOOK_ERROR_DOMAIN,
+          }),
+        );
   }
 
   private toView(ctx: FoundBookCtx): BookView {

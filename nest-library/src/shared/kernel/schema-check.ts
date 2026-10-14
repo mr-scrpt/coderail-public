@@ -1,4 +1,5 @@
 import type { z } from "zod";
+import { AppErrors } from "./app-error";
 import type { AppErrorOrigin } from "./app-error";
 import { err, ok } from "./app-result";
 import type { Result } from "./app-result";
@@ -26,11 +27,11 @@ export function checkSchema(schema: z.ZodType, input: unknown, origin: AppErrorO
       ? FIELD_REASONS.INVALID_UUID
       : (REASON_BY_ISSUE_CODE[issue.code] ?? FIELD_REASONS.VALUE_NOT_ALLOWED);
   const field = issue.path.length === 0 ? ROOT_FIELD : issue.path.map(String).join(".");
-  return err({
-    code: "VALIDATION_FAILED",
-    message: issue.message,
-    reason: origin.reason,
-    domain: origin.domain,
-    fieldViolations: [{ field, reason, message: issue.message }],
-  });
+  return err(
+    AppErrors.validationFailed(issue.message, {
+      reason: origin.reason,
+      domain: origin.domain,
+      fieldViolations: [{ field, reason, message: issue.message }],
+    }),
+  );
 }

@@ -1,4 +1,5 @@
 import type { ValidationError } from "@nestjs/common";
+import { AppErrors } from "../../kernel/app-error";
 import { APP_ERROR_DOMAIN, ERROR_REASONS } from "../../kernel/error-reasons";
 import { FIELD_REASONS } from "../../kernel/field-reasons";
 import type { FieldReason } from "../../kernel/field-reasons";
@@ -45,11 +46,11 @@ export function validationExceptionFactory(errors: ValidationError[]): AppErrorE
     first === undefined
       ? { field: "", reason: FIELD_REASONS.VALUE_NOT_ALLOWED, message: "request is not valid" }
       : firstViolation(first, "");
-  return new AppErrorException({
-    code: "VALIDATION_FAILED",
-    message: violation.message,
-    reason: ERROR_REASONS.REQUEST_VALIDATION_FAILED,
-    domain: APP_ERROR_DOMAIN,
-    fieldViolations: [violation],
-  });
+  return new AppErrorException(
+    AppErrors.validationFailed(violation.message, {
+      reason: ERROR_REASONS.REQUEST_VALIDATION_FAILED,
+      domain: APP_ERROR_DOMAIN,
+      fieldViolations: [violation],
+    }),
+  );
 }

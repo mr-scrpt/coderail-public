@@ -8,6 +8,4 @@ export const LOAN_ERROR_REASONS = {
   BOOK_ALREADY_LOANED: "BOOK_ALREADY_LOANED",
 } as const;
 
-export type LoanErrorReason = (typeof LOAN_ERROR_REASONS)[keyof typeof LOAN_ERROR_REASONS];
-
 export const LOAN_INVALID_INPUT: AppErrorOrigin = { domain: LOAN_ERROR_DOMAIN, reason: LOAN_ERROR_REASONS.LOAN_INVALID };
