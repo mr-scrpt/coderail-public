@@ -5,7 +5,7 @@
     "build": "tsc",
     "check:imports": "node dist/test/check-imports.js",
     "start": "node dist/src/main.js",
-    "smoke": "PORT=0 node dist/test/smoke.js"
+    "smoke": "node dist/test/check-imports.js && PORT=0 node dist/test/smoke.js"
   },
   "dependencies": {
     "@nestjs/common": "11.2.7",
