@@ -16,7 +16,7 @@ npm run smoke
 npm start
 ```
 
-`npm run build` compiles the project with strict `tsc` into `dist/`. `npm run smoke` first runs the import check (`npm run check:imports`, section "Layers and import direction") and exits with a non-zero code on a violation without starting the application; then it starts the application in-process (no separate port and no network except local HTTP) and runs forty-four cases in a row across four routes; the last case runs on a second application instance built through the Nest testing module (`@nestjs/testing`) with the book read port replaced — this is how the `INTERNAL` failure path is checked without test routes in the application itself. The run assigns the case numbers itself, and the expected number of cases is recorded in the run and checked at the end. On a full match the last line is `SMOKE PASSED 44/44`; any mismatch, shortfall or excess of cases, and any exception inside the run, gives a non-zero exit code and the last line `SMOKE FAILED <passed>/44`; the application is closed in every outcome. `npm start` starts the application for manual checking, but only if the `PORT` environment variable is set: without it the application fails deliberately, rather than silently substituting a port (section 7 of `docs/architecture.md`). Example: `PORT=3000 npm start`.
+`npm run build` compiles the project with strict `tsc` into `dist/`. `npm run smoke` first runs the import check (`npm run check:imports`, section "Layers and import direction") and on a violation exits with a non-zero code without starting the app; then it starts the app inside the process (no separate port and no network except local HTTP) and goes through fifty-two cases in a row across four routes; the last case runs on a second app instance built through the Nest testing module (`@nestjs/testing`) with a replaced book read port, which checks the `INTERNAL` failure path without test routes in the app itself. The run assigns case numbers itself, while the expected number of cases is written in the run and compared at the end. On a full match the last line is `SMOKE PASSED 52/52`; any mismatch, shortfall or excess of cases, and an exception inside the run, means a non-zero exit code and the last line `SMOKE FAILED <passed>/52`; the app is closed in any outcome. `npm start` starts the app for manual checking, but only if the `PORT` environment variable is set: without it the app crashes deliberately instead of silently substituting a port (section 7 of `docs/architecture.md`). Example: `PORT=3000 npm start`.
 
 ## Layers and import direction
 
@@ -63,6 +63,8 @@ All fields are required, except for two filters:
 | `author` | exact match on the author | no |
 | `search` | substring match on the title and author | no |
 
+An empty value of a required field is the same as a missing field: a `FIELD_REQUIRED` failure; the exception is `pageToken`, where an empty string means the first page. The numbers `pageSize` and `skip` are accepted only in canonical integer notation — `0` or digits with no leading zero: `1e1`, `0x10`, `007`, `-0` and a number with a space give a `WRONG_TYPE` failure, a negative number gives `VALUE_NOT_ALLOWED`.
+
 Example URL: `GET /books?pageSize=20&pageToken=&skip=0&sortKey=title&sortDir=asc&author=Tolkien`.
 
 Response: `{ items, nextPageToken, totalSize }`. On the last page `nextPageToken` is an empty string, not `null`. The token is opaque: the client does not parse it, and when following it sends `skip=0`. The page size limit is 50 for the book list with a shared ceiling of 100 in the read machinery; a size outside `1..50` is a `PAGE_SIZE_OUT_OF_BOUNDS` refusal.
@@ -105,7 +107,7 @@ The failure reasons of a module live in `*.constant-error-codes.ts`: books have 
 
 ## Run cases
 
-The forty-four cases of `npm run smoke`, in output order, by route.
+Fifty-two cases of `npm run smoke`, in output order, grouped by route.
 
 `POST /books`:
 
@@ -143,34 +145,42 @@ A route that does not exist:
 23. `GET /books?skip 200`
 24. `GET /books skip past end 200`
 25. `GET /books without pageSize 400`
-26. `GET /books?sortKey=unknown 400`
-27. `GET /books extra param 400`
-28. `GET /books?pageSize=51 400`
-29. `GET /books?pageSize=0 400`
-30. `GET /books?pageToken=bad 400`
-31. `GET /books?pageToken=padded 400`
-32. `GET /books?search=long 400`
-33. `GET /books?author=empty 400`
+26. `GET /books?pageSize=empty 400`
+27. `GET /books without pageToken 400`
+28. `GET /books without skip 400`
+29. `GET /books?skip=empty 400`
+30. `GET /books without sortKey 400`
+31. `GET /books without sortDir 400`
+32. `GET /books?pageSize=1e1 400`
+33. `GET /books?skip=-1 400`
+34. `GET /books?sortKey=unknown 400`
+35. `GET /books extra param 400`
+36. `GET /books?pageSize=51 400`
+37. `GET /books?pageSize=0 400`
+38. `GET /books?pageToken=bad 400`
+39. `GET /books?pageToken=padded 400`
+40. `GET /books?search=long 400`
+41. `GET /books?author=empty 400`
 
 `POST /loans`:
 
-34. `POST /loans 201`
-35. `POST /loans again 400`
-36. `POST /loans missing book 404`
-37. `POST /loans empty body 400`
-38. `POST /loans wrong types 400`
-39. `POST /loans unknown book id 400`
-40. `POST /loans after refusals 201`
+42. `POST /loans 201`
+43. `POST /loans again 400`
+44. `POST /loans missing book 404`
+45. `POST /loans empty body 400`
+46. `POST /loans wrong types 400`
+47. `POST /loans unknown book id 400`
+48. `POST /loans after refusals 201`
 
 Normalization on input (a book with surrounding spaces is created after the loans, so as not to change the case count of the list):
 
-41. `POST /books padded title 201`
-42. `GET /books/:id padded title 200`
-43. `GET /books?author padded 200`
+49. `POST /books padded title 201`
+50. `GET /books/:id padded title 200`
+51. `GET /books?author padded 200`
 
 Storage failure (a second instance of the application, the book read port is replaced in the run):
 
-44. `GET /books/:id storage failure 500`
+52. `GET /books/:id storage failure 500`
 
 ## Catalog of the twenty-six kinds of files
 

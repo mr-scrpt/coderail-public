@@ -100,8 +100,8 @@ The four edge checks and the reason for each:
 
 | Check | By what | Reason |
 |---|---|---|
-| field type: string; integer not less than zero; yes/no | `@IsString()`; `@Type(() => Number)` + `@Min(0)` + `@IsInt()`; `@IsBoolean()` | `WRONG_TYPE`; `@Min` gives `VALUE_NOT_ALLOWED` |
-| presence of a required field | `@IsNotEmpty()` for strings, `@IsDefined()` for numbers and for `pageToken`; exception — `pageToken`: an empty string = the first page | `FIELD_REQUIRED` |
+| field type: string; integer not less than zero; yes/no | `@IsString()`; `@Transform(…)` + `@Min(0)` + `@IsInt()`: `@Transform` produces a number only from the canonical integer notation — `0` or digits without a leading zero, with or without a minus — and leaves any other string as a string; `@Type(() => Number)` does not work: it turns an empty string into `0`, `1e1` into `10`, `0x10` into `16`; `@IsBoolean()` | `WRONG_TYPE`, including for non-canonical number notation (`1e1`, `0x10`, `007`, `-0`, a number with a space); `@Min` gives `VALUE_NOT_ALLOWED` |
+| presence of a required field | `@IsNotEmpty()` for strings and numbers; `@IsDefined()` only for `pageToken`: its empty string is the first page; for the other required fields an empty string is the same as a missing field (§7) | `FIELD_REQUIRED` |
 | value from a closed constant set (`sortKey`, `sortDir`) | `@IsIn(...)` | `VALUE_NOT_ALLOWED` |
 | extra fields — a rejection, not silent stripping | globally `whitelist` + `forbidNonWhitelisted` | `VALUE_NOT_ALLOWED` |
 
