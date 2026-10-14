@@ -1,3 +1,4 @@
+import { STATUS_CODES } from "node:http";
 import type { AppError, AppErrorCode } from "../../kernel/app-error";
 
 export const PROBLEM_CONTENT_TYPE = "application/problem+json";
@@ -30,6 +31,10 @@ export const TITLE_BY_CODE: Record<AppErrorCode, string> = {
 
 const INTERNAL_DETAIL = "An internal error occurred";
 
+const BLANK_TYPE = "about:blank";
+
+const CLIENT_ERROR_TITLE = "Client Error";
+
 export interface ProblemFieldViolation {
   field: string;
   code: string;
@@ -45,11 +50,17 @@ export interface ProblemDetails {
   errors?: ProblemFieldViolation[];
 }
 
+export interface TransportRejection {
+  readonly status: number;
+  readonly reason: string | null;
+  readonly detail: string;
+}
+
 export function toProblemDetails(error: AppError, instance: string): ProblemDetails {
   const status = HTTP_STATUS_BY_CODE[error.code];
   const title = TITLE_BY_CODE[error.code];
   if (error.code === "INTERNAL") {
-    return { type: "about:blank", status, title, detail: INTERNAL_DETAIL, instance };
+    return { type: BLANK_TYPE, status, title, detail: INTERNAL_DETAIL, instance };
   }
   const body: ProblemDetails = {
     type: `${ERROR_TYPE_BASE}/${error.reason}`,
@@ -66,4 +77,14 @@ export function toProblemDetails(error: AppError, instance: string): ProblemDeta
     }));
   }
   return body;
+}
+
+export function toTransportProblemDetails(rejection: TransportRejection, instance: string): ProblemDetails {
+  return {
+    type: rejection.reason === null ? BLANK_TYPE : `${ERROR_TYPE_BASE}/${rejection.reason}`,
+    status: rejection.status,
+    title: STATUS_CODES[rejection.status] ?? CLIENT_ERROR_TITLE,
+    detail: rejection.detail,
+    instance,
+  };
 }
