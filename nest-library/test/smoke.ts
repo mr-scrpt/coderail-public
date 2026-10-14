@@ -8,7 +8,7 @@ import { SERVER } from "../src/bootstrap/config/server.constant-tuning";
 import { BOOK_PORT_QUERY } from "../src/modules/book/application/book.port-query";
 import type { BookPortQuery } from "../src/modules/book/application/book.port-query";
 
-const TOTAL_CASES = 36;
+const TOTAL_CASES = 37;
 
 const MISSING_BOOK_ID = "00000000-0000-0000-0000-000000000000";
 
@@ -20,6 +20,11 @@ const TITLE_VALIDATION = "Validation failed";
 const TITLE_NOT_FOUND = "Resource not found";
 const TITLE_PRECONDITION = "Precondition failed";
 const TITLE_INTERNAL = "Internal server error";
+const TITLE_BAD_REQUEST = "Bad Request";
+const TITLE_STATUS_NOT_FOUND = "Not Found";
+const TITLE_PAYLOAD_TOO_LARGE = "Payload Too Large";
+const DETAIL_MALFORMED = "Request is malformed";
+const DETAIL_TOO_LARGE = "Request body is too large";
 const BLANK_TYPE = "about:blank";
 const STORAGE_FAILURE = "smoke storage failure marker";
 
@@ -87,6 +92,7 @@ interface ExpectedProblem {
   title: string;
   reason?: string;
   instance: string;
+  detail?: string;
   violation?: ExpectedViolation;
   hidden?: string;
 }
@@ -139,6 +145,9 @@ function problemFaults(reply: Reply<ProblemBody>, expected: ExpectedProblem): st
   }
   if (typeof body.detail !== "string" || body.detail.length === 0) {
     faults.push("detail is not a non-empty string");
+  }
+  if (expected.detail !== undefined && body.detail !== expected.detail) {
+    faults.push(`detail=${body.detail} want ${expected.detail}`);
   }
   if (expected.violation === undefined) {
     if ("errors" in body) {
@@ -284,14 +293,29 @@ async function libraryCases(baseUrl: string): Promise<void> {
 
   checkProblem("POST /books malformed json 400", await postJson<ProblemBody>(baseUrl, "/books", '{"title":'), {
     status: 400,
-    title: TITLE_VALIDATION,
+    title: TITLE_BAD_REQUEST,
     reason: "MALFORMED_REQUEST",
     instance: "/books",
+    detail: DETAIL_MALFORMED,
+    hidden: "Unexpected end of JSON input",
   });
+
+  checkProblem(
+    "POST /books body over 100kb 413",
+    await postJson<ProblemBody>(baseUrl, "/books", { title: "x".repeat(110 * 1024), author: "Someone" }),
+    {
+      status: 413,
+      title: TITLE_PAYLOAD_TOO_LARGE,
+      reason: "PAYLOAD_TOO_LARGE",
+      instance: "/books",
+      detail: DETAIL_TOO_LARGE,
+      hidden: "request entity too large",
+    },
+  );
 
   checkProblem("GET /nope 404", await send<ProblemBody>(baseUrl, "/nope"), {
     status: 404,
-    title: TITLE_NOT_FOUND,
+    title: TITLE_STATUS_NOT_FOUND,
     reason: "ROUTE_NOT_FOUND",
     instance: "/nope",
   });
