@@ -21,7 +21,7 @@ findings:
     title: "Negative `skip` reaches `slice()` through the use-case boundary (wraps from the end of the set)"
   - id: WR-04
     severity: warning
-    disposition: open
+    disposition: fixed
     title: "Reason sets are not enforced by type; `AppError.reason` is a plain `string`"
   - id: WR-05
     severity: warning
@@ -47,7 +47,7 @@ findings:
     severity: info
     disposition: open
     title: "Page-token decoding accepts non-canonical input"
-open: 9
+open: 8
 total: 11
 recorded: 2026-10-12T19:29:49.517Z
 ---
@@ -60,7 +60,7 @@ recorded: 2026-10-12T19:29:49.517Z
 | WR-01 | warning | open | - |
 | WR-02 | warning | open | - |
 | WR-03 | warning | skipped | human 2026-10-13: not a defect, non-negativity is a form rule and lives at the edge (wire-contract §5); see 06-REVIEW.md decision |
-| WR-04 | warning | open | - |
+| WR-04 | warning | fixed | quick 261013-gbn: 65e2ba9, 7589e16, 45eb55a, 0ed1463 (merge 7be2a1b); factories only, reason stays string |
 | WR-05 | warning | open | - |
 | WR-06 | warning | fixed | quick 261013-fx1: 0820f8b, a659e07, 9dd1782 (merge 54a5914); smoke 36/36 |
 | IN-01 | info | open | - |
