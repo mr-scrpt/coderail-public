@@ -93,6 +93,7 @@ The "data or error" discriminator is the **HTTP code**, not a field in the body.
 | Where | What it checks | By what |
 |---|---|---|
 | edge | **shape only**, four checks, closed list (D-10) | a `*.dto-request.ts` class plus the global setup, table below |
+| use case, role `normalize`, before `validate` | **checks nothing, only brings to the normal form**: surrounding whitespace; it cannot reject | the entity field normalizer `*.normalizer.ts` from `domain`; the use case normalizes its own criterion field (`search`) with the same core primitive `normalizeText`; the `validate` rules measure the already normalized value, and the normalized value is stored (decision of 2026-10-14 on IN-01) |
 | inside | **meaning only**: is the address correct, is the length within bounds, is the state allowed | in production — value objects and the aggregate; **for us — the `validate` step of the use case against the zod schema of the entity, command or criterion (D-08)** |
 
 The four edge checks and the reason for each:
@@ -317,7 +318,7 @@ Six questions were closed by the standard and the production code — there was 
 
 In the production project the analogue is called `grpc-to-http.filter.ts`, so it does have a name part there — but there the catalog of kinds is built by a separate taxonomy (`platform/conformance/taxonomy.json`), not by a single rule. We have one rule, and it is cheaper to keep it exact than to maintain a list of exceptions: a list has to be checked against every new shared file, while a name without a dot needs no checking at all.
 
-The shared layer is split into layers, like the modules (D-16). Full paths of all eighteen files:
+The shared layer is split into layers, like the modules (D-16). Full paths of all nineteen files:
 
 | Layer | Path |
 |---|---|
@@ -329,6 +330,7 @@ The shared layer is split into layers, like the modules (D-16). Full paths of al
 | `kernel` | `shared/kernel/schema-check.ts` |
 | `kernel` | `shared/kernel/page.ts` |
 | `kernel` | `shared/kernel/sort-direction.ts` |
+| `kernel` | `shared/kernel/text-normalization.ts` |
 | `infrastructure/http` | `shared/infrastructure/http/http-replier.ts` |
 | `infrastructure/http` | `shared/infrastructure/http/app-error-exception.ts` |
 | `infrastructure/http` | `shared/infrastructure/http/problem-details.ts` |
