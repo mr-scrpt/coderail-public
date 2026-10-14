@@ -20,9 +20,4 @@ export class MemoryBookRepositoryMutation implements BookPortMutation {
     this.table.set(record.id, record);
     return book;
   }
-
-  async takeById(id: string): Promise<Book | undefined> {
-    const record = this.table.get(id);
-    return record ? memoryBookMapperPersistence.toBook(record) : undefined;
-  }
 }

@@ -20,9 +20,4 @@ export class MemoryLoanRepositoryMutation implements LoanPortMutation {
     this.table.set(record.id, record);
     return loan;
   }
-
-  async findActiveByBookId(bookId: string): Promise<Loan | undefined> {
-    const record = Array.from(this.table.values()).find((candidate) => candidate.bookId === bookId);
-    return record ? memoryLoanMapperPersistence.toLoan(record) : undefined;
-  }
 }
