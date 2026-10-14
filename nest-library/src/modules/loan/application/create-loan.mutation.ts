@@ -6,6 +6,7 @@ import { err, ok } from "../../../shared/kernel/app-result";
 import { Pipeline } from "../../../shared/kernel/pipeline";
 import { checkSchema } from "../../../shared/kernel/schema-check";
 import type { Loan } from "../domain/loan.entity";
+import { loanNormalizer } from "../domain/loan.normalizer";
 import { CreateLoanCommandSchema } from "./create-loan.command";
 import type { CreateLoanCommand } from "./create-loan.command";
 import type { CreatedLoanOutcome } from "./created-loan.outcome";
@@ -14,6 +15,8 @@ import { LOAN_BOOK_PORT_QUERY } from "./loan-book.port-query";
 import { LOAN_ERROR_DOMAIN, LOAN_ERROR_REASONS, LOAN_INVALID_INPUT } from "./loan.constant-error-codes";
 import type { LoanPortMutation } from "./loan.port-mutation";
 import { LOAN_PORT_MUTATION } from "./loan.port-mutation";
+import type { LoanPortQuery } from "./loan.port-query";
+import { LOAN_PORT_QUERY } from "./loan.port-query";
 
 type CreateLoanCtx = { command: CreateLoanCommand };
 type AddedLoanCtx = CreateLoanCtx & { loan: Loan };
@@ -21,12 +24,14 @@ type AddedLoanCtx = CreateLoanCtx & { loan: Loan };
 @Injectable()
 export class CreateLoanMutation {
   constructor(
-    @Inject(LOAN_BOOK_PORT_QUERY) private readonly books: LoanBookPortQuery,
-    @Inject(LOAN_PORT_MUTATION) private readonly loans: LoanPortMutation,
+    @Inject(LOAN_BOOK_PORT_QUERY) private readonly bookQuery: LoanBookPortQuery,
+    @Inject(LOAN_PORT_QUERY) private readonly loanQuery: LoanPortQuery,
+    @Inject(LOAN_PORT_MUTATION) private readonly loanMutation: LoanPortMutation,
   ) {}
 
   async execute(command: CreateLoanCommand): AppResult<CreatedLoanOutcome> {
     return Pipeline.start<CreateLoanCtx>()
+      .normalize((ctx) => this.normalizeCommand(ctx))
       .validate((ctx) => checkSchema(CreateLoanCommandSchema, ctx.command, LOAN_INVALID_INPUT))
       .step((ctx) => this.ensureBookExists(ctx))
       .step((ctx) => this.ensureBookFree(ctx))
@@ -35,8 +40,19 @@ export class CreateLoanMutation {
       .run({ command });
   }
 
+  private normalizeCommand(ctx: CreateLoanCtx): CreateLoanCtx {
+    return {
+      ...ctx,
+      command: {
+        ...ctx.command,
+        bookId: loanNormalizer.bookId(ctx.command.bookId),
+        memberId: loanNormalizer.memberId(ctx.command.memberId),
+      },
+    };
+  }
+
   private async ensureBookExists(ctx: CreateLoanCtx): AppResult<CreateLoanCtx> {
-    const exists = await this.books.exists(ctx.command.bookId);
+    const exists = await this.bookQuery.existsById(ctx.command.bookId);
     return exists
       ? ok(ctx)
       : err(
@@ -48,8 +64,8 @@ export class CreateLoanMutation {
   }
 
   private async ensureBookFree(ctx: CreateLoanCtx): AppResult<CreateLoanCtx> {
-    const activeLoan = await this.loans.findActiveByBookId(ctx.command.bookId);
-    return activeLoan
+    const loaned = await this.loanQuery.existsByBookId(ctx.command.bookId);
+    return loaned
       ? err(
           AppErrors.failedPrecondition(`book ${ctx.command.bookId} is already loaned`, {
             reason: LOAN_ERROR_REASONS.BOOK_ALREADY_LOANED,
@@ -60,7 +76,7 @@ export class CreateLoanMutation {
   }
 
   private async addLoan(ctx: CreateLoanCtx): AppResult<AddedLoanCtx> {
-    const loan = await this.loans.add({
+    const loan = await this.loanMutation.add({
       id: randomUUID(),
       bookId: ctx.command.bookId,
       memberId: ctx.command.memberId,

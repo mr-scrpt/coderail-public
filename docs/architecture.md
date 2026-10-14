@@ -9,7 +9,7 @@ The contract consists of two documents, and they have equal standing:
 - **this one** — layers, port ownership, storage, reads and writes, terminology, the catalog of kinds, configuration;
 - **`docs/wire-contract.md`** — conversation across the process boundary: how data is requested, how successful responses are returned, how errors are returned, which check happens where. Agreed 2026-10-12, after phase 5.
 
-The `nest-library/` project **has matched sections 1–8 of this document and the wire contract since phase 6**: twenty-five kinds, 70 files in `src/` (72 with the run and the import check), ports in `application`, adapters in `infrastructure`, separated reads and writes, shared machinery by the layers `shared/kernel` and `shared/infrastructure`, configuration without magic values, a run of 39/39, before which `npm run check:imports` checks imports against the table of section 1. Appendix B in `docs/tz.md` describes an earlier shape and is still to be rewritten.
+The `nest-library/` project **has matched sections 1–8 of this document and the wire contract since phase 6**: twenty-six kinds, 75 files in `src/` (77 with the run and the import check), ports in `application`, adapters in `infrastructure`, separated reads and writes, shared machinery split across the `shared/kernel` and `shared/infrastructure` layers, configuration without magic values, run 44/44, preceded by `npm run check:imports`, which checks the imports against the table of section 1. Appendix B in `docs/tz.md` describes an earlier shape and still has to be rewritten.
 
 Basis for the decisions: the canon (Evans, Vernon, Fowler, Young, Cockburn, Martin), positions on anti-patterns (Ayende, Ben Morris, Microsoft EF Core), the practice of industrial stacks (Spring Data, Ardalis.Specification, Prisma) and the code of the user's production project. The specs and the canon format of the production project are **not copied**: everything here is formulated from scratch.
 
@@ -19,7 +19,7 @@ Dependencies go only from the outside in. The inner never knows about the outer.
 
 | Layer | What it contains | What it imports | What it never imports |
 |---|---|---|---|
-| `domain` | entities and their rules | the `zod` library; from the project only `shared/kernel` | `application`, `infrastructure`, `bootstrap` |
+| `domain` | entities, their rules and field normalizers | the `zod` library; from the project, only `shared/kernel` | `application`, `infrastructure`, `bootstrap` |
 | `application` | use cases, inputs, outputs, **all ports** | `domain`, `shared/kernel` | `infrastructure`, `bootstrap`, transport |
 | `infrastructure` | adapters: controller, mappers, repositories | `application`, `domain`, `shared/kernel`, `shared/infrastructure` | `bootstrap`, a neighboring adapter |
 | `bootstrap` | modules, config, server | all layers | no restrictions |
@@ -32,7 +32,7 @@ Shared machinery lives in `src/shared/` and is split into layers, like the modul
 src/shared/
   kernel/                       # no Nest, no HTTP, no storage
     app-result.ts  app-error.ts  error-reasons.ts  field-reasons.ts
-    pipeline.ts  schema-check.ts  page.ts  sort-direction.ts
+    pipeline.ts  schema-check.ts  page.ts  sort-direction.ts  text-normalization.ts
   infrastructure/
     http/         http-replier.ts  app-error-exception.ts  problem-details.ts  app-error-filter.ts  validation-exception-factory.ts
     pagination/   page-token.ts  pagination-bounds.ts
@@ -84,13 +84,11 @@ The storage technology is born in the shared machinery (phase 6, D-15): `shared/
 
 The sides are separated: `mutation` and `query`.
 
-**The write port is narrow**: add, remove, get by identifier. It returns entities. It has no list or search methods.
-
-Narrow does not mean "exactly three methods". A write port may have a deliberately named finder that returns an entity for a decision by a rule, for example "find the active loan by book", when a use case must decide whether the book can be loaned. This is acceptable because a business rule decision is made on the entity, not on a projection. What the write port does not have: lists, substring search, sorting and pages.
+**The write port is narrow**: it has only the write methods that a use case calls, which today in both modules is `add`. It returns entities. It has no lists, no search and no existence check: the existence check is the third form of a read port method, below.
 
 **The read port** has one method per use case, each with its own criteria, and returns a projection in a page container. A list method returns `Promise<Result<Page<View>>>`: the slice, the bookmark and the limit are produced by the shared `readOffsetPage` machinery that the adapter calls, and it can fail; the application sees neither the offset nor the bookmark. The container is `{ items, nextPageToken, totalSize }`. List queries bypass the write port: an aggregate repository is needed for loading under a command, not for lists.
 
-The third shape of a read port method is an existence check: when a use case needs only the fact of "is there one", not the entity and not a projection, the port declares a separate method with a yes-or-no answer, for example `exists(id: string): Promise<boolean>`; this is how `existsById` in Spring Data and `.exists?` in Rails work, and in application ports the method appears only where the use case does not need the entity (decision of 2026-10-14 on WR-05).
+The third form of a read port method is the existence check: when a use case needs only the fact of whether a record exists, not the entity or a projection, the port declares a separate method answering yes or no, for example `existsById(id: string): Promise<boolean>`. The name is composed of `existsBy` and the field the record is looked up by (`existsById`, `existsByBookId`), like `existsById` and the derived `existsBy…` queries in Spring Data; in Rails the same question is asked by `.exists?`. The method appears only where the use case does not need the entity, and always on the read port: the write port does not carry an existence check (decisions of 2026-10-14 on WR-05 and IN-02).
 
 | What | Where it lives |
 |---|---|
@@ -122,14 +120,14 @@ The word `result` is not used: it would collide with the `AppResult` wrapper.
 
 ## 6. Catalog of file kinds
 
-Twenty-five kinds. **A kind is the part of the file name after the dot, and this rule holds without exceptions.** The only exception is the module file `*.module.ts`. Files of the shared machinery (result, pipeline, page, replayer, filter, error body, reason sets, schema check helper, edge failure factory, page machinery, in-memory store) have **no such name part at all** and so fall outside the catalog by the rule itself, not by an exception list; see `docs/wire-contract.md` §12.
+Twenty-six kinds. **A kind is the part of the file name after the dot, and this rule holds without exceptions.** The only exception is the module file `*.module.ts`. Files of the shared machinery (result, pipeline, page, replayer, filter, error body, reason sets, schema check helper, text normalization primitive, edge failure factory, page machinery, in-memory store) have **no such name part at all** and so fall outside the catalog by the rule itself, not by an exception list; see `docs/wire-contract.md` §12.
 
 ### Write side
 
 | Kind | What it holds |
 |---|---|
 | `*.command.ts` | input of a write use case: a schema built from entity fields (`.pick`) and the type derived from it |
-| `*.mutation.ts` | write use case on `Pipeline` with the roles `validate` / `step` / `map`, the header holds only step contexts; step roles are named, see below |
+| `*.mutation.ts` | write use case on `Pipeline` with the roles `normalize` / `validate` / `step` / `map`, only step contexts in the header; the step roles are named, see below |
 | `*.outcome.ts` | output of a write use case |
 | `*.port-mutation.ts` | write interface and its token |
 | `*.repository-mutation.ts` | write adapter, technology at the start of the file name |
@@ -139,7 +137,7 @@ Twenty-five kinds. **A kind is the part of the file name after the dot, and this
 | Kind | What it holds |
 |---|---|
 | `*.criteria.ts` | read input: a schema with read rules (filter lengths, sort keys, page) and the type derived from it |
-| `*.query.ts` | read use case on `Pipeline` with the roles `validate` / `step` / `map` |
+| `*.query.ts` | read use case on `Pipeline` with the roles `normalize` / `validate` / `step` / `map` |
 | `*.view.ts` | read projection |
 | `*.port-query.ts` | read interface and its token |
 | `*.repository-query.ts` | read adapter, technology at the start of the file name |
@@ -149,8 +147,9 @@ Twenty-five kinds. **A kind is the part of the file name after the dot, and this
 | Kind | Layer | What it holds |
 |---|---|---|
 | `*.entity.ts` | `domain` | zod schema of the entity and the `z.infer` type from it, the single source of rules (D-08) |
+| `*.normalizer.ts` | `domain` | normalization of entity fields: a field → kernel primitive table, today only trimming; pure functions that do not fail |
 | `*.record.ts` | `infrastructure` | record shape of one adapter and the name of its table |
-| `*.mapper-persistence.ts` | `infrastructure` | entity and storage record in both directions, paired with the adapter |
+| `*.mapper-persistence.ts` | `infrastructure` | entity to storage record and record to what the adapter returns; only the directions the adapter calls; paired with the adapter |
 | `*.constant-sort-keys.ts` | `application` | the closed set of sort keys of its projection |
 | `*.constant-sort-columns.ts` | `infrastructure` | mapping of a sort key to a column or field |
 | `*.constant-error-codes.ts` | `application`, later `domain` too | the closed set of failure reasons of its own module, `UPPER_SNAKE` |
@@ -181,8 +180,9 @@ Twenty-five kinds. **A kind is the part of the file name after the dot, and this
 - **A mapper is an object of pure functions**, not a class. Method names start with `to`.
 - **A request mapper does not validate.** It only transfers. The edge checks the shape, the validation step of the use case checks the meaning.
 - **A port carries its own token** in the same file. A separate token file is needed only for tokens that have no port.
-- **The roles of use case steps are named in the pipeline itself**, not guessed from the method body. A step that validates; a step that does the work; an output assembly that by type cannot fail. The single word `step` for all roles is not enough: identically named steps of different meaning are exactly the "kind with two faces" that must not exist. Three roles and three chain states by type (D-05…D-07): `Pipeline.start<Ctx>()` opens a state with only `validate`; after it, `step` and `map`; after `map`, only `run`. A forgotten `validate`, a second `validate` and a `step` after `map` do not compile. `validate` is exactly one and first, and checks only the input against the schema (`checkSchema`); state checks ("the book exists", "the book is free") are a `step`; `map` cannot fail. Read use cases are built with the same chain.
+- **Use case step roles are named in the pipeline itself**, not guessed from the method body. A step that brings the input to the norm; a step that validates; a step that does the work; an output assembly that by type cannot fail. A single word `step` for all roles is not enough: identically named steps with different meanings are exactly the kind with two faces that must not exist. Four roles and four chain states by type (D-05…D-07; the `normalize` role is the decision of 2026-10-14 on IN-01): `Pipeline.start<Ctx>()` opens a state with only `normalize`; after it, only `validate`; after `validate`, `step` and `map`; after `map`, only `run`. A forgotten `normalize` or `validate`, a second `normalize` or `validate`, `step` before `validate` and `step` after `map` do not compile. `normalize` is exactly one and first, synchronous and pure: it returns a context with fields brought to the norm by domain normalizers and cannot fail; `validate` is exactly one and right after it, and checks only the input against the schema (`checkSchema`); state checks (the book exists, the book is free) are a `step`; `map` cannot fail. Read use cases are built with the same chain.
 - **Checks are split across steps.** The edge checks only the shape, four checks and the list is closed: field type (`WRONG_TYPE`), presence of a required field (`FIELD_REQUIRED`), admissibility of a value from a set and rejection of extra fields (`VALUE_NOT_ALLOWED`). Meaning — length, bounds, admissible state — only inside. While there are no value objects, the meaning lives in a check step in the use case; with the move to DDD it moves into value objects and the step disappears. Details: `docs/wire-contract.md` §5.
+- **Normalization is its own stage between the edge and the rules** (decision of 2026-10-14 on IN-01). Input passes three places: the edge checks the shape (`*.dto-request.ts`); the first use case role `normalize` brings values to the norm with a domain normalizer (`*.normalizer.ts` next to the entity, a table of an entity field coming from outside → kernel primitive; today every field uses the `normalizeText` primitive from `shared/kernel/text-normalization.ts`, trimming whitespace at the edges; it cannot fail); the `validate` role checks the rules with the schema. The schema only checks and changes nothing: there is no trimming in zod chains, a string empty after normalization fails `min(1)` and gets `LENGTH_OUT_OF_RANGE`. The normalized value is stored. A criteria field that the entity does not have is normalized with the kernel primitive directly in the use case (`search` of the book list). Trimming in `src` is written in one place, in the primitive. This is how `strip_attributes!` before `before_validation` in GitLab, `normalizes` in Rails and `PrepareForCreate` before `Validate` in Kubernetes work.
 - **The storage technology is not visible above its adapter.** A subject module imports `MemoryPersistenceModule` and binds a port to an adapter; this is a single binding line, and the adapter class name in it is legitimate; there is nothing else in the module. The storage is born in the shared machinery (`MemoryStore`), and the adapter takes its table by name. With a second adapter, one import line and the adapter class names change; nothing changes above the adapters.
 
 ## 7. Configuration

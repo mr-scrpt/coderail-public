@@ -8,7 +8,7 @@ import { SERVER } from "../src/bootstrap/config/server.constant-tuning";
 import { BOOK_PORT_QUERY } from "../src/modules/book/application/book.port-query";
 import type { BookPortQuery } from "../src/modules/book/application/book.port-query";
 
-const TOTAL_CASES = 39;
+const TOTAL_CASES = 44;
 
 const MISSING_BOOK_ID = "00000000-0000-0000-0000-000000000000";
 
@@ -293,6 +293,18 @@ async function libraryCases(baseUrl: string): Promise<void> {
     },
   );
 
+  checkProblem(
+    "POST /books blank title 400",
+    await postJson<ProblemBody>(baseUrl, "/books", { title: "   ", author: "Someone" }),
+    {
+      status: 400,
+      title: TITLE_VALIDATION,
+      reason: "BOOK_INVALID",
+      instance: "/books",
+      violation: { field: "title", code: "LENGTH_OUT_OF_RANGE" },
+    },
+  );
+
   checkProblem("POST /books malformed json 400", await postJson<ProblemBody>(baseUrl, "/books", '{"title":'), {
     status: 400,
     title: TITLE_BAD_REQUEST,
@@ -508,6 +520,14 @@ async function libraryCases(baseUrl: string): Promise<void> {
     violation: { field: "pageToken", code: "PAGE_TOKEN_INVALID" },
   });
 
+  checkProblem("GET /books?pageToken=padded 400", await listProblem(baseUrl, { pageToken: `${firstToken}=` }), {
+    status: 400,
+    title: TITLE_VALIDATION,
+    reason: "PAGE_REQUEST_INVALID",
+    instance: "/books",
+    violation: { field: "pageToken", code: "PAGE_TOKEN_INVALID" },
+  });
+
   checkProblem("GET /books?search=long 400", await listProblem(baseUrl, { search: "x".repeat(101) }), {
     status: 400,
     title: TITLE_VALIDATION,
@@ -594,6 +614,32 @@ async function libraryCases(baseUrl: string): Promise<void> {
     `expected=201 for Neuromancer got=${afterRefusals.status} ${JSON.stringify(afterRefusals.body)}`,
   );
 
+  const paddedReply = await postJson<BookBody>(baseUrl, "/books", { title: " Solaris ", author: " Stanislaw Lem " });
+  check(
+    "POST /books padded title 201",
+    paddedReply.status === 201 &&
+      typeof paddedReply.body.id === "string" &&
+      paddedReply.body.id.length > 0 &&
+      paddedReply.body.title === "Solaris" &&
+      paddedReply.body.author === "Stanislaw Lem",
+    `expected=201 with trimmed Solaris / Stanislaw Lem got=${paddedReply.status} ${JSON.stringify(paddedReply.body)}`,
+  );
+
+  const paddedGet = await send<BookBody>(baseUrl, `/books/${paddedReply.body.id ?? MISSING_BOOK_ID}`);
+  check(
+    "GET /books/:id padded title 200",
+    paddedGet.status === 200 && paddedGet.body.title === "Solaris" && paddedGet.body.author === "Stanislaw Lem",
+    `expected=200 with stored trimmed Solaris / Stanislaw Lem got=${paddedGet.status} ${JSON.stringify(paddedGet.body)}`,
+  );
+
+  const paddedAuthor = await listBooks(baseUrl, { author: " Frank Herbert " });
+  check(
+    "GET /books?author padded 200",
+    paddedAuthor.status === 200 &&
+      paddedAuthor.body.totalSize === 2 &&
+      (paddedAuthor.body.items ?? []).every((item) => item.author === "Frank Herbert"),
+    `expected=200 totalSize=2 for trimmed Frank Herbert got=${paddedAuthor.status} ${JSON.stringify(paddedAuthor.body)}`,
+  );
 }
 
 async function failureCases(baseUrl: string): Promise<void> {

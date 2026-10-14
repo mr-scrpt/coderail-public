@@ -13,7 +13,7 @@ export class MemoryLoanBookRepositoryQuery implements LoanBookPortQuery {
     this.table = store.table<MemoryLoanBookRecord>(MEMORY_LOAN_BOOK_TABLE);
   }
 
-  async exists(bookId: string): Promise<boolean> {
-    return this.table.has(bookId);
+  async existsById(id: string): Promise<boolean> {
+    return this.table.has(id);
   }
 }

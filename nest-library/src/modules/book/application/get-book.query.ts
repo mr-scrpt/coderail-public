@@ -4,6 +4,7 @@ import type { AppResult } from "../../../shared/kernel/app-result";
 import { err, ok } from "../../../shared/kernel/app-result";
 import { Pipeline } from "../../../shared/kernel/pipeline";
 import { checkSchema } from "../../../shared/kernel/schema-check";
+import { bookNormalizer } from "../domain/book.normalizer";
 import { BOOK_ERROR_DOMAIN, BOOK_ERROR_REASONS, BOOK_INVALID_INPUT } from "./book.constant-error-codes";
 import type { BookView } from "./book.view";
 import { GetBookCriteriaSchema } from "./get-book.criteria";
@@ -20,10 +21,15 @@ export class GetBookQuery {
 
   async execute(criteria: GetBookCriteria): AppResult<BookView> {
     return Pipeline.start<GetBookCtx>()
+      .normalize((ctx) => this.normalizeCriteria(ctx))
       .validate((ctx) => checkSchema(GetBookCriteriaSchema, ctx.criteria, BOOK_INVALID_INPUT))
       .step((ctx) => this.findBook(ctx))
       .map((ctx) => this.toView(ctx))
       .run({ criteria });
+  }
+
+  private normalizeCriteria(ctx: GetBookCtx): GetBookCtx {
+    return { ...ctx, criteria: { ...ctx.criteria, id: bookNormalizer.id(ctx.criteria.id) } };
   }
 
   private async findBook(ctx: GetBookCtx): AppResult<FoundBookCtx> {

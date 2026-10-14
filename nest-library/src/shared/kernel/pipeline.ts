@@ -7,10 +7,20 @@ export class Pipeline {
 }
 
 export class PipelineStart<In> {
+  normalize(fn: (ctx: In) => In): PipelineNormalized<In> {
+    return new PipelineNormalized<In>(fn);
+  }
+}
+
+export class PipelineNormalized<In> {
+  constructor(private readonly normalizeFn: (ctx: In) => In) {}
+
   validate(fn: (ctx: In) => Result<void>): PipelineSteps<In, In> {
+    const normalizeFn = this.normalizeFn;
     return new PipelineSteps<In, In>(async (input) => {
-      const checked = fn(input);
-      return checked.ok ? { ok: true, value: input } : checked;
+      const normalized = normalizeFn(input);
+      const checked = fn(normalized);
+      return checked.ok ? { ok: true, value: normalized } : checked;
     });
   }
 }
