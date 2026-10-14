@@ -98,7 +98,7 @@ The owner went through all eleven findings on 2026-10-13, after the phase pause,
 | WR-05 | fix: loan declares its own narrow read port with a memory adapter; plus a mechanical import-direction check for ALL modules per architecture.md §1 |
 | WR-06 | fix: keep the expected total as a guard; auto-number cases; `SMOKE FAILED` label; `try/finally`; new cases |
 | IN-01 | fix: reject blank strings in the meaning step; stored data is not trimmed |
-| IN-02 | fix: rename to `findByBookId` |
+| IN-02 | fix: rename to `findByBookId` — **superseded 2026-10-14** by the symmetry review: own reading port `existsByBookId`, see the IN-02 addendum |
 | IN-03 | fix, inside CR-01: neutral `detail` for transport 400 |
 | IN-04 | fix: canonical-form check of the page token |
 
@@ -254,6 +254,8 @@ or make `AppError` generic over the reason. Delete the type exports that stay un
 **Issue:** The method name and the port promise an "active" loan, but a loan has no state (no `returnedAt`) and the adapter returns the first loan whose `bookId` matches. It is correct today only because loans can never end. The first return operation will silently make every returned book unloanable.
 **Fix:**
 **Decision (human, 2026-10-13):** rename only, no lifecycle. `findActiveByBookId` → `findByBookId` in `loan.port-mutation.ts`, in `memory-loan.repository-mutation.ts` and at the call site in `create-loan.mutation.ts`.
+
+**Addendum (human, 2026-10-14), decision replaced after the symmetry review.** The review by `.claude/skills/symmetry/SKILL.md` (quick 261014-jfm) found that `create-loan.mutation.ts` answers the same question — «is there a record» — in two forms: `ensureBookExists` asks `LoanBookPortQuery.exists` (reading port, boolean) while `ensureBookFree` asks `LoanPortMutation.findActiveByBookId` (writing port, entity fetched and discarded); `docs/architecture.md` §4 keeps both forms in two paragraphs (the «named finder on the writing port» paragraph with exactly this example, and the «third form of the reading port» paragraph). The owner's rule: one question, one form, and method names copied from module to module with only the field swapped. Decision: (1) new `loan.port-query.ts` with `existsByBookId(bookId: string): Promise<boolean>` and token `LOAN_PORT_QUERY`, adapter `memory-loan.repository-query.ts` over the `loans` table, `ensureBookFree` asks it; `LoanPortMutation` keeps only `add`; `findActiveByBookId` removed from port and adapter; (2) `LoanBookPortQuery.exists` renamed to `existsById`, so every presence check reads `existsBy<Field>`; (3) §4: the «named finder on the writing port» paragraph removed, the third-form example becomes `existsById`; (4) `BookPortMutation.takeById` (no caller since 369369c) removed from port and adapter, so both writing ports hold `add` only. The rename alone would have kept the asymmetry.
 
 *Reviewer's original proposal:* Rename to `findByBookId` until loans have a lifecycle, or add the state to `Loan` and filter on it in the adapter.
 
