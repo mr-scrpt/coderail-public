@@ -3,6 +3,7 @@
   "private": true,
   "scripts": {
     "build": "tsc",
+    "check:imports": "node dist/test/check-imports.js",
     "start": "node dist/src/main.js",
     "smoke": "PORT=0 node dist/test/smoke.js"
   },
