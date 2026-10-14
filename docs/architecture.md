@@ -9,7 +9,7 @@ The contract consists of two documents, and they have equal standing:
 - **this one** — layers, port ownership, storage, reads and writes, terminology, the catalog of kinds, configuration;
 - **`docs/wire-contract.md`** — conversation across the process boundary: how data is requested, how successful responses are returned, how errors are returned, which check happens where. Agreed 2026-10-12, after phase 5.
 
-The `nest-library/` project **conforms to sections 1–8 of this document and to the wire contract since phase 6**: twenty-five kinds, 67 files in `src/` (68 with the run), ports in `application`, adapters in `infrastructure`, separated reads and writes, shared machinery by the layers `shared/kernel` and `shared/infrastructure`, configuration without magic values, run 39/39. Appendix B in `docs/tz.md` describes an earlier shape and still has to be rewritten.
+The `nest-library/` project **has matched sections 1–8 of this document and the wire contract since phase 6**: twenty-five kinds, 70 files in `src/` (72 with the run and the import check), ports in `application`, adapters in `infrastructure`, separated reads and writes, shared machinery by the layers `shared/kernel` and `shared/infrastructure`, configuration without magic values, a run of 39/39, before which `npm run check:imports` checks imports against the table of section 1. Appendix B in `docs/tz.md` describes an earlier shape and is still to be rewritten.
 
 Basis for the decisions: the canon (Evans, Vernon, Fowler, Young, Cockburn, Martin), positions on anti-patterns (Ayende, Ben Morris, Microsoft EF Core), the practice of industrial stacks (Spring Data, Ardalis.Specification, Prisma) and the code of the user's production project. The specs and the canon format of the production project are **not copied**: everything here is formulated from scratch.
 
@@ -89,6 +89,8 @@ The sides are separated: `mutation` and `query`.
 Narrow does not mean "exactly three methods". A write port may have a deliberately named finder that returns an entity for a decision by a rule, for example "find the active loan by book", when a use case must decide whether the book can be loaned. This is acceptable because a business rule decision is made on the entity, not on a projection. What the write port does not have: lists, substring search, sorting and pages.
 
 **The read port** has one method per use case, each with its own criteria, and returns a projection in a page container. A list method returns `Promise<Result<Page<View>>>`: the slice, the bookmark and the limit are produced by the shared `readOffsetPage` machinery that the adapter calls, and it can fail; the application sees neither the offset nor the bookmark. The container is `{ items, nextPageToken, totalSize }`. List queries bypass the write port: an aggregate repository is needed for loading under a command, not for lists.
+
+The third shape of a read port method is an existence check: when a use case needs only the fact of "is there one", not the entity and not a projection, the port declares a separate method with a yes-or-no answer, for example `exists(id: string): Promise<boolean>`; this is how `existsById` in Spring Data and `.exists?` in Rails work, and in application ports the method appears only where the use case does not need the entity (decision of 2026-10-14 on WR-05).
 
 | What | Where it lives |
 |---|---|

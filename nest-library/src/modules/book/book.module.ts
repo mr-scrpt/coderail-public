@@ -21,6 +21,5 @@ import { BookController } from "./infrastructure/http/book.controller";
     GetBookQuery,
     ListBooksQuery,
   ],
-  exports: [BOOK_PORT_MUTATION],
 })
 export class BookModule {}
