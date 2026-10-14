@@ -4,10 +4,10 @@ current_phase: 06
 current_phase_name: Привести эталон к контракту провода
 status: executing
 stopped_at: Review findings decided; six /gsd-quick fixes pending (list in 06/.continue-here.md)
-last_updated: "2026-10-14T05:54:10.985Z"
-last_activity: 2026-10-13
+last_updated: "2026-10-14T06:20:09.473Z"
+last_activity: 2026-10-14
 last_activity_desc: Phase 06 execution started
-state_head: 7be2a1b99e6e50d4cf9097fa404a17b1a5ea3655
+state_head: 3ed63fa8823854d77a2aaaeedb43df17224ff331
 progress:
   total_phases: 6
   completed_phases: 3
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-10-12)
 Phase: 06 (Привести эталон к контракту провода) — EXECUTING
 Plan: 1 of 3
 Status: Executing Phase 06
-Last activity: 2026-10-14 - Completed quick task 261013-gbn: AppErrors factories per WR-04 decision (2 of 6 review-fix quicks)
+Last activity: 2026-10-14 - Completed quick task 261014-cdk: error filter two families per CR-01 decision, verified (3 of 6 review-fix quicks)
 
 Progress: [████████████████████] 19/19 plans ([█████░░░░░] 50%)
 
@@ -97,6 +97,7 @@ None yet.
 | 2 | Записана согласованная архитектура эталона в docs/architecture.md | 2026-10-12 | 8ec96c4 | — |
 | 261013-fx1 | Починить прогон smoke по решению WR-06 в .planning/phases/06-privesti-etalon-k-kontraktu-provoda/06-REVIEW.md: try/finally с app.close, метка SMOKE FAILED при любом провале, номера случаев считает сам прогон, ожидаемое число случаев остаётся защитой, случай 24 разделить на два, добавить случай пути INTERNAL через подмену провайдера в тесте (500, about:blank, без errors). Проверка: npm --prefix nest-library run build и run smoke | 2026-10-13 | 54a5914 | [261013-fx1-pochinit-progon-smoke-po-resheniyu-wr-06](./quick/261013-fx1-pochinit-progon-smoke-po-resheniyu-wr-06/) |
 | 261013-gbn | Фабрики ошибок по решению WR-04 в .planning/phases/06-privesti-etalon-k-kontraktu-provoda/06-REVIEW.md: AppErrors в shared/kernel/app-error.ts по одной на код, все девять мест с литералом code: собрать через фабрики, причина и домен только константами из наборов, удалить неиспользуемые типы ErrorReason/BookErrorReason/LoanErrorReason, обновить wire-contract §6 и §10. Проверка: grep литерала code: находит только app-error.ts, build и smoke зелёные | 2026-10-14 | 7be2a1b | [261013-gbn-fabriki-oshibok-po-resheniyu-wr-04-v-pla](./quick/261013-gbn-fabriki-oshibok-po-resheniyu-wr-04-v-pla/) |
+| 261014-cdk | Фильтр ошибок по решению CR-01 (плюс WR-01, IN-03) в .planning/phases/06-privesti-etalon-k-kontraktu-provoda/06-REVIEW.md: два рода в app-error-filter.ts — ошибки приложения (девять кодов, статус из таблицы) и отказы транспорта (статус транспорта, причины MALFORMED_REQUEST, ROUTE_NOT_FOUND, PAYLOAD_TOO_LARGE, UNSUPPORTED_MEDIA_TYPE из ERROR_REASONS, title из STATUS_CODES node:http, без errors), прочие 4xx about:blank, 5xx и неизвестное 500 плюс Logger.error, detail для 400 «Request is malformed»; wire-contract §6 и §9; smoke: тело больше 100 КБ → 413, charset=utf-16 → 415 | 2026-10-14 | 3ed63fa | [261014-cdk-filtr-oshibok-po-resheniyu-cr-01-plyus-w](./quick/261014-cdk-filtr-oshibok-po-resheniyu-cr-01-plyus-w/) |
 
 ### Roadmap Evolution
 

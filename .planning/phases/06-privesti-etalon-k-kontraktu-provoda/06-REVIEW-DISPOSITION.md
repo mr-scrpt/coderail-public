@@ -5,11 +5,11 @@ titles: json
 findings:
   - id: CR-01
     severity: critical
-    disposition: open
+    disposition: fixed
     title: "Client errors outside \"400 / 404\" are reported as 500 INTERNAL"
   - id: WR-01
     severity: warning
-    disposition: open
+    disposition: fixed
     title: "Every INTERNAL failure is swallowed without a trace"
   - id: WR-02
     severity: warning
@@ -41,13 +41,13 @@ findings:
     title: "`findActiveByBookId` returns any loan for the book"
   - id: IN-03
     severity: info
-    disposition: open
+    disposition: fixed
     title: "Malformed percent-encoding in the path is described as a malformed \"body\""
   - id: IN-04
     severity: info
     disposition: open
     title: "Page-token decoding accepts non-canonical input"
-open: 8
+open: 5
 total: 11
 recorded: 2026-10-12T19:29:49.517Z
 ---
@@ -56,8 +56,8 @@ recorded: 2026-10-12T19:29:49.517Z
 
 | Finding | Severity | Disposition | Source |
 |---------|----------|-------------|--------|
-| CR-01 | critical | open | - |
-| WR-01 | warning | open | - |
+| CR-01 | critical | fixed | quick 261014-cdk: 8b4d794, 4409d24, e1a59a8 (merge 3ed63fa); verified 9/9; smoke 39/39 |
+| WR-01 | warning | fixed | quick 261014-cdk: 8b4d794, 4409d24, e1a59a8 (merge 3ed63fa); verified 9/9; smoke 39/39 |
 | WR-02 | warning | open | - |
 | WR-03 | warning | skipped | human 2026-10-13: not a defect, non-negativity is a form rule and lives at the edge (wire-contract §5); see 06-REVIEW.md decision |
 | WR-04 | warning | fixed | quick 261013-gbn: 65e2ba9, 7589e16, 45eb55a, 0ed1463 (merge 7be2a1b); factories only, reason stays string |
@@ -65,7 +65,7 @@ recorded: 2026-10-12T19:29:49.517Z
 | WR-06 | warning | fixed | quick 261013-fx1: 0820f8b, a659e07, 9dd1782 (merge 54a5914); smoke 36/36 |
 | IN-01 | info | open | - |
 | IN-02 | info | open | - |
-| IN-03 | info | open | - |
+| IN-03 | info | fixed | quick 261014-cdk: 8b4d794, 4409d24, e1a59a8 (merge 3ed63fa); verified 9/9; smoke 39/39 |
 | IN-04 | info | open | - |
 
 Dispositions: `open` (recorded, not yet triaged), `fixed`, `skipped`, `deferred`.
