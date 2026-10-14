@@ -24,5 +24,8 @@ export function decodeOffsetToken(token: string): number | undefined {
   if (typeof offset !== "number" || !Number.isSafeInteger(offset) || offset < 0) {
     return undefined;
   }
+  if (encodeOffsetToken(offset) !== token) {
+    return undefined;
+  }
   return offset;
 }

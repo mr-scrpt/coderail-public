@@ -6,6 +6,7 @@ import { err, ok } from "../../../shared/kernel/app-result";
 import { Pipeline } from "../../../shared/kernel/pipeline";
 import { checkSchema } from "../../../shared/kernel/schema-check";
 import type { Loan } from "../domain/loan.entity";
+import { loanNormalizer } from "../domain/loan.normalizer";
 import { CreateLoanCommandSchema } from "./create-loan.command";
 import type { CreateLoanCommand } from "./create-loan.command";
 import type { CreatedLoanOutcome } from "./created-loan.outcome";
@@ -30,12 +31,24 @@ export class CreateLoanMutation {
 
   async execute(command: CreateLoanCommand): AppResult<CreatedLoanOutcome> {
     return Pipeline.start<CreateLoanCtx>()
+      .normalize((ctx) => this.normalizeCommand(ctx))
       .validate((ctx) => checkSchema(CreateLoanCommandSchema, ctx.command, LOAN_INVALID_INPUT))
       .step((ctx) => this.ensureBookExists(ctx))
       .step((ctx) => this.ensureBookFree(ctx))
       .step((ctx) => this.addLoan(ctx))
       .map((ctx) => this.toOutcome(ctx))
       .run({ command });
+  }
+
+  private normalizeCommand(ctx: CreateLoanCtx): CreateLoanCtx {
+    return {
+      ...ctx,
+      command: {
+        ...ctx.command,
+        bookId: loanNormalizer.bookId(ctx.command.bookId),
+        memberId: loanNormalizer.memberId(ctx.command.memberId),
+      },
+    };
   }
 
   private async ensureBookExists(ctx: CreateLoanCtx): AppResult<CreateLoanCtx> {
