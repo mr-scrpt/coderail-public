@@ -63,6 +63,7 @@ const APP_ERROR_CODE_TO_GRPC: Record<AppErrorCode, GrpcStatus> = { VALIDATION_FA
 
 - `type` = `urn:nest-library:error/<reason>`, where the reason is the top-level reason of the error (`REQUEST_VALIDATION_FAILED`, `BOOK_NOT_FOUND` and so on); for an `INTERNAL` failure — `about:blank`, a generic `detail` without the error text and without `errors[]`.
 - `status` and `title` come from two `Record<AppErrorCode, …>` tables — a missing code does not compile: `VALIDATION_FAILED 400 Validation failed`, `NOT_FOUND 404 Resource not found`, `ALREADY_EXISTS 409 Resource already exists`, `FAILED_PRECONDITION 400 Precondition failed`, `ABORTED 409 Operation aborted`, `FORBIDDEN 403 Operation not permitted`, `UNAUTHORIZED 401 Authentication required`, `INTERNAL 500 Internal server error`, `UNAVAILABLE 503 Service temporarily unavailable`.
+- This rule is for application errors; a transport rejection (body or path not parsed, body too large, body encoding not supported, no route) has its own transport status, and its `title` is the standard status phrase, see §9.
 - `detail` — the error text.
 - `instance` — the request path, `request.path` without the query string: the query string may contain `pageToken`, which does not belong in an error body.
 - Content type — `application/problem+json`.
@@ -141,7 +142,7 @@ In addition to the reason, an error carries `domain` — the name of the module 
 **Ours:**
 
 - shared field reasons — `shared/kernel/field-reasons.ts`, eight reasons: `FIELD_REQUIRED`, `WRONG_TYPE`, `VALUE_NOT_ALLOWED`, `LENGTH_OUT_OF_RANGE`, `INVALID_UUID`, `INVALID_FORMAT`, `PAGE_SIZE_OUT_OF_BOUNDS`, `PAGE_TOKEN_INVALID`;
-- system-level reasons — `shared/kernel/error-reasons.ts`, five reasons: `REQUEST_VALIDATION_FAILED`, `PAGE_REQUEST_INVALID`, `MALFORMED_REQUEST`, `ROUTE_NOT_FOUND`, `INTERNAL_ERROR`; next to them the application domain `APP_ERROR_DOMAIN = "nest-library"` for failures with no module (the edge, the page machinery, the filter);
+- system-level reasons — `shared/kernel/error-reasons.ts`, seven reasons: `REQUEST_VALIDATION_FAILED`, `PAGE_REQUEST_INVALID`, `MALFORMED_REQUEST`, `ROUTE_NOT_FOUND`, `PAYLOAD_TOO_LARGE`, `UNSUPPORTED_MEDIA_TYPE`, `INTERNAL_ERROR`; next to it the application domain `APP_ERROR_DOMAIN = "nest-library"` for rejections without a module (the edge, page machinery, the filter);
 - module reasons — `*.constant-error-codes.ts` with a domain constant `<MODULE>_ERROR_DOMAIN` (`BOOK_ERROR_DOMAIN = "book"`, `LOAN_ERROR_DOMAIN = "loan"`) and the origin of schema rejections (`BOOK_INVALID_INPUT`, a "domain + reason" pair).
 
 Each reason's value equals its key.
@@ -234,9 +235,12 @@ use case: validation step — meaning
 use case, ports, adapters — the result travels as a VALUE, no throw anywhere
 controller — hands the result to the replier, does not throw itself
 the replier (http-replier.ts) is the ONLY place with a throw in our code
-filter — the "code → status" table, closed with a type
+filter, application error — the "code → status" table, closed by type
+filter, transport rejection — the status of the transport itself, reason from a closed set, title is the status phrase, without errors[]
 error body — the five RFC 9457 fields plus errors[]
 ```
+
+The filter distinguishes two families (decisions on CR-01 and WR-01 of the phase 6 review, 2026-10-13). **Application error** (`AppErrorException`): nine codes, `status` and `title` strictly from `HTTP_STATUS_BY_CODE` and `TITLE_BY_CODE`, `type` from the reason. **Transport rejection** — an exception thrown before the use case or bypassing it: Nest `HttpException` (route not found; 400, which Nest turns a broken JSON in the body or a broken `%` sequence in the path into) and a body-parser error with a numeric `statusCode` or `status` (413 — body larger than the limit, 415 — unsupported body encoding). The status of a rejection is its own, taken from the exception: it cannot be derived from the code table, and there is no "reason → status" table. The body follows RFC 9457: `type` — `urn:nest-library:error/<reason>` from a closed status table in the filter (`400 MALFORMED_REQUEST`, `404 ROUTE_NOT_FOUND`, `413 PAYLOAD_TOO_LARGE`, `415 UNSUPPORTED_MEDIA_TYPE`), `title` — the standard status phrase from `STATUS_CODES` of the `node:http` module, `detail` is generic (for 400 — `Request is malformed`, the same for body and path), no `errors[]`. Any other 4xx: its own status, `about:blank`, the status phrase, a generic `detail`. Any 5xx and any exception without a status: `500 INTERNAL`, `about:blank`, as in §3, plus `Logger.error` of the original exception (`stack ?? message`). The exception text goes to the log, not to the body. These are the two behaviors of Nest `BaseExceptionFilter` that our `@Catch()` replaced.
 
 In production there is no `throw` at all in the domain, use cases and adapters. The only one is inside the replier, one file per transport (`http-replier.ts`, `grpc-replier.ts`, `queued-replier.ts`), because the Nest machinery that runs afterwards understands only exceptions.
 

@@ -16,7 +16,7 @@ npm run smoke
 npm start
 ```
 
-`npm run build` compiles the project with strict `tsc` into `dist/`. `npm run smoke` starts the application in-process (no separate port and no network except local HTTP) and runs thirty-six cases in a row across four routes; the last case runs on a second application instance built through the Nest testing module (`@nestjs/testing`) with the book read port replaced — this is how the `INTERNAL` failure path is checked without test routes in the application itself. The run assigns the case numbers itself, and the expected number of cases is recorded in the run and checked at the end. On a full match the last line is `SMOKE PASSED 36/36`; any mismatch, shortfall or excess of cases, and any exception inside the run, gives a non-zero exit code and the last line `SMOKE FAILED <passed>/36`; the application is closed in every outcome. `npm start` starts the application for manual checking, but only if the `PORT` environment variable is set: without it the application fails deliberately, rather than silently substituting a port (section 7 of `docs/architecture.md`). Example: `PORT=3000 npm start`.
+`npm run build` compiles the project with strict `tsc` into `dist/`. `npm run smoke` starts the application in-process (no separate port and no network except local HTTP) and runs thirty-nine cases in a row across four routes; the last case runs on a second application instance built through the Nest testing module (`@nestjs/testing`) with the book read port replaced — this is how the `INTERNAL` failure path is checked without test routes in the application itself. The run assigns the case numbers itself, and the expected number of cases is recorded in the run and checked at the end. On a full match the last line is `SMOKE PASSED 39/39`; any mismatch, shortfall or excess of cases, and any exception inside the run, gives a non-zero exit code and the last line `SMOKE FAILED <passed>/39`; the application is closed in every outcome. `npm start` starts the application for manual checking, but only if the `PORT` environment variable is set: without it the application fails deliberately, rather than silently substituting a port (section 7 of `docs/architecture.md`). Example: `PORT=3000 npm start`.
 
 ## Layers and import direction
 
@@ -87,6 +87,8 @@ Nine codes are closed by the `AppErrorCode` type; two tables (code → status an
 
 The body of an error response has the five RFC 9457 fields: `type`, `status`, `title`, `detail`, `instance`; plus `errors[]` only for field failures (`field`, `code`, `message`). The content type is `application/problem+json`. `type` is `urn:nest-library:error/<reason>`, for the `INTERNAL` fault it is `about:blank`, and its `detail` is generic, with no details. The `domain` field lives in the error model and is not put into the body: the reason is visible in `type`.
 
+A transport failure means the request is rejected before the use case: no route (404), the body or path could not be parsed (400), the body is larger than 100 KB (413), the body encoding is not supported (415). The status of such a failure is the transport's own status, not one from the code table; `type` is `urn:nest-library:error/<reason>` with the reason `ROUTE_NOT_FOUND`, `MALFORMED_REQUEST`, `PAYLOAD_TOO_LARGE` or `UNSUPPORTED_MEDIA_TYPE`; `title` is the standard status phrase (`Not Found`, `Bad Request`, `Payload Too Large`, `Unsupported Media Type`); `detail` is generic; there is no `errors[]`. Any other 4xx failure has its own status and `about:blank`. Any 5xx and any unknown exception give `500 INTERNAL`, and the filter writes the exception itself to the log through the Nest `Logger`.
+
 Where each check lives; both steps give `VALIDATION_FAILED` and status 400:
 
 | Stage | What it checks | Reasons |
@@ -102,7 +104,7 @@ The failure reasons of a module live in `*.constant-error-codes.ts`: books have 
 
 ## Run cases
 
-The thirty-six cases of `npm run smoke`, in output order, by route.
+The thirty-nine cases of `npm run smoke`, in output order, by route.
 
 `POST /books`:
 
@@ -112,51 +114,54 @@ The thirty-six cases of `npm run smoke`, in output order, by route.
 4. `POST /books extra field 400`
 5. `POST /books long title 400`
 6. `POST /books malformed json 400`
+7. `POST /books body over 100kb 413`
+8. `POST /books charset=iso-8859-1 415`
 
 A route that does not exist:
 
-7. `GET /nope 404`
+9. `GET /nope 404`
 
 `GET /books/:id`:
 
-8. `GET /books/:id 200`
-9. `GET /books/:id missing 404`
-10. `GET /books/unknown 400`
+10. `GET /books/:id 200`
+11. `GET /books/:id missing 404`
+12. `GET /books/unknown 400`
+13. `GET /books/%FF 400`
 
 `GET /books`:
 
-11. `GET /books 200`
-12. `GET /books no match 200`
-13. `GET /books?author 200`
-14. `GET /books?search 200`
-15. `GET /books?sortDir=desc 200`
-16. `GET /books first page 200`
-17. `GET /books next page 200`
-18. `GET /books last page 200`
-19. `GET /books?skip 200`
-20. `GET /books skip past end 200`
-21. `GET /books without pageSize 400`
-22. `GET /books?sortKey=unknown 400`
-23. `GET /books extra param 400`
-24. `GET /books?pageSize=51 400`
-25. `GET /books?pageSize=0 400`
-26. `GET /books?pageToken=bad 400`
-27. `GET /books?search=long 400`
-28. `GET /books?author=empty 400`
+14. `GET /books 200`
+15. `GET /books no match 200`
+16. `GET /books?author 200`
+17. `GET /books?search 200`
+18. `GET /books?sortDir=desc 200`
+19. `GET /books first page 200`
+20. `GET /books next page 200`
+21. `GET /books last page 200`
+22. `GET /books?skip 200`
+23. `GET /books skip past end 200`
+24. `GET /books without pageSize 400`
+25. `GET /books?sortKey=unknown 400`
+26. `GET /books extra param 400`
+27. `GET /books?pageSize=51 400`
+28. `GET /books?pageSize=0 400`
+29. `GET /books?pageToken=bad 400`
+30. `GET /books?search=long 400`
+31. `GET /books?author=empty 400`
 
 `POST /loans`:
 
-29. `POST /loans 201`
-30. `POST /loans again 400`
-31. `POST /loans missing book 404`
-32. `POST /loans empty body 400`
-33. `POST /loans wrong types 400`
-34. `POST /loans unknown book id 400`
-35. `POST /loans after refusals 201`
+32. `POST /loans 201`
+33. `POST /loans again 400`
+34. `POST /loans missing book 404`
+35. `POST /loans empty body 400`
+36. `POST /loans wrong types 400`
+37. `POST /loans unknown book id 400`
+38. `POST /loans after refusals 201`
 
 Storage failure (a second instance of the application, the book read port is replaced in the run):
 
-36. `GET /books/:id storage failure 500`
+39. `GET /books/:id storage failure 500`
 
 ## Catalog of twenty-five file kinds
 
@@ -243,8 +248,8 @@ Shared infrastructure, `shared/infrastructure/`:
 
 - `nest-library/src/shared/infrastructure/http/http-replier.ts` — the replier: the only `throw`
 - `nest-library/src/shared/infrastructure/http/app-error-exception.ts` — the exception carrying an application error
-- `nest-library/src/shared/infrastructure/http/problem-details.ts` — code → status and title tables, RFC 9457 body assembly
-- `nest-library/src/shared/infrastructure/http/app-error-filter.ts` — global filter: any exception into an error body
+- `nest-library/src/shared/infrastructure/http/problem-details.ts` — the code → status and title tables, building the RFC 9457 body for an application error and for a transport failure (the failure title is the status phrase from `STATUS_CODES`)
+- `nest-library/src/shared/infrastructure/http/app-error-filter.ts` — global filter: an application error or a transport rejection goes into the error body; an unknown exception becomes `500 INTERNAL` and is written to the log
 - `nest-library/src/shared/infrastructure/http/validation-exception-factory.ts` — factory of the edge rejection built from the first entry of the pipe
 - `nest-library/src/shared/infrastructure/pagination/page-token.ts` — page token `{ v, offset }` in `base64url`
 - `nest-library/src/shared/infrastructure/pagination/pagination-bounds.ts` — the shared page size ceiling

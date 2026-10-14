@@ -9,7 +9,7 @@ The contract consists of two documents, and they have equal standing:
 - **this one** — layers, port ownership, storage, reads and writes, terminology, the catalog of kinds, configuration;
 - **`docs/wire-contract.md`** — conversation across the process boundary: how data is requested, how successful responses are returned, how errors are returned, which check happens where. Agreed 2026-10-12, after phase 5.
 
-The `nest-library/` project **has matched sections 1–8 of this document and the wire contract since phase 6**: twenty-five kinds, 67 files in `src/` (68 with the run), ports in `application`, adapters in `infrastructure`, separated reads and writes, shared machinery by the layers `shared/kernel` and `shared/infrastructure`, configuration without magic values, run 36/36. Appendix B in `docs/tz.md` describes an earlier form and is still to be rewritten.
+The `nest-library/` project **conforms to sections 1–8 of this document and to the wire contract since phase 6**: twenty-five kinds, 67 files in `src/` (68 with the run), ports in `application`, adapters in `infrastructure`, separated reads and writes, shared machinery by the layers `shared/kernel` and `shared/infrastructure`, configuration without magic values, run 39/39. Appendix B in `docs/tz.md` describes an earlier shape and still has to be rewritten.
 
 Basis for the decisions: the canon (Evans, Vernon, Fowler, Young, Cockburn, Martin), positions on anti-patterns (Ayende, Ben Morris, Microsoft EF Core), the practice of industrial stacks (Spring Data, Ardalis.Specification, Prisma) and the code of the user's production project. The specs and the canon format of the production project are **not copied**: everything here is formulated from scratch.
 
