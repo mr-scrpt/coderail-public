@@ -7,5 +7,3 @@ export const ERROR_REASONS = {
   ROUTE_NOT_FOUND: "ROUTE_NOT_FOUND",
   INTERNAL_ERROR: "INTERNAL_ERROR",
 } as const;
-
-export type ErrorReason = (typeof ERROR_REASONS)[keyof typeof ERROR_REASONS];
