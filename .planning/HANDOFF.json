@@ -1,0 +1,47 @@
+{
+  "version": "1.0",
+  "timestamp": "2026-10-14T06:58:42.472Z",
+  "phase": "06",
+  "phase_name": "Привести эталон к контракту провода",
+  "phase_dir": ".planning/phases/06-privesti-etalon-k-kontraktu-provoda",
+  "plan": 3,
+  "task": 9,
+  "total_tasks": 14,
+  "status": "paused",
+  "completed_tasks": [
+    {"id": 1, "name": "06-01 документы контракта, зависимости, переезд shared, общая машинерия (14/14)", "status": "done", "commit": "508db76"},
+    {"id": 2, "name": "06-02 переворот ядра, модуль book, tracer POST /books (27/27)", "status": "done", "commit": "c834575"},
+    {"id": 3, "name": "06-03 модуль loan, README, статусы документов (34/34)", "status": "done", "commit": "37b1555"},
+    {"id": 4, "name": "обзор кода 06-REVIEW.md (1 critical, 6 warning, 4 info) + ведомость", "status": "done", "commit": "0510384"},
+    {"id": 5, "name": "проверка фазы 06-VERIFICATION.md human_needed 10/10 + 06-UAT.md (4 пункта)", "status": "done", "commit": "fece4c9"},
+    {"id": 6, "name": "решения человека по всем 11 находкам (Decision-абзацы в 06-REVIEW.md, WR-03 skipped), маршрут через 6 квиков", "status": "done", "commit": "8625bc9"},
+    {"id": 7, "name": "квик 1/6 261013-fx1: прогон smoke по WR-06 (try/finally, FAILED, автонумерация, INTERNAL-случай; 36/36)", "status": "done", "commit": "54a5914"},
+    {"id": 8, "name": "квик 2/6 261013-gbn: фабрики AppErrors по WR-04 (reason остаётся string, 9 литералов убраны, мёртвые типы удалены)", "status": "done", "commit": "7be2a1b"},
+    {"id": 9, "name": "квик 3/6 261014-cdk: фильтр двух семей по CR-01+WR-01+IN-03 (verified 9/9; 39/39; 415 на charset=iso-8859-1; §3 строка-отсылка)", "status": "done", "commit": "3ed63fa"},
+    {"id": 10, "name": "квик 4/6 261014-cz3: свой порт книги exists(bookId) в loan + test/check-imports.ts по §1 для всех модулей (WR-05)", "status": "in_progress", "progress": "план написан и закоммичен (4ee3d52) с ревизией: architecture.md §4 получает ОДНУ общую строку о третьей форме метода читающего порта (проверка наличия); план-чекер ещё НЕ запускался; исполнитель не запускался"}
+  ],
+  "remaining_tasks": [
+    {"id": 10, "name": "квик 4 (261014-cz3) добить: verify-command-paths probe → план-чекер haiku (quick-full) → (pre-dispatch commit плана уже сделан, повтор = no-op) → исполнитель sonnet в harness-worktree (expected_base = HEAD, alternate = родитель) → cp SUMMARY и .cjs из worktree в основную копию, rm по литеральному пути, cleanup-wave → build + check:imports + smoke 39/39 в master → верификатор sonnet → quick-tasks-append --status, ведомость WR-05 fixed, .continue-here, docs-коммит", "status": "in_progress"},
+    {"id": 11, "name": "квик 5/6: край списка по WR-02 (команда в 06/.continue-here.md)", "status": "not_started"},
+    {"id": 12, "name": "квик 6/6: три мелочи IN-01, IN-02, IN-04 (команда в 06/.continue-here.md)", "status": "not_started"},
+    {"id": 13, "name": "/gsd-execute-phase 06 — verification stale → ворота: secure-phase (SECURITY.md нет → /gsd-secure-phase 06), повторный обзор кода (перепишет 06-REVIEW.md; решения остаются в git 8625bc9/4ee3d52 и в ведомости), верификатор; при закрытии выровнять критерии 4 и 5 роадмапа с контрактом §5", "status": "not_started"},
+    {"id": 14, "name": "/gsd-verify-work 06 — проверка человеком по 4 пунктам 06-UAT.md", "status": "not_started"}
+  ],
+  "blockers": [],
+  "async_jobs": [],
+  "human_actions_pending": [
+    {"action": "Пройти 4 пункта 06-UAT.md ТОЛЬКО после всех шести квиков и перезапуска ворот фазы", "context": "решение человека 2026-10-12: сначала починить всё, потом проверять", "blocking": true}
+  ],
+  "decisions": [
+    {"decision": "Правки по 11 находкам обзора идут через /gsd-quick по одной (6 квиков в порядке зависимостей), не через /gsd-code-review --fix с подправленным REVIEW.md", "rationale": "человек: «мне кажется что ты щас обходишь gsd флоу? Сделай все эти правки квиками»; решение человека = задача со своим планом и проверкой", "phase": "06"},
+    {"decision": "Порт модуля loan для книги остаётся exists(bookId): Promise<boolean>; architecture.md §4 получает одну общую строку: проверка наличия — третья форма метода читающего порта (boolean), применяется только где сущность не нужна", "rationale": "разделение ответственности («дай» когда нужна сущность, «есть ли» когда нужен факт); подтверждено эталонами: Spring Data existsById рядом с findById, Rails .exists?, Nomulus TransactionManager.exists; это правило, не исключение; Addendum в WR-05 06-REVIEW.md", "phase": "06"},
+    {"decision": "Фильтр ошибок: две семьи — ошибки приложения (9 кодов, статус из таблицы) и отказы транспорта (статус транспорта, причины из ERROR_REASONS, title из STATUS_CODES node:http, без errors[]); прочие 4xx about:blank; 5xx и неизвестное 500 + Logger.error", "rationale": "корень CR-01/WR-01: наш @Catch() заменил BaseExceptionFilter Nest и потерял его статус http-errors и логирование; поправка статуса по причине (как в боевом) отвергнута как костыль; 429 через RESOURCE_EXHAUSTED для HTTP ложь", "phase": "06"},
+    {"decision": "Smoke-случай 415 использует charset=iso-8859-1, а не utf-16 из текста решения", "rationale": "body-parser 2.3.0 принимает любые utf-* для JSON; utf-16 даёт 400, не 415 (проверено живым запросом планировщиком)", "phase": "06"},
+    {"decision": "wire-contract §3 получил одну строку-отсылку к §9 (правило двух таблиц — для ошибок приложения)", "rationale": "иначе §3 противоречил бы новому §9", "phase": "06"},
+    {"decision": "WR-03 (отрицательный skip) не чинится: по wire-contract §5 неотрицательность — форма, проверяется на краю @Min(0)", "rationale": "решение человека 2026-10-13; в ведомости skipped с причиной", "phase": "06"},
+    {"decision": "Эталонные репозитории корпораций лежат рядом с проектом в /home/mr/Hellkitchen/selfspace/references (email-platform-services, gitlab, eshop, nomulus, spring-data-commons, vault, client-go); при спорной форме сначала grep по ним", "rationale": "человек: architecture.md — рабочий документ, правила могут быть не утверждены; равняться на топ-компании, не на выдуманные конструкции", "phase": "06"}
+  ],
+  "uncommitted_files": ["?? .claude/.gsd-profile", "?? .claude/agents/", "?? .claude/commands/", "?? .claude/gsd-core/", "?? .claude/gsd-file-manifest.json", "?? .claude/gsd-install-state.json", "?? .claude/hooks/", "?? .claude/scripts/", "?? .claude/settings.local.json", "?? .planning/milestone.lock", "?? .planning/phases/04-etalonnyy-mini-proekt-novoy-arhitektury/.gitkeep", "?? .planning/state.json", "?? spike/review/"],
+  "next_action": "Продолжить квик 4 (261014-cz3) с шага «план-чекер»: node .claude/gsd-core/bin/gsd-tools.cjs check verify-command-paths --dir .planning/quick/261014-cz3-svoy-port-knigi-v-module-loan-po-resheni --raw → Agent gsd-plan-checker (haiku, quick-full) с планом и зондом → при PASSED: re-record isolation, base-check, manifest, Agent gsd-executor (sonnet, isolation=worktree) с worktree_branch_check (expected_base = git rev-parse HEAD, alternate = HEAD~1 если HEAD — docs-коммит) → далее по списку в 06/.continue-here.md. НЕ запускать init.quick повторно для квика 4.",
+  "context_notes": "Машинерия квика в этой сессии (повторять буквально): init.quick → mkdir task_dir → reap-orphans → dispatch-isolation --force-isolation harness-worktree → planner opus (quick / quick-full) с <project_notes> (абсолютный путь gsd-tools, node_modules отсутствует в worktree → npm ci, одиночные <automated> команды, запрет комментариев, single throw/new Map) → [--validate: verify-command-paths probe → checker haiku; ревизии планировщику через SendMessage с его agentId, контекст сохраняется] → pre-dispatch commit PLAN.md → executor sonnet isolation=worktree (prompt: worktree_branch_check с подставленными SHA, материализация PLAN из QUICK_PLAN_COMMIT, required_reading, project_notes, constraints: не коммитить docs) → после отчёта: git -C <wt> status; cp SUMMARY + .cjs в основную копию; rm файлов в worktree ТОЛЬКО литеральным абсолютным путём (rm с переменными режется safety-check); manifest JSON {agent_id, worktree_path, branch, expected_base, allowed_bases}; query worktree.cleanup-wave --manifest → merge-коммит; в master: npm --prefix nest-library ci (если package.json менялся) / run build / run smoke; [--validate: verifier sonnet → query verification.status <task_dir> --pick status] → quick-tasks-append --quick-id --slug --task [--status] → sed Last activity → ведомость (node-скрипт: frontmatter disposition + open: N + строка таблицы) → .continue-here → git commit docs. sed с несколькими выражениями: каждому своё -e. Планировщики пишут .cjs проверочные скрипты в task_dir; старые скрипты (check-readme-cases 36, check-factories) после последующих квиков красны по замыслу. Verification фазы 06 станет stale после правок — /gsd-execute-phase 06 перезапустит ворота. Плейсхолдеры TBD в старых VERIFICATION/SUMMARY фаз 1–5 — давние, не из этой сессии."
+}
