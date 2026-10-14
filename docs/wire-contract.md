@@ -146,6 +146,8 @@ In addition to the reason, an error carries `domain` — the name of the module 
 
 Each reason's value equals its key.
 
+An application error is built only by the `AppErrors` factory from `shared/kernel/app-error.ts`, one factory per code (`AppErrors.notFound(message, { reason, domain })` and so on); the factory sets the code itself, while the reason and domain are passed only as constants from the sets `ERROR_REASONS`, `FIELD_REASONS`, `APP_ERROR_DOMAIN`, `*_ERROR_REASONS`, `*_ERROR_DOMAIN` — there is no string literal of a reason or domain outside the set files. The type of the reason and domain stays `string`: closing it with a union would mean importing module files into `shared/kernel`, against `docs/architecture.md` §1.
+
 ## 7. How data is requested
 
 A single shape for a list request. Checked against six request shapes of the production project; our version is decision D-11:
@@ -248,7 +250,7 @@ Hence the split: shared things are files in the shared layer, **not kinds**; app
 
 | Name | Shared or kind | What is in it |
 |---|---|---|
-| application error model, nine codes | shared layer, `shared/kernel/app-error.ts` | code, reason, domain, per-field violations |
+| error model and per-code factories | shared layer, `shared/kernel/app-error.ts` | nine codes, reason, domain, per-field violations; `AppErrors` — one factory per code |
 | page container | shared layer, `shared/kernel/page.ts` | `{ items, nextPageToken, totalSize }` for any kind of page |
 | page token | shared layer, `page-token.ts` | encoding, version, bookmark parsing |
 | read limit and machinery | shared layer, `pagination-bounds.ts` and `memory-read.ts` | page ceiling, size check, slice and bookmark |
