@@ -152,7 +152,7 @@ An application error is built only by the `AppErrors` factory from `shared/kerne
 
 ## 7. How data is requested
 
-A single shape for a list request. Checked against six request shapes of the production project; our version is decision D-11:
+A single list request shape, one for both lists of the project — books and loans. Checked against six request shapes of the production project; our version is decision D-11:
 
 | Field | What it is | Required |
 |---|---|---|
@@ -161,8 +161,10 @@ A single shape for a list request. Checked against six request shapes of the pro
 | `skip` | how many records to skip; `0` means no skip; counted in records and added to the offset from the token | **yes** |
 | `sortKey` | sort key from a closed set | **yes** |
 | `sortDir` | `asc` or `desc` | **yes** |
-| `author` filter | exact match on the author | **no — the only optional one** |
-| `search` filter | substring match on title and author | **no — the only optional one** |
+| `author` filter (book list) | exact match on author | **no — the only optional one** |
+| `search` filter (book list) | substring match on title and author | **no — the only optional one** |
+| `bookId` filter (loan list) | exact match on book | **no — the only optional one** |
+| `memberId` filter (loan list) | exact match on reader | **no — the only optional one** |
 
 Rule: **everything is required except filters.** A missing value is not expressed by a missing field: the first page is an empty token, not an omitted `pageToken`, and no skip is `skip=0`. The request shape is the same whatever the page in the response is. Search is a filter too: AIP-160 keeps a single `filter` field with search inside it, and we do not build a filter language.
 
@@ -175,10 +177,17 @@ GET /books?pageSize=20&pageToken=&skip=0&sortKey=title&sortDir=asc&search=ring
 GET /books?pageSize=20&pageToken=&skip=40&sortKey=author&sortDir=desc&author=Tolkien&search=ring
 ```
 
+Two loan list addresses of the same shape:
+
+```
+GET /loans?pageSize=20&pageToken=&skip=0&sortKey=issuedAt&sortDir=desc
+GET /loans?pageSize=20&pageToken=&skip=0&sortKey=memberId&sortDir=asc&memberId=member-1
+```
+
 Filter rules:
 
 - whether a filter is present is checked only in the adapter when building conditions; the use case does not touch filters;
-- an empty filter value (`author=`) passes the edge (it is a string), but the criterion schema rejects it: a filter that is present must have a length from 1 to `maxTextLength` → `LENGTH_OUT_OF_RANGE`. A filter is either present and non-empty, or absent.
+- an empty filter value (`author=`, `bookId=`) passes the edge (it is a string), and the criterion schema rejects it: a present filter must have a length from 1 to `maxTextLength` → `LENGTH_OUT_OF_RANGE`. A filter is either present and non-empty, or absent.
 
 ### Page size limit
 
@@ -192,7 +201,7 @@ It is neither at the edge nor in business logic. In the production project it is
 
 That is exactly what the human said: the limit is protection, and it lives in the machinery configuration, not in application code.
 
-**In our project:** the shared ceiling `PAGINATION.maxPageSize = 100` lives in `shared/infrastructure/pagination/pagination-bounds.ts`; the read limit `maxPageSize: 50` is in `list-books.constant-tuning.ts`. It is checked by `readOffsetPage` from `shared/infrastructure/persistence/memory/memory-read.ts`, which the read adapter calls, comparing the size against the smaller of the two limits: a size outside `1..min(read limit, ceiling)` → failure `PAGE_SIZE_OUT_OF_BOUNDS` on the field `pageSize`. At the edge only "an integer not less than zero" is checked. Instead of the production project's separate test "no limit is above the ceiling", the machinery itself takes the smaller of the two.
+**In our project:** the shared ceiling `PAGINATION.maxPageSize = 100` lives in `shared/infrastructure/pagination/pagination-bounds.ts`; the read limit `maxPageSize: 50` is specific to each list: `list-books.constant-tuning.ts` and `list-loans.constant-tuning.ts`. It is checked by `readOffsetPage` from `shared/infrastructure/persistence/memory/memory-read.ts`, which is invoked by the read adapter and compares the size with the smaller of the two limits: a size outside `1..min(read limit, ceiling)` → refusal `PAGE_SIZE_OUT_OF_BOUNDS` on the field `pageSize`. At the edge there is only "an integer and not less than zero". Instead of a separate production test "no limit is above the ceiling", the machinery itself takes the smaller of the two.
 
 ## 8. Page in the response
 
@@ -318,7 +327,7 @@ Six questions were closed by the standard and the production code — there was 
 
 In the production project the analogue is called `grpc-to-http.filter.ts`, so it does have a name part there — but there the catalog of kinds is built by a separate taxonomy (`platform/conformance/taxonomy.json`), not by a single rule. We have one rule, and it is cheaper to keep it exact than to maintain a list of exceptions: a list has to be checked against every new shared file, while a name without a dot needs no checking at all.
 
-The shared layer is split into layers, like the modules (D-16). Full paths of all nineteen files:
+The shared layer is split into layers, like modules (D-16). Full paths of all twenty files:
 
 | Layer | Path |
 |---|---|
@@ -336,6 +345,7 @@ The shared layer is split into layers, like the modules (D-16). Full paths of al
 | `infrastructure/http` | `shared/infrastructure/http/problem-details.ts` |
 | `infrastructure/http` | `shared/infrastructure/http/app-error-filter.ts` |
 | `infrastructure/http` | `shared/infrastructure/http/validation-exception-factory.ts` |
+| `infrastructure/http` | `shared/infrastructure/http/canonical-integer.ts` |
 | `infrastructure/pagination` | `shared/infrastructure/pagination/page-token.ts` |
 | `infrastructure/pagination` | `shared/infrastructure/pagination/pagination-bounds.ts` |
 | `infrastructure/persistence/memory` | `shared/infrastructure/persistence/memory/memory-store.ts` |
@@ -344,7 +354,7 @@ The shared layer is split into layers, like the modules (D-16). Full paths of al
 
 Rename: `shared/app-error.filter.ts` → `shared/infrastructure/http/app-error-filter.ts`. The existing `app-result.ts`, `pipeline.ts`, `page.ts` already follow this rule and are not renamed, only their paths move. `page.ts` stays: the container is shared by any kind of page (D-16).
 
-Folder naming rule: lowercase, hyphen-separated, singular (`memory`, not `inMemory`, for the adapter prefix `memory-book.*`). The folder of a kind family is plural (`ports`, `mutations`, `queries`, `constants`, `dto`, `mappers`, `repositories`, `records`). `*.module.ts` is the only exception to the rule "a shared file has no name component".
+Folder names are lowercase, hyphenated, singular (`memory`, not `inMemory`, to fit the adapter prefix `memory-book.*`), except for kind-family folders, which are plural (`ports`, `mutations`, `queries`, `constants`, `dto`, `mappers`, `repositories`, `records`). `*.module.ts` is the only exception to the rule "a shared file has no compound part in its name".
 
 ## 13. The gap between the contract and `nest-library/`
 

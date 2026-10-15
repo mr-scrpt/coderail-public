@@ -16,7 +16,7 @@ npm run smoke
 npm start
 ```
 
-`npm run build` compiles the project with strict `tsc` into `dist/`. `npm run smoke` first runs the import check (`npm run check:imports`, section "Layers and import direction") and on a violation exits with a non-zero code without starting the app; then it starts the app inside the process (no separate port and no network except local HTTP) and goes through fifty-two cases in a row across four routes; the last case runs on a second app instance built through the Nest testing module (`@nestjs/testing`) with a replaced book read port, which checks the `INTERNAL` failure path without test routes in the app itself. The run assigns case numbers itself, while the expected number of cases is written in the run and compared at the end. On a full match the last line is `SMOKE PASSED 52/52`; any mismatch, shortfall or excess of cases, and an exception inside the run, means a non-zero exit code and the last line `SMOKE FAILED <passed>/52`; the app is closed in any outcome. `npm start` starts the app for manual checking, but only if the `PORT` environment variable is set: without it the app crashes deliberately instead of silently substituting a port (section 7 of `docs/architecture.md`). Example: `PORT=3000 npm start`.
+`npm run build` compiles the project with strict `tsc` into `dist/`. `npm run smoke` first runs the import check (`npm run check:imports`, section "Layers and import direction") and on a violation exits with a non-zero code without starting the application; then it starts the application inside the process (no separate port and no network except local HTTP) and goes through eighty-three cases in a row over six routes; the last case runs on a second application instance built through a Nest test module (`@nestjs/testing`) with a replaced book reading port — this checks the `INTERNAL` failure path without test routes in the application itself. The run itself numbers the cases, and the expected number of cases is recorded in the run and checked at the end. On a full match the last line is `SMOKE PASSED 83/83`; any mismatch, shortfall or excess of cases, and an exception inside the run, give a non-zero exit code and the last line `SMOKE FAILED <passed>/83`; the application is closed in any outcome. `npm start` starts the application for manual checking, but only if the `PORT` environment variable is set: without it the application fails deliberately instead of silently substituting a port (section 7 of `docs/architecture.md`). Example: `PORT=3000 npm start`.
 
 ## Layers and import direction
 
@@ -27,18 +27,18 @@ npm start
 | `infrastructure` | adapters: controller, mappers, repositories | `application`, `domain`, `shared/kernel`, `shared/infrastructure` | `bootstrap`, a neighboring adapter |
 | `bootstrap` | config, server | all layers | no prohibitions |
 
-Modules live in `nest-library/src/modules/<module>/`: `domain/` (the entity and its normalizer); `application/` is split into folders per kind family — `ports/` (write and read ports), `mutations/` (input, use case and output of a write), `queries/` (criteria, use case and projection of a read), `constants/` (failure reasons, sort keys, numbers); `infrastructure/http/` — the controller at the root, `dto/` (request classes and responses), `mappers/` (wire mappers); `infrastructure/persistence/` — `repositories/` (storage adapters), `mappers/` (persistence mappers), `records/` (record shapes), `constants/` (sort columns); `<module>.module.ts` sits at the module root. A kind family folder is named in the plural and appears together with the first file of its kind, so loans have no `application/queries/` and no `infrastructure/persistence/constants/`. The module tree is in `docs/architecture.md` §1.
+Modules live in `nest-library/src/modules/<module>/`: `domain/` (entity and its normalizer); `application/` is split into folders per kind family — `ports/` (write and read ports), `mutations/` (input, use case and output of a write), `queries/` (criteria, use case and projection of a read), `constants/` (rejection reasons, sort keys, numbers); `infrastructure/http/` — controller at the root, `dto/` (request classes and responses), `mappers/` (wire mappers); `infrastructure/persistence/` — `repositories/` (storage adapters), `mappers/` (persistence mappers), `records/` (record shapes), `constants/` (sort columns); `<module>.module.ts` sits at the module root. A kind family folder is named in the plural and appears together with the first file of its kind. Module tree — `docs/architecture.md` §1.
 
 Shared machinery lives in `nest-library/src/shared/` and is split into layers the same way as the modules (rule D-16):
 
 | Directory | What it contains | What it imports |
 |---|---|---|
 | `shared/kernel/` | result, error, pipeline, schema helper, text normalization, page, sets of reasons | nothing from the project; from packages only `zod`; no Nest, no HTTP, no storage |
-| `shared/infrastructure/` | replayer, filter, error body, page token, in-memory storage | only `shared/kernel` |
+| `shared/infrastructure/` | replayer, filter, error body, conversion of a request number to an integer, page token, in-memory storage | only `shared/kernel` |
 
 `modules/*/application` imports only `shared/kernel` from the shared layer; `modules/*/infrastructure` imports `shared/kernel` and `shared/infrastructure`. The direction according to both tables is checked by `npm run check:imports` (`nest-library/test/check-imports.ts`) across all of `src`: module layers and `shared` per the tables above, importing from another module or from a neighboring adapter is forbidden, `*.module.ts`, `app.ts`, `main.ts` and `bootstrap/` are unrestricted, `test/` is not covered by the tables; each violation is a line "file -> import (rule)" and a non-zero exit code; `npm run smoke` runs the check first. Environment variables are read in one place — `nest-library/src/bootstrap/config/app-config.module-config.ts`.
 
-## Four routes
+## Six routes
 
 | Route | What it does |
 |---|---|
@@ -46,28 +46,37 @@ Shared machinery lives in `nest-library/src/shared/` and is split into layers th
 | `GET /books/:id` | reads one book through the reading port, criterion and projection |
 | `GET /books` | a list with an author filter, search, sorting by a closed set of keys and a token-based page |
 | `POST /loans` | loans a book to a reader: two of the loan module's own read ports answer whether the book exists (`existsById`) and whether it is already loaned (`existsByBookId`); the loan write port only adds a loan |
+| `GET /loans/:id` | reads one loan through the reading port, criterion and projection |
+| `GET /loans` | a list with filters by book and by member, sorting by a closed set of keys and a token-based page |
 
 Both questions of the loan use case — whether the book exists and whether it is loaned — are existence checks, and both are solved with one shape: an `existsBy<Field>` method answering yes or no on the own read port of the `loan` module — `existsById` on `loan-book.port-query.ts`, `existsByBookId` on `loan.port-query.ts` (the third shape of a read port method, section 4 of `docs/architecture.md`). The write ports of both modules hold only `add`. The book module gives the loan module nothing — the port is declared by the one who needs it (section 2). Loaning the same book again is a `FAILED_PRECONDITION` failure, response 400.
 
+The read side of loans has the same shape as that of books (decision of the human, 2026-10-14): the same kinds of files, the same use case chain, the same `NOT_FOUND` failure with its own reason `LOAN_NOT_FOUND`, the same page slice `readOffsetPage` with its own limit; only the subject, the filters and the sort keys differ.
+
 ### List request
 
-All fields are required, except for two filters:
+Both lists, `GET /books` and `GET /loans`, accept one request shape. All fields are required except the filters:
 
 | Field | What it is | Required |
 |---|---|---|
 | `pageSize` | how many records per page | yes |
 | `pageToken` | opaque page token; an empty string means the first page | yes |
 | `skip` | how many records to skip; `0` means no skip | yes |
-| `sortKey` | sort key from a closed set (`title`, `author`) | yes |
+| `sortKey` | sort key from the closed set of its own list: `title`, `author` for books; `issuedAt`, `memberId` for loans | yes |
 | `sortDir` | `asc` or `desc` | yes |
-| `author` | exact match on the author | no |
-| `search` | substring match on the title and author | no |
+| `author` | book list: exact match on the author | no |
+| `search` | book list: substring match on title and author | no |
+| `bookId` | loan list: exact match on the book | no |
+| `memberId` | loan list: exact match on the member | no |
 
-An empty value of a required field is the same as a missing field: a `FIELD_REQUIRED` failure; the exception is `pageToken`, where an empty string means the first page. The numbers `pageSize` and `skip` are accepted only in canonical integer notation — `0` or digits with no leading zero: `1e1`, `0x10`, `007`, `-0` and a number with a space give a `WRONG_TYPE` failure, a negative number gives `VALUE_NOT_ALLOWED`.
+An empty value of a required field is the same as a missing field: a `FIELD_REQUIRED` failure; the exception is `pageToken`, where an empty string means the first page. The numbers `pageSize` and `skip` are accepted only in the canonical integer notation, `0` or digits without a leading zero: `1e1`, `0x10`, `007`, `-0` and a number with a space give a `WRONG_TYPE` failure, a negative number gives `VALUE_NOT_ALLOWED`. The conversion is done by one function for both list request classes, `toCanonicalInteger` from `nest-library/src/shared/infrastructure/http/canonical-integer.ts`.
 
-Example URL: `GET /books?pageSize=20&pageToken=&skip=0&sortKey=title&sortDir=asc&author=Tolkien`.
+Example URLs:
 
-Response: `{ items, nextPageToken, totalSize }`. On the last page `nextPageToken` is an empty string, not `null`. The token is opaque: the client does not parse it, and when following it sends `skip=0`. The page size limit is 50 for the book list with a shared ceiling of 100 in the read machinery; a size outside `1..50` is a `PAGE_SIZE_OUT_OF_BOUNDS` refusal.
+- `GET /books?pageSize=20&pageToken=&skip=0&sortKey=title&sortDir=asc&author=Tolkien`
+- `GET /loans?pageSize=20&pageToken=&skip=0&sortKey=issuedAt&sortDir=desc&memberId=member-1`
+
+Response: `{ items, nextPageToken, totalSize }`. On the last page `nextPageToken` is an empty string, not `null`. The token is opaque: the client does not parse it, and sends `skip=0` when following it. The page size limit is 50 for each list (`LIST_BOOKS` and `LIST_LOANS`) with a common ceiling of 100 in the read machinery; a size outside `1..50` is a `PAGE_SIZE_OUT_OF_BOUNDS` failure.
 
 ## Errors
 
@@ -103,11 +112,11 @@ Where each check lives; both steps give `VALIDATION_FAILED` and status 400:
 
 The only `throw` in the project is in `nest-library/src/shared/infrastructure/http/http-replier.ts`: the controller hands the use case result to the replier in one line, and the replier returns the projection or throws an `AppErrorException`, which `AppErrorFilter` turns into the body. Failures are not accumulated: the response carries the first failure, but `errors[]` remains an array.
 
-The failure reasons of a module live in `*.constant-error-codes.ts`: books have `BOOK_INVALID`, `BOOK_NOT_FOUND`; loans have `LOAN_INVALID`, `BOOK_NOT_FOUND` (domain `loan`), `BOOK_ALREADY_LOANED`.
+The failure reasons of a module live in `*.constant-error-codes.ts`: for books `BOOK_INVALID`, `BOOK_NOT_FOUND`, for loans `LOAN_INVALID`, `LOAN_NOT_FOUND`, `BOOK_NOT_FOUND` (domain `loan`), `BOOK_ALREADY_LOANED`.
 
 ## Run cases
 
-Fifty-two cases of `npm run smoke`, in output order, grouped by route.
+The eighty-three cases of `npm run smoke`, in output order, by route.
 
 `POST /books`:
 
@@ -171,16 +180,53 @@ A route that does not exist:
 46. `POST /loans wrong types 400`
 47. `POST /loans unknown book id 400`
 48. `POST /loans after refusals 201`
+49. `POST /loans padded ids 201`
 
-Normalization on input (a book with surrounding spaces is created after the loans, so as not to change the case count of the list):
+`GET /loans/:id`:
 
-49. `POST /books padded title 201`
-50. `GET /books/:id padded title 200`
-51. `GET /books?author padded 200`
+50. `GET /loans/:id 200`
+51. `GET /loans/:id missing 404`
+52. `GET /loans/unknown 400`
+
+`GET /loans`:
+
+53. `GET /loans 200`
+54. `GET /loans no match 200`
+55. `GET /loans?bookId 200`
+56. `GET /loans?memberId 200`
+57. `GET /loans?sortDir=desc 200`
+58. `GET /loans first page 200`
+59. `GET /loans next page 200`
+60. `GET /loans last page 200`
+61. `GET /loans?skip 200`
+62. `GET /loans skip past end 200`
+63. `GET /loans without pageSize 400`
+64. `GET /loans?pageSize=empty 400`
+65. `GET /loans without pageToken 400`
+66. `GET /loans without skip 400`
+67. `GET /loans?skip=empty 400`
+68. `GET /loans without sortKey 400`
+69. `GET /loans without sortDir 400`
+70. `GET /loans?skip=-1 400`
+71. `GET /loans?sortKey=unknown 400`
+72. `GET /loans extra param 400`
+73. `GET /loans?pageSize=51 400`
+74. `GET /loans?pageSize=0 400`
+75. `GET /loans?pageToken=bad 400`
+76. `GET /loans?memberId=long 400`
+77. `GET /loans?bookId=empty 400`
+
+Normalization on input (a book with surrounding whitespace is created after the loans are read, so as not to change the case count of the book list; a loan with surrounding whitespace is case 49, before the loans are read, the third entry of the loan list; an identifier with surrounding whitespace in the path is cases 81 and 82, one per module):
+
+78. `POST /books padded title 201`
+79. `GET /books/:id padded title 200`
+80. `GET /books?author padded 200`
+81. `GET /books/:id padded id 200`
+82. `GET /loans/:id padded id 200`
 
 Storage failure (a second instance of the application, the book read port is replaced in the run):
 
-52. `GET /books/:id storage failure 500`
+83. `GET /books/:id storage failure 500`
 
 ## Catalog of the twenty-six kinds of files
 
@@ -198,13 +244,13 @@ The kind is determined by the second-to-last dot-separated element of the file n
 
 ### Read side
 
-Loans have no read use case, but the write use case asks whether the book exists and whether it is loaned through two own narrow read ports, so `port-query` and `repository-query` have members in both modules, two for loans, while `criteria`, `query` and `view` exist only for books; kinds with a single member are marked.
+Both modules have a read side, and it has one shape: a criteria and a use case for each of the questions "get one" and "get a list", and one projection per module. In addition, the loan write use case asks whether the book exists through its own narrow reading port, so `port-query` and `repository-query` for loans have two members each.
 
 | Kind | Layer | What it contains | Members |
 |---|---|---|---|
-| `*.criteria.ts` | `application` | read input: a schema with read rules and the type derived from it | `nest-library/src/modules/book/application/queries/get-book.criteria.ts`, `nest-library/src/modules/book/application/queries/list-books.criteria.ts` |
-| `*.query.ts` | `application` | read use case on `Pipeline`: `normalize`, `validate`, steps, `map` | `nest-library/src/modules/book/application/queries/get-book.query.ts`, `nest-library/src/modules/book/application/queries/list-books.query.ts` |
-| `*.view.ts` | `application` | read projection; one member, loans have no read use case | `nest-library/src/modules/book/application/queries/book.view.ts` |
+| `*.criteria.ts` | `application` | read input: a schema with read rules and the type derived from it | `nest-library/src/modules/book/application/queries/get-book.criteria.ts`, `nest-library/src/modules/book/application/queries/list-books.criteria.ts`, `nest-library/src/modules/loan/application/queries/get-loan.criteria.ts`, `nest-library/src/modules/loan/application/queries/list-loans.criteria.ts` |
+| `*.query.ts` | `application` | read use case on `Pipeline`: `normalize`, `validate`, steps, `map` | `nest-library/src/modules/book/application/queries/get-book.query.ts`, `nest-library/src/modules/book/application/queries/list-books.query.ts`, `nest-library/src/modules/loan/application/queries/get-loan.query.ts`, `nest-library/src/modules/loan/application/queries/list-loans.query.ts` |
+| `*.view.ts` | `application` | read projection | `nest-library/src/modules/book/application/queries/book.view.ts`, `nest-library/src/modules/loan/application/queries/loan.view.ts` |
 | `*.port-query.ts` | `application` | read interface and its token | `nest-library/src/modules/book/application/ports/book.port-query.ts`, `nest-library/src/modules/loan/application/ports/loan-book.port-query.ts`, `nest-library/src/modules/loan/application/ports/loan.port-query.ts` |
 | `*.repository-query.ts` | `infrastructure` | read adapter | `nest-library/src/modules/book/infrastructure/persistence/repositories/memory-book.repository-query.ts`, `nest-library/src/modules/loan/infrastructure/persistence/repositories/memory-loan-book.repository-query.ts`, `nest-library/src/modules/loan/infrastructure/persistence/repositories/memory-loan.repository-query.ts` |
 
@@ -216,15 +262,15 @@ Loans have no read use case, but the write use case asks whether the book exists
 | `*.normalizer.ts` | `domain` | normalization of entity fields: a field → kernel primitive table, today only trimming; pure functions that never fail | `nest-library/src/modules/book/domain/book.normalizer.ts`, `nest-library/src/modules/loan/domain/loan.normalizer.ts` |
 | `*.record.ts` | `infrastructure` | record shape of one adapter and its table name | `nest-library/src/modules/book/infrastructure/persistence/records/memory-book.record.ts`, `nest-library/src/modules/loan/infrastructure/persistence/records/memory-loan.record.ts`, `nest-library/src/modules/loan/infrastructure/persistence/records/memory-loan-book.record.ts` |
 | `*.mapper-persistence.ts` | `infrastructure` | entity to storage record and record to what the adapter returns; only the directions the adapter calls; paired with the adapter | `nest-library/src/modules/book/infrastructure/persistence/mappers/memory-book.mapper-persistence.ts`, `nest-library/src/modules/loan/infrastructure/persistence/mappers/memory-loan.mapper-persistence.ts` |
-| `*.constant-sort-keys.ts` | `application` | closed set of sort keys derived from its own projection; one member, loans have no projection to sort | `nest-library/src/modules/book/application/constants/book.constant-sort-keys.ts` |
-| `*.constant-sort-columns.ts` | `infrastructure` | mapping of a sort key to a field; one member, loans have no sort keys | `nest-library/src/modules/book/infrastructure/persistence/constants/memory-book.constant-sort-columns.ts` |
+| `*.constant-sort-keys.ts` | `application` | the closed set of sort keys derived from its own projection | `nest-library/src/modules/book/application/constants/book.constant-sort-keys.ts`, `nest-library/src/modules/loan/application/constants/loan.constant-sort-keys.ts` |
+| `*.constant-sort-columns.ts` | `infrastructure` | mapping of a sort key to a field | `nest-library/src/modules/book/infrastructure/persistence/constants/memory-book.constant-sort-columns.ts`, `nest-library/src/modules/loan/infrastructure/persistence/constants/memory-loan.constant-sort-columns.ts` |
 | `*.constant-error-codes.ts` | `application` | the closed set of failure reasons of its module and the domain of the module | `nest-library/src/modules/book/application/constants/book.constant-error-codes.ts`, `nest-library/src/modules/loan/application/constants/loan.constant-error-codes.ts` |
 
 ### HTTP
 
 | Kind | Layer | What it contains | Members |
 |---|---|---|---|
-| `*.dto-request.ts` | `infrastructure` | request body or parameters class with shape checks; books have three classes (create, read one, read list), loans have one | `nest-library/src/modules/book/infrastructure/http/dto/create-book.dto-request.ts`, `nest-library/src/modules/book/infrastructure/http/dto/get-book.dto-request.ts`, `nest-library/src/modules/book/infrastructure/http/dto/list-books.dto-request.ts`, `nest-library/src/modules/loan/infrastructure/http/dto/create-loan.dto-request.ts` |
+| `*.dto-request.ts` | `infrastructure` | class of the request body or parameters with shape checks; books and loans have three classes each (create, read one, read a list) | `nest-library/src/modules/book/infrastructure/http/dto/create-book.dto-request.ts`, `nest-library/src/modules/book/infrastructure/http/dto/get-book.dto-request.ts`, `nest-library/src/modules/book/infrastructure/http/dto/list-books.dto-request.ts`, `nest-library/src/modules/loan/infrastructure/http/dto/create-loan.dto-request.ts`, `nest-library/src/modules/loan/infrastructure/http/dto/get-loan.dto-request.ts`, `nest-library/src/modules/loan/infrastructure/http/dto/list-loans.dto-request.ts` |
 | `*.dto-response.ts` | `infrastructure` | shape of the response body | `nest-library/src/modules/book/infrastructure/http/dto/book.dto-response.ts`, `nest-library/src/modules/loan/infrastructure/http/dto/loan.dto-response.ts` |
 | `*.mapper-request.ts` | `infrastructure` | request to command or to criteria, only copies fields over | `nest-library/src/modules/book/infrastructure/http/mappers/book.mapper-request.ts`, `nest-library/src/modules/loan/infrastructure/http/mappers/loan.mapper-request.ts` |
 | `*.mapper-response.ts` | `infrastructure` | use case output to response | `nest-library/src/modules/book/infrastructure/http/mappers/book.mapper-response.ts`, `nest-library/src/modules/loan/infrastructure/http/mappers/loan.mapper-response.ts` |
@@ -237,13 +283,13 @@ Loans have no read use case, but the write use case asks whether the book exists
 | `*.schema-config.ts` | `bootstrap` | the zod schema of the environment; one member, a single schema for the whole application | `nest-library/src/bootstrap/config/env.schema-config.ts` |
 | `*.module-config.ts` | `bootstrap` | assembling the config and providing it through a token; one member, there is one config | `nest-library/src/bootstrap/config/app-config.module-config.ts` |
 | `*.constant-token.ts` | `bootstrap` | tokens that have no port of their own; one member: tables are now taken from the storage by name, and neither books nor loans have a table token | `nest-library/src/bootstrap/config/app-config.constant-token.ts` |
-| `*.constant-tuning.ts` | varies | numbers: host, shutdown timeout, page and text bounds | `nest-library/src/bootstrap/config/server.constant-tuning.ts`, `nest-library/src/modules/book/application/constants/list-books.constant-tuning.ts` |
+| `*.constant-tuning.ts` | varies | numbers: host, shutdown timeout, page and text bounds | `nest-library/src/bootstrap/config/server.constant-tuning.ts`, `nest-library/src/modules/book/application/constants/list-books.constant-tuning.ts`, `nest-library/src/modules/loan/application/constants/list-loans.constant-tuning.ts` |
 
-Count by kind: `command` 2, `mutation` 2, `outcome` 2, `port-mutation` 2, `repository-mutation` 2, `criteria` 2, `query` 2, `view` 1, `port-query` 3, `repository-query` 3, `entity` 2, `normalizer` 2, `record` 3, `mapper-persistence` 2, `constant-sort-keys` 1, `constant-sort-columns` 1, `constant-error-codes` 2, `dto-request` 4, `dto-response` 2, `mapper-request` 2, `mapper-response` 2, `controller` 2, `schema-config` 1, `module-config` 1, `constant-token` 1, `constant-tuning` 2. Total 51 kind files.
+Count by kind: `command` 2, `mutation` 2, `outcome` 2, `port-mutation` 2, `repository-mutation` 2, `criteria` 4, `query` 4, `view` 2, `port-query` 3, `repository-query` 3, `entity` 2, `normalizer` 2, `record` 3, `mapper-persistence` 2, `constant-sort-keys` 2, `constant-sort-columns` 2, `constant-error-codes` 2, `dto-request` 6, `dto-response` 2, `mapper-request` 2, `mapper-response` 2, `controller` 2, `schema-config` 1, `module-config` 1, `constant-token` 1, `constant-tuning` 3. Total: 61 kind files.
 
 ## Files outside the kind catalog
 
-Twenty-four `src` files belong to no kind: five modules and entry points and nineteen files of shared machinery. Plus the run `nest-library/test/smoke.ts` and the import check `nest-library/test/check-imports.ts`.
+Twenty-five `src` files belong to no kind: five modules and entry points and twenty files of shared machinery. Plus the run `nest-library/test/smoke.ts` and the import check `nest-library/test/check-imports.ts`.
 
 Modules and entry points:
 
@@ -272,13 +318,14 @@ Shared infrastructure, `shared/infrastructure/`:
 - `nest-library/src/shared/infrastructure/http/problem-details.ts` — the code → status and title tables, building the RFC 9457 body for an application error and for a transport failure (the failure title is the status phrase from `STATUS_CODES`)
 - `nest-library/src/shared/infrastructure/http/app-error-filter.ts` — global filter: an application error or a transport rejection goes into the error body; an unknown exception becomes `500 INTERNAL` and is written to the log
 - `nest-library/src/shared/infrastructure/http/validation-exception-factory.ts` — factory of the edge rejection built from the first entry of the pipe
+- `nest-library/src/shared/infrastructure/http/canonical-integer.ts` — `toCanonicalInteger`: a request number only from the canonical integer notation, one function for both list request classes
 - `nest-library/src/shared/infrastructure/pagination/page-token.ts` — page token `{ v, offset }` in `base64url`
 - `nest-library/src/shared/infrastructure/pagination/pagination-bounds.ts` — the shared page size ceiling
 - `nest-library/src/shared/infrastructure/persistence/memory/memory-store.ts` — in-memory storage: tables by name, the only place with `new Map`
 - `nest-library/src/shared/infrastructure/persistence/memory/memory-persistence.module.ts` — a Nest module that provides one store to all modules
 - `nest-library/src/shared/infrastructure/persistence/memory/memory-read.ts` — `readOffsetPage`: page slicing, limits, token
 
-Total: 51 kind files + 24 outside the catalog = 75 in `src/`, plus the run `nest-library/test/smoke.ts` and the import check `nest-library/test/check-imports.ts` — 77 `.ts` files in the project.
+Total: 61 kind files + 25 outside the catalog = 86 in `src/`, plus the run `nest-library/test/smoke.ts` and the import check `nest-library/test/check-imports.ts` — 88 `.ts` files in the project.
 
 ## What the project does not have and why
 
@@ -287,7 +334,7 @@ Not unfinished work, but scope decisions by the human, recorded in [`06-CONTEXT.
 - **DDD**: value objects, invariants, specifications, a separate type for the domain error, accumulation of failures; the meaning lives in the `validate` step by schema and in the use case steps;
 - **cursor page**: the container and the versioned token are ready to accept it as a separate member, but only the offset page is built;
 - **a second storage adapter**: one adapter per side, in memory; no decision from the human about a second adapter has been received, and when it appears, one import line and the adapter class names change;
-- **AIP-160 filter language**: two named filters, `author` and `search`;
+- **AIP-160 filter language**: named filters only — `author` and `search` for books, `bookId` and `memberId` for loans;
 - **bookmark signature**: the page token is not signed, the client must not parse it, but it cannot tell a forgery from one issued by the service;
 - **request trace in `instance`**: it holds the request path, there is no request id;
 - **transports other than HTTP**: no gRPC, no queues, no their repliers;
