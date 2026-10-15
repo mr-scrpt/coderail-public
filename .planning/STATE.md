@@ -4,15 +4,15 @@ current_phase: 06
 current_phase_name: Привести эталон к контракту провода
 status: executing
 stopped_at: All review-fix quicks of phase 06 merged (last 261014-o13, WR-02, verified 8/8, merge ef8fa8b); ledger open 0; next /gsd-execute-phase 06 (gates) and /gsd-verify-work 06
-last_updated: "2026-10-14T15:12:23.764Z"
+last_updated: "2026-10-15T09:59:20.759Z"
 last_activity: 2026-10-14
-last_activity_desc: Phase 06 execution started
-state_head: d6e5439fcb661a95ec31abb2b4959308a975c3b3
+last_activity_desc: Phase 06 execution resumed (wave continue)
+state_head: 37a5a6e0cb8f2f72878de696a96dbb846d3dc7b9
 progress:
   total_phases: 6
   completed_phases: 3
   total_plans: 22
-  completed_plans: 19
+  completed_plans: 22
   percent: 50
 ---
 
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-10-12)
 Phase: 06 (Привести эталон к контракту провода) — EXECUTING
 Plan: 1 of 3
 Status: Executing Phase 06
-Last activity: 2026-10-14 - Completed quick task 261014-p09: rule «Строго по GSD» in the root CLAUDE.md, verified 8/8; next: /gsd-execute-phase 06 gates, then /gsd-verify-work 06
+Last activity: 2026-10-15 - Completed quick task 261015-cxd: layer structure by kind families in nest-library (book and loan), verified 7/7; next: /gsd-quick <квик 2: сторона чтения у выдач, текст в 06/.continue-here.md>
 
 Progress: [████████████████████] 19/19 plans ([█████░░░░░] 50%)
 
@@ -103,6 +103,7 @@ None yet.
 | 261014-k5o | Симметрия выдач и уровень нормализации по addendum'ам IN-02 и IN-01 (2026-10-14) плюс IN-04: LoanPortQuery.existsByBookId и LoanBookPortQuery.existsById, пишущие порты только add (takeById и findActiveByBookId удалены); новый вид domain/*.normalizer.ts как таблица поле → примитив ядра normalizeText, роль normalize обязательная первая в Pipeline (по типам); page-token каноничная форма; 5 smoke-случаев (44/44), IMPORTS PASSED 75 files; architecture §1/§4/§6, wire-contract §5/§12, README, пример скила symmetry | 2026-10-14 | 158540b | [261014-k5o-simmetriya-vydach-i-dve-melochi-po-reshe](./quick/261014-k5o-simmetriya-vydach-i-dve-melochi-po-reshe/) |
 | 261014-o13 | Край списка по решению WR-02: list-books.dto-request.ts переводит число только из каноничной формы целого (@Transform вместо @Type), @IsNotEmpty нижним у pageSize и skip (пустое = FIELD_REQUIRED), @IsInt → WRONG_TYPE, @Min(0) → VALUE_NOT_ALLOWED; строки §5 wire-contract; восемь smoke-случаев (52/52); README и architecture | 2026-10-14 | ef8fa8b | [261014-o13-kray-spiska-po-resheniyu-wr-02-v-plannin](./quick/261014-o13-kray-spiska-po-resheniyu-wr-02-v-plannin/) |
 | 261014-p09 | Правило «Строго по GSD» вторым абзацем в корневом CLAUDE.md: правки файлов только через команду GSD, каждый шаг сверять с воркфлоу в .claude/gsd-core/workflows/ и маршрутом gsd-tools, называть файл:строку; отклонение только по слову человека с записью | 2026-10-14 | d6e5439 | [261014-p09-vtoroe-skvoznoe-pravilo-v-kornevom-claud](./quick/261014-p09-vtoroe-skvoznoe-pravilo-v-kornevom-claud/) |
+| 261015-cxd | Структура слоёв по семействам видов в nest-library для обоих модулей book и loan (решение человека 2026-10-14: дерево и множественное число папок семейств утверждены; образцы — боевой eps: application/{ports,commands,queries,errors}, persistence/<предмет>/{repositories,mappers,constants}, rest/<предмет>/{dto,mappers}; Microsoft eShop Ordering.API: Application/{Commands,Queries,Models}). (1) application/ → ports/ (*.port-mutation.ts, *.port-query.ts; у loan также loan-book.port-query.ts), mutations/ (*.command.ts, *.mutation.ts, *.outcome.ts), queries/ (*.criteria.ts, *.query.ts, *.view.ts; у loan папка появится со стороной чтения следующим квиком, пустых папок не создавать), constants/ (*.constant-error-codes.ts, *.constant-sort-keys.ts, *.constant-tuning.ts). (2) infrastructure/http/ → *.controller.ts остаётся в корне http/, dto/ (*.dto-request.ts, *.dto-response.ts), mappers/ (*.mapper-request.ts, *.mapper-response.ts). (3) infrastructure/persistence/ → repositories/ (*.repository-mutation.ts, *.repository-query.ts), mappers/ (*.mapper-persistence.ts), records/ (*.record.ts), constants/ (*.constant-sort-columns.ts). (4) domain/ и <module>.module.ts без изменений. (5) Два переименования, чтобы префикс был предметом или адаптером, как у остальных видов: book-sort-key.constant-sort-keys.ts → book.constant-sort-keys.ts, memory-book-sort.constant-sort-columns.ts → memory-book.constant-sort-columns.ts; идентификаторы BOOK_SORT_KEYS, BookSortKey, MEMORY_BOOK_SORT_COLUMNS не меняются. (6) Все перемещения через git mv, импорты правятся в том же коммите, чтобы каждый коммит собирался (по коммиту на модуль плюс коммит документов, как в квике 261006-npv); test/check-imports.ts менять не нужно — зона берётся из третьего сегмента пути, адаптер из четвёртого; test/smoke.ts импортирует book.port-query — путь поправить. (7) Документы тем же решением: docs/architecture.md §1 — дерево модуля с папками семейств и фраза в правиле имён папок «папка семейства видов — во множественном числе (ports, mutations, queries, constants, dto, mappers, repositories, records)», та же фраза в docs/wire-contract.md §12; nest-library/README.md — абзац «Модули лежат в …» и все 25 путей в каталоге видов и в разделе «Файлы вне каталога видов»; .claude/skills/symmetry/examples.md — 16 путей. (8) Проверка: npm --prefix nest-library run build; npm --prefix nest-library run smoke → первая строка IMPORTS PASSED 75 files, последняя SMOKE PASSED 52/52; ls nest-library/src/modules/*/application/*.ts и ls nest-library/src/modules/*/infrastructure/persistence/*.ts ничего не находят, в корне infrastructure/http/ только *.controller.ts; grep -rn -E 'book-sort-key\|memory-book-sort' nest-library/src nest-library/test nest-library/README.md docs .claude/skills CLAUDE.md пуст; git log --oneline --follow по nest-library/src/modules/book/application/queries/list-books.query.ts показывает коммиты до переезда; файлов в src по-прежнему 75, видов 26. | 2026-10-15 | 37a5a6e | [261015-cxd-struktura-sloev-po-semeystvam-vidov-v-ne](./quick/261015-cxd-struktura-sloev-po-semeystvam-vidov-v-ne/) |
 
 ### Roadmap Evolution
 
