@@ -8,9 +8,10 @@ import { SERVER } from "../src/bootstrap/config/server.constant-tuning";
 import { BOOK_PORT_QUERY } from "../src/modules/book/application/ports/book.port-query";
 import type { BookPortQuery } from "../src/modules/book/application/ports/book.port-query";
 
-const TOTAL_CASES = 52;
+const TOTAL_CASES = 83;
 
 const MISSING_BOOK_ID = "00000000-0000-0000-0000-000000000000";
+const MISSING_LOAN_ID = "00000000-0000-0000-0000-000000000000";
 
 const ERROR_TYPE_BASE = "urn:nest-library:error";
 const PROBLEM_CONTENT_TYPE = "application/problem+json";
@@ -61,6 +62,12 @@ interface LoanBody {
   bookId?: string;
   memberId?: string;
   issuedAt?: string;
+}
+
+interface LoanPageBody {
+  items?: LoanBody[];
+  nextPageToken?: string;
+  totalSize?: number;
 }
 
 interface ViolationBody {
@@ -170,7 +177,7 @@ function problemFaults(reply: Reply<ProblemBody>, expected: ExpectedProblem): st
   return faults.join("; ");
 }
 
-const LIST_DEFAULTS: Readonly<Record<string, string>> = {
+const BOOK_LIST_DEFAULTS: Readonly<Record<string, string>> = {
   pageSize: "20",
   pageToken: "",
   skip: "0",
@@ -178,26 +185,50 @@ const LIST_DEFAULTS: Readonly<Record<string, string>> = {
   sortDir: "asc",
 };
 
-function listPath(overrides: Readonly<Record<string, string | undefined>>): string {
+const LOAN_LIST_DEFAULTS: Readonly<Record<string, string>> = {
+  pageSize: "20",
+  pageToken: "",
+  skip: "0",
+  sortKey: "memberId",
+  sortDir: "asc",
+};
+
+function listPath(
+  collection: string,
+  defaults: Readonly<Record<string, string>>,
+  overrides: Readonly<Record<string, string | undefined>>,
+): string {
   const params = new URLSearchParams();
-  for (const [key, value] of Object.entries({ ...LIST_DEFAULTS, ...overrides })) {
+  for (const [key, value] of Object.entries({ ...defaults, ...overrides })) {
     if (value !== undefined) {
       params.set(key, value);
     }
   }
-  return `/books?${params.toString()}`;
+  return `/${collection}?${params.toString()}`;
 }
 
 function listBooks(baseUrl: string, overrides: Readonly<Record<string, string | undefined>>): Promise<Reply<BookPageBody>> {
-  return send<BookPageBody>(baseUrl, listPath(overrides));
+  return send<BookPageBody>(baseUrl, listPath("books", BOOK_LIST_DEFAULTS, overrides));
 }
 
-function listProblem(baseUrl: string, overrides: Readonly<Record<string, string | undefined>>): Promise<Reply<ProblemBody>> {
-  return send<ProblemBody>(baseUrl, listPath(overrides));
+function listBooksProblem(baseUrl: string, overrides: Readonly<Record<string, string | undefined>>): Promise<Reply<ProblemBody>> {
+  return send<ProblemBody>(baseUrl, listPath("books", BOOK_LIST_DEFAULTS, overrides));
+}
+
+function listLoans(baseUrl: string, overrides: Readonly<Record<string, string | undefined>>): Promise<Reply<LoanPageBody>> {
+  return send<LoanPageBody>(baseUrl, listPath("loans", LOAN_LIST_DEFAULTS, overrides));
+}
+
+function listLoansProblem(baseUrl: string, overrides: Readonly<Record<string, string | undefined>>): Promise<Reply<ProblemBody>> {
+  return send<ProblemBody>(baseUrl, listPath("loans", LOAN_LIST_DEFAULTS, overrides));
 }
 
 function titlesOf(body: BookPageBody): string[] {
   return (body.items ?? []).map((item) => item.title ?? "");
+}
+
+function memberIdsOf(body: LoanPageBody): string[] {
+  return (body.items ?? []).map((item) => item.memberId ?? "");
 }
 
 function checkProblem(name: string, reply: Reply<ProblemBody>, expected: ExpectedProblem): void {
@@ -477,7 +508,7 @@ async function libraryCases(baseUrl: string): Promise<void> {
     `expected=200 with an empty page and total 3 got=${pastEnd.status} ${JSON.stringify(pastEnd.body)}`,
   );
 
-  checkProblem("GET /books without pageSize 400", await listProblem(baseUrl, { pageSize: undefined }), {
+  checkProblem("GET /books without pageSize 400", await listBooksProblem(baseUrl, { pageSize: undefined }), {
     status: 400,
     title: TITLE_VALIDATION,
     reason: "REQUEST_VALIDATION_FAILED",
@@ -485,7 +516,7 @@ async function libraryCases(baseUrl: string): Promise<void> {
     violation: { field: "pageSize", code: "FIELD_REQUIRED" },
   });
 
-  checkProblem("GET /books?pageSize=empty 400", await listProblem(baseUrl, { pageSize: "" }), {
+  checkProblem("GET /books?pageSize=empty 400", await listBooksProblem(baseUrl, { pageSize: "" }), {
     status: 400,
     title: TITLE_VALIDATION,
     reason: "REQUEST_VALIDATION_FAILED",
@@ -493,7 +524,7 @@ async function libraryCases(baseUrl: string): Promise<void> {
     violation: { field: "pageSize", code: "FIELD_REQUIRED" },
   });
 
-  checkProblem("GET /books without pageToken 400", await listProblem(baseUrl, { pageToken: undefined }), {
+  checkProblem("GET /books without pageToken 400", await listBooksProblem(baseUrl, { pageToken: undefined }), {
     status: 400,
     title: TITLE_VALIDATION,
     reason: "REQUEST_VALIDATION_FAILED",
@@ -501,7 +532,7 @@ async function libraryCases(baseUrl: string): Promise<void> {
     violation: { field: "pageToken", code: "FIELD_REQUIRED" },
   });
 
-  checkProblem("GET /books without skip 400", await listProblem(baseUrl, { skip: undefined }), {
+  checkProblem("GET /books without skip 400", await listBooksProblem(baseUrl, { skip: undefined }), {
     status: 400,
     title: TITLE_VALIDATION,
     reason: "REQUEST_VALIDATION_FAILED",
@@ -509,7 +540,7 @@ async function libraryCases(baseUrl: string): Promise<void> {
     violation: { field: "skip", code: "FIELD_REQUIRED" },
   });
 
-  checkProblem("GET /books?skip=empty 400", await listProblem(baseUrl, { skip: "" }), {
+  checkProblem("GET /books?skip=empty 400", await listBooksProblem(baseUrl, { skip: "" }), {
     status: 400,
     title: TITLE_VALIDATION,
     reason: "REQUEST_VALIDATION_FAILED",
@@ -517,7 +548,7 @@ async function libraryCases(baseUrl: string): Promise<void> {
     violation: { field: "skip", code: "FIELD_REQUIRED" },
   });
 
-  checkProblem("GET /books without sortKey 400", await listProblem(baseUrl, { sortKey: undefined }), {
+  checkProblem("GET /books without sortKey 400", await listBooksProblem(baseUrl, { sortKey: undefined }), {
     status: 400,
     title: TITLE_VALIDATION,
     reason: "REQUEST_VALIDATION_FAILED",
@@ -525,7 +556,7 @@ async function libraryCases(baseUrl: string): Promise<void> {
     violation: { field: "sortKey", code: "FIELD_REQUIRED" },
   });
 
-  checkProblem("GET /books without sortDir 400", await listProblem(baseUrl, { sortDir: undefined }), {
+  checkProblem("GET /books without sortDir 400", await listBooksProblem(baseUrl, { sortDir: undefined }), {
     status: 400,
     title: TITLE_VALIDATION,
     reason: "REQUEST_VALIDATION_FAILED",
@@ -533,7 +564,7 @@ async function libraryCases(baseUrl: string): Promise<void> {
     violation: { field: "sortDir", code: "FIELD_REQUIRED" },
   });
 
-  checkProblem("GET /books?pageSize=1e1 400", await listProblem(baseUrl, { pageSize: "1e1" }), {
+  checkProblem("GET /books?pageSize=1e1 400", await listBooksProblem(baseUrl, { pageSize: "1e1" }), {
     status: 400,
     title: TITLE_VALIDATION,
     reason: "REQUEST_VALIDATION_FAILED",
@@ -541,7 +572,7 @@ async function libraryCases(baseUrl: string): Promise<void> {
     violation: { field: "pageSize", code: "WRONG_TYPE" },
   });
 
-  checkProblem("GET /books?skip=-1 400", await listProblem(baseUrl, { skip: "-1" }), {
+  checkProblem("GET /books?skip=-1 400", await listBooksProblem(baseUrl, { skip: "-1" }), {
     status: 400,
     title: TITLE_VALIDATION,
     reason: "REQUEST_VALIDATION_FAILED",
@@ -549,7 +580,7 @@ async function libraryCases(baseUrl: string): Promise<void> {
     violation: { field: "skip", code: "VALUE_NOT_ALLOWED" },
   });
 
-  checkProblem("GET /books?sortKey=unknown 400", await listProblem(baseUrl, { sortKey: "unknown" }), {
+  checkProblem("GET /books?sortKey=unknown 400", await listBooksProblem(baseUrl, { sortKey: "unknown" }), {
     status: 400,
     title: TITLE_VALIDATION,
     reason: "REQUEST_VALIDATION_FAILED",
@@ -557,7 +588,7 @@ async function libraryCases(baseUrl: string): Promise<void> {
     violation: { field: "sortKey", code: "VALUE_NOT_ALLOWED" },
   });
 
-  checkProblem("GET /books extra param 400", await listProblem(baseUrl, { bogus: "1" }), {
+  checkProblem("GET /books extra param 400", await listBooksProblem(baseUrl, { bogus: "1" }), {
     status: 400,
     title: TITLE_VALIDATION,
     reason: "REQUEST_VALIDATION_FAILED",
@@ -572,11 +603,11 @@ async function libraryCases(baseUrl: string): Promise<void> {
     instance: "/books",
     violation: { field: "pageSize", code: "PAGE_SIZE_OUT_OF_BOUNDS" },
   };
-  checkProblem("GET /books?pageSize=51 400", await listProblem(baseUrl, { pageSize: "51" }), boundsExpected);
+  checkProblem("GET /books?pageSize=51 400", await listBooksProblem(baseUrl, { pageSize: "51" }), boundsExpected);
 
-  checkProblem("GET /books?pageSize=0 400", await listProblem(baseUrl, { pageSize: "0" }), boundsExpected);
+  checkProblem("GET /books?pageSize=0 400", await listBooksProblem(baseUrl, { pageSize: "0" }), boundsExpected);
 
-  checkProblem("GET /books?pageToken=bad 400", await listProblem(baseUrl, { pageToken: "not-a-token" }), {
+  checkProblem("GET /books?pageToken=bad 400", await listBooksProblem(baseUrl, { pageToken: "not-a-token" }), {
     status: 400,
     title: TITLE_VALIDATION,
     reason: "PAGE_REQUEST_INVALID",
@@ -584,7 +615,7 @@ async function libraryCases(baseUrl: string): Promise<void> {
     violation: { field: "pageToken", code: "PAGE_TOKEN_INVALID" },
   });
 
-  checkProblem("GET /books?pageToken=padded 400", await listProblem(baseUrl, { pageToken: `${firstToken}=` }), {
+  checkProblem("GET /books?pageToken=padded 400", await listBooksProblem(baseUrl, { pageToken: `${firstToken}=` }), {
     status: 400,
     title: TITLE_VALIDATION,
     reason: "PAGE_REQUEST_INVALID",
@@ -592,7 +623,7 @@ async function libraryCases(baseUrl: string): Promise<void> {
     violation: { field: "pageToken", code: "PAGE_TOKEN_INVALID" },
   });
 
-  checkProblem("GET /books?search=long 400", await listProblem(baseUrl, { search: "x".repeat(101) }), {
+  checkProblem("GET /books?search=long 400", await listBooksProblem(baseUrl, { search: "x".repeat(101) }), {
     status: 400,
     title: TITLE_VALIDATION,
     reason: "BOOK_INVALID",
@@ -600,7 +631,7 @@ async function libraryCases(baseUrl: string): Promise<void> {
     violation: { field: "search", code: "LENGTH_OUT_OF_RANGE" },
   });
 
-  checkProblem("GET /books?author=empty 400", await listProblem(baseUrl, { author: "" }), {
+  checkProblem("GET /books?author=empty 400", await listBooksProblem(baseUrl, { author: "" }), {
     status: 400,
     title: TITLE_VALIDATION,
     reason: "BOOK_INVALID",
@@ -678,6 +709,258 @@ async function libraryCases(baseUrl: string): Promise<void> {
     `expected=201 for Neuromancer got=${afterRefusals.status} ${JSON.stringify(afterRefusals.body)}`,
   );
 
+  const paddedLoan = await postJson<LoanBody>(baseUrl, "/loans", {
+    bookId: ` ${duneMessiah?.id} `,
+    memberId: " member-6 ",
+  });
+  check(
+    "POST /loans padded ids 201",
+    paddedLoan.status === 201 &&
+      typeof paddedLoan.body.id === "string" &&
+      paddedLoan.body.id.length > 0 &&
+      typeof paddedLoan.body.issuedAt === "string" &&
+      paddedLoan.body.issuedAt.length > 0 &&
+      paddedLoan.body.bookId === duneMessiah?.id &&
+      paddedLoan.body.memberId === "member-6",
+    `expected=201 with own id/issuedAt and trimmed bookId/memberId got=${paddedLoan.status} ${JSON.stringify(paddedLoan.body)}`,
+  );
+
+  const loanGet = await send<LoanBody>(baseUrl, `/loans/${loanReply.body.id}`);
+  check(
+    "GET /loans/:id 200",
+    loanGet.status === 200 &&
+      loanGet.body.id === loanReply.body.id &&
+      loanGet.body.bookId === loanReply.body.bookId &&
+      loanGet.body.memberId === loanReply.body.memberId &&
+      loanGet.body.issuedAt === loanReply.body.issuedAt,
+    `expected=200 with the same loan got=${loanGet.status} ${JSON.stringify(loanGet.body)}`,
+  );
+
+  const missingLoanPath = `/loans/${MISSING_LOAN_ID}`;
+  checkProblem("GET /loans/:id missing 404", await send<ProblemBody>(baseUrl, missingLoanPath), {
+    status: 404,
+    title: TITLE_NOT_FOUND,
+    reason: "LOAN_NOT_FOUND",
+    instance: missingLoanPath,
+  });
+
+  checkProblem("GET /loans/unknown 400", await send<ProblemBody>(baseUrl, "/loans/unknown"), {
+    status: 400,
+    title: TITLE_VALIDATION,
+    reason: "LOAN_INVALID",
+    instance: "/loans/unknown",
+    violation: { field: "id", code: "INVALID_UUID" },
+  });
+
+  const allLoans = await listLoans(baseUrl, {});
+  check(
+    "GET /loans 200",
+    allLoans.status === 200 &&
+      allLoans.body.totalSize === 3 &&
+      allLoans.body.nextPageToken === "" &&
+      memberIdsOf(allLoans.body).join("|") === "member-1|member-5|member-6",
+    `expected=200 with all three loans got=${allLoans.status} ${JSON.stringify(allLoans.body)}`,
+  );
+
+  const nobodyLoans = await listLoans(baseUrl, { memberId: "nobody" });
+  check(
+    "GET /loans no match 200",
+    nobodyLoans.status === 200 &&
+      (nobodyLoans.body.items ?? []).length === 0 &&
+      nobodyLoans.body.totalSize === 0 &&
+      nobodyLoans.body.nextPageToken === "",
+    `expected=200 with an empty page got=${nobodyLoans.status} ${JSON.stringify(nobodyLoans.body)}`,
+  );
+
+  const byBookId = await listLoans(baseUrl, { bookId: dune?.id });
+  check(
+    "GET /loans?bookId 200",
+    byBookId.status === 200 &&
+      byBookId.body.totalSize === 1 &&
+      (byBookId.body.items ?? []).every((item) => item.bookId === dune?.id && item.memberId === "member-1"),
+    `expected=200 with total 1 of the Dune loan got=${byBookId.status} ${JSON.stringify(byBookId.body)}`,
+  );
+
+  const byMemberId = await listLoans(baseUrl, { memberId: "member-5" });
+  check(
+    "GET /loans?memberId 200",
+    byMemberId.status === 200 &&
+      byMemberId.body.totalSize === 1 &&
+      (byMemberId.body.items ?? []).every((item) => item.bookId === neuromancer?.id),
+    `expected=200 with total 1 of the Neuromancer loan got=${byMemberId.status} ${JSON.stringify(byMemberId.body)}`,
+  );
+
+  const descendingLoans = await listLoans(baseUrl, { sortDir: "desc" });
+  const descendingMembers = memberIdsOf(descendingLoans.body);
+  check(
+    "GET /loans?sortDir=desc 200",
+    descendingLoans.status === 200 && descendingMembers[0] === "member-6" && descendingMembers[2] === "member-1",
+    `expected=200 with member-6 first and member-1 third got=${descendingLoans.status} ${JSON.stringify(descendingLoans.body)}`,
+  );
+
+  const firstLoanPage = await listLoans(baseUrl, { pageSize: "1" });
+  const firstLoanToken = firstLoanPage.body.nextPageToken ?? "";
+  check(
+    "GET /loans first page 200",
+    firstLoanPage.status === 200 &&
+      memberIdsOf(firstLoanPage.body).join("|") === "member-1" &&
+      firstLoanToken !== "" &&
+      firstLoanPage.body.totalSize === 3,
+    `expected=200 with member-1 and a next token got=${firstLoanPage.status} ${JSON.stringify(firstLoanPage.body)}`,
+  );
+
+  const nextLoanPage = await listLoans(baseUrl, { pageSize: "1", pageToken: firstLoanToken });
+  const nextLoanToken = nextLoanPage.body.nextPageToken ?? "";
+  check(
+    "GET /loans next page 200",
+    nextLoanPage.status === 200 && memberIdsOf(nextLoanPage.body).join("|") === "member-5" && nextLoanToken !== "",
+    `expected=200 with member-5 and a next token got=${nextLoanPage.status} ${JSON.stringify(nextLoanPage.body)}`,
+  );
+
+  const lastLoanPage = await listLoans(baseUrl, { pageSize: "1", pageToken: nextLoanToken });
+  check(
+    "GET /loans last page 200",
+    lastLoanPage.status === 200 &&
+      memberIdsOf(lastLoanPage.body).join("|") === "member-6" &&
+      lastLoanPage.body.nextPageToken === "",
+    `expected=200 with member-6 and no next token got=${lastLoanPage.status} ${JSON.stringify(lastLoanPage.body)}`,
+  );
+
+  const skippedLoans = await listLoans(baseUrl, { pageSize: "1", skip: "1" });
+  check(
+    "GET /loans?skip 200",
+    skippedLoans.status === 200 &&
+      memberIdsOf(skippedLoans.body).join("|") === "member-5" &&
+      skippedLoans.body.nextPageToken === nextLoanToken &&
+      skippedLoans.body.totalSize === 3,
+    `expected=200 with member-5 and the token of the next page got=${skippedLoans.status} ${JSON.stringify(skippedLoans.body)}`,
+  );
+
+  const pastEndLoans = await listLoans(baseUrl, { skip: "100" });
+  check(
+    "GET /loans skip past end 200",
+    pastEndLoans.status === 200 &&
+      (pastEndLoans.body.items ?? []).length === 0 &&
+      pastEndLoans.body.nextPageToken === "" &&
+      pastEndLoans.body.totalSize === 3,
+    `expected=200 with an empty page and total 3 got=${pastEndLoans.status} ${JSON.stringify(pastEndLoans.body)}`,
+  );
+
+  checkProblem("GET /loans without pageSize 400", await listLoansProblem(baseUrl, { pageSize: undefined }), {
+    status: 400,
+    title: TITLE_VALIDATION,
+    reason: "REQUEST_VALIDATION_FAILED",
+    instance: "/loans",
+    violation: { field: "pageSize", code: "FIELD_REQUIRED" },
+  });
+
+  checkProblem("GET /loans?pageSize=empty 400", await listLoansProblem(baseUrl, { pageSize: "" }), {
+    status: 400,
+    title: TITLE_VALIDATION,
+    reason: "REQUEST_VALIDATION_FAILED",
+    instance: "/loans",
+    violation: { field: "pageSize", code: "FIELD_REQUIRED" },
+  });
+
+  checkProblem("GET /loans without pageToken 400", await listLoansProblem(baseUrl, { pageToken: undefined }), {
+    status: 400,
+    title: TITLE_VALIDATION,
+    reason: "REQUEST_VALIDATION_FAILED",
+    instance: "/loans",
+    violation: { field: "pageToken", code: "FIELD_REQUIRED" },
+  });
+
+  checkProblem("GET /loans without skip 400", await listLoansProblem(baseUrl, { skip: undefined }), {
+    status: 400,
+    title: TITLE_VALIDATION,
+    reason: "REQUEST_VALIDATION_FAILED",
+    instance: "/loans",
+    violation: { field: "skip", code: "FIELD_REQUIRED" },
+  });
+
+  checkProblem("GET /loans?skip=empty 400", await listLoansProblem(baseUrl, { skip: "" }), {
+    status: 400,
+    title: TITLE_VALIDATION,
+    reason: "REQUEST_VALIDATION_FAILED",
+    instance: "/loans",
+    violation: { field: "skip", code: "FIELD_REQUIRED" },
+  });
+
+  checkProblem("GET /loans without sortKey 400", await listLoansProblem(baseUrl, { sortKey: undefined }), {
+    status: 400,
+    title: TITLE_VALIDATION,
+    reason: "REQUEST_VALIDATION_FAILED",
+    instance: "/loans",
+    violation: { field: "sortKey", code: "FIELD_REQUIRED" },
+  });
+
+  checkProblem("GET /loans without sortDir 400", await listLoansProblem(baseUrl, { sortDir: undefined }), {
+    status: 400,
+    title: TITLE_VALIDATION,
+    reason: "REQUEST_VALIDATION_FAILED",
+    instance: "/loans",
+    violation: { field: "sortDir", code: "FIELD_REQUIRED" },
+  });
+
+  checkProblem("GET /loans?skip=-1 400", await listLoansProblem(baseUrl, { skip: "-1" }), {
+    status: 400,
+    title: TITLE_VALIDATION,
+    reason: "REQUEST_VALIDATION_FAILED",
+    instance: "/loans",
+    violation: { field: "skip", code: "VALUE_NOT_ALLOWED" },
+  });
+
+  checkProblem("GET /loans?sortKey=unknown 400", await listLoansProblem(baseUrl, { sortKey: "unknown" }), {
+    status: 400,
+    title: TITLE_VALIDATION,
+    reason: "REQUEST_VALIDATION_FAILED",
+    instance: "/loans",
+    violation: { field: "sortKey", code: "VALUE_NOT_ALLOWED" },
+  });
+
+  checkProblem("GET /loans extra param 400", await listLoansProblem(baseUrl, { bogus: "1" }), {
+    status: 400,
+    title: TITLE_VALIDATION,
+    reason: "REQUEST_VALIDATION_FAILED",
+    instance: "/loans",
+    violation: { field: "bogus", code: "VALUE_NOT_ALLOWED" },
+  });
+
+  const loanBoundsExpected: ExpectedProblem = {
+    status: 400,
+    title: TITLE_VALIDATION,
+    reason: "PAGE_REQUEST_INVALID",
+    instance: "/loans",
+    violation: { field: "pageSize", code: "PAGE_SIZE_OUT_OF_BOUNDS" },
+  };
+  checkProblem("GET /loans?pageSize=51 400", await listLoansProblem(baseUrl, { pageSize: "51" }), loanBoundsExpected);
+
+  checkProblem("GET /loans?pageSize=0 400", await listLoansProblem(baseUrl, { pageSize: "0" }), loanBoundsExpected);
+
+  checkProblem("GET /loans?pageToken=bad 400", await listLoansProblem(baseUrl, { pageToken: "not-a-token" }), {
+    status: 400,
+    title: TITLE_VALIDATION,
+    reason: "PAGE_REQUEST_INVALID",
+    instance: "/loans",
+    violation: { field: "pageToken", code: "PAGE_TOKEN_INVALID" },
+  });
+
+  checkProblem("GET /loans?memberId=long 400", await listLoansProblem(baseUrl, { memberId: "x".repeat(101) }), {
+    status: 400,
+    title: TITLE_VALIDATION,
+    reason: "LOAN_INVALID",
+    instance: "/loans",
+    violation: { field: "memberId", code: "LENGTH_OUT_OF_RANGE" },
+  });
+
+  checkProblem("GET /loans?bookId=empty 400", await listLoansProblem(baseUrl, { bookId: "" }), {
+    status: 400,
+    title: TITLE_VALIDATION,
+    reason: "LOAN_INVALID",
+    instance: "/loans",
+    violation: { field: "bookId", code: "LENGTH_OUT_OF_RANGE" },
+  });
+
   const paddedReply = await postJson<BookBody>(baseUrl, "/books", { title: " Solaris ", author: " Stanislaw Lem " });
   check(
     "POST /books padded title 201",
@@ -703,6 +986,23 @@ async function libraryCases(baseUrl: string): Promise<void> {
       paddedAuthor.body.totalSize === 2 &&
       (paddedAuthor.body.items ?? []).every((item) => item.author === "Frank Herbert"),
     `expected=200 totalSize=2 for trimmed Frank Herbert got=${paddedAuthor.status} ${JSON.stringify(paddedAuthor.body)}`,
+  );
+
+  const paddedBookId = await send<BookBody>(baseUrl, `/books/%20${dune?.id}%20`);
+  check(
+    "GET /books/:id padded id 200",
+    paddedBookId.status === 200 && paddedBookId.body.id === dune?.id && paddedBookId.body.title === dune?.title,
+    `expected=200 with the same book for the padded id got=${paddedBookId.status} ${JSON.stringify(paddedBookId.body)}`,
+  );
+
+  const paddedLoanId = await send<LoanBody>(baseUrl, `/loans/%20${loanReply.body.id}%20`);
+  check(
+    "GET /loans/:id padded id 200",
+    paddedLoanId.status === 200 &&
+      paddedLoanId.body.id === loanReply.body.id &&
+      paddedLoanId.body.bookId === dune?.id &&
+      paddedLoanId.body.memberId === "member-1",
+    `expected=200 with the same loan for the padded id got=${paddedLoanId.status} ${JSON.stringify(paddedLoanId.body)}`,
   );
 }
 

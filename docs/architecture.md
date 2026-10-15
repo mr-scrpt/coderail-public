@@ -9,7 +9,7 @@ The contract consists of two documents, and they have equal standing:
 - **this one** — layers, port ownership, storage, reads and writes, terminology, the catalog of kinds, configuration;
 - **`docs/wire-contract.md`** — conversation across the process boundary: how data is requested, how successful responses are returned, how errors are returned, which check happens where. Agreed 2026-10-12, after phase 5.
 
-The `nest-library/` project **has matched sections 1–8 of this document and the wire contract since phase 6**: twenty-six kinds, 75 files in `src/` (77 with the run and the import check), ports in `application`, adapters in `infrastructure`, separated reads and writes, shared machinery by the layers `shared/kernel` and `shared/infrastructure`, configuration without magic values, run 52/52, preceded by `npm run check:imports`, which checks imports against the table in section 1. Appendix B in `docs/tz.md` describes an earlier form and is still to be rewritten.
+The `nest-library/` project **conforms to sections 1–8 of this document and to the wire contract since phase 6**: twenty-six kinds, 86 files in `src/` (88 with the run and the import check), ports in `application`, adapters in `infrastructure`, separated reads and writes, shared machinery split by layer into `shared/kernel` and `shared/infrastructure`, configuration without magic values, run 83/83, preceded by `npm run check:imports`, which checks imports against the table in section 1. Appendix B in `docs/tz.md` describes an earlier shape and is still to be rewritten.
 
 Basis for the decisions: the canon (Evans, Vernon, Fowler, Young, Cockburn, Martin), positions on anti-patterns (Ayende, Ben Morris, Microsoft EF Core), the practice of industrial stacks (Spring Data, Ardalis.Specification, Prisma) and the code of the user's production project. The specs and the canon format of the production project are **not copied**: everything here is formulated from scratch.
 
@@ -26,7 +26,7 @@ Dependencies go only from the outside in. The inner never knows about the outer.
 
 ### Module `src/modules/<module>/` and the folders of kind families
 
-A subject module lives in `src/modules/<module>/`: a layer is a folder, `<module>.module.ts` is at the module root, and inside a layer the files are arranged in folders of kind families (decision of 2026-10-14). A family folder appears together with the first file of its kind, there are no empty folders: `loan` currently has no `application/queries/` and no `infrastructure/persistence/constants/`. A family folder does not change the import zone: the import rule below looks only at the layer and at the adapter (`http`, `persistence`), and `npm run check:imports` takes them from the path the same way as before family folders.
+A subject module lives in `src/modules/<module>/`: a layer is a folder, `<module>.module.ts` sits in the module root, and inside a layer files are arranged into kind-family folders (decision of 2026-10-14). A family folder appears together with the first file of its kind; there are no empty folders. A family folder does not change the import zone: the import rule below looks only at the layer and at the adapter (`http`, `persistence`), and `npm run check:imports` derives them from the path the same way as before family folders.
 
 ```
 src/modules/<module>/
@@ -58,7 +58,7 @@ src/shared/
     app-result.ts  app-error.ts  error-reasons.ts  field-reasons.ts
     pipeline.ts  schema-check.ts  page.ts  sort-direction.ts  text-normalization.ts
   infrastructure/
-    http/         http-replier.ts  app-error-exception.ts  problem-details.ts  app-error-filter.ts  validation-exception-factory.ts
+    http/         http-replier.ts  app-error-exception.ts  problem-details.ts  app-error-filter.ts  validation-exception-factory.ts  canonical-integer.ts
     pagination/   page-token.ts  pagination-bounds.ts
     persistence/memory/   memory-store.ts  memory-persistence.module.ts  memory-read.ts
 ```
@@ -73,7 +73,7 @@ The import rule continues the phase 5 rule and is checked mechanically:
 | `modules/*/infrastructure` | `shared/kernel` and `shared/infrastructure` |
 | `bootstrap/`, `app.ts`, `main.ts`, `*.module.ts` | anything |
 
-The first layer is named `kernel` — the shared core, as in the production project: domain and application may import it, whereas the word `application` would forbid that by meaning. Folder names are lowercase, hyphenated, singular (`memory`, not `inMemory`, under the adapter prefix `memory-book.*`). A kind family folder is plural (`ports`, `mutations`, `queries`, `constants`, `dto`, `mappers`, `repositories`, `records`). File names and paths — `docs/wire-contract.md` §12.
+The first layer is named `kernel`, a shared core as in production: domain and application may import it, whereas the word `application` would forbid that by its meaning. Folder names are lowercase, hyphenated and singular (`memory`, not `inMemory`, to fit the adapter prefix `memory-book.*`), except kind-family folders, which are plural (`ports`, `mutations`, `queries`, `constants`, `dto`, `mappers`, `repositories`, `records`). File names and paths: `docs/wire-contract.md` §12.
 
 ## 2. Port ownership
 
@@ -144,7 +144,7 @@ The word `result` is not used: it would collide with the `AppResult` wrapper.
 
 ## 6. Catalog of file kinds
 
-Twenty-six kinds. **A kind is the part of the file name after the dot, and this rule holds without exceptions.** The only exception is the module file `*.module.ts`. Files of the shared machinery (result, pipeline, page, replayer, filter, error body, reason sets, schema check helper, text normalization primitive, edge failure factory, page machinery, in-memory store) have **no such name part at all** and so fall outside the catalog by the rule itself, not by an exception list; see `docs/wire-contract.md` §12.
+Twenty-six kinds. **A kind is the dot-separated part of a file name, and this rule holds without exceptions.** The only exception is the module file `*.module.ts`. Files of the shared machinery (result, pipeline, page, replayer, filter, error body, reason sets, schema check helper, text normalization primitive, edge failure factory, conversion of a request number to an integer, page machinery, in-memory store) have **no such name part at all**, so they are left out of the catalog by the rule itself, not by a list of exceptions; see `docs/wire-contract.md` §12.
 
 ### Write side
 
