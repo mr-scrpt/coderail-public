@@ -8,9 +8,10 @@ import { SERVER } from "../src/bootstrap/config/server.constant-tuning";
 import { BOOK_PORT_QUERY } from "../src/modules/book/application/ports/book.port-query";
 import type { BookPortQuery } from "../src/modules/book/application/ports/book.port-query";
 
-const TOTAL_CASES = 52;
+const TOTAL_CASES = 58;
 
 const MISSING_BOOK_ID = "00000000-0000-0000-0000-000000000000";
+const MISSING_LOAN_ID = "00000000-0000-0000-0000-000000000000";
 
 const ERROR_TYPE_BASE = "urn:nest-library:error";
 const PROBLEM_CONTENT_TYPE = "application/problem+json";
@@ -678,6 +679,49 @@ async function libraryCases(baseUrl: string): Promise<void> {
     `expected=201 for Neuromancer got=${afterRefusals.status} ${JSON.stringify(afterRefusals.body)}`,
   );
 
+  const paddedLoan = await postJson<LoanBody>(baseUrl, "/loans", {
+    bookId: ` ${duneMessiah?.id} `,
+    memberId: " member-6 ",
+  });
+  check(
+    "POST /loans padded ids 201",
+    paddedLoan.status === 201 &&
+      typeof paddedLoan.body.id === "string" &&
+      paddedLoan.body.id.length > 0 &&
+      typeof paddedLoan.body.issuedAt === "string" &&
+      paddedLoan.body.issuedAt.length > 0 &&
+      paddedLoan.body.bookId === duneMessiah?.id &&
+      paddedLoan.body.memberId === "member-6",
+    `expected=201 with own id/issuedAt and trimmed bookId/memberId got=${paddedLoan.status} ${JSON.stringify(paddedLoan.body)}`,
+  );
+
+  const loanGet = await send<LoanBody>(baseUrl, `/loans/${loanReply.body.id}`);
+  check(
+    "GET /loans/:id 200",
+    loanGet.status === 200 &&
+      loanGet.body.id === loanReply.body.id &&
+      loanGet.body.bookId === loanReply.body.bookId &&
+      loanGet.body.memberId === loanReply.body.memberId &&
+      loanGet.body.issuedAt === loanReply.body.issuedAt,
+    `expected=200 with the same loan got=${loanGet.status} ${JSON.stringify(loanGet.body)}`,
+  );
+
+  const missingLoanPath = `/loans/${MISSING_LOAN_ID}`;
+  checkProblem("GET /loans/:id missing 404", await send<ProblemBody>(baseUrl, missingLoanPath), {
+    status: 404,
+    title: TITLE_NOT_FOUND,
+    reason: "LOAN_NOT_FOUND",
+    instance: missingLoanPath,
+  });
+
+  checkProblem("GET /loans/unknown 400", await send<ProblemBody>(baseUrl, "/loans/unknown"), {
+    status: 400,
+    title: TITLE_VALIDATION,
+    reason: "LOAN_INVALID",
+    instance: "/loans/unknown",
+    violation: { field: "id", code: "INVALID_UUID" },
+  });
+
   const paddedReply = await postJson<BookBody>(baseUrl, "/books", { title: " Solaris ", author: " Stanislaw Lem " });
   check(
     "POST /books padded title 201",
@@ -703,6 +747,23 @@ async function libraryCases(baseUrl: string): Promise<void> {
       paddedAuthor.body.totalSize === 2 &&
       (paddedAuthor.body.items ?? []).every((item) => item.author === "Frank Herbert"),
     `expected=200 totalSize=2 for trimmed Frank Herbert got=${paddedAuthor.status} ${JSON.stringify(paddedAuthor.body)}`,
+  );
+
+  const paddedBookId = await send<BookBody>(baseUrl, `/books/%20${dune?.id}%20`);
+  check(
+    "GET /books/:id padded id 200",
+    paddedBookId.status === 200 && paddedBookId.body.id === dune?.id && paddedBookId.body.title === dune?.title,
+    `expected=200 with the same book for the padded id got=${paddedBookId.status} ${JSON.stringify(paddedBookId.body)}`,
+  );
+
+  const paddedLoanId = await send<LoanBody>(baseUrl, `/loans/%20${loanReply.body.id}%20`);
+  check(
+    "GET /loans/:id padded id 200",
+    paddedLoanId.status === 200 &&
+      paddedLoanId.body.id === loanReply.body.id &&
+      paddedLoanId.body.bookId === dune?.id &&
+      paddedLoanId.body.memberId === "member-1",
+    `expected=200 with the same loan for the padded id got=${paddedLoanId.status} ${JSON.stringify(paddedLoanId.body)}`,
   );
 }
 
