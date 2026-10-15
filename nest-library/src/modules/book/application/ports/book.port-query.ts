@@ -7,6 +7,7 @@ import type { ListBooksCriteria } from "../queries/list-books.criteria";
 export interface BookPortQuery {
   getBook(criteria: GetBookCriteria): Promise<BookView | undefined>;
   listBooks(criteria: ListBooksCriteria): Promise<Result<Page<BookView>>>;
+  existsById(id: string): Promise<boolean>;
 }
 
 export const BOOK_PORT_QUERY = Symbol("BookPortQuery");

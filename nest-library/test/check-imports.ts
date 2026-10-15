@@ -43,6 +43,9 @@ function zoneOf(rel: string): Zone {
   }
   if (parts[0] === "modules" && parts.length >= 3) {
     const module = parts[1];
+    if (parts.length >= 4 && parts[2] === "api") {
+      return zone("api", module);
+    }
     if (parts.length >= 4 && parts[2] === "domain") {
       return zone("domain", module);
     }

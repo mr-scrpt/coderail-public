@@ -49,4 +49,8 @@ export class MemoryBookRepositoryQuery implements BookPortQuery {
       memoryBookMapperPersistence.toBookView(record),
     );
   }
+
+  async existsById(id: string): Promise<boolean> {
+    return this.table.has(id);
+  }
 }
