@@ -239,6 +239,7 @@ function checkProblem(name: string, reply: Reply<ProblemBody>, expected: Expecte
 const failingBookPort: BookPortQuery = {
   getBook: () => Promise.reject(new Error(STORAGE_FAILURE)),
   listBooks: () => Promise.reject(new Error(STORAGE_FAILURE)),
+  existsById: () => Promise.reject(new Error(STORAGE_FAILURE)),
 };
 
 async function createFailingApp(): Promise<INestApplication> {
