@@ -344,7 +344,7 @@ The shared layer is split into layers, like the modules (D-16). Full paths of al
 
 Rename: `shared/app-error.filter.ts` → `shared/infrastructure/http/app-error-filter.ts`. The existing `app-result.ts`, `pipeline.ts`, `page.ts` already follow this rule and are not renamed, only their paths move. `page.ts` stays: the container is shared by any kind of page (D-16).
 
-Folder name rule: lowercase, hyphenated, singular (`memory`, not `inMemory`, to fit the adapter prefix `memory-book.*`). `*.module.ts` is the only exception to the rule "a shared file has no compound part in its name".
+Folder naming rule: lowercase, hyphen-separated, singular (`memory`, not `inMemory`, for the adapter prefix `memory-book.*`). The folder of a kind family is plural (`ports`, `mutations`, `queries`, `constants`, `dto`, `mappers`, `repositories`, `records`). `*.module.ts` is the only exception to the rule "a shared file has no name component".
 
 ## 13. The gap between the contract and `nest-library/`
 
