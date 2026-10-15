@@ -9,7 +9,7 @@ The contract consists of two documents, and they have equal standing:
 - **this one** — layers, port ownership, storage, reads and writes, terminology, the catalog of kinds, configuration;
 - **`docs/wire-contract.md`** — conversation across the process boundary: how data is requested, how successful responses are returned, how errors are returned, which check happens where. Agreed 2026-10-12, after phase 5.
 
-The `nest-library/` project **conforms to sections 1–8 of this document and to the wire contract since phase 6**: twenty-six kinds, 86 files in `src/` (88 with the run and the import check), ports in `application`, adapters in `infrastructure`, separated reads and writes, shared machinery split by layer into `shared/kernel` and `shared/infrastructure`, configuration without magic values, run 83/83, preceded by `npm run check:imports`, which checks imports against the table in section 1. Appendix B in `docs/tz.md` describes an earlier shape and is still to be rewritten.
+The `nest-library/` project **conforms to sections 1–8 of this document and to the wire contract since phase 6**: twenty-seven kinds, 85 files in `src/` (87 with the run and the import check), ports in `application`, adapters in `infrastructure`, separated reads and writes, shared machinery split by layer into `shared/kernel` and `shared/infrastructure`, configuration without magic values, run 83/83, preceded by `npm run check:imports`, which checks imports against the table in section 1. Appendix B in `docs/tz.md` describes an earlier shape and is still to be rewritten.
 
 Basis for the decisions: the canon (Evans, Vernon, Fowler, Young, Cockburn, Martin), positions on anti-patterns (Ayende, Ben Morris, Microsoft EF Core), the practice of industrial stacks (Spring Data, Ardalis.Specification, Prisma) and the code of the user's production project. The specs and the canon format of the production project are **not copied**: everything here is formulated from scratch.
 
@@ -26,11 +26,12 @@ Dependencies go only from the outside in. The inner never knows about the outer.
 
 ### Module `src/modules/<module>/` and the folders of kind families
 
-A subject module lives in `src/modules/<module>/`: a layer is a folder, `<module>.module.ts` sits in the module root, and inside a layer files are arranged into kind-family folders (decision of 2026-10-14). A family folder appears together with the first file of its kind; there are no empty folders. A family folder does not change the import zone: the import rule below looks only at the layer and at the adapter (`http`, `persistence`), and `npm run check:imports` derives them from the path the same way as before family folders.
+A subject module lives in `src/modules/<module>/`: a layer is a folder, `<module>.module.ts` sits in the module root, and inside a layer files are arranged into kind-family folders (decision of 2026-10-14). A family folder appears together with the first file of its kind; there are no empty folders. A family folder does not change the import zone: the import rule below looks only at the layer, at the public API folder `api/` and at the adapter (`http`, `persistence`), and `npm run check:imports` derives them from the path the same way as before family folders.
 
 ```
 src/modules/<module>/
   <module>.module.ts
+  api/                 *.api.ts
   domain/              *.entity.ts  *.normalizer.ts
   application/
     ports/             *.port-mutation.ts  *.port-query.ts
@@ -71,7 +72,10 @@ The import rule continues the phase 5 rule and is checked mechanically:
 | `shared/infrastructure` | only `shared/kernel` |
 | `modules/*/application` | only `shared/kernel` (and its own `domain`) |
 | `modules/*/infrastructure` | `shared/kernel` and `shared/infrastructure` |
+| `modules/*/api` | only `shared/kernel` |
 | `bootstrap/`, `app.ts`, `main.ts`, `*.module.ts` | anything |
+
+Only assembly files import the module `api/` folder: the `<module>.module.ts` of its own module and `app.module.ts`; an import of its own `api/` from `domain`, `application` or `infrastructure` of the same module is an `api-only-from-module` violation, and from another module it is `cross-module`, like any import from a foreign module; the `api/` file itself imports from the project only `shared/kernel` (violation `api`); details in §2, Links between modules.
 
 The first layer is named `kernel`, a shared core as in production: domain and application may import it, whereas the word `application` would forbid that by its meaning. Folder names are lowercase, hyphenated and singular (`memory`, not `inMemory`, to fit the adapter prefix `memory-book.*`), except kind-family folders, which are plural (`ports`, `mutations`, `queries`, `constants`, `dto`, `mappers`, `repositories`, `records`). File names and paths: `docs/wire-contract.md` §12.
 
@@ -82,6 +86,34 @@ There is one rule: **a port is declared by whoever needs it, and it is always th
 There are no nested ports. A port under an adapter is not a port: it is an internal coupling of the adapter, and calling it a port blurs the boundary we are describing.
 
 The shape of a port is determined by the purpose of the conversation, not by the storage technology. So there are as many ports as there are use cases that differ in meaning, not one universal port for all cases.
+
+### Links between modules
+
+The human's decision of 2026-10-15; in essence it closes IN-01 of the second review of phase 6 (loans read the books table by their own literal of its name). The rule:
+
+- a module owns its tables, and nobody reads another module's table;
+- for a foreign entity only the identifier is stored, and the fact as of the event is copied into the module's own record;
+- a module exposes only the public API in the `api/` folder;
+- the consumer declares its own port and imports nothing from the neighbor at any level;
+- only the assembly (`app.module.ts`) links the consumer's port to the owner's API;
+- many links across modules mean the modules should be merged.
+
+How this works in Nest:
+
+- **Owner.** `api/<module>.api.ts` holds the interface and the token of what the module exposes; the types are its own, not derived from the port. In `<module>.module.ts` the token is bound by a factory to the module's own read port (`useFactory: (books: BookPortQuery): BookApi => books`, `inject: [BOOK_PORT_QUERY]`) and only it is exported (`exports: [BOOK_API]`). An API method is the same third shape of a read port, `existsById` (§4).
+- **Consumer.** Its own port lives in `application/ports/` (`loan-book.port-query.ts`), and the module has no adapter for this port. The module is dynamic: an empty `@Module({})` and a static `register(wiring)` that accepts from the assembly the source modules (`imports`) and the bindings of external ports (`providers`) and adds them to its own.
+- **Assembly.** `app.module.ts` calls `LoanModule.register({ imports: [BookModule], providers: [binding of LOAN_BOOK_PORT_QUERY by a factory from BOOK_API] })`. The factory's type annotations (`(books: BookApi): LoanBookPortQuery => books`) make the compiler check that the shape of the owner's API fits the consumer's port.
+- **Who needs an API.** Only a module that has a consumer gets an API. Today there is one link: loans ask books "does the book exist", and a loan stores only `bookId`. Loans have no API, since no neighbour asks them anything, and this difference comes from the question, not from a violation of symmetry.
+- **Check.** Compliance is checked by `npm run check:imports`: `cross-module`, `api-only-from-module` and `api` (§1).
+
+Samples:
+
+- Cockburn: the application declares the ports, and a configurator plugs adapters into them.
+- Seemann: Composition Root, the only place where modules are assembled together.
+- Spring Modulith: the internal packages of a module are closed, only the API package is exposed.
+- Vault: a module receives `SystemView` from the core on mount (`vault/mount.go:1824`) and never imports another module.
+- Shopify: a component exclusively owns its data and talks to neighbors through a public API.
+- eshop: an order line stores a copy of the product name and price as of the time of the order (`src/Ordering.API/Application/Commands/CreateOrderCommandHandler.cs:42-45`).
 
 ## 3. Storage
 
@@ -102,7 +134,7 @@ What follows from this:
 - **The shape of the record belongs to the adapter**, not to the entity. A common record shape per entity would force all adapters to agree on one shape, and the very first Postgres breaks it with its column names, date types and keys. The entity crosses the boundary; the storage record never does.
 - For an adapter on a `Map` the record will almost match the entity, and the mapper will be almost an identity. That is no reason to skip them: they are the boundary.
 
-The storage technology is born in the shared machinery (phase 6, D-15): `shared/infrastructure/persistence/memory/memory-store.ts` is the `MemoryStore` class with named tables, the only place in the project where a `Map` is created. `memory-persistence.module.ts` creates it and provides it under the `MEMORY_STORE` token; an adapter takes a table by name, and the table name lives next to the record shape in `*.record.ts`. `MemoryStore` is a technology, like a database connection pool, not a shared storage layer: it knows no entities, conditions or pages; conditions and the record shape are still built by each adapter, so the ban on a shared storage layer above still holds. A subject module is an import of the technology module plus port bindings; tomorrow `postgres/` and `disk/` will sit next to `memory/` with the same shape.
+The storage technology is born in the shared machinery (phase 6, D-15): `shared/infrastructure/persistence/memory/memory-store.ts` is the `MemoryStore` class with named tables, the only place in the project where a `Map` is created. `memory-persistence.module.ts` creates it and provides it under the `MEMORY_STORE` token; an adapter takes a table by name, and the table name lives next to the record shape in `*.record.ts`. `MemoryStore` is a technology, like a database connection pool, not a shared storage layer: it knows no entities, no conditions and no pages; each adapter still builds the conditions and the record shape itself, so the ban on a shared storage layer above remains in force. A subject module is an import of the technology module plus port bindings; tomorrow `postgres/` and `disk/` will sit next to `memory/` in the same shape. The storage is shared only as a technology: a table is read only by the module that owns it, and nobody reads another module's table (§2, "Links between modules").
 
 ## 4. Reads and writes
 
@@ -144,7 +176,7 @@ The word `result` is not used: it would collide with the `AppResult` wrapper.
 
 ## 6. Catalog of file kinds
 
-Twenty-six kinds. **A kind is the dot-separated part of a file name, and this rule holds without exceptions.** The only exception is the module file `*.module.ts`. Files of the shared machinery (result, pipeline, page, replayer, filter, error body, reason sets, schema check helper, text normalization primitive, edge failure factory, conversion of a request number to an integer, page machinery, in-memory store) have **no such name part at all**, so they are left out of the catalog by the rule itself, not by a list of exceptions; see `docs/wire-contract.md` §12.
+Twenty-seven kinds. **A kind is the dot-separated part of the file name, and this rule holds without exceptions.** The only exception is the module file `*.module.ts`. Files of the shared machinery (result, pipeline, page, replayer, filter, error body, reason sets, schema validation helper, text normalization primitive, edge failure factory, conversion of a request number to an integer, page machinery, in-memory storage) have **no such name part at all**, so they stay out of the catalog by the rule itself, not by a list of exceptions; see `docs/wire-contract.md` §12.
 
 ### Write side
 
@@ -187,6 +219,12 @@ Twenty-six kinds. **A kind is the dot-separated part of a file name, and this ru
 | `*.mapper-request.ts` | request to command or to criteria |
 | `*.mapper-response.ts` | use case output to a response |
 | `*.controller.ts` | only imports and one class |
+
+### Public API of a module
+
+| Kind | What it holds |
+|---|---|
+| `*.api.ts` | interface and token of what the module exposes to its neighbours; lives in `modules/<module>/api/`; the types are its own, imports only `shared/kernel`; it is imported only by assembly files (§1, §2) |
 
 ### Assembly
 
@@ -235,3 +273,7 @@ Closed by phase 6: shape validation at the edge (request classes) and meaning va
 - Robert C. Martin, The Clean Architecture, 2012: the data access interface in the inner circle, all SQL confined to the outer layer.
 - Ayende Rahien and Ben Morris: the generic repository as an anti-pattern. Microsoft, EF Core documentation: the section on the repository not being required.
 - Prisma, pagination documentation: offset versus cursor and the limits of their applicability.
+- Mark Seemann, Composition Root, 2011 (the ploeh blog post of 2011-07-28 and the book "Dependency Injection in .NET"): the single place in the application where modules are composed together, at the entry point.
+- Spring Modulith, reference, Fundamentals section: the base package of a module is the only one that other modules may reference, subpackages are internal; checked with `ApplicationModules.verify()`.
+- HashiCorp Vault, `vault/mount.go:1824`, `newLogicalBackend`: a module receives `SystemView` from the core at mount time and does not import another module.
+- Shopify Engineering, Kirsten Westeinde, «Deconstructing the Monolith», 2019-02-21: «Each component defined a clean dedicated interface with domain boundaries expressed through a public API and took exclusive ownership of its associated data».
