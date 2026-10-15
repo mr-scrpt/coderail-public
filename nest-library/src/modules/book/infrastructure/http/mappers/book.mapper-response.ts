@@ -1,7 +1,7 @@
-import type { CreatedBookOutcome } from "../../application/created-book.outcome";
-import type { BookView } from "../../application/book.view";
-import type { Page } from "../../../../shared/kernel/page";
-import type { BookDtoResponse, BookPageDtoResponse } from "./book.dto-response";
+import type { CreatedBookOutcome } from "../../../application/mutations/created-book.outcome";
+import type { BookView } from "../../../application/queries/book.view";
+import type { Page } from "../../../../../shared/kernel/page";
+import type { BookDtoResponse, BookPageDtoResponse } from "../dto/book.dto-response";
 
 export const bookMapperResponse = {
   toCreatedBookResponse(outcome: CreatedBookOutcome): BookDtoResponse {

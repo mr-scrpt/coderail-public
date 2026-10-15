@@ -5,8 +5,8 @@ import { AppModule } from "../src/app.module";
 import { SERVER_CONFIG } from "../src/bootstrap/config/app-config.constant-token";
 import type { ServerConfig } from "../src/bootstrap/config/app-config.constant-token";
 import { SERVER } from "../src/bootstrap/config/server.constant-tuning";
-import { BOOK_PORT_QUERY } from "../src/modules/book/application/book.port-query";
-import type { BookPortQuery } from "../src/modules/book/application/book.port-query";
+import { BOOK_PORT_QUERY } from "../src/modules/book/application/ports/book.port-query";
+import type { BookPortQuery } from "../src/modules/book/application/ports/book.port-query";
 
 const TOTAL_CASES = 52;
 

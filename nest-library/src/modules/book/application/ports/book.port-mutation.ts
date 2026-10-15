@@ -1,4 +1,4 @@
-import type { Book } from "../domain/book.entity";
+import type { Book } from "../../domain/book.entity";
 
 export interface BookPortMutation {
   add(book: Book): Promise<Book>;

@@ -1,7 +1,7 @@
 import { z } from "zod";
-import { SORT_DIRECTIONS } from "../../../shared/kernel/sort-direction";
-import { BOOK_SORT_KEYS } from "./book-sort-key.constant-sort-keys";
-import { LIST_BOOKS } from "./list-books.constant-tuning";
+import { SORT_DIRECTIONS } from "../../../../shared/kernel/sort-direction";
+import { BOOK_SORT_KEYS } from "../constants/book.constant-sort-keys";
+import { LIST_BOOKS } from "../constants/list-books.constant-tuning";
 
 const FILTER_TEXT = z.string().min(1).max(LIST_BOOKS.maxTextLength).optional();
 

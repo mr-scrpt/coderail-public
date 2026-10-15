@@ -1,16 +1,16 @@
 import { Inject, Injectable } from "@nestjs/common";
-import { AppErrors } from "../../../shared/kernel/app-error";
-import type { AppResult } from "../../../shared/kernel/app-result";
-import { err, ok } from "../../../shared/kernel/app-result";
-import { Pipeline } from "../../../shared/kernel/pipeline";
-import { checkSchema } from "../../../shared/kernel/schema-check";
-import { bookNormalizer } from "../domain/book.normalizer";
-import { BOOK_ERROR_DOMAIN, BOOK_ERROR_REASONS, BOOK_INVALID_INPUT } from "./book.constant-error-codes";
+import { AppErrors } from "../../../../shared/kernel/app-error";
+import type { AppResult } from "../../../../shared/kernel/app-result";
+import { err, ok } from "../../../../shared/kernel/app-result";
+import { Pipeline } from "../../../../shared/kernel/pipeline";
+import { checkSchema } from "../../../../shared/kernel/schema-check";
+import { bookNormalizer } from "../../domain/book.normalizer";
+import { BOOK_ERROR_DOMAIN, BOOK_ERROR_REASONS, BOOK_INVALID_INPUT } from "../constants/book.constant-error-codes";
 import type { BookView } from "./book.view";
 import { GetBookCriteriaSchema } from "./get-book.criteria";
 import type { GetBookCriteria } from "./get-book.criteria";
-import type { BookPortQuery } from "./book.port-query";
-import { BOOK_PORT_QUERY } from "./book.port-query";
+import type { BookPortQuery } from "../ports/book.port-query";
+import { BOOK_PORT_QUERY } from "../ports/book.port-query";
 
 type GetBookCtx = { criteria: GetBookCriteria };
 type FoundBookCtx = GetBookCtx & { view: BookView };

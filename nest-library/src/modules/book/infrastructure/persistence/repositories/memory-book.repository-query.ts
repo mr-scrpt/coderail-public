@@ -1,18 +1,18 @@
 import { Inject, Injectable } from "@nestjs/common";
-import type { Result } from "../../../../shared/kernel/app-result";
-import type { Page } from "../../../../shared/kernel/page";
-import { MEMORY_STORE } from "../../../../shared/infrastructure/persistence/memory/memory-store";
-import type { MemoryStore } from "../../../../shared/infrastructure/persistence/memory/memory-store";
-import { readOffsetPage } from "../../../../shared/infrastructure/persistence/memory/memory-read";
-import type { BookView } from "../../application/book.view";
-import type { GetBookCriteria } from "../../application/get-book.criteria";
-import { LIST_BOOKS } from "../../application/list-books.constant-tuning";
-import type { ListBooksCriteria } from "../../application/list-books.criteria";
-import type { BookPortQuery } from "../../application/book.port-query";
-import { MEMORY_BOOK_TABLE } from "./memory-book.record";
-import type { MemoryBookRecord } from "./memory-book.record";
-import { memoryBookMapperPersistence } from "./memory-book.mapper-persistence";
-import { MEMORY_BOOK_SORT_COLUMNS } from "./memory-book-sort.constant-sort-columns";
+import type { Result } from "../../../../../shared/kernel/app-result";
+import type { Page } from "../../../../../shared/kernel/page";
+import { MEMORY_STORE } from "../../../../../shared/infrastructure/persistence/memory/memory-store";
+import type { MemoryStore } from "../../../../../shared/infrastructure/persistence/memory/memory-store";
+import { readOffsetPage } from "../../../../../shared/infrastructure/persistence/memory/memory-read";
+import type { BookView } from "../../../application/queries/book.view";
+import type { GetBookCriteria } from "../../../application/queries/get-book.criteria";
+import { LIST_BOOKS } from "../../../application/constants/list-books.constant-tuning";
+import type { ListBooksCriteria } from "../../../application/queries/list-books.criteria";
+import type { BookPortQuery } from "../../../application/ports/book.port-query";
+import { MEMORY_BOOK_TABLE } from "../records/memory-book.record";
+import type { MemoryBookRecord } from "../records/memory-book.record";
+import { memoryBookMapperPersistence } from "../mappers/memory-book.mapper-persistence";
+import { MEMORY_BOOK_SORT_COLUMNS } from "../constants/memory-book.constant-sort-columns";
 
 @Injectable()
 export class MemoryBookRepositoryQuery implements BookPortQuery {

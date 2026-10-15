@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { BookSchema } from "../domain/book.entity";
+import { BookSchema } from "../../domain/book.entity";
 
 export const GetBookCriteriaSchema = BookSchema.pick({ id: true });
 

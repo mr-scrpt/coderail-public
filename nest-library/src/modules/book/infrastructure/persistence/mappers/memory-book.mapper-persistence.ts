@@ -1,6 +1,6 @@
-import type { Book } from "../../domain/book.entity";
-import type { BookView } from "../../application/book.view";
-import type { MemoryBookRecord } from "./memory-book.record";
+import type { Book } from "../../../domain/book.entity";
+import type { BookView } from "../../../application/queries/book.view";
+import type { MemoryBookRecord } from "../records/memory-book.record";
 
 export const memoryBookMapperPersistence = {
   toMemoryBookRecord(book: Book): MemoryBookRecord {
