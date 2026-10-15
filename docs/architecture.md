@@ -24,6 +24,30 @@ Dependencies go only from the outside in. The inner never knows about the outer.
 | `infrastructure` | adapters: controller, mappers, repositories | `application`, `domain`, `shared/kernel`, `shared/infrastructure` | `bootstrap`, a neighboring adapter |
 | `bootstrap` | modules, config, server | all layers | no restrictions |
 
+### Module `src/modules/<module>/` and the folders of kind families
+
+A subject module lives in `src/modules/<module>/`: a layer is a folder, `<module>.module.ts` is at the module root, and inside a layer the files are arranged in folders of kind families (decision of 2026-10-14). A family folder appears together with the first file of its kind, there are no empty folders: `loan` currently has no `application/queries/` and no `infrastructure/persistence/constants/`. A family folder does not change the import zone: the import rule below looks only at the layer and at the adapter (`http`, `persistence`), and `npm run check:imports` takes them from the path the same way as before family folders.
+
+```
+src/modules/<module>/
+  <module>.module.ts
+  domain/              *.entity.ts  *.normalizer.ts
+  application/
+    ports/             *.port-mutation.ts  *.port-query.ts
+    mutations/         *.command.ts  *.mutation.ts  *.outcome.ts
+    queries/           *.criteria.ts  *.query.ts  *.view.ts
+    constants/         *.constant-error-codes.ts  *.constant-sort-keys.ts  *.constant-tuning.ts
+  infrastructure/
+    http/              *.controller.ts
+      dto/             *.dto-request.ts  *.dto-response.ts
+      mappers/         *.mapper-request.ts  *.mapper-response.ts
+    persistence/
+      repositories/    *.repository-mutation.ts  *.repository-query.ts
+      mappers/         *.mapper-persistence.ts
+      records/         *.record.ts
+      constants/       *.constant-sort-columns.ts
+```
+
 ### Shared layer `shared/` and the import rule
 
 Shared machinery lives in `src/shared/` and is split into layers, like the modules (phase 6, D-16):
@@ -49,7 +73,7 @@ The import rule continues the phase 5 rule and is checked mechanically:
 | `modules/*/infrastructure` | `shared/kernel` and `shared/infrastructure` |
 | `bootstrap/`, `app.ts`, `main.ts`, `*.module.ts` | anything |
 
-The first layer is named `kernel`, the shared core, as in the production project: domain and application may import it, whereas the word `application` would forbid that by its meaning. Folder names are lowercase, hyphenated, singular (`memory`, not `inMemory`, to match the adapter prefix `memory-book.*`). File names and paths are in `docs/wire-contract.md` §12.
+The first layer is named `kernel` — the shared core, as in the production project: domain and application may import it, whereas the word `application` would forbid that by meaning. Folder names are lowercase, hyphenated, singular (`memory`, not `inMemory`, under the adapter prefix `memory-book.*`). A kind family folder is plural (`ports`, `mutations`, `queries`, `constants`, `dto`, `mappers`, `repositories`, `records`). File names and paths — `docs/wire-contract.md` §12.
 
 ## 2. Port ownership
 
