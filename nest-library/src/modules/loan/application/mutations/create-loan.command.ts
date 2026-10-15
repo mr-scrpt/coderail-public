@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { LoanSchema } from "../domain/loan.entity";
+import { LoanSchema } from "../../domain/loan.entity";
 
 export const CreateLoanCommandSchema = LoanSchema.pick({ bookId: true, memberId: true });
 

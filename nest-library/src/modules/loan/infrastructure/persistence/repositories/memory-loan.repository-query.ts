@@ -1,9 +1,9 @@
 import { Inject, Injectable } from "@nestjs/common";
-import { MEMORY_STORE } from "../../../../shared/infrastructure/persistence/memory/memory-store";
-import type { MemoryStore } from "../../../../shared/infrastructure/persistence/memory/memory-store";
-import type { LoanPortQuery } from "../../application/loan.port-query";
-import { MEMORY_LOAN_TABLE } from "./memory-loan.record";
-import type { MemoryLoanRecord } from "./memory-loan.record";
+import { MEMORY_STORE } from "../../../../../shared/infrastructure/persistence/memory/memory-store";
+import type { MemoryStore } from "../../../../../shared/infrastructure/persistence/memory/memory-store";
+import type { LoanPortQuery } from "../../../application/ports/loan.port-query";
+import { MEMORY_LOAN_TABLE } from "../records/memory-loan.record";
+import type { MemoryLoanRecord } from "../records/memory-loan.record";
 
 @Injectable()
 export class MemoryLoanRepositoryQuery implements LoanPortQuery {

@@ -1,11 +1,11 @@
 import { Body, Controller, Inject, Post } from "@nestjs/common";
 import { HTTP_REPLIER } from "../../../../shared/infrastructure/http/http-replier";
 import type { HttpReplier } from "../../../../shared/infrastructure/http/http-replier";
-import { CreateLoanMutation } from "../../application/create-loan.mutation";
-import { loanMapperRequest } from "./loan.mapper-request";
-import { CreateLoanDtoRequest } from "./create-loan.dto-request";
-import { loanMapperResponse } from "./loan.mapper-response";
-import type { LoanDtoResponse } from "./loan.dto-response";
+import { CreateLoanMutation } from "../../application/mutations/create-loan.mutation";
+import { loanMapperRequest } from "./mappers/loan.mapper-request";
+import { CreateLoanDtoRequest } from "./dto/create-loan.dto-request";
+import { loanMapperResponse } from "./mappers/loan.mapper-response";
+import type { LoanDtoResponse } from "./dto/loan.dto-response";
 
 @Controller("loans")
 export class LoanController {

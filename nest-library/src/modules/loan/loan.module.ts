@@ -1,13 +1,13 @@
 import { Module } from "@nestjs/common";
 import { provideHttpReplier } from "../../shared/infrastructure/http/http-replier";
 import { MemoryPersistenceModule } from "../../shared/infrastructure/persistence/memory/memory-persistence.module";
-import { LOAN_BOOK_PORT_QUERY } from "./application/loan-book.port-query";
-import { LOAN_PORT_MUTATION } from "./application/loan.port-mutation";
-import { LOAN_PORT_QUERY } from "./application/loan.port-query";
-import { CreateLoanMutation } from "./application/create-loan.mutation";
-import { MemoryLoanBookRepositoryQuery } from "./infrastructure/persistence/memory-loan-book.repository-query";
-import { MemoryLoanRepositoryMutation } from "./infrastructure/persistence/memory-loan.repository-mutation";
-import { MemoryLoanRepositoryQuery } from "./infrastructure/persistence/memory-loan.repository-query";
+import { LOAN_BOOK_PORT_QUERY } from "./application/ports/loan-book.port-query";
+import { LOAN_PORT_MUTATION } from "./application/ports/loan.port-mutation";
+import { LOAN_PORT_QUERY } from "./application/ports/loan.port-query";
+import { CreateLoanMutation } from "./application/mutations/create-loan.mutation";
+import { MemoryLoanBookRepositoryQuery } from "./infrastructure/persistence/repositories/memory-loan-book.repository-query";
+import { MemoryLoanRepositoryMutation } from "./infrastructure/persistence/repositories/memory-loan.repository-mutation";
+import { MemoryLoanRepositoryQuery } from "./infrastructure/persistence/repositories/memory-loan.repository-query";
 import { LoanController } from "./infrastructure/http/loan.controller";
 
 @Module({

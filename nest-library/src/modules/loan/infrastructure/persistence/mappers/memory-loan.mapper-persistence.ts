@@ -1,5 +1,5 @@
-import type { Loan } from "../../domain/loan.entity";
-import type { MemoryLoanRecord } from "./memory-loan.record";
+import type { Loan } from "../../../domain/loan.entity";
+import type { MemoryLoanRecord } from "../records/memory-loan.record";
 
 export const memoryLoanMapperPersistence = {
   toMemoryLoanRecord(loan: Loan): MemoryLoanRecord {

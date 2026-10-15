@@ -1,4 +1,4 @@
-import type { Loan } from "../domain/loan.entity";
+import type { Loan } from "../../domain/loan.entity";
 
 export interface LoanPortMutation {
   add(loan: Loan): Promise<Loan>;

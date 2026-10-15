@@ -1,4 +1,4 @@
-import type { AppErrorOrigin } from "../../../shared/kernel/app-error";
+import type { AppErrorOrigin } from "../../../../shared/kernel/app-error";
 
 export const LOAN_ERROR_DOMAIN = "loan";
 

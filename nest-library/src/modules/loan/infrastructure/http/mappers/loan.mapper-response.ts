@@ -1,5 +1,5 @@
-import type { CreatedLoanOutcome } from "../../application/created-loan.outcome";
-import type { LoanDtoResponse } from "./loan.dto-response";
+import type { CreatedLoanOutcome } from "../../../application/mutations/created-loan.outcome";
+import type { LoanDtoResponse } from "../dto/loan.dto-response";
 
 export const loanMapperResponse = {
   toCreatedLoanResponse(outcome: CreatedLoanOutcome): LoanDtoResponse {
