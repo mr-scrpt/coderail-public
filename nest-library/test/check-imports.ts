@@ -99,7 +99,7 @@ function packageViolates(source: Zone, name: string): boolean {
   if (source.kind === "domain" || source.kind === "shared-kernel") {
     return name !== "zod";
   }
-  if (source.kind === "application") {
+  if (source.kind === "application" || source.kind === "api") {
     return APPLICATION_FORBIDDEN_PACKAGES.includes(name);
   }
   return false;
@@ -111,6 +111,13 @@ function relativeViolates(source: Zone, target: Zone): string {
   }
   const sameModule = source.module === target.module;
   const kernel = target.kind === "shared-kernel";
+  if (source.kind === "api") {
+    return kernel ? "" : "api";
+  }
+  const ownLayer = source.kind === "domain" || source.kind === "application" || source.kind === "infrastructure";
+  if (sameModule && ownLayer && target.kind === "api") {
+    return "api-only-from-module";
+  }
   if (source.kind === "domain") {
     return kernel || (sameModule && target.kind === "domain") ? "" : "domain";
   }

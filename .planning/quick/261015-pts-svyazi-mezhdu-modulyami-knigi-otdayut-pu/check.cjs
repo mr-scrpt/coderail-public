@@ -299,6 +299,22 @@ function c8() {
   return faults;
 }
 
+function c9() {
+  const text = read(`${NEST}/test/check-imports.ts`);
+  const faults = missing(text, [
+    'parts[2] === "api"',
+    'zone("api", module)',
+    'source.kind === "application" || source.kind === "api"',
+    'source.kind === "api"',
+    '"api-only-from-module"',
+  ]);
+  // второе вхождение: правило источника в relativeViolates, не только условие пакетов
+  if (count(text, 'source.kind === "api"') < 2) {
+    faults.push('source.kind === "api" встречается меньше двух раз: нет правила источника в relativeViolates');
+  }
+  return faults;
+}
+
 function c10() {
   if (gitQuiet(["diff", "--quiet", BASE, "--", `${NEST}/package.json`, `${NEST}/package-lock.json`])) {
     return [];
@@ -324,6 +340,7 @@ const STAGES = {
     ["C6", c6],
     ["C7", c7],
     ["C8", c8],
+    ["C9", c9],
     ["C10", c10],
     ["C11", c11],
   ],
