@@ -3,8 +3,8 @@ import { AppConfigModule } from "./bootstrap/config/app-config.module-config";
 import { BOOK_API } from "./modules/book/api/book.api";
 import type { BookApi } from "./modules/book/api/book.api";
 import { BookModule } from "./modules/book/book.module";
-import { LOAN_BOOK_PORT_QUERY } from "./modules/loan/application/ports/loan-book.port-query";
-import type { LoanBookPortQuery } from "./modules/loan/application/ports/loan-book.port-query";
+import { LOAN_BOOK_PORT_QUERY } from "./modules/loan/application/ports/loan-book.queries";
+import type { LoanBookPortQuery } from "./modules/loan/application/ports/loan-book.queries";
 import { LoanModule } from "./modules/loan/loan.module";
 
 @Module({

@@ -9,8 +9,8 @@ import { LOAN_INVALID_INPUT } from "../constants/loan.constant-error-codes";
 import type { LoanView } from "./loan.view";
 import { ListLoansQuerySchema } from "./list-loans.query";
 import type { ListLoansQuery } from "./list-loans.query";
-import type { LoanPortQuery } from "../ports/loan.port-query";
-import { LOAN_PORT_QUERY } from "../ports/loan.port-query";
+import type { LoanPortQuery } from "../ports/loan.queries";
+import { LOAN_PORT_QUERY } from "../ports/loan.queries";
 
 type ListLoansCtx = { query: ListLoansQuery };
 type ListedLoansCtx = ListLoansCtx & { page: Page<LoanView> };

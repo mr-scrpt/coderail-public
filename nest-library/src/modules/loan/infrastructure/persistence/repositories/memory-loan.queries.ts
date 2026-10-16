@@ -7,7 +7,7 @@ import { readOffsetPage } from "../../../../../shared/infrastructure/persistence
 import type { LoanView } from "../../../application/queries/loan.view";
 import type { GetLoanQuery } from "../../../application/queries/get-loan.query";
 import type { ListLoansQuery } from "../../../application/queries/list-loans.query";
-import type { LoanPortQuery } from "../../../application/ports/loan.port-query";
+import type { LoanPortQuery } from "../../../application/ports/loan.queries";
 import { MEMORY_LOAN_TABLE } from "../records/memory-loan.record";
 import type { MemoryLoanRecord } from "../records/memory-loan.record";
 import { memoryLoanMapperPersistence } from "../mappers/memory-loan.mapper-persistence";

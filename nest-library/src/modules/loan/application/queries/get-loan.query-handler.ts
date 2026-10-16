@@ -9,8 +9,8 @@ import { LOAN_ERROR_DOMAIN, LOAN_ERROR_REASONS, LOAN_INVALID_INPUT } from "../co
 import type { LoanView } from "./loan.view";
 import { GetLoanQuerySchema } from "./get-loan.query";
 import type { GetLoanQuery } from "./get-loan.query";
-import type { LoanPortQuery } from "../ports/loan.port-query";
-import { LOAN_PORT_QUERY } from "../ports/loan.port-query";
+import type { LoanPortQuery } from "../ports/loan.queries";
+import { LOAN_PORT_QUERY } from "../ports/loan.queries";
 
 type GetLoanCtx = { query: GetLoanQuery };
 type FoundLoanCtx = GetLoanCtx & { view: LoanView };
