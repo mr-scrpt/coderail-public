@@ -10,8 +10,8 @@ import { BOOK_INVALID_INPUT } from "../constants/book.constant-error-codes";
 import type { BookView } from "./book.view";
 import { ListBooksQuerySchema } from "./list-books.query";
 import type { ListBooksQuery } from "./list-books.query";
-import type { BookPortQuery } from "../ports/book.port-query";
-import { BOOK_PORT_QUERY } from "../ports/book.port-query";
+import type { BookPortQuery } from "../ports/book.queries";
+import { BOOK_PORT_QUERY } from "../ports/book.queries";
 
 type ListBooksCtx = { query: ListBooksQuery };
 type ListedBooksCtx = ListBooksCtx & { page: Page<BookView> };

@@ -9,8 +9,8 @@ import { BOOK_ERROR_DOMAIN, BOOK_ERROR_REASONS, BOOK_INVALID_INPUT } from "../co
 import type { BookView } from "./book.view";
 import { GetBookQuerySchema } from "./get-book.query";
 import type { GetBookQuery } from "./get-book.query";
-import type { BookPortQuery } from "../ports/book.port-query";
-import { BOOK_PORT_QUERY } from "../ports/book.port-query";
+import type { BookPortQuery } from "../ports/book.queries";
+import { BOOK_PORT_QUERY } from "../ports/book.queries";
 
 type GetBookCtx = { query: GetBookQuery };
 type FoundBookCtx = GetBookCtx & { view: BookView };

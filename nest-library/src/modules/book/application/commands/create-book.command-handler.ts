@@ -10,8 +10,8 @@ import { BOOK_INVALID_INPUT } from "../constants/book.constant-error-codes";
 import { CreateBookCommandSchema } from "./create-book.command";
 import type { CreateBookCommand } from "./create-book.command";
 import type { CreatedBookOutcome } from "./book.outcome";
-import type { BookPortMutation } from "../ports/book.port-mutation";
-import { BOOK_PORT_MUTATION } from "../ports/book.port-mutation";
+import type { BookPortMutation } from "../ports/book.repository";
+import { BOOK_PORT_MUTATION } from "../ports/book.repository";
 
 type CreateBookCtx = { command: CreateBookCommand };
 type AddedBookCtx = CreateBookCtx & { book: Book };

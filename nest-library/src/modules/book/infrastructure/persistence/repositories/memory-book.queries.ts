@@ -7,7 +7,7 @@ import { readOffsetPage } from "../../../../../shared/infrastructure/persistence
 import type { BookView } from "../../../application/queries/book.view";
 import type { GetBookQuery } from "../../../application/queries/get-book.query";
 import type { ListBooksQuery } from "../../../application/queries/list-books.query";
-import type { BookPortQuery } from "../../../application/ports/book.port-query";
+import type { BookPortQuery } from "../../../application/ports/book.queries";
 import { MEMORY_BOOK_TABLE } from "../records/memory-book.record";
 import type { MemoryBookRecord } from "../records/memory-book.record";
 import { memoryBookMapperPersistence } from "../mappers/memory-book.mapper-persistence";

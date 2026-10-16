@@ -3,14 +3,14 @@ import { provideHttpReplier } from "../../shared/infrastructure/http/http-replie
 import { MemoryPersistenceModule } from "../../shared/infrastructure/persistence/memory/memory-persistence.module";
 import { BOOK_API } from "./api/book.api";
 import type { BookApi } from "./api/book.api";
-import { BOOK_PORT_MUTATION } from "./application/ports/book.port-mutation";
+import { BOOK_PORT_MUTATION } from "./application/ports/book.repository";
 import { CreateBookCommandHandler } from "./application/commands/create-book.command-handler";
-import { BOOK_PORT_QUERY } from "./application/ports/book.port-query";
-import type { BookPortQuery } from "./application/ports/book.port-query";
+import { BOOK_PORT_QUERY } from "./application/ports/book.queries";
+import type { BookPortQuery } from "./application/ports/book.queries";
 import { GetBookQueryHandler } from "./application/queries/get-book.query-handler";
 import { ListBooksQueryHandler } from "./application/queries/list-books.query-handler";
-import { MemoryBookRepositoryMutation } from "./infrastructure/persistence/repositories/memory-book.repository-mutation";
-import { MemoryBookRepositoryQuery } from "./infrastructure/persistence/repositories/memory-book.repository-query";
+import { MemoryBookRepositoryMutation } from "./infrastructure/persistence/repositories/memory-book.repository";
+import { MemoryBookRepositoryQuery } from "./infrastructure/persistence/repositories/memory-book.queries";
 import { BookController } from "./infrastructure/http/book.controller";
 
 @Module({
