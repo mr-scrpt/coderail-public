@@ -201,7 +201,7 @@ It is neither at the edge nor in business logic. In the production project it is
 
 That is exactly what the human said: the limit is protection, and it lives in the machinery configuration, not in application code.
 
-**In our project:** the shared ceiling `PAGINATION.maxPageSize = 100` lives in `shared/infrastructure/pagination/pagination-bounds.ts`; the read limit `maxPageSize: 50` is specific to each list: `list-books.constant-tuning.ts` and `list-loans.constant-tuning.ts`. It is checked by `readOffsetPage` from `shared/infrastructure/persistence/memory/memory-read.ts`, which is invoked by the read adapter and compares the size with the smaller of the two limits: a size outside `1..min(read limit, ceiling)` → refusal `PAGE_SIZE_OUT_OF_BOUNDS` on the field `pageSize`. At the edge there is only "an integer and not less than zero". Instead of a separate production test "no limit is above the ceiling", the machinery itself takes the smaller of the two.
+**For us:** there is one limit for the whole application — `PAGINATION.maxPageSize = 100` in `shared/infrastructure/pagination/pagination-bounds.ts`, and a list has no limit of its own. It is checked by `readOffsetPage` from `shared/infrastructure/persistence/memory/memory-read.ts`, which the read adapter calls: a size outside `1..100` → rejection `PAGE_SIZE_OUT_OF_BOUNDS` on the field `pageSize`. At the edge only "an integer and not less than zero". The separate production test "no limit is above the ceiling" is not needed: there is one limit.
 
 ## 8. Page in the response
 
@@ -327,7 +327,7 @@ Six questions were closed by the standard and the production code — there was 
 
 In the production project the analogue is called `grpc-to-http.filter.ts`, so it does have a name part there — but there the catalog of kinds is built by a separate taxonomy (`platform/conformance/taxonomy.json`), not by a single rule. We have one rule, and it is cheaper to keep it exact than to maintain a list of exceptions: a list has to be checked against every new shared file, while a name without a dot needs no checking at all.
 
-The shared layer is split into layers, like modules (D-16). Full paths of all twenty files:
+The shared layer is split into layers, like modules (D-16). Full paths of all twenty-one files:
 
 | Layer | Path |
 |---|---|
@@ -340,6 +340,7 @@ The shared layer is split into layers, like modules (D-16). Full paths of all tw
 | `kernel` | `shared/kernel/page.ts` |
 | `kernel` | `shared/kernel/sort-direction.ts` |
 | `kernel` | `shared/kernel/text-normalization.ts` |
+| `kernel` | `shared/kernel/filter-bounds.ts` |
 | `infrastructure/http` | `shared/infrastructure/http/http-replier.ts` |
 | `infrastructure/http` | `shared/infrastructure/http/app-error-exception.ts` |
 | `infrastructure/http` | `shared/infrastructure/http/problem-details.ts` |

@@ -6,7 +6,6 @@ import type { MemoryStore } from "../../../../../shared/infrastructure/persisten
 import { readOffsetPage } from "../../../../../shared/infrastructure/persistence/memory/memory-read";
 import type { LoanView } from "../../../application/queries/loan.view";
 import type { GetLoanCriteria } from "../../../application/queries/get-loan.criteria";
-import { LIST_LOANS } from "../../../application/constants/list-loans.constant-tuning";
 import type { ListLoansCriteria } from "../../../application/queries/list-loans.criteria";
 import type { LoanPortQuery } from "../../../application/ports/loan.port-query";
 import { MEMORY_LOAN_TABLE } from "../records/memory-loan.record";
@@ -42,9 +41,7 @@ export class MemoryLoanRepositoryQuery implements LoanPortQuery {
     const direction = criteria.sort.direction === "asc" ? 1 : -1;
     const sorted = [...records].sort((a, b) => direction * a[column].localeCompare(b[column]));
 
-    return readOffsetPage(sorted, criteria.page, { maxPageSize: LIST_LOANS.maxPageSize }, (record) =>
-      memoryLoanMapperPersistence.toLoanView(record),
-    );
+    return readOffsetPage(sorted, criteria.page, (record) => memoryLoanMapperPersistence.toLoanView(record));
   }
 
   async existsByBookId(bookId: string): Promise<boolean> {

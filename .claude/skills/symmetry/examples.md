@@ -1,6 +1,6 @@
 # Symmetry of decisions: examples from nest-library
 
-Paths are from the repository root, following the layout after quick task `261015-cxd` (2026-10-15, kind-family folders). The code is described as of the state after quick task `261015-pts` (2026-10-15).
+Paths are from the repository root, following the layout after quick task `261015-cxd` (2026-10-15, kind-family folders). The code is described as of after quick task `261016-dth` (2026-10-16).
 
 ## 1. Existence check: a separate "does it exist" method versus "fetch the entity and discard it"
 
@@ -31,7 +31,6 @@ Questions: record, give one, give a list. Both modules answer each with the same
 | `port-query` | `nest-library/src/modules/book/application/ports/book.port-query.ts` | `nest-library/src/modules/loan/application/ports/loan.port-query.ts` |
 | `constant-error-codes` | `nest-library/src/modules/book/application/constants/book.constant-error-codes.ts` | `nest-library/src/modules/loan/application/constants/loan.constant-error-codes.ts` |
 | `constant-sort-keys` | `nest-library/src/modules/book/application/constants/book.constant-sort-keys.ts` | `nest-library/src/modules/loan/application/constants/loan.constant-sort-keys.ts` |
-| `constant-tuning` | `nest-library/src/modules/book/application/constants/list-books.constant-tuning.ts` | `nest-library/src/modules/loan/application/constants/list-loans.constant-tuning.ts` |
 | `record` | `nest-library/src/modules/book/infrastructure/persistence/records/memory-book.record.ts` | `nest-library/src/modules/loan/infrastructure/persistence/records/memory-loan.record.ts` |
 | `mapper-persistence` | `nest-library/src/modules/book/infrastructure/persistence/mappers/memory-book.mapper-persistence.ts` | `nest-library/src/modules/loan/infrastructure/persistence/mappers/memory-loan.mapper-persistence.ts` |
 | `repository-mutation` | `nest-library/src/modules/book/infrastructure/persistence/repositories/memory-book.repository-mutation.ts` | `nest-library/src/modules/loan/infrastructure/persistence/repositories/memory-loan.repository-mutation.ts` |
@@ -49,7 +48,7 @@ A violation would be a similar but not identical shape: a loan use case in a fil
 
 ## 3. Not a violation: the read side of loans has the same shape, a different subject
 
-Questions: get one, get a list. Until 2026-10-14 loans had none: `nest-library/src/modules/loan/infrastructure/http/loan.controller.ts` answered only loan creation, and the absence of the kinds `criteria`, `query`, `view`, `constant-sort-keys` and `constant-sort-columns` in `loan` was not an asymmetry — creating files without a question would be cargo cult. The human's decision of 2026-10-14: "get a loan" and "list of loans" are real questions for the library, sorting is mandatory, and with it the keys, columns and limit. Quick task `261015-j00` answered them with the same shape as books: the same kinds and sample-based names (table of example 2), the same chain `normalize` → `validate` → step → `map`, the same failure `AppErrors.notFound` with its own reason `LOAN_NOT_FOUND` and domain `loan`, the same page slice `readOffsetPage` with its own limit `LIST_LOANS`. Converting the query number to an integer was needed by the second list query class and moved to the shared file `nest-library/src/shared/infrastructure/http/canonical-integer.ts` instead of being copied.
+Questions: get one, get a list. Until 2026-10-14 loans had none: `nest-library/src/modules/loan/infrastructure/http/loan.controller.ts` only answered loan creation, and the absence of the kinds `criteria`, `query`, `view`, `constant-sort-keys` and `constant-sort-columns` on `loan` was not an asymmetry — creating files without a question would have been cargo cult. The human decided on 2026-10-14: "get a loan" and "list loans" are real questions for the library, sorting is mandatory, and with it the keys, columns and limit. Quick task `261015-j00` answered them with the same shape as books: the same kinds and names by sample (table of example 2), the same `normalize` → `validate` → step → `map` chain, the same `AppErrors.notFound` refusal with its own reason `LOAN_NOT_FOUND` and domain `loan`, the same page slice `readOffsetPage` (since quick task `261016-dth` the page limit of both lists is one for the whole app, from `shared`). Converting a query number to an integer was needed by the second list query class and moved to the shared file `nest-library/src/shared/infrastructure/http/canonical-integer.ts` instead of being copied.
 
 Not a violation: differences that follow from the subject, not from the shape:
 

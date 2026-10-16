@@ -27,7 +27,7 @@ npm start
 | `infrastructure` | adapters: controller, mappers, repositories | `application`, `domain`, `shared/kernel`, `shared/infrastructure` | `bootstrap`, a neighboring adapter |
 | `bootstrap` | config, server | all layers | no prohibitions |
 
-Modules live in `nest-library/src/modules/<module>/`: `domain/` (the entity and its normalizer); `application/` is split into folders by kind family — `ports/` (write and read ports), `mutations/` (input, use case and output of a write), `queries/` (criterion, use case and projection of a read), `constants/` (failure reasons, sort keys, numbers); `infrastructure/http/` — the controller at the root, `dto/` (request classes and responses), `mappers/` (wire mappers); `infrastructure/persistence/` — `repositories/` (storage adapters), `mappers/` (persistence mappers), `records/` (record shapes), `constants/` (sort columns); `<module>.module.ts` and the `api/` folder (the module's public API: the interface and token of what the module gives to its neighbors; it exists only in a module that has a consumer — today, books) live at the module root. A kind family folder is named in the plural and appears together with the first file of its kind. The module tree is in `docs/architecture.md` §1.
+Modules live in `nest-library/src/modules/<module>/`: `domain/` (the entity and its normalizer); `application/` is split into folders by kind family — `ports/` (write and read ports), `mutations/` (input, use case and output of a write), `queries/` (criteria, use case and read view), `constants/` (refusal reasons, sort keys); `infrastructure/http/` — the controller at the root, `dto/` (request classes and responses), `mappers/` (wire mappers); `infrastructure/persistence/` — `repositories/` (storage adapters), `mappers/` (persistence mappers), `records/` (record shapes), `constants/` (sort columns); `<module>.module.ts` and the `api/` folder (the public API of the module: the interface and token of what the module gives to its neighbors; it exists only in a module that has a consumer — today, books) live at the module root. A kind family folder is named in the plural and appears together with the first file of its kind. The module tree is in `docs/architecture.md` §1.
 
 Shared machinery lives in `nest-library/src/shared/` and is split into layers the same way as the modules (rule D-16):
 
@@ -76,7 +76,7 @@ Example URLs:
 - `GET /books?pageSize=20&pageToken=&skip=0&sortKey=title&sortDir=asc&author=Tolkien`
 - `GET /loans?pageSize=20&pageToken=&skip=0&sortKey=issuedAt&sortDir=desc&memberId=member-1`
 
-Response: `{ items, nextPageToken, totalSize }`. On the last page `nextPageToken` is an empty string, not `null`. The token is opaque: the client does not parse it, and sends `skip=0` when following it. The page size limit is 50 for each list (`LIST_BOOKS` and `LIST_LOANS`) with a common ceiling of 100 in the read machinery; a size outside `1..50` is a `PAGE_SIZE_OUT_OF_BOUNDS` failure.
+The response: `{ items, nextPageToken, totalSize }`. On the last page `nextPageToken` is an empty string, not `null`. The token is opaque: the client does not parse it, and when following it sends `skip=0`. There is one page size limit for the whole application — 100 (`PAGINATION.maxPageSize` in `nest-library/src/shared/infrastructure/pagination/pagination-bounds.ts`), a list has no limit of its own; a size outside `1..100` is the failure `PAGE_SIZE_OUT_OF_BOUNDS`.
 
 ## Errors
 
@@ -164,7 +164,7 @@ A route that does not exist:
 33. `GET /books?skip=-1 400`
 34. `GET /books?sortKey=unknown 400`
 35. `GET /books extra param 400`
-36. `GET /books?pageSize=51 400`
+36. `GET /books?pageSize=101 400`
 37. `GET /books?pageSize=0 400`
 38. `GET /books?pageToken=bad 400`
 39. `GET /books?pageToken=padded 400`
@@ -210,7 +210,7 @@ A route that does not exist:
 70. `GET /loans?skip=-1 400`
 71. `GET /loans?sortKey=unknown 400`
 72. `GET /loans extra param 400`
-73. `GET /loans?pageSize=51 400`
+73. `GET /loans?pageSize=101 400`
 74. `GET /loans?pageSize=0 400`
 75. `GET /loans?pageToken=bad 400`
 76. `GET /loans?memberId=long 400`
@@ -289,13 +289,13 @@ Both modules have a read side, of the same shape: a criterion and a use case for
 | `*.schema-config.ts` | `bootstrap` | the zod schema of the environment; one member, a single schema for the whole application | `nest-library/src/bootstrap/config/env.schema-config.ts` |
 | `*.module-config.ts` | `bootstrap` | assembling the config and providing it through a token; one member, there is one config | `nest-library/src/bootstrap/config/app-config.module-config.ts` |
 | `*.constant-token.ts` | `bootstrap` | tokens that have no port of their own; one member: tables are now taken from the storage by name, and neither books nor loans have a table token | `nest-library/src/bootstrap/config/app-config.constant-token.ts` |
-| `*.constant-tuning.ts` | varies | numbers: host, shutdown timeout, page and text bounds | `nest-library/src/bootstrap/config/server.constant-tuning.ts`, `nest-library/src/modules/book/application/constants/list-books.constant-tuning.ts`, `nest-library/src/modules/loan/application/constants/list-loans.constant-tuning.ts` |
+| `*.constant-tuning.ts` | `bootstrap` | assembly numbers: host, shutdown timeout; one member, modules have none of this kind: numbers that are the same for the whole application live in `shared` | `nest-library/src/bootstrap/config/server.constant-tuning.ts` |
 
-Count by kind: `command` 2, `mutation` 2, `outcome` 2, `port-mutation` 2, `repository-mutation` 2, `criteria` 4, `query` 4, `view` 2, `port-query` 3, `repository-query` 2, `entity` 2, `normalizer` 2, `record` 2, `mapper-persistence` 2, `constant-sort-keys` 2, `constant-sort-columns` 2, `constant-error-codes` 2, `dto-request` 6, `dto-response` 2, `mapper-request` 2, `mapper-response` 2, `controller` 2, `api` 1, `schema-config` 1, `module-config` 1, `constant-token` 1, `constant-tuning` 3. Total: 60 kind files.
+Count by kind: `command` 2, `mutation` 2, `outcome` 2, `port-mutation` 2, `repository-mutation` 2, `criteria` 4, `query` 4, `view` 2, `port-query` 3, `repository-query` 2, `entity` 2, `normalizer` 2, `record` 2, `mapper-persistence` 2, `constant-sort-keys` 2, `constant-sort-columns` 2, `constant-error-codes` 2, `dto-request` 6, `dto-response` 2, `mapper-request` 2, `mapper-response` 2, `controller` 2, `api` 1, `schema-config` 1, `module-config` 1, `constant-token` 1, `constant-tuning` 1. Total: 58 kind files.
 
 ## Files outside the kind catalog
 
-Twenty-five `src` files belong to no kind: five modules and entry points and twenty files of shared machinery. Plus the run `nest-library/test/smoke.ts` and the import check `nest-library/test/check-imports.ts`.
+Twenty-six files in `src` belong to no kind: five modules and entry points and twenty-one files of shared machinery. Plus the run `nest-library/test/smoke.ts` and the import check `nest-library/test/check-imports.ts`.
 
 Modules and entry points:
 
@@ -316,6 +316,7 @@ The shared kernel, `shared/kernel/`:
 - `nest-library/src/shared/kernel/page.ts` — the page container `Page<T>` and the page request
 - `nest-library/src/shared/kernel/sort-direction.ts` — the closed set of sort directions
 - `nest-library/src/shared/kernel/text-normalization.ts` — `normalizeText`: the text normalization primitive, trims whitespace at the edges; the domain normalizers and the `search` field in the list use case point to it
+- `nest-library/src/shared/kernel/filter-bounds.ts` — `FILTER`: the limit on the length of filter text in the criteria schemas of lists, one for the whole application
 
 Shared infrastructure, `shared/infrastructure/`:
 
@@ -326,12 +327,12 @@ Shared infrastructure, `shared/infrastructure/`:
 - `nest-library/src/shared/infrastructure/http/validation-exception-factory.ts` — factory of the edge rejection built from the first entry of the pipe
 - `nest-library/src/shared/infrastructure/http/canonical-integer.ts` — `toCanonicalInteger`: a request number only from the canonical integer notation, one function for both list request classes
 - `nest-library/src/shared/infrastructure/pagination/page-token.ts` — page token `{ v, offset }` in `base64url`
-- `nest-library/src/shared/infrastructure/pagination/pagination-bounds.ts` — the shared page size ceiling
+- `nest-library/src/shared/infrastructure/pagination/pagination-bounds.ts` — `PAGINATION`: the page size limit, one for the whole app
 - `nest-library/src/shared/infrastructure/persistence/memory/memory-store.ts` — in-memory storage: tables by name, the only place with `new Map`
 - `nest-library/src/shared/infrastructure/persistence/memory/memory-persistence.module.ts` — a Nest module that provides one store to all modules
-- `nest-library/src/shared/infrastructure/persistence/memory/memory-read.ts` — `readOffsetPage`: page slicing, limits, token
+- `nest-library/src/shared/infrastructure/persistence/memory/memory-read.ts` — `readOffsetPage`: page slicing, size limit, token
 
-Total: 60 kind files + 25 outside the catalog = 85 in `src/`, plus the run `nest-library/test/smoke.ts` and the import check `nest-library/test/check-imports.ts` — 87 `.ts` files in the project.
+Total: 58 kind files + 26 outside the catalog = 84 in `src/`, plus the run `nest-library/test/smoke.ts` and the import check `nest-library/test/check-imports.ts` — 86 `.ts` files in the project.
 
 ## What the project does not have and why
 

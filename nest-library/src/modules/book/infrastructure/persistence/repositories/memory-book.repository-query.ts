@@ -6,7 +6,6 @@ import type { MemoryStore } from "../../../../../shared/infrastructure/persisten
 import { readOffsetPage } from "../../../../../shared/infrastructure/persistence/memory/memory-read";
 import type { BookView } from "../../../application/queries/book.view";
 import type { GetBookCriteria } from "../../../application/queries/get-book.criteria";
-import { LIST_BOOKS } from "../../../application/constants/list-books.constant-tuning";
 import type { ListBooksCriteria } from "../../../application/queries/list-books.criteria";
 import type { BookPortQuery } from "../../../application/ports/book.port-query";
 import { MEMORY_BOOK_TABLE } from "../records/memory-book.record";
@@ -45,9 +44,7 @@ export class MemoryBookRepositoryQuery implements BookPortQuery {
     const direction = criteria.sort.direction === "asc" ? 1 : -1;
     const sorted = [...records].sort((a, b) => direction * a[column].localeCompare(b[column]));
 
-    return readOffsetPage(sorted, criteria.page, { maxPageSize: LIST_BOOKS.maxPageSize }, (record) =>
-      memoryBookMapperPersistence.toBookView(record),
-    );
+    return readOffsetPage(sorted, criteria.page, (record) => memoryBookMapperPersistence.toBookView(record));
   }
 
   async existsById(id: string): Promise<boolean> {
