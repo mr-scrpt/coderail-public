@@ -16,8 +16,8 @@ type GetLoanCtx = { criteria: GetLoanCriteria };
 type FoundLoanCtx = GetLoanCtx & { view: LoanView };
 
 @Injectable()
-export class GetLoanQuery {
-  constructor(@Inject(LOAN_PORT_QUERY) private readonly loans: LoanPortQuery) {}
+export class GetLoanQueryHandler {
+  constructor(@Inject(LOAN_PORT_QUERY) private readonly loanPortQuery: LoanPortQuery) {}
 
   async execute(criteria: GetLoanCriteria): AppResult<LoanView> {
     return Pipeline.start<GetLoanCtx>()
@@ -33,7 +33,7 @@ export class GetLoanQuery {
   }
 
   private async findLoan(ctx: GetLoanCtx): AppResult<FoundLoanCtx> {
-    const view = await this.loans.getLoan(ctx.criteria);
+    const view = await this.loanPortQuery.getLoan(ctx.criteria);
     return view
       ? ok({ ...ctx, view })
       : err(

@@ -1,4 +1,4 @@
-import type { CreateLoanCommand } from "../../../application/mutations/create-loan.command";
+import type { CreateLoanCommand } from "../../../application/commands/create-loan.command";
 import type { CreateLoanDtoRequest } from "../dto/create-loan.dto-request";
 import type { GetLoanCriteria } from "../../../application/queries/get-loan.criteria";
 import type { GetLoanDtoRequest } from "../dto/get-loan.dto-request";

@@ -16,8 +16,8 @@ type ListLoansCtx = { criteria: ListLoansCriteria };
 type ListedLoansCtx = ListLoansCtx & { page: Page<LoanView> };
 
 @Injectable()
-export class ListLoansQuery {
-  constructor(@Inject(LOAN_PORT_QUERY) private readonly loans: LoanPortQuery) {}
+export class ListLoansQueryHandler {
+  constructor(@Inject(LOAN_PORT_QUERY) private readonly loanPortQuery: LoanPortQuery) {}
 
   async execute(criteria: ListLoansCriteria): AppResult<Page<LoanView>> {
     return Pipeline.start<ListLoansCtx>()
@@ -40,7 +40,7 @@ export class ListLoansQuery {
   }
 
   private async listLoans(ctx: ListLoansCtx): AppResult<ListedLoansCtx> {
-    const result = await this.loans.listLoans(ctx.criteria);
+    const result = await this.loanPortQuery.listLoans(ctx.criteria);
     return result.ok ? ok({ ...ctx, page: result.value }) : result;
   }
 

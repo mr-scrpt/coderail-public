@@ -1,4 +1,4 @@
-import type { CreatedLoanOutcome } from "../../../application/mutations/created-loan.outcome";
+import type { CreatedLoanOutcome } from "../../../application/commands/loan.outcome";
 import type { LoanView } from "../../../application/queries/loan.view";
 import type { Page } from "../../../../../shared/kernel/page";
 import type { LoanDtoResponse, LoanPageDtoResponse } from "../dto/loan.dto-response";
