@@ -35,8 +35,8 @@ src/modules/<module>/
   domain/              *.entity.ts  *.normalizer.ts
   application/
     ports/             *.port-mutation.ts  *.port-query.ts
-    mutations/         *.command.ts  *.mutation.ts  *.outcome.ts
-    queries/           *.criteria.ts  *.query.ts  *.view.ts
+    commands/          *.command.ts  *.command-handler.ts  *.outcome.ts
+    queries/           *.query.ts  *.query-handler.ts  *.view.ts
     constants/         *.constant-error-codes.ts  *.constant-sort-keys.ts
   infrastructure/
     http/              *.controller.ts
@@ -64,7 +64,7 @@ src/shared/
     persistence/memory/   memory-store.ts  memory-persistence.module.ts  memory-read.ts
 ```
 
-Numbers that are the same across the whole application live in `shared`: the page limit is in `shared/infrastructure/pagination/pagination-bounds.ts`, the filter length is in `shared/kernel/filter-bounds.ts`; a module holds no numbers of its own, and the schema (`*.criteria.ts`) and the number are kept apart (decision of 2026-10-15).
+Numbers that are the same for the whole application live in `shared`: the page limit in `shared/infrastructure/pagination/pagination-bounds.ts`, the filter length in `shared/kernel/filter-bounds.ts`; a module holds no such numbers of its own, the schema (`*.query.ts`) and the number are kept apart (decision of 2026-10-15).
 
 The import rule continues the phase 5 rule and is checked mechanically:
 
@@ -79,7 +79,7 @@ The import rule continues the phase 5 rule and is checked mechanically:
 
 Only assembly files import the module `api/` folder: the `<module>.module.ts` of its own module and `app.module.ts`; an import of its own `api/` from `domain`, `application` or `infrastructure` of the same module is an `api-only-from-module` violation, and from another module it is `cross-module`, like any import from a foreign module; the `api/` file itself imports from the project only `shared/kernel` (violation `api`); details in §2, Links between modules.
 
-The first layer is named `kernel`, a shared core as in production: domain and application may import it, whereas the word `application` would forbid that by its meaning. Folder names are lowercase, hyphenated and singular (`memory`, not `inMemory`, to fit the adapter prefix `memory-book.*`), except kind-family folders, which are plural (`ports`, `mutations`, `queries`, `constants`, `dto`, `mappers`, `repositories`, `records`). File names and paths: `docs/wire-contract.md` §12.
+The first layer is named `kernel` — the shared core, as in the production one: domain and application may import it, whereas the word `application` would forbid that by its meaning. Folder names are lowercase, hyphenated, singular (`memory`, not `inMemory`, under the adapter prefix `memory-book.*`), except for the folders of kind families, which are plural (`ports`, `commands`, `queries`, `constants`, `dto`, `mappers`, `repositories`, `records`). File names and paths are in `docs/wire-contract.md` §12.
 
 ## 2. Port ownership
 
@@ -140,17 +140,24 @@ The storage technology is born in the shared machinery (phase 6, D-15): `shared/
 
 ## 4. Reads and writes
 
-The sides are separated: `mutation` and `query`.
+The write and read sides are separated, and the words `mutation` and `query` in the names of storage ports and adapters (`*.port-mutation.ts`, `*.port-query.ts`, `*.repository-mutation.ts`, `*.repository-query.ts`) name the side: whether it writes or reads. The messages that arrive in the application and their handlers are named after CQRS (decision of 2026-10-16), as in the textbook and in eshop (`src/Ordering.API/Application/Commands/CreateOrderCommand.cs` and `CreateOrderCommandHandler.cs`):
+
+| Message | Handler | Output |
+|---|---|---|
+| command `*.command.ts` (`CreateLoanCommand`) | command handler `*.command-handler.ts` (`CreateLoanCommandHandler`) | `*.outcome.ts` |
+| read query `*.query.ts` (`GetLoanQuery`, `ListLoansQuery`) | read query handler `*.query-handler.ts` (`GetLoanQueryHandler`, `ListLoansQueryHandler`) | `*.view.ts` |
+
+Why ports have the word `mutation` and handlers have `command`: a port and an adapter name the storage side, not the message. eshop does the same: the writing side is `IOrderRepository` (`src/Ordering.Domain/AggregatesModel/OrderAggregate/IOrderRepository.cs`), the reading side is `IOrderQueries` (`src/Ordering.API/Application/Queries/IOrderQueries.cs`), while the messages and handlers next to them are called `CreateOrderCommand` and `CreateOrderCommandHandler`. Before, the write handler was named with a GraphQL word, the read input with a Spring and Hibernate word for selection conditions, and the word `query` was taken by the read handler; now `query` names the message itself — the read request.
 
 **The write port is narrow**: it has only the write methods that a use case calls, which today in both modules is `add`. It returns entities. It has no lists, no search and no existence check: the existence check is the third form of a read port method, below.
 
-**The reading port** has one method per use case, each with its own criteria, and returns a projection in a page container. A list method returns `Promise<Result<Page<View>>>`: the slice, the bookmark and the limit are handled by the shared machinery `readOffsetPage`, which the adapter calls, and it can fail; the application sees neither the offset nor the bookmark. There is one page limit for the whole application, `PAGINATION.maxPageSize = 100`, and a list has no limit of its own. The container is `{ items, nextPageToken, totalSize }`. List queries bypass the writing port: the aggregate repository is needed for loading under a command, not for lists.
+**The read port** has one method per use case, each with its own read query, and returns a projection in a page container. The list method returns `Promise<Result<Page<View>>>`: the slice, the bookmark and the limit are handled by the shared machinery `readOffsetPage`, which the adapter calls, and it can fail; the application sees neither the offset nor the bookmark. The page limit is one for the whole application — `PAGINATION.maxPageSize = 100`, a list has no limit of its own. The container is `{ items, nextPageToken, totalSize }`. List queries bypass the write port: the aggregate repository is needed for loading under a command, not for lists.
 
 The third form of a read port method is the existence check: when a use case needs only the fact of whether a record exists, not the entity or a projection, the port declares a separate method answering yes or no, for example `existsById(id: string): Promise<boolean>`. The name is composed of `existsBy` and the field the record is looked up by (`existsById`, `existsByBookId`), like `existsById` and the derived `existsBy…` queries in Spring Data; in Rails the same question is asked by `.exists?`. The method appears only where the use case does not need the entity, and always on the read port: the write port does not carry an existence check (decisions of 2026-10-14 on WR-05 and IN-02).
 
 | What | Where it lives |
 |---|---|
-| criteria: filter, search, sorting, page | `application`, part of the port contract |
+| read query: filter, search, sort, page | `application`, part of the port contract |
 | sort keys | `application`, a closed set, typed from its own projection |
 | condition, column names, `limit`, indexes, shape of the record | the adapter only |
 | mapping of a sort key to a column or a field | the adapter only |
@@ -169,7 +176,7 @@ By the original definition, a dto carries data across a process boundary: it is 
 | `dto-response` | yes | serialized and sent over the network |
 | `outcome` | no | does not leave the process, it is the output of a write use case |
 | `view` | no | does not leave the process, it is a read projection |
-| `criteria` | no | does not leave the process, it is the input of a read use case |
+| `query` | no | does not leave the process, it is a read query — the input of a read use case |
 | `record` | no | does not leave the process and does not leave its adapter |
 
 So `dto` is reserved for the wire only. The family gets a checkable meaning: a file of the `dto` family declares a shape that crosses the process boundary, is serializable and contains no behavior.
@@ -184,9 +191,9 @@ Twenty-seven kinds. **A kind is the part of the file name after the dot, and thi
 
 | Kind | What it holds |
 |---|---|
-| `*.command.ts` | input of a write use case: a schema built from entity fields (`.pick`) and the type derived from it |
-| `*.mutation.ts` | write use case on `Pipeline` with the roles `normalize` / `validate` / `step` / `map`, only step contexts in the header; the step roles are named, see below |
-| `*.outcome.ts` | output of a write use case |
+| `*.command.ts` | command — the input of a write use case: a schema from the entity fields (`.pick`) and a type from it. Why `.pick` and not a separate schema: an explicit list of fields plus the field rules of the entity, like GitLab `permit` and the model checks (`app/controllers/projects/merge_requests/application_controller.rb:85-97`, `app/models/merge_request.rb:428-447`); a command needs its own schema only when the shape on the wire diverges from the entity rules (nomulus `DomainCommand.Create` — an EPP protocol message, `core/src/main/java/google/registry/model/domain/DomainCommand.java:112-132`) |
+| `*.command-handler.ts` | command handler: a write use case on `Pipeline` with the roles `normalize` / `validate` / `step` / `map`, the header holds only the step contexts; the step roles are named, see below |
+| `*.outcome.ts` | output of a command handler; the file is named after its subject (`loan.outcome.ts`) |
 | `*.port-mutation.ts` | write interface and its token |
 | `*.repository-mutation.ts` | write adapter, technology at the start of the file name |
 
@@ -194,8 +201,8 @@ Twenty-seven kinds. **A kind is the part of the file name after the dot, and thi
 
 | Kind | What it holds |
 |---|---|
-| `*.criteria.ts` | read input: a schema with read rules (filter lengths, sort keys, page) and the type derived from it |
-| `*.query.ts` | read use case on `Pipeline` with the roles `normalize` / `validate` / `step` / `map` |
+| `*.query.ts` | read query: a schema with read rules (filter lengths, sort keys, page) and the type inferred from it |
+| `*.query-handler.ts` | read query handler: a read use case on `Pipeline` with the roles `normalize` / `validate` / `step` / `map` |
 | `*.view.ts` | read projection |
 | `*.port-query.ts` | read interface and its token |
 | `*.repository-query.ts` | read adapter, technology at the start of the file name |
@@ -218,7 +225,7 @@ Twenty-seven kinds. **A kind is the part of the file name after the dot, and thi
 |---|---|
 | `*.dto-request.ts` | shape of the request body or parameters; **a class with shape checks**: type, presence, closed set; the rest is the schema. See `docs/wire-contract.md` §5 |
 | `*.dto-response.ts` | shape of the response body |
-| `*.mapper-request.ts` | request to command or to criteria |
+| `*.mapper-request.ts` | wire request to a command or a read query |
 | `*.mapper-response.ts` | use case output to a response |
 | `*.controller.ts` | only imports and one class |
 
@@ -239,6 +246,8 @@ Twenty-seven kinds. **A kind is the part of the file name after the dot, and thi
 
 ### Rules shared by several kinds
 
+- **Names of inputs and outputs: input per question, output per subject** (decision of 2026-10-16). An input is named after the question: `create-loan.command.ts`, `get-loan.query.ts`, `list-loans.query.ts`; a handler is named after its input: `create-loan.command-handler.ts`, `get-loan.query-handler.ts`. An output is named after the subject: `loan.outcome.ts`, `loan.view.ts`; the single projection `loan.view.ts` answers both "give one" and "give a list". Samples: eshop `src/Ordering.API/Application/Queries/OrderViewModel.cs` — the projections file is named after the subject, with `Order` for `GetOrderAsync` and `OrderSummary` for `GetOrdersFromUserAsync`; nomulus `core/src/main/java/google/registry/model/eppoutput/CreateData.java` — the create output is `DomainCreateData`, `HostCreateData`.
+- **A dependency field — a port, handler or service that arrives through the constructor — is named with the name of its type in lower camel case** (`loanPortMutation: LoanPortMutation`, `createLoanCommandHandler: CreateLoanCommandHandler`); internal state and functions are not covered by the rule (decision of 2026-10-16). Samples: eshop `src/Ordering.API/Application/Commands/CreateOrderCommandHandler.cs:9-13` (`_orderRepository: IOrderRepository`, `_identityService: IIdentityService`, `_mediator: IMediator`); nomulus `core/src/main/java/google/registry/flows/domain/DomainCreateFlow.java:215-226` (`extensionManager: ExtensionManager`, `historyBuilder: DomainHistory.Builder`).
 - **Types do not pile up in headers.** Exactly one sort of type is allowed in a use case header: step contexts, and they are written through intersection, not interface inheritance: `type NextCtx = PrevCtx & { ... }`. Everything else moves to its own kind file.
 - **A controller declares no types and contains no private mappers.** The route body: build the input with the request mapper, call the use case once, project the response with the response mapper.
 - **A mapper is an object of pure functions**, not a class. Method names start with `to`.
@@ -246,7 +255,7 @@ Twenty-seven kinds. **A kind is the part of the file name after the dot, and thi
 - **A port carries its own token** in the same file. A separate token file is needed only for tokens that have no port.
 - **Use case step roles are named in the pipeline itself**, not guessed from the method body. A step that brings the input to the norm; a step that validates; a step that does the work; an output assembly that by type cannot fail. A single word `step` for all roles is not enough: identically named steps with different meanings are exactly the kind with two faces that must not exist. Four roles and four chain states by type (D-05…D-07; the `normalize` role is the decision of 2026-10-14 on IN-01): `Pipeline.start<Ctx>()` opens a state with only `normalize`; after it, only `validate`; after `validate`, `step` and `map`; after `map`, only `run`. A forgotten `normalize` or `validate`, a second `normalize` or `validate`, `step` before `validate` and `step` after `map` do not compile. `normalize` is exactly one and first, synchronous and pure: it returns a context with fields brought to the norm by domain normalizers and cannot fail; `validate` is exactly one and right after it, and checks only the input against the schema (`checkSchema`); state checks (the book exists, the book is free) are a `step`; `map` cannot fail. Read use cases are built with the same chain.
 - **Checks are split across steps.** The edge checks only the shape, four checks and the list is closed: field type (`WRONG_TYPE`), presence of a required field (`FIELD_REQUIRED`), admissibility of a value from a set and rejection of extra fields (`VALUE_NOT_ALLOWED`). Meaning — length, bounds, admissible state — only inside. While there are no value objects, the meaning lives in a check step in the use case; with the move to DDD it moves into value objects and the step disappears. Details: `docs/wire-contract.md` §5.
-- **Normalization is its own stage between the edge and the rules** (decision of 2026-10-14 on IN-01). Input passes three places: the edge checks the shape (`*.dto-request.ts`); the first use case role `normalize` brings values to the norm with a domain normalizer (`*.normalizer.ts` next to the entity, a table of an entity field coming from outside → kernel primitive; today every field uses the `normalizeText` primitive from `shared/kernel/text-normalization.ts`, trimming whitespace at the edges; it cannot fail); the `validate` role checks the rules with the schema. The schema only checks and changes nothing: there is no trimming in zod chains, a string empty after normalization fails `min(1)` and gets `LENGTH_OUT_OF_RANGE`. The normalized value is stored. A criteria field that the entity does not have is normalized with the kernel primitive directly in the use case (`search` of the book list). Trimming in `src` is written in one place, in the primitive. This is how `strip_attributes!` before `before_validation` in GitLab, `normalizes` in Rails and `PrepareForCreate` before `Validate` in Kubernetes work.
+- **Normalization is its own step between the edge and the rules** (decision of 2026-10-14 on IN-01). Input passes through three places: the edge checks the shape (`*.dto-request.ts`); the first use case role `normalize` brings values to the norm with the domain normalizer (`*.normalizer.ts` next to the entity — a table "entity field that came from outside → core primitive"; today all fields use the primitive `normalizeText` from `shared/kernel/text-normalization.ts`, trimming whitespace at the edges; it cannot fail); the `validate` role checks the rules with a schema. The schema only checks and changes nothing: there is no trimming in the zod chains, a string that is empty after normalization does not pass `min(1)` and gets `LENGTH_OUT_OF_RANGE`. The normalized value is what is stored. A read query field that the entity does not have is normalized by a core primitive right in the use case (`search` of the book list). Trimming in `src` is written in one place — in the primitive. This is how `strip_attributes!` before `before_validation` in GitLab, `normalizes` in Rails and `PrepareForCreate` before `Validate` in Kubernetes are built.
 - **The storage technology is not visible above its adapter.** A subject module imports `MemoryPersistenceModule` and binds a port to an adapter; this is a single binding line, and the adapter class name in it is legitimate; there is nothing else in the module. The storage is born in the shared machinery (`MemoryStore`), and the adapter takes its table by name. With a second adapter, one import line and the adapter class names change; nothing changes above the adapters.
 
 ## 7. Configuration

@@ -27,7 +27,7 @@ npm start
 | `infrastructure` | adapters: controller, mappers, repositories | `application`, `domain`, `shared/kernel`, `shared/infrastructure` | `bootstrap`, a neighboring adapter |
 | `bootstrap` | config, server | all layers | no prohibitions |
 
-Modules live in `nest-library/src/modules/<module>/`: `domain/` (the entity and its normalizer); `application/` is split into folders by kind family — `ports/` (write and read ports), `mutations/` (input, use case and output of a write), `queries/` (criteria, use case and read view), `constants/` (refusal reasons, sort keys); `infrastructure/http/` — the controller at the root, `dto/` (request classes and responses), `mappers/` (wire mappers); `infrastructure/persistence/` — `repositories/` (storage adapters), `mappers/` (persistence mappers), `records/` (record shapes), `constants/` (sort columns); `<module>.module.ts` and the `api/` folder (the public API of the module: the interface and token of what the module gives to its neighbors; it exists only in a module that has a consumer — today, books) live at the module root. A kind family folder is named in the plural and appears together with the first file of its kind. The module tree is in `docs/architecture.md` §1.
+Modules live in `nest-library/src/modules/<module>/`: `domain/` (the entity and its normalizer); `application/` is split into folders by kind family — `ports/` (write and read ports), `commands/` (command, command handler and write outcome), `queries/` (read query, handler and view), `constants/` (refusal reasons, sort keys); `infrastructure/http/` — the controller at the root, `dto/` (request classes and responses), `mappers/` (wire mappers); `infrastructure/persistence/` — `repositories/` (storage adapters), `mappers/` (persistence mappers), `records/` (record shapes), `constants/` (sort columns); `<module>.module.ts` and the `api/` folder (the public API of the module: the interface and token of what the module gives to its neighbors; it exists only in a module that has a consumer — today, books) live at the module root. A kind family folder is named in the plural and appears together with the first file of its kind. The module tree is in `docs/architecture.md` §1.
 
 Shared machinery lives in `nest-library/src/shared/` and is split into layers the same way as the modules (rule D-16):
 
@@ -43,10 +43,10 @@ Shared machinery lives in `nest-library/src/shared/` and is split into layers th
 | Route | What it does |
 |---|---|
 | `POST /books` | creates a book through the narrow write port |
-| `GET /books/:id` | reads one book through the reading port, criterion and projection |
+| `GET /books/:id` | reads one book through the read port, the read use case and the projection |
 | `GET /books` | a list with an author filter, search, sorting by a closed set of keys and a token-based page |
 | `POST /loans` | loans a book to a reader: the two read ports of loans answer whether the book exists (`existsById`; this port is implemented by the assembly from the public API of books) and whether it is already loaned (`existsByBookId`); the write port of loans only adds a loan |
-| `GET /loans/:id` | reads one loan through the reading port, criterion and projection |
+| `GET /loans/:id` | reads one loan through the read port, the read use case and the projection |
 | `GET /loans` | a list with filters by book and by member, sorting by a closed set of keys and a token-based page |
 
 Both questions of the loan use case — whether the book exists and whether it is on loan — are existence checks, and both are solved in one shape: an `existsBy<Field>` method with a yes or no answer on the `loan` module's own reading port — `existsById` on `loan-book.port-query.ts`, `existsByBookId` on `loan.port-query.ts` (the third shape of a reading port method, section 4 of `docs/architecture.md`). The write ports of both modules hold only `add`. The port is declared by whoever needs it (section 2): books give loans only the public API `nest-library/src/modules/book/api/book.api.ts` (the `existsById` method, backed by the books reading port), the binding of the loans port to this API is done by the assembly `nest-library/src/app.module.ts` (`LoanModule.register`), the loan module imports nothing from the book module, and the books table is read only by the book module (subsection "Links between modules" of section 2 of `docs/architecture.md`). Lending the same book again is a `FAILED_PRECONDITION` failure, response 400.
@@ -236,20 +236,20 @@ The kind is determined by the second-to-last dot-separated element of the file n
 
 | Kind | Layer | What it contains | Members |
 |---|---|---|---|
-| `*.command.ts` | `application` | input of a write use case: a schema from the entity fields and the type from it | `nest-library/src/modules/book/application/mutations/create-book.command.ts`, `nest-library/src/modules/loan/application/mutations/create-loan.command.ts` |
-| `*.mutation.ts` | `application` | write use case on `Pipeline`: `normalize`, `validate`, steps, `map`; the header holds only step contexts | `nest-library/src/modules/book/application/mutations/create-book.mutation.ts`, `nest-library/src/modules/loan/application/mutations/create-loan.mutation.ts` |
-| `*.outcome.ts` | `application` | output of a write use case | `nest-library/src/modules/book/application/mutations/created-book.outcome.ts`, `nest-library/src/modules/loan/application/mutations/created-loan.outcome.ts` |
+| `*.command.ts` | `application` | input of a write use case: a schema made of entity fields and the type derived from it | `nest-library/src/modules/book/application/commands/create-book.command.ts`, `nest-library/src/modules/loan/application/commands/create-loan.command.ts` |
+| `*.command-handler.ts` | `application` | command handler: the write use case on `Pipeline`: `normalize`, `validate`, steps, `map`; the header holds only step contexts | `nest-library/src/modules/book/application/commands/create-book.command-handler.ts`, `nest-library/src/modules/loan/application/commands/create-loan.command-handler.ts` |
+| `*.outcome.ts` | `application` | output of a command handler, the file is named after the subject | `nest-library/src/modules/book/application/commands/book.outcome.ts`, `nest-library/src/modules/loan/application/commands/loan.outcome.ts` |
 | `*.port-mutation.ts` | `application` | write interface and its token | `nest-library/src/modules/book/application/ports/book.port-mutation.ts`, `nest-library/src/modules/loan/application/ports/loan.port-mutation.ts` |
 | `*.repository-mutation.ts` | `infrastructure` | write adapter, technology at the start of the file name | `nest-library/src/modules/book/infrastructure/persistence/repositories/memory-book.repository-mutation.ts`, `nest-library/src/modules/loan/infrastructure/persistence/repositories/memory-loan.repository-mutation.ts` |
 
 ### Read side
 
-Both modules have a read side, of the same shape: a criterion and a use case for the questions "give one" and "give a list", and one projection per module. In addition, the loan write use case asks whether the book exists through its own narrow reading port, so the loans `port-query` has two members; this port has no adapter in the loan module — the implementation is provided by the assembly from the public books API.
+Both modules have a read side of the same shape: a read query and a query handler answering "get one" and "get a list", with one projection per module. In addition, the loan command handler asks whether a book exists through its own narrow read port, so `port-query` has two members for loans; the loan module has no adapter for this port — the implementation is provided by the assembly from the public API of books.
 
 | Kind | Layer | What it contains | Members |
 |---|---|---|---|
-| `*.criteria.ts` | `application` | read input: a schema with read rules and the type derived from it | `nest-library/src/modules/book/application/queries/get-book.criteria.ts`, `nest-library/src/modules/book/application/queries/list-books.criteria.ts`, `nest-library/src/modules/loan/application/queries/get-loan.criteria.ts`, `nest-library/src/modules/loan/application/queries/list-loans.criteria.ts` |
-| `*.query.ts` | `application` | read use case on `Pipeline`: `normalize`, `validate`, steps, `map` | `nest-library/src/modules/book/application/queries/get-book.query.ts`, `nest-library/src/modules/book/application/queries/list-books.query.ts`, `nest-library/src/modules/loan/application/queries/get-loan.query.ts`, `nest-library/src/modules/loan/application/queries/list-loans.query.ts` |
+| `*.query.ts` | `application` | read query: a schema with read rules and the type derived from it | `nest-library/src/modules/book/application/queries/get-book.query.ts`, `nest-library/src/modules/book/application/queries/list-books.query.ts`, `nest-library/src/modules/loan/application/queries/get-loan.query.ts`, `nest-library/src/modules/loan/application/queries/list-loans.query.ts` |
+| `*.query-handler.ts` | `application` | read query handler: the read use case on `Pipeline`: `normalize`, `validate`, steps, `map` | `nest-library/src/modules/book/application/queries/get-book.query-handler.ts`, `nest-library/src/modules/book/application/queries/list-books.query-handler.ts`, `nest-library/src/modules/loan/application/queries/get-loan.query-handler.ts`, `nest-library/src/modules/loan/application/queries/list-loans.query-handler.ts` |
 | `*.view.ts` | `application` | read projection | `nest-library/src/modules/book/application/queries/book.view.ts`, `nest-library/src/modules/loan/application/queries/loan.view.ts` |
 | `*.port-query.ts` | `application` | read interface and its token | `nest-library/src/modules/book/application/ports/book.port-query.ts`, `nest-library/src/modules/loan/application/ports/loan-book.port-query.ts`, `nest-library/src/modules/loan/application/ports/loan.port-query.ts` |
 | `*.repository-query.ts` | `infrastructure` | read adapter | `nest-library/src/modules/book/infrastructure/persistence/repositories/memory-book.repository-query.ts`, `nest-library/src/modules/loan/infrastructure/persistence/repositories/memory-loan.repository-query.ts` |
@@ -272,7 +272,7 @@ Both modules have a read side, of the same shape: a criterion and a use case for
 |---|---|---|---|
 | `*.dto-request.ts` | `infrastructure` | class of the request body or parameters with shape checks; books and loans have three classes each (create, read one, read a list) | `nest-library/src/modules/book/infrastructure/http/dto/create-book.dto-request.ts`, `nest-library/src/modules/book/infrastructure/http/dto/get-book.dto-request.ts`, `nest-library/src/modules/book/infrastructure/http/dto/list-books.dto-request.ts`, `nest-library/src/modules/loan/infrastructure/http/dto/create-loan.dto-request.ts`, `nest-library/src/modules/loan/infrastructure/http/dto/get-loan.dto-request.ts`, `nest-library/src/modules/loan/infrastructure/http/dto/list-loans.dto-request.ts` |
 | `*.dto-response.ts` | `infrastructure` | shape of the response body | `nest-library/src/modules/book/infrastructure/http/dto/book.dto-response.ts`, `nest-library/src/modules/loan/infrastructure/http/dto/loan.dto-response.ts` |
-| `*.mapper-request.ts` | `infrastructure` | request to command or to criteria, only copies fields over | `nest-library/src/modules/book/infrastructure/http/mappers/book.mapper-request.ts`, `nest-library/src/modules/loan/infrastructure/http/mappers/loan.mapper-request.ts` |
+| `*.mapper-request.ts` | `infrastructure` | wire request to a command or a read query, only copies fields over | `nest-library/src/modules/book/infrastructure/http/mappers/book.mapper-request.ts`, `nest-library/src/modules/loan/infrastructure/http/mappers/loan.mapper-request.ts` |
 | `*.mapper-response.ts` | `infrastructure` | use case output to response | `nest-library/src/modules/book/infrastructure/http/mappers/book.mapper-response.ts`, `nest-library/src/modules/loan/infrastructure/http/mappers/loan.mapper-response.ts` |
 | `*.controller.ts` | `infrastructure` | imports and one class; the route body is a single line through the replier | `nest-library/src/modules/book/infrastructure/http/book.controller.ts`, `nest-library/src/modules/loan/infrastructure/http/loan.controller.ts` |
 
@@ -291,7 +291,7 @@ Both modules have a read side, of the same shape: a criterion and a use case for
 | `*.constant-token.ts` | `bootstrap` | tokens that have no port of their own; one member: tables are now taken from the storage by name, and neither books nor loans have a table token | `nest-library/src/bootstrap/config/app-config.constant-token.ts` |
 | `*.constant-tuning.ts` | `bootstrap` | assembly numbers: host, shutdown timeout; one member, modules have none of this kind: numbers that are the same for the whole application live in `shared` | `nest-library/src/bootstrap/config/server.constant-tuning.ts` |
 
-Count by kind: `command` 2, `mutation` 2, `outcome` 2, `port-mutation` 2, `repository-mutation` 2, `criteria` 4, `query` 4, `view` 2, `port-query` 3, `repository-query` 2, `entity` 2, `normalizer` 2, `record` 2, `mapper-persistence` 2, `constant-sort-keys` 2, `constant-sort-columns` 2, `constant-error-codes` 2, `dto-request` 6, `dto-response` 2, `mapper-request` 2, `mapper-response` 2, `controller` 2, `api` 1, `schema-config` 1, `module-config` 1, `constant-token` 1, `constant-tuning` 1. Total: 58 kind files.
+Count by kind: `command` 2, `command-handler` 2, `outcome` 2, `port-mutation` 2, `repository-mutation` 2, `query` 4, `query-handler` 4, `view` 2, `port-query` 3, `repository-query` 2, `entity` 2, `normalizer` 2, `record` 2, `mapper-persistence` 2, `constant-sort-keys` 2, `constant-sort-columns` 2, `constant-error-codes` 2, `dto-request` 6, `dto-response` 2, `mapper-request` 2, `mapper-response` 2, `controller` 2, `api` 1, `schema-config` 1, `module-config` 1, `constant-token` 1, `constant-tuning` 1. Total 58 kind files.
 
 ## Files outside the kind catalog
 
@@ -316,7 +316,7 @@ The shared kernel, `shared/kernel/`:
 - `nest-library/src/shared/kernel/page.ts` — the page container `Page<T>` and the page request
 - `nest-library/src/shared/kernel/sort-direction.ts` — the closed set of sort directions
 - `nest-library/src/shared/kernel/text-normalization.ts` — `normalizeText`: the text normalization primitive, trims whitespace at the edges; the domain normalizers and the `search` field in the list use case point to it
-- `nest-library/src/shared/kernel/filter-bounds.ts` — `FILTER`: the limit on the length of filter text in the criteria schemas of lists, one for the whole application
+- `nest-library/src/shared/kernel/filter-bounds.ts` — `FILTER`: the length limit of filter text in the list read query schemas, one for the whole application
 
 Shared infrastructure, `shared/infrastructure/`:
 
