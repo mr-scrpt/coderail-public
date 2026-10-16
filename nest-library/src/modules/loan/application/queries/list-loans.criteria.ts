@@ -1,9 +1,9 @@
 import { z } from "zod";
+import { FILTER } from "../../../../shared/kernel/filter-bounds";
 import { SORT_DIRECTIONS } from "../../../../shared/kernel/sort-direction";
 import { LOAN_SORT_KEYS } from "../constants/loan.constant-sort-keys";
-import { LIST_LOANS } from "../constants/list-loans.constant-tuning";
 
-const FILTER_TEXT = z.string().min(1).max(LIST_LOANS.maxTextLength).optional();
+const FILTER_TEXT = z.string().min(1).max(FILTER.maxTextLength).optional();
 
 export const ListLoansCriteriaSchema = z.object({
   bookId: FILTER_TEXT,
