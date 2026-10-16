@@ -9,18 +9,16 @@ import { LOAN_INVALID_INPUT } from "../constants/loan.constant-error-codes";
 import type { LoanView } from "./loan.view";
 import { ListLoansQuerySchema } from "./list-loans.query";
 import type { ListLoansQuery } from "./list-loans.query";
+import type { ListLoansContext, ListedLoansContext } from "./list-loans.context";
 import type { LoanQueries } from "../ports/loan.queries";
 import { LOAN_QUERIES } from "../ports/loan.queries";
-
-type ListLoansCtx = { query: ListLoansQuery };
-type ListedLoansCtx = ListLoansCtx & { page: Page<LoanView> };
 
 @Injectable()
 export class ListLoansQueryHandler {
   constructor(@Inject(LOAN_QUERIES) private readonly loanQueries: LoanQueries) {}
 
   async execute(query: ListLoansQuery): AppResult<Page<LoanView>> {
-    return Pipeline.start<ListLoansCtx>()
+    return Pipeline.start<ListLoansContext>()
       .normalize((ctx) => this.normalizeQuery(ctx))
       .validate((ctx) => checkSchema(ListLoansQuerySchema, ctx.query, LOAN_INVALID_INPUT))
       .step((ctx) => this.listLoans(ctx))
@@ -28,7 +26,7 @@ export class ListLoansQueryHandler {
       .run({ query });
   }
 
-  private normalizeQuery(ctx: ListLoansCtx): ListLoansCtx {
+  private normalizeQuery(ctx: ListLoansContext): ListLoansContext {
     return {
       ...ctx,
       query: {
@@ -39,12 +37,12 @@ export class ListLoansQueryHandler {
     };
   }
 
-  private async listLoans(ctx: ListLoansCtx): AppResult<ListedLoansCtx> {
+  private async listLoans(ctx: ListLoansContext): AppResult<ListedLoansContext> {
     const result = await this.loanQueries.listLoans(ctx.query);
     return result.ok ? ok({ ...ctx, page: result.value }) : result;
   }
 
-  private toPage(ctx: ListedLoansCtx): Page<LoanView> {
+  private toPage(ctx: ListedLoansContext): Page<LoanView> {
     return ctx.page;
   }
 }

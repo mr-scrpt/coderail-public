@@ -9,18 +9,16 @@ import { BOOK_ERROR_DOMAIN, BOOK_ERROR_REASONS, BOOK_INVALID_INPUT } from "../co
 import type { BookView } from "./book.view";
 import { GetBookQuerySchema } from "./get-book.query";
 import type { GetBookQuery } from "./get-book.query";
+import type { GetBookContext, FoundBookContext } from "./get-book.context";
 import type { BookQueries } from "../ports/book.queries";
 import { BOOK_QUERIES } from "../ports/book.queries";
-
-type GetBookCtx = { query: GetBookQuery };
-type FoundBookCtx = GetBookCtx & { view: BookView };
 
 @Injectable()
 export class GetBookQueryHandler {
   constructor(@Inject(BOOK_QUERIES) private readonly bookQueries: BookQueries) {}
 
   async execute(query: GetBookQuery): AppResult<BookView> {
-    return Pipeline.start<GetBookCtx>()
+    return Pipeline.start<GetBookContext>()
       .normalize((ctx) => this.normalizeQuery(ctx))
       .validate((ctx) => checkSchema(GetBookQuerySchema, ctx.query, BOOK_INVALID_INPUT))
       .step((ctx) => this.findBook(ctx))
@@ -28,11 +26,11 @@ export class GetBookQueryHandler {
       .run({ query });
   }
 
-  private normalizeQuery(ctx: GetBookCtx): GetBookCtx {
+  private normalizeQuery(ctx: GetBookContext): GetBookContext {
     return { ...ctx, query: { ...ctx.query, id: bookNormalizer.id(ctx.query.id) } };
   }
 
-  private async findBook(ctx: GetBookCtx): AppResult<FoundBookCtx> {
+  private async findBook(ctx: GetBookContext): AppResult<FoundBookContext> {
     const view = await this.bookQueries.getBook(ctx.query);
     return view
       ? ok({ ...ctx, view })
@@ -44,7 +42,7 @@ export class GetBookQueryHandler {
         );
   }
 
-  private toView(ctx: FoundBookCtx): BookView {
+  private toView(ctx: FoundBookContext): BookView {
     return ctx.view;
   }
 }

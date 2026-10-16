@@ -9,18 +9,16 @@ import { LOAN_ERROR_DOMAIN, LOAN_ERROR_REASONS, LOAN_INVALID_INPUT } from "../co
 import type { LoanView } from "./loan.view";
 import { GetLoanQuerySchema } from "./get-loan.query";
 import type { GetLoanQuery } from "./get-loan.query";
+import type { GetLoanContext, FoundLoanContext } from "./get-loan.context";
 import type { LoanQueries } from "../ports/loan.queries";
 import { LOAN_QUERIES } from "../ports/loan.queries";
-
-type GetLoanCtx = { query: GetLoanQuery };
-type FoundLoanCtx = GetLoanCtx & { view: LoanView };
 
 @Injectable()
 export class GetLoanQueryHandler {
   constructor(@Inject(LOAN_QUERIES) private readonly loanQueries: LoanQueries) {}
 
   async execute(query: GetLoanQuery): AppResult<LoanView> {
-    return Pipeline.start<GetLoanCtx>()
+    return Pipeline.start<GetLoanContext>()
       .normalize((ctx) => this.normalizeQuery(ctx))
       .validate((ctx) => checkSchema(GetLoanQuerySchema, ctx.query, LOAN_INVALID_INPUT))
       .step((ctx) => this.findLoan(ctx))
@@ -28,11 +26,11 @@ export class GetLoanQueryHandler {
       .run({ query });
   }
 
-  private normalizeQuery(ctx: GetLoanCtx): GetLoanCtx {
+  private normalizeQuery(ctx: GetLoanContext): GetLoanContext {
     return { ...ctx, query: { ...ctx.query, id: loanNormalizer.id(ctx.query.id) } };
   }
 
-  private async findLoan(ctx: GetLoanCtx): AppResult<FoundLoanCtx> {
+  private async findLoan(ctx: GetLoanContext): AppResult<FoundLoanContext> {
     const view = await this.loanQueries.getLoan(ctx.query);
     return view
       ? ok({ ...ctx, view })
@@ -44,7 +42,7 @@ export class GetLoanQueryHandler {
         );
   }
 
-  private toView(ctx: FoundLoanCtx): LoanView {
+  private toView(ctx: FoundLoanContext): LoanView {
     return ctx.view;
   }
 }
