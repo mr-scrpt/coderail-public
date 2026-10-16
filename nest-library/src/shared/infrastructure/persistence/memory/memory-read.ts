@@ -7,7 +7,6 @@ import type { FieldReason } from "../../../kernel/field-reasons";
 import type { Page, PageRequest } from "../../../kernel/page";
 import { decodeOffsetToken, encodeOffsetToken } from "../../pagination/page-token";
 import { PAGINATION } from "../../pagination/pagination-bounds";
-import type { PageBounds } from "../../pagination/pagination-bounds";
 
 function refusePage(field: string, reason: FieldReason, message: string): Err {
   return err(
@@ -22,10 +21,9 @@ function refusePage(field: string, reason: FieldReason, message: string): Err {
 export function readOffsetPage<R, T>(
   sorted: readonly R[],
   page: PageRequest,
-  bounds: PageBounds,
   project: (record: R) => T,
 ): Result<Page<T>> {
-  const limit = Math.min(bounds.maxPageSize, PAGINATION.maxPageSize);
+  const limit = PAGINATION.maxPageSize;
   if (!Number.isInteger(page.pageSize) || page.pageSize < 1 || page.pageSize > limit) {
     return refusePage("pageSize", FIELD_REASONS.PAGE_SIZE_OUT_OF_BOUNDS, `pageSize must be an integer from 1 to ${limit}`);
   }

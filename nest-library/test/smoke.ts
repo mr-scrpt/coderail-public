@@ -604,7 +604,7 @@ async function libraryCases(baseUrl: string): Promise<void> {
     instance: "/books",
     violation: { field: "pageSize", code: "PAGE_SIZE_OUT_OF_BOUNDS" },
   };
-  checkProblem("GET /books?pageSize=51 400", await listBooksProblem(baseUrl, { pageSize: "51" }), boundsExpected);
+  checkProblem("GET /books?pageSize=101 400", await listBooksProblem(baseUrl, { pageSize: "101" }), boundsExpected);
 
   checkProblem("GET /books?pageSize=0 400", await listBooksProblem(baseUrl, { pageSize: "0" }), boundsExpected);
 
@@ -934,7 +934,7 @@ async function libraryCases(baseUrl: string): Promise<void> {
     instance: "/loans",
     violation: { field: "pageSize", code: "PAGE_SIZE_OUT_OF_BOUNDS" },
   };
-  checkProblem("GET /loans?pageSize=51 400", await listLoansProblem(baseUrl, { pageSize: "51" }), loanBoundsExpected);
+  checkProblem("GET /loans?pageSize=101 400", await listLoansProblem(baseUrl, { pageSize: "101" }), loanBoundsExpected);
 
   checkProblem("GET /loans?pageSize=0 400", await listLoansProblem(baseUrl, { pageSize: "0" }), loanBoundsExpected);
 
