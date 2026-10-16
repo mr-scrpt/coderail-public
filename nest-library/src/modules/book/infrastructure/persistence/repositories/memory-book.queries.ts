@@ -7,14 +7,14 @@ import { readOffsetPage } from "../../../../../shared/infrastructure/persistence
 import type { BookView } from "../../../application/queries/book.view";
 import type { GetBookQuery } from "../../../application/queries/get-book.query";
 import type { ListBooksQuery } from "../../../application/queries/list-books.query";
-import type { BookPortQuery } from "../../../application/ports/book.port-query";
+import type { BookQueries } from "../../../application/ports/book.queries";
 import { MEMORY_BOOK_TABLE } from "../records/memory-book.record";
 import type { MemoryBookRecord } from "../records/memory-book.record";
 import { memoryBookMapperPersistence } from "../mappers/memory-book.mapper-persistence";
 import { MEMORY_BOOK_SORT_COLUMNS } from "../constants/memory-book.constant-sort-columns";
 
 @Injectable()
-export class MemoryBookRepositoryQuery implements BookPortQuery {
+export class MemoryBookQueries implements BookQueries {
   private readonly table: Map<string, MemoryBookRecord>;
 
   constructor(@Inject(MEMORY_STORE) store: MemoryStore) {

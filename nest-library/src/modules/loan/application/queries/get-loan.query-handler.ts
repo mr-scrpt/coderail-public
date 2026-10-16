@@ -9,15 +9,15 @@ import { LOAN_ERROR_DOMAIN, LOAN_ERROR_REASONS, LOAN_INVALID_INPUT } from "../co
 import type { LoanView } from "./loan.view";
 import { GetLoanQuerySchema } from "./get-loan.query";
 import type { GetLoanQuery } from "./get-loan.query";
-import type { LoanPortQuery } from "../ports/loan.port-query";
-import { LOAN_PORT_QUERY } from "../ports/loan.port-query";
+import type { LoanQueries } from "../ports/loan.queries";
+import { LOAN_QUERIES } from "../ports/loan.queries";
 
 type GetLoanCtx = { query: GetLoanQuery };
 type FoundLoanCtx = GetLoanCtx & { view: LoanView };
 
 @Injectable()
 export class GetLoanQueryHandler {
-  constructor(@Inject(LOAN_PORT_QUERY) private readonly loanPortQuery: LoanPortQuery) {}
+  constructor(@Inject(LOAN_QUERIES) private readonly loanQueries: LoanQueries) {}
 
   async execute(query: GetLoanQuery): AppResult<LoanView> {
     return Pipeline.start<GetLoanCtx>()
@@ -33,7 +33,7 @@ export class GetLoanQueryHandler {
   }
 
   private async findLoan(ctx: GetLoanCtx): AppResult<FoundLoanCtx> {
-    const view = await this.loanPortQuery.getLoan(ctx.query);
+    const view = await this.loanQueries.getLoan(ctx.query);
     return view
       ? ok({ ...ctx, view })
       : err(

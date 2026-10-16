@@ -5,8 +5,8 @@ import { AppModule } from "../src/app.module";
 import { SERVER_CONFIG } from "../src/bootstrap/config/app-config.constant-token";
 import type { ServerConfig } from "../src/bootstrap/config/app-config.constant-token";
 import { SERVER } from "../src/bootstrap/config/server.constant-tuning";
-import { BOOK_PORT_QUERY } from "../src/modules/book/application/ports/book.port-query";
-import type { BookPortQuery } from "../src/modules/book/application/ports/book.port-query";
+import { BOOK_QUERIES } from "../src/modules/book/application/ports/book.queries";
+import type { BookQueries } from "../src/modules/book/application/ports/book.queries";
 
 const TOTAL_CASES = 83;
 
@@ -236,7 +236,7 @@ function checkProblem(name: string, reply: Reply<ProblemBody>, expected: Expecte
   check(name, faults === "", `${faults} body=${JSON.stringify(reply.body)}`);
 }
 
-const failingBookPort: BookPortQuery = {
+const failingBookQueries: BookQueries = {
   getBook: () => Promise.reject(new Error(STORAGE_FAILURE)),
   listBooks: () => Promise.reject(new Error(STORAGE_FAILURE)),
   existsById: () => Promise.reject(new Error(STORAGE_FAILURE)),
@@ -244,8 +244,8 @@ const failingBookPort: BookPortQuery = {
 
 async function createFailingApp(): Promise<INestApplication> {
   const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
-    .overrideProvider(BOOK_PORT_QUERY)
-    .useValue(failingBookPort)
+    .overrideProvider(BOOK_QUERIES)
+    .useValue(failingBookQueries)
     .compile();
   return configureApp(moduleRef.createNestApplication());
 }

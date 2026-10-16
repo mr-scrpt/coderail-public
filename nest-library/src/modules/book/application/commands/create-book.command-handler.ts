@@ -10,15 +10,15 @@ import { BOOK_INVALID_INPUT } from "../constants/book.constant-error-codes";
 import { CreateBookCommandSchema } from "./create-book.command";
 import type { CreateBookCommand } from "./create-book.command";
 import type { CreatedBookOutcome } from "./book.outcome";
-import type { BookPortMutation } from "../ports/book.port-mutation";
-import { BOOK_PORT_MUTATION } from "../ports/book.port-mutation";
+import type { BookRepository } from "../ports/book.repository";
+import { BOOK_REPOSITORY } from "../ports/book.repository";
 
 type CreateBookCtx = { command: CreateBookCommand };
 type AddedBookCtx = CreateBookCtx & { book: Book };
 
 @Injectable()
 export class CreateBookCommandHandler {
-  constructor(@Inject(BOOK_PORT_MUTATION) private readonly bookPortMutation: BookPortMutation) {}
+  constructor(@Inject(BOOK_REPOSITORY) private readonly bookRepository: BookRepository) {}
 
   async execute(command: CreateBookCommand): AppResult<CreatedBookOutcome> {
     return Pipeline.start<CreateBookCtx>()
@@ -41,7 +41,7 @@ export class CreateBookCommandHandler {
   }
 
   private async addBook(ctx: CreateBookCtx): AppResult<AddedBookCtx> {
-    const book = await this.bookPortMutation.add({ id: randomUUID(), title: ctx.command.title, author: ctx.command.author });
+    const book = await this.bookRepository.add({ id: randomUUID(), title: ctx.command.title, author: ctx.command.author });
     return ok({ ...ctx, book });
   }
 

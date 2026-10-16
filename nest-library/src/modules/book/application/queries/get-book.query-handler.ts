@@ -9,15 +9,15 @@ import { BOOK_ERROR_DOMAIN, BOOK_ERROR_REASONS, BOOK_INVALID_INPUT } from "../co
 import type { BookView } from "./book.view";
 import { GetBookQuerySchema } from "./get-book.query";
 import type { GetBookQuery } from "./get-book.query";
-import type { BookPortQuery } from "../ports/book.port-query";
-import { BOOK_PORT_QUERY } from "../ports/book.port-query";
+import type { BookQueries } from "../ports/book.queries";
+import { BOOK_QUERIES } from "../ports/book.queries";
 
 type GetBookCtx = { query: GetBookQuery };
 type FoundBookCtx = GetBookCtx & { view: BookView };
 
 @Injectable()
 export class GetBookQueryHandler {
-  constructor(@Inject(BOOK_PORT_QUERY) private readonly bookPortQuery: BookPortQuery) {}
+  constructor(@Inject(BOOK_QUERIES) private readonly bookQueries: BookQueries) {}
 
   async execute(query: GetBookQuery): AppResult<BookView> {
     return Pipeline.start<GetBookCtx>()
@@ -33,7 +33,7 @@ export class GetBookQueryHandler {
   }
 
   private async findBook(ctx: GetBookCtx): AppResult<FoundBookCtx> {
-    const view = await this.bookPortQuery.getBook(ctx.query);
+    const view = await this.bookQueries.getBook(ctx.query);
     return view
       ? ok({ ...ctx, view })
       : err(
