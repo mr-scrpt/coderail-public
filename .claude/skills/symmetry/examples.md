@@ -1,6 +1,6 @@
 # Symmetry of decisions: examples from nest-library
 
-Paths are from the repository root, following the layout after quick task `261015-cxd` (2026-10-15, kind-family folders). The code is described as of the state after quick task `261016-jhn` (2026-10-16: storage ports and adapters are named after CQRS, `Repository` and `Queries`).
+Paths are from the repository root, following the layout after quick task `261015-cxd` (2026-10-15, folders of kind families). The code is described as of quick task `261016-lba` (2026-10-16: step contexts in their own kind `*.context.ts`).
 
 ## 1. Existence check: a separate "does it exist" method versus "fetch the entity and discard it"
 
@@ -21,12 +21,15 @@ Questions: record, give one, give a list. Both modules answer each with the same
 | `entity` | `nest-library/src/modules/book/domain/book.entity.ts` | `nest-library/src/modules/loan/domain/loan.entity.ts` |
 | `command` | `nest-library/src/modules/book/application/commands/create-book.command.ts` | `nest-library/src/modules/loan/application/commands/create-loan.command.ts` |
 | `command-handler` | `nest-library/src/modules/book/application/commands/create-book.command-handler.ts` | `nest-library/src/modules/loan/application/commands/create-loan.command-handler.ts` |
+| `context` | `nest-library/src/modules/book/application/commands/create-book.context.ts` | `nest-library/src/modules/loan/application/commands/create-loan.context.ts` |
 | `outcome` | `nest-library/src/modules/book/application/commands/book.outcome.ts` | `nest-library/src/modules/loan/application/commands/loan.outcome.ts` |
 | `repository` (port) | `nest-library/src/modules/book/application/ports/book.repository.ts` | `nest-library/src/modules/loan/application/ports/loan.repository.ts` |
 | `query` | `nest-library/src/modules/book/application/queries/get-book.query.ts` | `nest-library/src/modules/loan/application/queries/get-loan.query.ts` |
 | `query` | `nest-library/src/modules/book/application/queries/list-books.query.ts` | `nest-library/src/modules/loan/application/queries/list-loans.query.ts` |
 | `query-handler` | `nest-library/src/modules/book/application/queries/get-book.query-handler.ts` | `nest-library/src/modules/loan/application/queries/get-loan.query-handler.ts` |
 | `query-handler` | `nest-library/src/modules/book/application/queries/list-books.query-handler.ts` | `nest-library/src/modules/loan/application/queries/list-loans.query-handler.ts` |
+| `context` | `nest-library/src/modules/book/application/queries/get-book.context.ts` | `nest-library/src/modules/loan/application/queries/get-loan.context.ts` |
+| `context` | `nest-library/src/modules/book/application/queries/list-books.context.ts` | `nest-library/src/modules/loan/application/queries/list-loans.context.ts` |
 | `view` | `nest-library/src/modules/book/application/queries/book.view.ts` | `nest-library/src/modules/loan/application/queries/loan.view.ts` |
 | `queries` (port) | `nest-library/src/modules/book/application/ports/book.queries.ts` | `nest-library/src/modules/loan/application/ports/loan.queries.ts` |
 | `constant-error-codes` | `nest-library/src/modules/book/application/constants/book.constant-error-codes.ts` | `nest-library/src/modules/loan/application/constants/loan.constant-error-codes.ts` |
@@ -44,7 +47,7 @@ Questions: record, give one, give a list. Both modules answer each with the same
 | `mapper-response` | `nest-library/src/modules/book/infrastructure/http/mappers/book.mapper-response.ts` | `nest-library/src/modules/loan/infrastructure/http/mappers/loan.mapper-response.ts` |
 | `controller` | `nest-library/src/modules/book/infrastructure/http/book.controller.ts` | `nest-library/src/modules/loan/infrastructure/http/loan.controller.ts` |
 
-A violation would be a similar but not identical shape: a loan use case in a file of another kind or under a name that does not follow the sample, a use case output in `dto` instead of `outcome`, a read projection in `dto` instead of `view`, a custom page slice instead of `readOffsetPage`, a custom way of failing instead of the `AppErrors` factories from `nest-library/src/shared/kernel/app-error.ts`.
+A violation would be a similar but not identical shape: the loan use case in a file of a different kind or under a name that does not follow the pattern, the use case output in `dto` instead of `outcome`, the read projection in `dto` instead of `view`, step contexts in the use case header instead of `*.context.ts`, a custom page slice instead of `readOffsetPage`, a custom way of failing instead of the `AppErrors` factories from `nest-library/src/shared/kernel/app-error.ts`.
 
 ## 3. Not a violation: the read side of loans has the same shape, a different subject
 
