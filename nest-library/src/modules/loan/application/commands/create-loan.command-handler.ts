@@ -5,10 +5,10 @@ import type { AppResult } from "../../../../shared/kernel/app-result";
 import { err, ok } from "../../../../shared/kernel/app-result";
 import { Pipeline } from "../../../../shared/kernel/pipeline";
 import { checkSchema } from "../../../../shared/kernel/schema-check";
-import type { Loan } from "../../domain/loan.entity";
 import { loanNormalizer } from "../../domain/loan.normalizer";
 import { CreateLoanCommandSchema } from "./create-loan.command";
 import type { CreateLoanCommand } from "./create-loan.command";
+import type { CreateLoanContext, AddedLoanContext } from "./create-loan.context";
 import type { CreatedLoanOutcome } from "./loan.outcome";
 import type { LoanBookQueries } from "../ports/loan-book.queries";
 import { LOAN_BOOK_QUERIES } from "../ports/loan-book.queries";
@@ -17,9 +17,6 @@ import type { LoanRepository } from "../ports/loan.repository";
 import { LOAN_REPOSITORY } from "../ports/loan.repository";
 import type { LoanQueries } from "../ports/loan.queries";
 import { LOAN_QUERIES } from "../ports/loan.queries";
-
-type CreateLoanCtx = { command: CreateLoanCommand };
-type AddedLoanCtx = CreateLoanCtx & { loan: Loan };
 
 @Injectable()
 export class CreateLoanCommandHandler {
@@ -30,7 +27,7 @@ export class CreateLoanCommandHandler {
   ) {}
 
   async execute(command: CreateLoanCommand): AppResult<CreatedLoanOutcome> {
-    return Pipeline.start<CreateLoanCtx>()
+    return Pipeline.start<CreateLoanContext>()
       .normalize((ctx) => this.normalizeCommand(ctx))
       .validate((ctx) => checkSchema(CreateLoanCommandSchema, ctx.command, LOAN_INVALID_INPUT))
       .step((ctx) => this.ensureBookExists(ctx))
@@ -40,7 +37,7 @@ export class CreateLoanCommandHandler {
       .run({ command });
   }
 
-  private normalizeCommand(ctx: CreateLoanCtx): CreateLoanCtx {
+  private normalizeCommand(ctx: CreateLoanContext): CreateLoanContext {
     return {
       ...ctx,
       command: {
@@ -51,7 +48,7 @@ export class CreateLoanCommandHandler {
     };
   }
 
-  private async ensureBookExists(ctx: CreateLoanCtx): AppResult<CreateLoanCtx> {
+  private async ensureBookExists(ctx: CreateLoanContext): AppResult<CreateLoanContext> {
     const exists = await this.loanBookQueries.existsById(ctx.command.bookId);
     return exists
       ? ok(ctx)
@@ -63,7 +60,7 @@ export class CreateLoanCommandHandler {
         );
   }
 
-  private async ensureBookFree(ctx: CreateLoanCtx): AppResult<CreateLoanCtx> {
+  private async ensureBookFree(ctx: CreateLoanContext): AppResult<CreateLoanContext> {
     const loaned = await this.loanQueries.existsByBookId(ctx.command.bookId);
     return loaned
       ? err(
@@ -75,7 +72,7 @@ export class CreateLoanCommandHandler {
       : ok(ctx);
   }
 
-  private async addLoan(ctx: CreateLoanCtx): AppResult<AddedLoanCtx> {
+  private async addLoan(ctx: CreateLoanContext): AppResult<AddedLoanContext> {
     const loan = await this.loanRepository.add({
       id: randomUUID(),
       bookId: ctx.command.bookId,
@@ -85,7 +82,7 @@ export class CreateLoanCommandHandler {
     return ok({ ...ctx, loan });
   }
 
-  private toOutcome(ctx: AddedLoanCtx): CreatedLoanOutcome {
+  private toOutcome(ctx: AddedLoanContext): CreatedLoanOutcome {
     return { id: ctx.loan.id, bookId: ctx.loan.bookId, memberId: ctx.loan.memberId, issuedAt: ctx.loan.issuedAt };
   }
 }
