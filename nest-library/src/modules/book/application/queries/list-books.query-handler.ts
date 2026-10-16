@@ -10,15 +10,15 @@ import { BOOK_INVALID_INPUT } from "../constants/book.constant-error-codes";
 import type { BookView } from "./book.view";
 import { ListBooksQuerySchema } from "./list-books.query";
 import type { ListBooksQuery } from "./list-books.query";
-import type { BookPortQuery } from "../ports/book.queries";
-import { BOOK_PORT_QUERY } from "../ports/book.queries";
+import type { BookQueries } from "../ports/book.queries";
+import { BOOK_QUERIES } from "../ports/book.queries";
 
 type ListBooksCtx = { query: ListBooksQuery };
 type ListedBooksCtx = ListBooksCtx & { page: Page<BookView> };
 
 @Injectable()
 export class ListBooksQueryHandler {
-  constructor(@Inject(BOOK_PORT_QUERY) private readonly bookPortQuery: BookPortQuery) {}
+  constructor(@Inject(BOOK_QUERIES) private readonly bookQueries: BookQueries) {}
 
   async execute(query: ListBooksQuery): AppResult<Page<BookView>> {
     return Pipeline.start<ListBooksCtx>()
@@ -41,7 +41,7 @@ export class ListBooksQueryHandler {
   }
 
   private async listBooks(ctx: ListBooksCtx): AppResult<ListedBooksCtx> {
-    const result = await this.bookPortQuery.listBooks(ctx.query);
+    const result = await this.bookQueries.listBooks(ctx.query);
     return result.ok ? ok({ ...ctx, page: result.value }) : result;
   }
 

@@ -3,14 +3,14 @@ import { provideHttpReplier } from "../../shared/infrastructure/http/http-replie
 import { MemoryPersistenceModule } from "../../shared/infrastructure/persistence/memory/memory-persistence.module";
 import { BOOK_API } from "./api/book.api";
 import type { BookApi } from "./api/book.api";
-import { BOOK_PORT_MUTATION } from "./application/ports/book.repository";
+import { BOOK_REPOSITORY } from "./application/ports/book.repository";
 import { CreateBookCommandHandler } from "./application/commands/create-book.command-handler";
-import { BOOK_PORT_QUERY } from "./application/ports/book.queries";
-import type { BookPortQuery } from "./application/ports/book.queries";
+import { BOOK_QUERIES } from "./application/ports/book.queries";
+import type { BookQueries } from "./application/ports/book.queries";
 import { GetBookQueryHandler } from "./application/queries/get-book.query-handler";
 import { ListBooksQueryHandler } from "./application/queries/list-books.query-handler";
-import { MemoryBookRepositoryMutation } from "./infrastructure/persistence/repositories/memory-book.repository";
-import { MemoryBookRepositoryQuery } from "./infrastructure/persistence/repositories/memory-book.queries";
+import { MemoryBookRepository } from "./infrastructure/persistence/repositories/memory-book.repository";
+import { MemoryBookQueries } from "./infrastructure/persistence/repositories/memory-book.queries";
 import { BookController } from "./infrastructure/http/book.controller";
 
 @Module({
@@ -18,9 +18,9 @@ import { BookController } from "./infrastructure/http/book.controller";
   controllers: [BookController],
   providers: [
     provideHttpReplier(),
-    { provide: BOOK_PORT_MUTATION, useClass: MemoryBookRepositoryMutation },
-    { provide: BOOK_PORT_QUERY, useClass: MemoryBookRepositoryQuery },
-    { provide: BOOK_API, useFactory: (books: BookPortQuery): BookApi => books, inject: [BOOK_PORT_QUERY] },
+    { provide: BOOK_REPOSITORY, useClass: MemoryBookRepository },
+    { provide: BOOK_QUERIES, useClass: MemoryBookQueries },
+    { provide: BOOK_API, useFactory: (books: BookQueries): BookApi => books, inject: [BOOK_QUERIES] },
     CreateBookCommandHandler,
     GetBookQueryHandler,
     ListBooksQueryHandler,
