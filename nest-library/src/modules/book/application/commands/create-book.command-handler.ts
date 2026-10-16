@@ -9,7 +9,7 @@ import { bookNormalizer } from "../../domain/book.normalizer";
 import { BOOK_INVALID_INPUT } from "../constants/book.constant-error-codes";
 import { CreateBookCommandSchema } from "./create-book.command";
 import type { CreateBookCommand } from "./create-book.command";
-import type { CreatedBookOutcome } from "./created-book.outcome";
+import type { CreatedBookOutcome } from "./book.outcome";
 import type { BookPortMutation } from "../ports/book.port-mutation";
 import { BOOK_PORT_MUTATION } from "../ports/book.port-mutation";
 
@@ -17,8 +17,8 @@ type CreateBookCtx = { command: CreateBookCommand };
 type AddedBookCtx = CreateBookCtx & { book: Book };
 
 @Injectable()
-export class CreateBookMutation {
-  constructor(@Inject(BOOK_PORT_MUTATION) private readonly books: BookPortMutation) {}
+export class CreateBookCommandHandler {
+  constructor(@Inject(BOOK_PORT_MUTATION) private readonly bookPortMutation: BookPortMutation) {}
 
   async execute(command: CreateBookCommand): AppResult<CreatedBookOutcome> {
     return Pipeline.start<CreateBookCtx>()
@@ -41,7 +41,7 @@ export class CreateBookMutation {
   }
 
   private async addBook(ctx: CreateBookCtx): AppResult<AddedBookCtx> {
-    const book = await this.books.add({ id: randomUUID(), title: ctx.command.title, author: ctx.command.author });
+    const book = await this.bookPortMutation.add({ id: randomUUID(), title: ctx.command.title, author: ctx.command.author });
     return ok({ ...ctx, book });
   }
 

@@ -1,9 +1,9 @@
 import { Body, Controller, Get, Inject, Param, Post, Query } from "@nestjs/common";
 import { HTTP_REPLIER } from "../../../../shared/infrastructure/http/http-replier";
 import type { HttpReplier } from "../../../../shared/infrastructure/http/http-replier";
-import { CreateBookMutation } from "../../application/mutations/create-book.mutation";
-import { GetBookQuery } from "../../application/queries/get-book.query";
-import { ListBooksQuery } from "../../application/queries/list-books.query";
+import { CreateBookCommandHandler } from "../../application/commands/create-book.command-handler";
+import { GetBookQueryHandler } from "../../application/queries/get-book.query-handler";
+import { ListBooksQueryHandler } from "../../application/queries/list-books.query-handler";
 import { bookMapperRequest } from "./mappers/book.mapper-request";
 import { CreateBookDtoRequest } from "./dto/create-book.dto-request";
 import { GetBookDtoRequest } from "./dto/get-book.dto-request";
@@ -14,24 +14,24 @@ import type { BookDtoResponse, BookPageDtoResponse } from "./dto/book.dto-respon
 @Controller("books")
 export class BookController {
   constructor(
-    @Inject(HTTP_REPLIER) private readonly replier: HttpReplier,
-    private readonly createBook: CreateBookMutation,
-    private readonly getBook: GetBookQuery,
-    private readonly listBooks: ListBooksQuery,
+    @Inject(HTTP_REPLIER) private readonly httpReplier: HttpReplier,
+    private readonly createBookCommandHandler: CreateBookCommandHandler,
+    private readonly getBookQueryHandler: GetBookQueryHandler,
+    private readonly listBooksQueryHandler: ListBooksQueryHandler,
   ) {}
 
   @Post()
   async create(@Body() dto: CreateBookDtoRequest): Promise<BookDtoResponse> {
-    return this.replier.reply(await this.createBook.execute(bookMapperRequest.toCreateBookCommand(dto)), bookMapperResponse.toCreatedBookResponse);
+    return this.httpReplier.reply(await this.createBookCommandHandler.execute(bookMapperRequest.toCreateBookCommand(dto)), bookMapperResponse.toCreatedBookResponse);
   }
 
   @Get()
   async list(@Query() dto: ListBooksDtoRequest): Promise<BookPageDtoResponse> {
-    return this.replier.reply(await this.listBooks.execute(bookMapperRequest.toListBooksCriteria(dto)), bookMapperResponse.toBookPageResponse);
+    return this.httpReplier.reply(await this.listBooksQueryHandler.execute(bookMapperRequest.toListBooksCriteria(dto)), bookMapperResponse.toBookPageResponse);
   }
 
   @Get(":id")
   async get(@Param() dto: GetBookDtoRequest): Promise<BookDtoResponse> {
-    return this.replier.reply(await this.getBook.execute(bookMapperRequest.toGetBookCriteria(dto)), bookMapperResponse.toBookResponse);
+    return this.httpReplier.reply(await this.getBookQueryHandler.execute(bookMapperRequest.toGetBookCriteria(dto)), bookMapperResponse.toBookResponse);
   }
 }

@@ -17,8 +17,8 @@ type ListBooksCtx = { criteria: ListBooksCriteria };
 type ListedBooksCtx = ListBooksCtx & { page: Page<BookView> };
 
 @Injectable()
-export class ListBooksQuery {
-  constructor(@Inject(BOOK_PORT_QUERY) private readonly books: BookPortQuery) {}
+export class ListBooksQueryHandler {
+  constructor(@Inject(BOOK_PORT_QUERY) private readonly bookPortQuery: BookPortQuery) {}
 
   async execute(criteria: ListBooksCriteria): AppResult<Page<BookView>> {
     return Pipeline.start<ListBooksCtx>()
@@ -41,7 +41,7 @@ export class ListBooksQuery {
   }
 
   private async listBooks(ctx: ListBooksCtx): AppResult<ListedBooksCtx> {
-    const result = await this.books.listBooks(ctx.criteria);
+    const result = await this.bookPortQuery.listBooks(ctx.criteria);
     return result.ok ? ok({ ...ctx, page: result.value }) : result;
   }
 

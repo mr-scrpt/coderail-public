@@ -1,4 +1,4 @@
-import type { CreatedBookOutcome } from "../../../application/mutations/created-book.outcome";
+import type { CreatedBookOutcome } from "../../../application/commands/book.outcome";
 import type { BookView } from "../../../application/queries/book.view";
 import type { Page } from "../../../../../shared/kernel/page";
 import type { BookDtoResponse, BookPageDtoResponse } from "../dto/book.dto-response";

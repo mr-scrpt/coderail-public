@@ -16,8 +16,8 @@ type GetBookCtx = { criteria: GetBookCriteria };
 type FoundBookCtx = GetBookCtx & { view: BookView };
 
 @Injectable()
-export class GetBookQuery {
-  constructor(@Inject(BOOK_PORT_QUERY) private readonly books: BookPortQuery) {}
+export class GetBookQueryHandler {
+  constructor(@Inject(BOOK_PORT_QUERY) private readonly bookPortQuery: BookPortQuery) {}
 
   async execute(criteria: GetBookCriteria): AppResult<BookView> {
     return Pipeline.start<GetBookCtx>()
@@ -33,7 +33,7 @@ export class GetBookQuery {
   }
 
   private async findBook(ctx: GetBookCtx): AppResult<FoundBookCtx> {
-    const view = await this.books.getBook(ctx.criteria);
+    const view = await this.bookPortQuery.getBook(ctx.criteria);
     return view
       ? ok({ ...ctx, view })
       : err(

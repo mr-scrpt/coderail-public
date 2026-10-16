@@ -1,4 +1,4 @@
-import type { CreateBookCommand } from "../../../application/mutations/create-book.command";
+import type { CreateBookCommand } from "../../../application/commands/create-book.command";
 import type { CreateBookDtoRequest } from "../dto/create-book.dto-request";
 import type { GetBookCriteria } from "../../../application/queries/get-book.criteria";
 import type { GetBookDtoRequest } from "../dto/get-book.dto-request";
