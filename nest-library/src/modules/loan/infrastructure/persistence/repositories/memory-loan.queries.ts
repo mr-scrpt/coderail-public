@@ -7,14 +7,14 @@ import { readOffsetPage } from "../../../../../shared/infrastructure/persistence
 import type { LoanView } from "../../../application/queries/loan.view";
 import type { GetLoanQuery } from "../../../application/queries/get-loan.query";
 import type { ListLoansQuery } from "../../../application/queries/list-loans.query";
-import type { LoanPortQuery } from "../../../application/ports/loan.queries";
+import type { LoanQueries } from "../../../application/ports/loan.queries";
 import { MEMORY_LOAN_TABLE } from "../records/memory-loan.record";
 import type { MemoryLoanRecord } from "../records/memory-loan.record";
 import { memoryLoanMapperPersistence } from "../mappers/memory-loan.mapper-persistence";
 import { MEMORY_LOAN_SORT_COLUMNS } from "../constants/memory-loan.constant-sort-columns";
 
 @Injectable()
-export class MemoryLoanRepositoryQuery implements LoanPortQuery {
+export class MemoryLoanQueries implements LoanQueries {
   private readonly table: Map<string, MemoryLoanRecord>;
 
   constructor(@Inject(MEMORY_STORE) store: MemoryStore) {

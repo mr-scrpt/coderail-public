@@ -10,13 +10,13 @@ import { loanNormalizer } from "../../domain/loan.normalizer";
 import { CreateLoanCommandSchema } from "./create-loan.command";
 import type { CreateLoanCommand } from "./create-loan.command";
 import type { CreatedLoanOutcome } from "./loan.outcome";
-import type { LoanBookPortQuery } from "../ports/loan-book.queries";
-import { LOAN_BOOK_PORT_QUERY } from "../ports/loan-book.queries";
+import type { LoanBookQueries } from "../ports/loan-book.queries";
+import { LOAN_BOOK_QUERIES } from "../ports/loan-book.queries";
 import { LOAN_ERROR_DOMAIN, LOAN_ERROR_REASONS, LOAN_INVALID_INPUT } from "../constants/loan.constant-error-codes";
-import type { LoanPortMutation } from "../ports/loan.repository";
-import { LOAN_PORT_MUTATION } from "../ports/loan.repository";
-import type { LoanPortQuery } from "../ports/loan.queries";
-import { LOAN_PORT_QUERY } from "../ports/loan.queries";
+import type { LoanRepository } from "../ports/loan.repository";
+import { LOAN_REPOSITORY } from "../ports/loan.repository";
+import type { LoanQueries } from "../ports/loan.queries";
+import { LOAN_QUERIES } from "../ports/loan.queries";
 
 type CreateLoanCtx = { command: CreateLoanCommand };
 type AddedLoanCtx = CreateLoanCtx & { loan: Loan };
@@ -24,9 +24,9 @@ type AddedLoanCtx = CreateLoanCtx & { loan: Loan };
 @Injectable()
 export class CreateLoanCommandHandler {
   constructor(
-    @Inject(LOAN_BOOK_PORT_QUERY) private readonly loanBookPortQuery: LoanBookPortQuery,
-    @Inject(LOAN_PORT_QUERY) private readonly loanPortQuery: LoanPortQuery,
-    @Inject(LOAN_PORT_MUTATION) private readonly loanPortMutation: LoanPortMutation,
+    @Inject(LOAN_BOOK_QUERIES) private readonly loanBookQueries: LoanBookQueries,
+    @Inject(LOAN_QUERIES) private readonly loanQueries: LoanQueries,
+    @Inject(LOAN_REPOSITORY) private readonly loanRepository: LoanRepository,
   ) {}
 
   async execute(command: CreateLoanCommand): AppResult<CreatedLoanOutcome> {
@@ -52,7 +52,7 @@ export class CreateLoanCommandHandler {
   }
 
   private async ensureBookExists(ctx: CreateLoanCtx): AppResult<CreateLoanCtx> {
-    const exists = await this.loanBookPortQuery.existsById(ctx.command.bookId);
+    const exists = await this.loanBookQueries.existsById(ctx.command.bookId);
     return exists
       ? ok(ctx)
       : err(
@@ -64,7 +64,7 @@ export class CreateLoanCommandHandler {
   }
 
   private async ensureBookFree(ctx: CreateLoanCtx): AppResult<CreateLoanCtx> {
-    const loaned = await this.loanPortQuery.existsByBookId(ctx.command.bookId);
+    const loaned = await this.loanQueries.existsByBookId(ctx.command.bookId);
     return loaned
       ? err(
           AppErrors.failedPrecondition(`book ${ctx.command.bookId} is already loaned`, {
@@ -76,7 +76,7 @@ export class CreateLoanCommandHandler {
   }
 
   private async addLoan(ctx: CreateLoanCtx): AppResult<AddedLoanCtx> {
-    const loan = await this.loanPortMutation.add({
+    const loan = await this.loanRepository.add({
       id: randomUUID(),
       bookId: ctx.command.bookId,
       memberId: ctx.command.memberId,

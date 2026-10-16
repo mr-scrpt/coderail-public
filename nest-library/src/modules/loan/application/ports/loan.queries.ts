@@ -4,10 +4,10 @@ import type { LoanView } from "../queries/loan.view";
 import type { GetLoanQuery } from "../queries/get-loan.query";
 import type { ListLoansQuery } from "../queries/list-loans.query";
 
-export interface LoanPortQuery {
+export interface LoanQueries {
   getLoan(query: GetLoanQuery): Promise<LoanView | undefined>;
   listLoans(query: ListLoansQuery): Promise<Result<Page<LoanView>>>;
   existsByBookId(bookId: string): Promise<boolean>;
 }
 
-export const LOAN_PORT_QUERY = Symbol("LoanPortQuery");
+export const LOAN_QUERIES = Symbol("LoanQueries");

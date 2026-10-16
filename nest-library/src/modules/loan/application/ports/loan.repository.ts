@@ -1,7 +1,7 @@
 import type { Loan } from "../../domain/loan.entity";
 
-export interface LoanPortMutation {
+export interface LoanRepository {
   add(loan: Loan): Promise<Loan>;
 }
 
-export const LOAN_PORT_MUTATION = Symbol("LoanPortMutation");
+export const LOAN_REPOSITORY = Symbol("LoanRepository");
