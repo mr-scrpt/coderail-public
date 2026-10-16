@@ -9,7 +9,7 @@ The contract consists of two documents, and they have equal standing:
 - **this one** — layers, port ownership, storage, reads and writes, terminology, the catalog of kinds, configuration;
 - **`docs/wire-contract.md`** — conversation across the process boundary: how data is requested, how successful responses are returned, how errors are returned, which check happens where. Agreed 2026-10-12, after phase 5.
 
-The project `nest-library/` **has matched sections 1–8 of this document and the wire contract since phase 6**: twenty-seven kinds, 84 files in `src/` (86 with the run and the import check), ports in `application`, adapters in `infrastructure`, separated read and write, shared machinery split into the layers `shared/kernel` and `shared/infrastructure`, configuration without magic values, run 83/83, before which `npm run check:imports` checks the imports against the table of section 1. Appendix B in `docs/tz.md` describes an earlier shape and is still due for a rewrite.
+The `nest-library/` project **has conformed to sections 1–8 of this document and to the wire contract since phase 6**: twenty-five kinds, 84 files in `src/` (86 with the run and the import check), ports in `application`, adapters in `infrastructure`, separated reads and writes, shared machinery split by the layers `shared/kernel` and `shared/infrastructure`, configuration without magic values, run 83/83, preceded by `npm run check:imports`, which checks imports against the table in section 1. Appendix B in `docs/tz.md` describes an earlier shape and still needs to be rewritten.
 
 Basis for the decisions: the canon (Evans, Vernon, Fowler, Young, Cockburn, Martin), positions on anti-patterns (Ayende, Ben Morris, Microsoft EF Core), the practice of industrial stacks (Spring Data, Ardalis.Specification, Prisma) and the code of the user's production project. The specs and the canon format of the production project are **not copied**: everything here is formulated from scratch.
 
@@ -34,7 +34,7 @@ src/modules/<module>/
   api/                 *.api.ts
   domain/              *.entity.ts  *.normalizer.ts
   application/
-    ports/             *.port-mutation.ts  *.port-query.ts
+    ports/             *.repository.ts  *.queries.ts
     commands/          *.command.ts  *.command-handler.ts  *.outcome.ts
     queries/           *.query.ts  *.query-handler.ts  *.view.ts
     constants/         *.constant-error-codes.ts  *.constant-sort-keys.ts
@@ -43,7 +43,7 @@ src/modules/<module>/
       dto/             *.dto-request.ts  *.dto-response.ts
       mappers/         *.mapper-request.ts  *.mapper-response.ts
     persistence/
-      repositories/    *.repository-mutation.ts  *.repository-query.ts
+      repositories/    *.repository.ts  *.queries.ts  (technology at the start of the name)
       mappers/         *.mapper-persistence.ts
       records/         *.record.ts
       constants/       *.constant-sort-columns.ts
@@ -102,9 +102,9 @@ The human's decision of 2026-10-15; in essence it closes IN-01 of the second rev
 
 How this works in Nest:
 
-- **Owner.** `api/<module>.api.ts` holds the interface and the token of what the module exposes; the types are its own, not derived from the port. In `<module>.module.ts` the token is bound by a factory to the module's own read port (`useFactory: (books: BookPortQuery): BookApi => books`, `inject: [BOOK_PORT_QUERY]`) and only it is exported (`exports: [BOOK_API]`). An API method is the same third shape of a read port, `existsById` (§4).
-- **Consumer.** Its own port lives in `application/ports/` (`loan-book.port-query.ts`), and the module has no adapter for this port. The module is dynamic: an empty `@Module({})` and a static `register(wiring)` that accepts from the assembly the source modules (`imports`) and the bindings of external ports (`providers`) and adds them to its own.
-- **Assembly.** `app.module.ts` calls `LoanModule.register({ imports: [BookModule], providers: [binding of LOAN_BOOK_PORT_QUERY by a factory from BOOK_API] })`. The factory's type annotations (`(books: BookApi): LoanBookPortQuery => books`) make the compiler check that the shape of the owner's API fits the consumer's port.
+- **Owner.** `api/<module>.api.ts` holds the interface and token of what the module provides; the types are its own, not derived from the port. In `<module>.module.ts` the token is bound by a factory to its own read port (`useFactory: (books: BookQueries): BookApi => books`, `inject: [BOOK_QUERIES]`) and only it is exported (`exports: [BOOK_API]`). An API method is the same third shape of a read port, `existsById` (§4).
+- **Consumer.** Its own port lives in `application/ports/` (`loan-book.queries.ts`), and the module has no adapter for this port. The module is dynamic: an empty `@Module({})` and a static `register(wiring)` that accepts from the assembly the source modules (`imports`) and the bindings of external ports (`providers`) and adds them to its own.
+- **Assembly.** `app.module.ts` calls `LoanModule.register({ imports: [BookModule], providers: [binding of LOAN_BOOK_QUERIES by a factory from BOOK_API] })`. The type annotations of the factory (`(books: BookApi): LoanBookQueries => books`) make the compiler check that the shape of the owner's API fits the consumer's port.
 - **Who needs an API.** Only a module that has a consumer gets an API. Today there is one link: loans ask books "does the book exist", and a loan stores only `bookId`. Loans have no API, since no neighbour asks them anything, and this difference comes from the question, not from a violation of symmetry.
 - **Check.** Compliance is checked by `npm run check:imports`: `cross-module`, `api-only-from-module` and `api` (§1).
 
@@ -123,11 +123,11 @@ Samples:
 
 | File | What it is |
 |---|---|
-| `book.port-mutation.ts` | the write interface, a single one, lives in `application` |
-| `memory-book.repository-mutation.ts` | in-memory implementation |
-| `pg-book.repository-mutation.ts` | Postgres implementation, when we get there |
+| `book.repository.ts` | the write interface, a single one, lives in `application` |
+| `memory-book.repository.ts` | the in-memory implementation |
+| `pg-book.repository.ts` | Postgres implementation, when we get to it |
 
-The same for reads: one `book.port-query.ts` and one class per storage.
+The same for reads: one `book.queries.ts` and one class per storage.
 
 What follows from this:
 
@@ -140,14 +140,14 @@ The storage technology is born in the shared machinery (phase 6, D-15): `shared/
 
 ## 4. Reads and writes
 
-The write and read sides are separated, and the words `mutation` and `query` in the names of storage ports and adapters (`*.port-mutation.ts`, `*.port-query.ts`, `*.repository-mutation.ts`, `*.repository-query.ts`) name the side: whether it writes or reads. The messages that arrive in the application and their handlers are named after CQRS (decision of 2026-10-16), as in the textbook and in eshop (`src/Ordering.API/Application/Commands/CreateOrderCommand.cs` and `CreateOrderCommandHandler.cs`):
+The write and read sides are separated and named by role, as in eshop: the write port is `*.repository.ts` (`LoanRepository`), the read port is `*.queries.ts` (`LoanQueries`), and the adapter is a file of the same kind with the technology at the start of the name (`memory-loan.repository.ts`, `memory-loan.queries.ts`). The messages that come into the application and their handlers are named after CQRS (decision 2026-10-16), as in the textbook and in eshop (`src/Ordering.API/Application/Commands/CreateOrderCommand.cs` and `CreateOrderCommandHandler.cs`):
 
 | Message | Handler | Output |
 |---|---|---|
 | command `*.command.ts` (`CreateLoanCommand`) | command handler `*.command-handler.ts` (`CreateLoanCommandHandler`) | `*.outcome.ts` |
 | read query `*.query.ts` (`GetLoanQuery`, `ListLoansQuery`) | read query handler `*.query-handler.ts` (`GetLoanQueryHandler`, `ListLoansQueryHandler`) | `*.view.ts` |
 
-Why ports have the word `mutation` and handlers have `command`: a port and an adapter name the storage side, not the message. eshop does the same: the writing side is `IOrderRepository` (`src/Ordering.Domain/AggregatesModel/OrderAggregate/IOrderRepository.cs`), the reading side is `IOrderQueries` (`src/Ordering.API/Application/Queries/IOrderQueries.cs`), while the messages and handlers next to them are called `CreateOrderCommand` and `CreateOrderCommandHandler`. Before, the write handler was named with a GraphQL word, the read input with a Spring and Hibernate word for selection conditions, and the word `query` was taken by the read handler; now `query` names the message itself — the read request.
+Why the ports are named `Repository` and `Queries` (decision 2026-10-16): CQRS has two words, command and query; the word mutation is a third and superfluous one, and eshop does not have it. In eshop the write port is `IOrderRepository` (`src/Ordering.Domain/AggregatesModel/OrderAggregate/IOrderRepository.cs:6`), the read port is `IOrderQueries` (`src/Ordering.API/Application/Queries/IOrderQueries.cs:3`), the adapter puts the technology at the start of the name — `RedisBasketRepository` for `IBasketRepository` (`src/Basket.API/Repositories/RedisBasketRepository.cs:6`), and the messages and handlers next to them are named `CreateOrderCommand` and `CreateOrderCommandHandler`. The word "port" remains only as the name of the folder `application/ports/`. Previously the write handler was named with a GraphQL word, the read input with the Spring and Hibernate word for selection conditions, and the word `query` was taken by the read handler; now `query` names the message itself — the read query — and `queries` is the read port that answers such queries.
 
 **The write port is narrow**: it has only the write methods that a use case calls, which today in both modules is `add`. It returns entities. It has no lists, no search and no existence check: the existence check is the third form of a read port method, below.
 
@@ -185,7 +185,7 @@ The word `result` is not used: it would collide with the `AppResult` wrapper.
 
 ## 6. Catalog of file kinds
 
-Twenty-seven kinds. **A kind is the part of the file name after the dot, and this rule holds without exceptions.** The only exception is the module file `*.module.ts`. Files of the shared machinery (result, pipeline, page, replayer, filter, error body, reason sets, schema validation helper, text normalization primitive, edge failure factory, conversion of a query number to an integer, page machinery, filter bounds, in-memory store) have **no** such name part at all and so are not in the catalog by the rule itself, not by a list of exceptions — see `docs/wire-contract.md` §12.
+Twenty-five kinds. **A kind is the dot-separated part of a file name, and this rule holds without exceptions.** The only exception is the module file `*.module.ts`. The files of the shared machinery (result, pipeline, page, replayer, filter, error body, reason sets, schema validation helper, text normalization primitive, edge failure factory, conversion of a request number to an integer, page machinery, filter bounds, in-memory store) have **no such name part at all**, and therefore do not fall into the catalog by the rule itself, not by a list of exceptions; see `docs/wire-contract.md` §12.
 
 ### Write side
 
@@ -194,8 +194,7 @@ Twenty-seven kinds. **A kind is the part of the file name after the dot, and thi
 | `*.command.ts` | command — the input of a write use case: a schema from the entity fields (`.pick`) and a type from it. Why `.pick` and not a separate schema: an explicit list of fields plus the field rules of the entity, like GitLab `permit` and the model checks (`app/controllers/projects/merge_requests/application_controller.rb:85-97`, `app/models/merge_request.rb:428-447`); a command needs its own schema only when the shape on the wire diverges from the entity rules (nomulus `DomainCommand.Create` — an EPP protocol message, `core/src/main/java/google/registry/model/domain/DomainCommand.java:112-132`) |
 | `*.command-handler.ts` | command handler: a write use case on `Pipeline` with the roles `normalize` / `validate` / `step` / `map`, the header holds only the step contexts; the step roles are named, see below |
 | `*.outcome.ts` | output of a command handler; the file is named after its subject (`loan.outcome.ts`) |
-| `*.port-mutation.ts` | write interface and its token |
-| `*.repository-mutation.ts` | write adapter, technology at the start of the file name |
+| `*.repository.ts` | two roles depending on the layer: in `application/ports/` it is the write port, an interface and its token (`LoanRepository`, `LOAN_REPOSITORY`); in `infrastructure/persistence/repositories/` it is the adapter, a class with the technology at the start of the file name (`memory-loan.repository.ts`, `MemoryLoanRepository`), like eshop `IOrderRepository` and `OrderRepository` (`src/Ordering.Infrastructure/Repositories/OrderRepository.cs:3`) |
 
 ### Read side
 
@@ -204,8 +203,7 @@ Twenty-seven kinds. **A kind is the part of the file name after the dot, and thi
 | `*.query.ts` | read query: a schema with read rules (filter lengths, sort keys, page) and the type inferred from it |
 | `*.query-handler.ts` | read query handler: a read use case on `Pipeline` with the roles `normalize` / `validate` / `step` / `map` |
 | `*.view.ts` | read projection |
-| `*.port-query.ts` | read interface and its token |
-| `*.repository-query.ts` | read adapter, technology at the start of the file name |
+| `*.queries.ts` | two roles by layer: in `application/ports/` — the read port, an interface and its token (`LoanQueries`, `LOAN_QUERIES`); in `infrastructure/persistence/repositories/` — the adapter, a class with the technology at the start of the file name (`memory-loan.queries.ts`, `MemoryLoanQueries`), as in eshop `IOrderQueries` and `OrderQueries` (`src/Ordering.API/Application/Queries/OrderQueries.cs:3`) |
 
 ### Domain, storage, dictionaries
 
@@ -247,7 +245,7 @@ Twenty-seven kinds. **A kind is the part of the file name after the dot, and thi
 ### Rules shared by several kinds
 
 - **Names of inputs and outputs: input per question, output per subject** (decision of 2026-10-16). An input is named after the question: `create-loan.command.ts`, `get-loan.query.ts`, `list-loans.query.ts`; a handler is named after its input: `create-loan.command-handler.ts`, `get-loan.query-handler.ts`. An output is named after the subject: `loan.outcome.ts`, `loan.view.ts`; the single projection `loan.view.ts` answers both "give one" and "give a list". Samples: eshop `src/Ordering.API/Application/Queries/OrderViewModel.cs` — the projections file is named after the subject, with `Order` for `GetOrderAsync` and `OrderSummary` for `GetOrdersFromUserAsync`; nomulus `core/src/main/java/google/registry/model/eppoutput/CreateData.java` — the create output is `DomainCreateData`, `HostCreateData`.
-- **A dependency field — a port, handler or service that arrives through the constructor — is named with the name of its type in lower camel case** (`loanPortMutation: LoanPortMutation`, `createLoanCommandHandler: CreateLoanCommandHandler`); internal state and functions are not covered by the rule (decision of 2026-10-16). Samples: eshop `src/Ordering.API/Application/Commands/CreateOrderCommandHandler.cs:9-13` (`_orderRepository: IOrderRepository`, `_identityService: IIdentityService`, `_mediator: IMediator`); nomulus `core/src/main/java/google/registry/flows/domain/DomainCreateFlow.java:215-226` (`extensionManager: ExtensionManager`, `historyBuilder: DomainHistory.Builder`).
+- **A dependency field — a port, handler, or service that arrives through the constructor — is named after its type with a lowercase first letter** (`loanRepository: LoanRepository`, `createLoanCommandHandler: CreateLoanCommandHandler`); internal state and functions are not covered by the rule (decision of 2026-10-16). Samples: eshop `src/Ordering.API/Application/Commands/CreateOrderCommandHandler.cs:9-13` (`_orderRepository: IOrderRepository`, `_identityService: IIdentityService`, `_mediator: IMediator`); nomulus `core/src/main/java/google/registry/flows/domain/DomainCreateFlow.java:215-226` (`extensionManager: ExtensionManager`, `historyBuilder: DomainHistory.Builder`).
 - **Types do not pile up in headers.** Exactly one sort of type is allowed in a use case header: step contexts, and they are written through intersection, not interface inheritance: `type NextCtx = PrevCtx & { ... }`. Everything else moves to its own kind file.
 - **A controller declares no types and contains no private mappers.** The route body: build the input with the request mapper, call the use case once, project the response with the response mapper.
 - **A mapper is an object of pure functions**, not a class. Method names start with `to`.
@@ -268,7 +266,6 @@ Twenty-seven kinds. **A kind is the part of the file name after the dot, and thi
 ## 8. What remains unresolved
 
 - Whether to build a second adapter right away, for example a file-based one next to the `Map`-based one, so that swapping is verifiable and the adapter kinds have two members each.
-- Strictly speaking the word `repository-query` is inaccurate: a repository in DDD returns aggregates, while the read side returns projections. It is kept for symmetry with writes.
 - Appendix B in `docs/tz.md` describes the old shape of the project and must be rewritten for this contract.
 - Moving to DDD: value objects, invariants, specifications, a domain error as a separate type, accumulation of failures. Decided to do later; room for it is left (`docs/wire-contract.md` §11).
 
