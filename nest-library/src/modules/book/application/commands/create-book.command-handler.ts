@@ -4,24 +4,21 @@ import type { AppResult } from "../../../../shared/kernel/app-result";
 import { ok } from "../../../../shared/kernel/app-result";
 import { Pipeline } from "../../../../shared/kernel/pipeline";
 import { checkSchema } from "../../../../shared/kernel/schema-check";
-import type { Book } from "../../domain/book.entity";
 import { bookNormalizer } from "../../domain/book.normalizer";
 import { BOOK_INVALID_INPUT } from "../constants/book.constant-error-codes";
 import { CreateBookCommandSchema } from "./create-book.command";
 import type { CreateBookCommand } from "./create-book.command";
+import type { CreateBookContext, AddedBookContext } from "./create-book.context";
 import type { CreatedBookOutcome } from "./book.outcome";
 import type { BookRepository } from "../ports/book.repository";
 import { BOOK_REPOSITORY } from "../ports/book.repository";
-
-type CreateBookCtx = { command: CreateBookCommand };
-type AddedBookCtx = CreateBookCtx & { book: Book };
 
 @Injectable()
 export class CreateBookCommandHandler {
   constructor(@Inject(BOOK_REPOSITORY) private readonly bookRepository: BookRepository) {}
 
   async execute(command: CreateBookCommand): AppResult<CreatedBookOutcome> {
-    return Pipeline.start<CreateBookCtx>()
+    return Pipeline.start<CreateBookContext>()
       .normalize((ctx) => this.normalizeCommand(ctx))
       .validate((ctx) => checkSchema(CreateBookCommandSchema, ctx.command, BOOK_INVALID_INPUT))
       .step((ctx) => this.addBook(ctx))
@@ -29,7 +26,7 @@ export class CreateBookCommandHandler {
       .run({ command });
   }
 
-  private normalizeCommand(ctx: CreateBookCtx): CreateBookCtx {
+  private normalizeCommand(ctx: CreateBookContext): CreateBookContext {
     return {
       ...ctx,
       command: {
@@ -40,12 +37,12 @@ export class CreateBookCommandHandler {
     };
   }
 
-  private async addBook(ctx: CreateBookCtx): AppResult<AddedBookCtx> {
+  private async addBook(ctx: CreateBookContext): AppResult<AddedBookContext> {
     const book = await this.bookRepository.add({ id: randomUUID(), title: ctx.command.title, author: ctx.command.author });
     return ok({ ...ctx, book });
   }
 
-  private toOutcome(ctx: AddedBookCtx): CreatedBookOutcome {
+  private toOutcome(ctx: AddedBookContext): CreatedBookOutcome {
     return { id: ctx.book.id, title: ctx.book.title, author: ctx.book.author };
   }
 }

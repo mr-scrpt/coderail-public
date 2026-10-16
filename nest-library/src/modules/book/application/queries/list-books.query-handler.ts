@@ -10,18 +10,16 @@ import { BOOK_INVALID_INPUT } from "../constants/book.constant-error-codes";
 import type { BookView } from "./book.view";
 import { ListBooksQuerySchema } from "./list-books.query";
 import type { ListBooksQuery } from "./list-books.query";
+import type { ListBooksContext, ListedBooksContext } from "./list-books.context";
 import type { BookQueries } from "../ports/book.queries";
 import { BOOK_QUERIES } from "../ports/book.queries";
-
-type ListBooksCtx = { query: ListBooksQuery };
-type ListedBooksCtx = ListBooksCtx & { page: Page<BookView> };
 
 @Injectable()
 export class ListBooksQueryHandler {
   constructor(@Inject(BOOK_QUERIES) private readonly bookQueries: BookQueries) {}
 
   async execute(query: ListBooksQuery): AppResult<Page<BookView>> {
-    return Pipeline.start<ListBooksCtx>()
+    return Pipeline.start<ListBooksContext>()
       .normalize((ctx) => this.normalizeQuery(ctx))
       .validate((ctx) => checkSchema(ListBooksQuerySchema, ctx.query, BOOK_INVALID_INPUT))
       .step((ctx) => this.listBooks(ctx))
@@ -29,7 +27,7 @@ export class ListBooksQueryHandler {
       .run({ query });
   }
 
-  private normalizeQuery(ctx: ListBooksCtx): ListBooksCtx {
+  private normalizeQuery(ctx: ListBooksContext): ListBooksContext {
     return {
       ...ctx,
       query: {
@@ -40,12 +38,12 @@ export class ListBooksQueryHandler {
     };
   }
 
-  private async listBooks(ctx: ListBooksCtx): AppResult<ListedBooksCtx> {
+  private async listBooks(ctx: ListBooksContext): AppResult<ListedBooksContext> {
     const result = await this.bookQueries.listBooks(ctx.query);
     return result.ok ? ok({ ...ctx, page: result.value }) : result;
   }
 
-  private toPage(ctx: ListedBooksCtx): Page<BookView> {
+  private toPage(ctx: ListedBooksContext): Page<BookView> {
     return ctx.page;
   }
 }
