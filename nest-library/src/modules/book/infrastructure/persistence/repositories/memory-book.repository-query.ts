@@ -5,8 +5,8 @@ import { MEMORY_STORE } from "../../../../../shared/infrastructure/persistence/m
 import type { MemoryStore } from "../../../../../shared/infrastructure/persistence/memory/memory-store";
 import { readOffsetPage } from "../../../../../shared/infrastructure/persistence/memory/memory-read";
 import type { BookView } from "../../../application/queries/book.view";
-import type { GetBookCriteria } from "../../../application/queries/get-book.criteria";
-import type { ListBooksCriteria } from "../../../application/queries/list-books.criteria";
+import type { GetBookQuery } from "../../../application/queries/get-book.query";
+import type { ListBooksQuery } from "../../../application/queries/list-books.query";
 import type { BookPortQuery } from "../../../application/ports/book.port-query";
 import { MEMORY_BOOK_TABLE } from "../records/memory-book.record";
 import type { MemoryBookRecord } from "../records/memory-book.record";
@@ -21,30 +21,30 @@ export class MemoryBookRepositoryQuery implements BookPortQuery {
     this.table = store.table<MemoryBookRecord>(MEMORY_BOOK_TABLE);
   }
 
-  async getBook(criteria: GetBookCriteria): Promise<BookView | undefined> {
-    const record = this.table.get(criteria.id);
+  async getBook(query: GetBookQuery): Promise<BookView | undefined> {
+    const record = this.table.get(query.id);
     return record ? memoryBookMapperPersistence.toBookView(record) : undefined;
   }
 
-  async listBooks(criteria: ListBooksCriteria): Promise<Result<Page<BookView>>> {
+  async listBooks(query: ListBooksQuery): Promise<Result<Page<BookView>>> {
     let records = Array.from(this.table.values());
 
-    if (criteria.author !== undefined) {
-      records = records.filter((record) => record.author === criteria.author);
+    if (query.author !== undefined) {
+      records = records.filter((record) => record.author === query.author);
     }
 
-    if (criteria.search !== undefined) {
-      const needle = criteria.search.toLowerCase();
+    if (query.search !== undefined) {
+      const needle = query.search.toLowerCase();
       records = records.filter(
         (record) => record.title.toLowerCase().includes(needle) || record.author.toLowerCase().includes(needle),
       );
     }
 
-    const column = MEMORY_BOOK_SORT_COLUMNS[criteria.sort.key];
-    const direction = criteria.sort.direction === "asc" ? 1 : -1;
+    const column = MEMORY_BOOK_SORT_COLUMNS[query.sort.key];
+    const direction = query.sort.direction === "asc" ? 1 : -1;
     const sorted = [...records].sort((a, b) => direction * a[column].localeCompare(b[column]));
 
-    return readOffsetPage(sorted, criteria.page, (record) => memoryBookMapperPersistence.toBookView(record));
+    return readOffsetPage(sorted, query.page, (record) => memoryBookMapperPersistence.toBookView(record));
   }
 
   async existsById(id: string): Promise<boolean> {

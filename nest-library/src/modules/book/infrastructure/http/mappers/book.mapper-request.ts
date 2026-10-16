@@ -1,18 +1,18 @@
 import type { CreateBookCommand } from "../../../application/commands/create-book.command";
 import type { CreateBookDtoRequest } from "../dto/create-book.dto-request";
-import type { GetBookCriteria } from "../../../application/queries/get-book.criteria";
+import type { GetBookQuery } from "../../../application/queries/get-book.query";
 import type { GetBookDtoRequest } from "../dto/get-book.dto-request";
-import type { ListBooksCriteria } from "../../../application/queries/list-books.criteria";
+import type { ListBooksQuery } from "../../../application/queries/list-books.query";
 import type { ListBooksDtoRequest } from "../dto/list-books.dto-request";
 
 export const bookMapperRequest = {
   toCreateBookCommand(dto: CreateBookDtoRequest): CreateBookCommand {
     return { title: dto.title, author: dto.author };
   },
-  toGetBookCriteria(dto: GetBookDtoRequest): GetBookCriteria {
+  toGetBookQuery(dto: GetBookDtoRequest): GetBookQuery {
     return { id: dto.id };
   },
-  toListBooksCriteria(dto: ListBooksDtoRequest): ListBooksCriteria {
+  toListBooksQuery(dto: ListBooksDtoRequest): ListBooksQuery {
     return {
       author: dto.author,
       search: dto.search,

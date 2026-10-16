@@ -27,11 +27,11 @@ export class BookController {
 
   @Get()
   async list(@Query() dto: ListBooksDtoRequest): Promise<BookPageDtoResponse> {
-    return this.httpReplier.reply(await this.listBooksQueryHandler.execute(bookMapperRequest.toListBooksCriteria(dto)), bookMapperResponse.toBookPageResponse);
+    return this.httpReplier.reply(await this.listBooksQueryHandler.execute(bookMapperRequest.toListBooksQuery(dto)), bookMapperResponse.toBookPageResponse);
   }
 
   @Get(":id")
   async get(@Param() dto: GetBookDtoRequest): Promise<BookDtoResponse> {
-    return this.httpReplier.reply(await this.getBookQueryHandler.execute(bookMapperRequest.toGetBookCriteria(dto)), bookMapperResponse.toBookResponse);
+    return this.httpReplier.reply(await this.getBookQueryHandler.execute(bookMapperRequest.toGetBookQuery(dto)), bookMapperResponse.toBookResponse);
   }
 }

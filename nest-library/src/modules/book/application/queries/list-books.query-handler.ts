@@ -8,40 +8,40 @@ import { normalizeText } from "../../../../shared/kernel/text-normalization";
 import { bookNormalizer } from "../../domain/book.normalizer";
 import { BOOK_INVALID_INPUT } from "../constants/book.constant-error-codes";
 import type { BookView } from "./book.view";
-import { ListBooksCriteriaSchema } from "./list-books.criteria";
-import type { ListBooksCriteria } from "./list-books.criteria";
+import { ListBooksQuerySchema } from "./list-books.query";
+import type { ListBooksQuery } from "./list-books.query";
 import type { BookPortQuery } from "../ports/book.port-query";
 import { BOOK_PORT_QUERY } from "../ports/book.port-query";
 
-type ListBooksCtx = { criteria: ListBooksCriteria };
+type ListBooksCtx = { query: ListBooksQuery };
 type ListedBooksCtx = ListBooksCtx & { page: Page<BookView> };
 
 @Injectable()
 export class ListBooksQueryHandler {
   constructor(@Inject(BOOK_PORT_QUERY) private readonly bookPortQuery: BookPortQuery) {}
 
-  async execute(criteria: ListBooksCriteria): AppResult<Page<BookView>> {
+  async execute(query: ListBooksQuery): AppResult<Page<BookView>> {
     return Pipeline.start<ListBooksCtx>()
-      .normalize((ctx) => this.normalizeCriteria(ctx))
-      .validate((ctx) => checkSchema(ListBooksCriteriaSchema, ctx.criteria, BOOK_INVALID_INPUT))
+      .normalize((ctx) => this.normalizeQuery(ctx))
+      .validate((ctx) => checkSchema(ListBooksQuerySchema, ctx.query, BOOK_INVALID_INPUT))
       .step((ctx) => this.listBooks(ctx))
       .map((ctx) => this.toPage(ctx))
-      .run({ criteria });
+      .run({ query });
   }
 
-  private normalizeCriteria(ctx: ListBooksCtx): ListBooksCtx {
+  private normalizeQuery(ctx: ListBooksCtx): ListBooksCtx {
     return {
       ...ctx,
-      criteria: {
-        ...ctx.criteria,
-        author: ctx.criteria.author === undefined ? undefined : bookNormalizer.author(ctx.criteria.author),
-        search: ctx.criteria.search === undefined ? undefined : normalizeText(ctx.criteria.search),
+      query: {
+        ...ctx.query,
+        author: ctx.query.author === undefined ? undefined : bookNormalizer.author(ctx.query.author),
+        search: ctx.query.search === undefined ? undefined : normalizeText(ctx.query.search),
       },
     };
   }
 
   private async listBooks(ctx: ListBooksCtx): AppResult<ListedBooksCtx> {
-    const result = await this.bookPortQuery.listBooks(ctx.criteria);
+    const result = await this.bookPortQuery.listBooks(ctx.query);
     return result.ok ? ok({ ...ctx, page: result.value }) : result;
   }
 
