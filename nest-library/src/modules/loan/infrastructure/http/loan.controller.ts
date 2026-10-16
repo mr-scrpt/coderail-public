@@ -27,11 +27,11 @@ export class LoanController {
 
   @Get()
   async list(@Query() dto: ListLoansDtoRequest): Promise<LoanPageDtoResponse> {
-    return this.httpReplier.reply(await this.listLoansQueryHandler.execute(loanMapperRequest.toListLoansCriteria(dto)), loanMapperResponse.toLoanPageResponse);
+    return this.httpReplier.reply(await this.listLoansQueryHandler.execute(loanMapperRequest.toListLoansQuery(dto)), loanMapperResponse.toLoanPageResponse);
   }
 
   @Get(":id")
   async get(@Param() dto: GetLoanDtoRequest): Promise<LoanDtoResponse> {
-    return this.httpReplier.reply(await this.getLoanQueryHandler.execute(loanMapperRequest.toGetLoanCriteria(dto)), loanMapperResponse.toLoanResponse);
+    return this.httpReplier.reply(await this.getLoanQueryHandler.execute(loanMapperRequest.toGetLoanQuery(dto)), loanMapperResponse.toLoanResponse);
   }
 }

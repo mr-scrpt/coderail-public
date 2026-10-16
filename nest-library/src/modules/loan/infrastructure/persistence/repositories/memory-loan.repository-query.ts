@@ -5,8 +5,8 @@ import { MEMORY_STORE } from "../../../../../shared/infrastructure/persistence/m
 import type { MemoryStore } from "../../../../../shared/infrastructure/persistence/memory/memory-store";
 import { readOffsetPage } from "../../../../../shared/infrastructure/persistence/memory/memory-read";
 import type { LoanView } from "../../../application/queries/loan.view";
-import type { GetLoanCriteria } from "../../../application/queries/get-loan.criteria";
-import type { ListLoansCriteria } from "../../../application/queries/list-loans.criteria";
+import type { GetLoanQuery } from "../../../application/queries/get-loan.query";
+import type { ListLoansQuery } from "../../../application/queries/list-loans.query";
 import type { LoanPortQuery } from "../../../application/ports/loan.port-query";
 import { MEMORY_LOAN_TABLE } from "../records/memory-loan.record";
 import type { MemoryLoanRecord } from "../records/memory-loan.record";
@@ -21,27 +21,27 @@ export class MemoryLoanRepositoryQuery implements LoanPortQuery {
     this.table = store.table<MemoryLoanRecord>(MEMORY_LOAN_TABLE);
   }
 
-  async getLoan(criteria: GetLoanCriteria): Promise<LoanView | undefined> {
-    const record = this.table.get(criteria.id);
+  async getLoan(query: GetLoanQuery): Promise<LoanView | undefined> {
+    const record = this.table.get(query.id);
     return record ? memoryLoanMapperPersistence.toLoanView(record) : undefined;
   }
 
-  async listLoans(criteria: ListLoansCriteria): Promise<Result<Page<LoanView>>> {
+  async listLoans(query: ListLoansQuery): Promise<Result<Page<LoanView>>> {
     let records = Array.from(this.table.values());
 
-    if (criteria.bookId !== undefined) {
-      records = records.filter((record) => record.bookId === criteria.bookId);
+    if (query.bookId !== undefined) {
+      records = records.filter((record) => record.bookId === query.bookId);
     }
 
-    if (criteria.memberId !== undefined) {
-      records = records.filter((record) => record.memberId === criteria.memberId);
+    if (query.memberId !== undefined) {
+      records = records.filter((record) => record.memberId === query.memberId);
     }
 
-    const column = MEMORY_LOAN_SORT_COLUMNS[criteria.sort.key];
-    const direction = criteria.sort.direction === "asc" ? 1 : -1;
+    const column = MEMORY_LOAN_SORT_COLUMNS[query.sort.key];
+    const direction = query.sort.direction === "asc" ? 1 : -1;
     const sorted = [...records].sort((a, b) => direction * a[column].localeCompare(b[column]));
 
-    return readOffsetPage(sorted, criteria.page, (record) => memoryLoanMapperPersistence.toLoanView(record));
+    return readOffsetPage(sorted, query.page, (record) => memoryLoanMapperPersistence.toLoanView(record));
   }
 
   async existsByBookId(bookId: string): Promise<boolean> {

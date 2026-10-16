@@ -1,12 +1,12 @@
 import type { Result } from "../../../../shared/kernel/app-result";
 import type { Page } from "../../../../shared/kernel/page";
 import type { LoanView } from "../queries/loan.view";
-import type { GetLoanCriteria } from "../queries/get-loan.criteria";
-import type { ListLoansCriteria } from "../queries/list-loans.criteria";
+import type { GetLoanQuery } from "../queries/get-loan.query";
+import type { ListLoansQuery } from "../queries/list-loans.query";
 
 export interface LoanPortQuery {
-  getLoan(criteria: GetLoanCriteria): Promise<LoanView | undefined>;
-  listLoans(criteria: ListLoansCriteria): Promise<Result<Page<LoanView>>>;
+  getLoan(query: GetLoanQuery): Promise<LoanView | undefined>;
+  listLoans(query: ListLoansQuery): Promise<Result<Page<LoanView>>>;
   existsByBookId(bookId: string): Promise<boolean>;
 }
 

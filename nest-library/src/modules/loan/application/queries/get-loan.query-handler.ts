@@ -7,37 +7,37 @@ import { checkSchema } from "../../../../shared/kernel/schema-check";
 import { loanNormalizer } from "../../domain/loan.normalizer";
 import { LOAN_ERROR_DOMAIN, LOAN_ERROR_REASONS, LOAN_INVALID_INPUT } from "../constants/loan.constant-error-codes";
 import type { LoanView } from "./loan.view";
-import { GetLoanCriteriaSchema } from "./get-loan.criteria";
-import type { GetLoanCriteria } from "./get-loan.criteria";
+import { GetLoanQuerySchema } from "./get-loan.query";
+import type { GetLoanQuery } from "./get-loan.query";
 import type { LoanPortQuery } from "../ports/loan.port-query";
 import { LOAN_PORT_QUERY } from "../ports/loan.port-query";
 
-type GetLoanCtx = { criteria: GetLoanCriteria };
+type GetLoanCtx = { query: GetLoanQuery };
 type FoundLoanCtx = GetLoanCtx & { view: LoanView };
 
 @Injectable()
 export class GetLoanQueryHandler {
   constructor(@Inject(LOAN_PORT_QUERY) private readonly loanPortQuery: LoanPortQuery) {}
 
-  async execute(criteria: GetLoanCriteria): AppResult<LoanView> {
+  async execute(query: GetLoanQuery): AppResult<LoanView> {
     return Pipeline.start<GetLoanCtx>()
-      .normalize((ctx) => this.normalizeCriteria(ctx))
-      .validate((ctx) => checkSchema(GetLoanCriteriaSchema, ctx.criteria, LOAN_INVALID_INPUT))
+      .normalize((ctx) => this.normalizeQuery(ctx))
+      .validate((ctx) => checkSchema(GetLoanQuerySchema, ctx.query, LOAN_INVALID_INPUT))
       .step((ctx) => this.findLoan(ctx))
       .map((ctx) => this.toView(ctx))
-      .run({ criteria });
+      .run({ query });
   }
 
-  private normalizeCriteria(ctx: GetLoanCtx): GetLoanCtx {
-    return { ...ctx, criteria: { ...ctx.criteria, id: loanNormalizer.id(ctx.criteria.id) } };
+  private normalizeQuery(ctx: GetLoanCtx): GetLoanCtx {
+    return { ...ctx, query: { ...ctx.query, id: loanNormalizer.id(ctx.query.id) } };
   }
 
   private async findLoan(ctx: GetLoanCtx): AppResult<FoundLoanCtx> {
-    const view = await this.loanPortQuery.getLoan(ctx.criteria);
+    const view = await this.loanPortQuery.getLoan(ctx.query);
     return view
       ? ok({ ...ctx, view })
       : err(
-          AppErrors.notFound(`loan ${ctx.criteria.id} not found`, {
+          AppErrors.notFound(`loan ${ctx.query.id} not found`, {
             reason: LOAN_ERROR_REASONS.LOAN_NOT_FOUND,
             domain: LOAN_ERROR_DOMAIN,
           }),
