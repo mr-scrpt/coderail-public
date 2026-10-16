@@ -9,7 +9,7 @@ The contract consists of two documents, and they have equal standing:
 - **this one** — layers, port ownership, storage, reads and writes, terminology, the catalog of kinds, configuration;
 - **`docs/wire-contract.md`** — conversation across the process boundary: how data is requested, how successful responses are returned, how errors are returned, which check happens where. Agreed 2026-10-12, after phase 5.
 
-The `nest-library/` project **conforms to sections 1–8 of this document and to the wire contract since phase 6**: twenty-seven kinds, 85 files in `src/` (87 with the run and the import check), ports in `application`, adapters in `infrastructure`, separated reads and writes, shared machinery split by layer into `shared/kernel` and `shared/infrastructure`, configuration without magic values, run 83/83, preceded by `npm run check:imports`, which checks imports against the table in section 1. Appendix B in `docs/tz.md` describes an earlier shape and is still to be rewritten.
+The project `nest-library/` **has matched sections 1–8 of this document and the wire contract since phase 6**: twenty-seven kinds, 84 files in `src/` (86 with the run and the import check), ports in `application`, adapters in `infrastructure`, separated read and write, shared machinery split into the layers `shared/kernel` and `shared/infrastructure`, configuration without magic values, run 83/83, before which `npm run check:imports` checks the imports against the table of section 1. Appendix B in `docs/tz.md` describes an earlier shape and is still due for a rewrite.
 
 Basis for the decisions: the canon (Evans, Vernon, Fowler, Young, Cockburn, Martin), positions on anti-patterns (Ayende, Ben Morris, Microsoft EF Core), the practice of industrial stacks (Spring Data, Ardalis.Specification, Prisma) and the code of the user's production project. The specs and the canon format of the production project are **not copied**: everything here is formulated from scratch.
 
@@ -37,7 +37,7 @@ src/modules/<module>/
     ports/             *.port-mutation.ts  *.port-query.ts
     mutations/         *.command.ts  *.mutation.ts  *.outcome.ts
     queries/           *.criteria.ts  *.query.ts  *.view.ts
-    constants/         *.constant-error-codes.ts  *.constant-sort-keys.ts  *.constant-tuning.ts
+    constants/         *.constant-error-codes.ts  *.constant-sort-keys.ts
   infrastructure/
     http/              *.controller.ts
       dto/             *.dto-request.ts  *.dto-response.ts
@@ -57,12 +57,14 @@ Shared machinery lives in `src/shared/` and is split into layers, like the modul
 src/shared/
   kernel/                       # no Nest, no HTTP, no storage
     app-result.ts  app-error.ts  error-reasons.ts  field-reasons.ts
-    pipeline.ts  schema-check.ts  page.ts  sort-direction.ts  text-normalization.ts
+    pipeline.ts  schema-check.ts  page.ts  sort-direction.ts  text-normalization.ts  filter-bounds.ts
   infrastructure/
     http/         http-replier.ts  app-error-exception.ts  problem-details.ts  app-error-filter.ts  validation-exception-factory.ts  canonical-integer.ts
     pagination/   page-token.ts  pagination-bounds.ts
     persistence/memory/   memory-store.ts  memory-persistence.module.ts  memory-read.ts
 ```
+
+Numbers that are the same across the whole application live in `shared`: the page limit is in `shared/infrastructure/pagination/pagination-bounds.ts`, the filter length is in `shared/kernel/filter-bounds.ts`; a module holds no numbers of its own, and the schema (`*.criteria.ts`) and the number are kept apart (decision of 2026-10-15).
 
 The import rule continues the phase 5 rule and is checked mechanically:
 
@@ -142,7 +144,7 @@ The sides are separated: `mutation` and `query`.
 
 **The write port is narrow**: it has only the write methods that a use case calls, which today in both modules is `add`. It returns entities. It has no lists, no search and no existence check: the existence check is the third form of a read port method, below.
 
-**The read port** has one method per use case, each with its own criteria, and returns a projection in a page container. A list method returns `Promise<Result<Page<View>>>`: the slice, the bookmark and the limit are produced by the shared `readOffsetPage` machinery that the adapter calls, and it can fail; the application sees neither the offset nor the bookmark. The container is `{ items, nextPageToken, totalSize }`. List queries bypass the write port: an aggregate repository is needed for loading under a command, not for lists.
+**The reading port** has one method per use case, each with its own criteria, and returns a projection in a page container. A list method returns `Promise<Result<Page<View>>>`: the slice, the bookmark and the limit are handled by the shared machinery `readOffsetPage`, which the adapter calls, and it can fail; the application sees neither the offset nor the bookmark. There is one page limit for the whole application, `PAGINATION.maxPageSize = 100`, and a list has no limit of its own. The container is `{ items, nextPageToken, totalSize }`. List queries bypass the writing port: the aggregate repository is needed for loading under a command, not for lists.
 
 The third form of a read port method is the existence check: when a use case needs only the fact of whether a record exists, not the entity or a projection, the port declares a separate method answering yes or no, for example `existsById(id: string): Promise<boolean>`. The name is composed of `existsBy` and the field the record is looked up by (`existsById`, `existsByBookId`), like `existsById` and the derived `existsBy…` queries in Spring Data; in Rails the same question is asked by `.exists?`. The method appears only where the use case does not need the entity, and always on the read port: the write port does not carry an existence check (decisions of 2026-10-14 on WR-05 and IN-02).
 
@@ -176,7 +178,7 @@ The word `result` is not used: it would collide with the `AppResult` wrapper.
 
 ## 6. Catalog of file kinds
 
-Twenty-seven kinds. **A kind is the dot-separated part of the file name, and this rule holds without exceptions.** The only exception is the module file `*.module.ts`. Files of the shared machinery (result, pipeline, page, replayer, filter, error body, reason sets, schema validation helper, text normalization primitive, edge failure factory, conversion of a request number to an integer, page machinery, in-memory storage) have **no such name part at all**, so they stay out of the catalog by the rule itself, not by a list of exceptions; see `docs/wire-contract.md` §12.
+Twenty-seven kinds. **A kind is the part of the file name after the dot, and this rule holds without exceptions.** The only exception is the module file `*.module.ts`. Files of the shared machinery (result, pipeline, page, replayer, filter, error body, reason sets, schema validation helper, text normalization primitive, edge failure factory, conversion of a query number to an integer, page machinery, filter bounds, in-memory store) have **no** such name part at all and so are not in the catalog by the rule itself, not by a list of exceptions — see `docs/wire-contract.md` §12.
 
 ### Write side
 
@@ -233,7 +235,7 @@ Twenty-seven kinds. **A kind is the dot-separated part of the file name, and thi
 | `*.schema-config.ts` | zod schema of the environment |
 | `*.module-config.ts` | assembly of the config and its delivery through a token |
 | `*.constant-token.ts` | tokens that have no port of their own |
-| `*.constant-tuning.ts` | numbers: host, shutdown timeout |
+| `*.constant-tuning.ts` | assembly numbers: host, shutdown timeout; modules of this kind have none |
 
 ### Rules shared by several kinds
 
