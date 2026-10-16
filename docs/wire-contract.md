@@ -93,8 +93,8 @@ The "data or error" discriminator is the **HTTP code**, not a field in the body.
 | Where | What it checks | By what |
 |---|---|---|
 | edge | **shape only**, four checks, closed list (D-10) | a `*.dto-request.ts` class plus the global setup, table below |
-| use case, role `normalize`, before `validate` | **checks nothing, only brings to the normal form**: surrounding whitespace; it cannot reject | the entity field normalizer `*.normalizer.ts` from `domain`; the use case normalizes its own criterion field (`search`) with the same core primitive `normalizeText`; the `validate` rules measure the already normalized value, and the normalized value is stored (decision of 2026-10-14 on IN-01) |
-| inside | **meaning only**: is the address correct, is the length within bounds, is the state allowed | in production — value objects and the aggregate; **for us — the `validate` step of the use case against the zod schema of the entity, command or criterion (D-08)** |
+| use case, role `normalize`, before `validate` | **checks nothing, only brings to the norm**: whitespace at the edges; it cannot refuse | the normalizer of an entity field `*.normalizer.ts` from `domain`; the use case normalizes its own read request field (`search`) with the same core primitive `normalizeText`; the `validate` rules measure the already normalized value, and the normalized one is stored (decision of 2026-10-14 on IN-01) |
+| inside | **meaning only**: is the address correct, is the length within bounds, is the state allowed | in the production project, value objects and the aggregate; **in ours, the use case `validate` step using the zod schema of the entity, command or read request (D-08)** |
 
 The four edge checks and the reason for each:
 
@@ -187,7 +187,7 @@ GET /loans?pageSize=20&pageToken=&skip=0&sortKey=memberId&sortDir=asc&memberId=m
 Filter rules:
 
 - whether a filter is present is checked only in the adapter when building conditions; the use case does not touch filters;
-- an empty filter value (`author=`, `bookId=`) passes the edge (it is a string), and the criterion schema rejects it: a present filter must have a length from 1 to `maxTextLength` → `LENGTH_OUT_OF_RANGE`. A filter is either present and non-empty, or absent.
+- an empty filter value (`author=`, `bookId=`) passes the edge (it is a string), but the read request schema rejects it: a present filter has a length from 1 to `maxTextLength` → `LENGTH_OUT_OF_RANGE`. A filter is either present and non-empty, or absent.
 
 ### Page size limit
 
@@ -355,7 +355,7 @@ The shared layer is split into layers, like modules (D-16). Full paths of all tw
 
 Rename: `shared/app-error.filter.ts` → `shared/infrastructure/http/app-error-filter.ts`. The existing `app-result.ts`, `pipeline.ts`, `page.ts` already follow this rule and are not renamed, only their paths move. `page.ts` stays: the container is shared by any kind of page (D-16).
 
-Folder names are lowercase, hyphenated, singular (`memory`, not `inMemory`, to fit the adapter prefix `memory-book.*`), except for kind-family folders, which are plural (`ports`, `mutations`, `queries`, `constants`, `dto`, `mappers`, `repositories`, `records`). `*.module.ts` is the only exception to the rule "a shared file has no compound part in its name".
+Folder names are lowercase, hyphen-separated and singular (`memory`, not `inMemory`, to match the adapter prefix `memory-book.*`), except folders of the kind families, which are plural (`ports`, `commands`, `queries`, `constants`, `dto`, `mappers`, `repositories`, `records`). `*.module.ts` is the only exception to the rule «a shared file has no compound part in its name».
 
 ## 13. The gap between the contract and `nest-library/`
 

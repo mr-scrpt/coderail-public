@@ -14,7 +14,7 @@ The same text is in the root `CLAUDE.md`. If the rule changes, both places chang
 ## Order before a new decision
 
 1. State the question in words: is there a record; give one; give a list; write; refuse; check the input.
-2. Find the same question in neighboring modules, by the kinds of files from §6 of `docs/architecture.md` (`*.port-query.ts`, `*.port-mutation.ts`, `*.mutation.ts`, `*.query.ts` and the rest), and in `docs/architecture.md` itself.
+2. Find the same question in neighboring modules, by the kinds of files from §6 of `docs/architecture.md` (`*.port-query.ts`, `*.port-mutation.ts`, `*.command-handler.ts`, `*.query-handler.ts` and the rest), and in `docs/architecture.md` itself.
 3. Repeat the shape one to one: the same kinds of files, names following the sample, the same method shape, the same way of refusing.
 4. If the shape does not fit, change it everywhere with one decision and record the reason in `docs/architecture.md`.
 5. If there is no sample, choose a shape per `docs/architecture.md` and the golden examples of the corporations, and record it.
