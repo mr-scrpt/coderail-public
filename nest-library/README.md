@@ -42,16 +42,16 @@ Shared machinery lives in `nest-library/src/shared/` and is split into layers th
 
 | Route | What it does |
 |---|---|
-| `POST /books` | creates a book through the narrow write port |
-| `GET /books/:id` | reads one book through the read port, the read use case and the projection |
+| `POST /books` | creates a book through a narrow write port |
+| `GET /books/:id` | reads one book through the read port, the read query and the projection |
 | `GET /books` | a list with an author filter, search, sorting by a closed set of keys and a token-based page |
-| `POST /loans` | loans a book to a reader: the two read ports of loans answer whether the book exists (`existsById`; this port is implemented by the assembly from the public API of books) and whether it is already loaned (`existsByBookId`); the write port of loans only adds a loan |
-| `GET /loans/:id` | reads one loan through the read port, the read use case and the projection |
+| `POST /loans` | loans a book to a member: two own loan read ports answer whether the book exists (`existsById`; the implementation of this port comes from the assembly out of the public API of book) and whether it is already loaned (`existsByBookId`); the loan write port only adds a loan |
+| `GET /loans/:id` | reads one loan through the read port, the read query and the projection |
 | `GET /loans` | a list with filters by book and by member, sorting by a closed set of keys and a token-based page |
 
-Both questions of the loan use case, whether the book exists and whether it is already loaned, are existence checks and are solved in one shape: an `existsBy<Field>` method answering yes or no on its own reading port of the `loan` module, `existsById` on `loan-book.queries.ts` and `existsByBookId` on `loan.queries.ts` (the third shape of a reading port method, section 4 of `docs/architecture.md`). The writing ports of both modules hold only `add`. The port is declared by the one who needs it (section 2): books expose to loans only the public API `nest-library/src/modules/book/api/book.api.ts` (the `existsById` method, backed by the reading port of books), the binding of the loan port to this API is done by the assembly `nest-library/src/app.module.ts` (`LoanModule.register`), the loan module imports nothing from the book module, and only the book module reads the books table (subsection «Links between modules» of section 2 of `docs/architecture.md`). Loaning the same book again is rejected with `FAILED_PRECONDITION`, response 400.
+Both questions of the loan use case, whether the book exists and whether it is already on loan, are existence checks, and both are solved the same way: an `existsBy<Field>` method answering yes or no on its own read port of the `loan` module: `existsById` on `loan-book.queries.ts`, `existsByBookId` on `loan.queries.ts` (the third shape of a read port method, section 4 of `docs/architecture.md`). The write ports of both modules hold only `add`. The port is declared by whoever needs it (section 2): books give loans only the public API `nest-library/src/modules/book/api/book.api.ts` (the `existsById` method, backed by the book read port), the binding of the loan port to this API is done by the assembly `nest-library/src/app.module.ts` (`LoanModule.register`), the loan module imports nothing from the book module, and only the book module reads the books table (subsection "Links between modules" of section 2 of `docs/architecture.md`). Lending the same book again is a `FAILED_PRECONDITION` refusal, response 400.
 
-The read side of loans has the same shape as that of books (decision of the human, 2026-10-14): the same kinds of files, the same use case chain, the same `NOT_FOUND` failure with its own reason `LOAN_NOT_FOUND`, the same page slice `readOffsetPage` with its own limit; only the subject, the filters and the sort keys differ.
+The read side of loans has the same shape as that of books (decision of the human, 2026-10-14): the same kinds of files, the same use case chain, the same `NOT_FOUND` refusal with its own reason `LOAN_NOT_FOUND`, the same `readOffsetPage` page slice with a shared limit; only the subject, the filters and the sort keys differ.
 
 ### List request
 
@@ -308,7 +308,7 @@ Modules and entry points:
 - `nest-library/src/main.ts` — the process entry point: takes the config, starts the application, listens for `SIGTERM`
 - `nest-library/src/app.ts` — builds the Nest application instance: a global shape-validation pipe and `AppErrorFilter`; exposes the pipe and filter setup as a separate `configureApp` function so that the run can apply the same setup to a test module with a replaced provider
 - `nest-library/src/app.module.ts` — the root module and the only place where modules are wired together: assembles `AppConfigModule`, `BookModule` and `LoanModule.register(...)`, where the loans book port is bound by a factory to the public books API `BOOK_API`
-- `nest-library/src/modules/book/book.module.ts` — the book module: imports the storage technology, binds ports to adapters, the replier; binds the public API `BOOK_API` to the books reading port and exports it, the module's only export
+- `nest-library/src/modules/book/book.module.ts` — the book module: import of the storage technology, binding of ports to adapters, the replayer; binding of the public API `BOOK_API` to the book read port and its export, the only export of the module
 - `nest-library/src/modules/loan/loan.module.ts` — the loan module, dynamic: `register` accepts the source modules and the binding of the external book port from the assembly; imports the storage technology, binds its own ports to adapters, the replier
 
 The shared kernel, `shared/kernel/`:
