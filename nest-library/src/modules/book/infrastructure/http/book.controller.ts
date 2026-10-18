@@ -10,8 +10,9 @@ import { GetBookDtoRequest } from "./dto/get-book.dto-request";
 import { ListBooksDtoRequest } from "./dto/list-books.dto-request";
 import { bookMapperResponse } from "./mappers/book.mapper-response";
 import type { BookDtoResponse, BookPageDtoResponse } from "./dto/book.dto-response";
+import { BOOK_ROUTES } from "./constants/book.constant-routes";
 
-@Controller("books")
+@Controller(BOOK_ROUTES.collection)
 export class BookController {
   constructor(
     @Inject(HTTP_REPLIER) private readonly httpReplier: HttpReplier,
@@ -30,7 +31,7 @@ export class BookController {
     return this.httpReplier.reply(await this.listBooksQueryHandler.execute(bookMapperRequest.toListBooksQuery(dto)), bookMapperResponse.toBookPageResponse);
   }
 
-  @Get(":id")
+  @Get(BOOK_ROUTES.item)
   async get(@Param() dto: GetBookDtoRequest): Promise<BookDtoResponse> {
     return this.httpReplier.reply(await this.getBookQueryHandler.execute(bookMapperRequest.toGetBookQuery(dto)), bookMapperResponse.toBookResponse);
   }

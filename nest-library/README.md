@@ -27,7 +27,7 @@ npm start
 | `infrastructure` | adapters: controller, mappers, repositories | `application`, `domain`, `shared/kernel`, `shared/infrastructure` | `bootstrap`, a neighboring adapter |
 | `bootstrap` | config, server | all layers | no prohibitions |
 
-Modules live in `nest-library/src/modules/<module>/`: `domain/` (the entity and its normalizer); `application/` is split into folders by kind family — `ports/` (write and read ports), `commands/` (command, command handler, contexts of its steps and the write outcome), `queries/` (read use case, handler, contexts of its steps and the projection), `constants/` (failure reasons, sort keys); `infrastructure/http/` — the controller at the root, `dto/` (request classes and responses), `mappers/` (wire mappers); `infrastructure/persistence/` — `repositories/` (storage adapters), `mappers/` (persistence mappers), `records/` (record shapes), `constants/` (sort columns); `<module>.module.ts` and the `api/` folder (the public API of the module: the interface and token of what the module provides to its neighbors; present only in a module that has a consumer — today, books) live at the module root. A kind family folder is named in the plural and appears together with the first file of its kind. The module tree is in `docs/architecture.md` §1.
+Modules live in `nest-library/src/modules/<module>/`: `domain/` (the entity and its normalizer); `application/` is split into folders of kind families — `ports/` (write and read ports), `commands/` (the command, the command handler, the contexts of its steps and the write outcome), `queries/` (the read query, the handler, the contexts of its steps and the view), `constants/` (failure reasons, sort keys); `infrastructure/http/` — the controller in the root, `dto/` (request classes and responses), `mappers/` (wire mappers), `constants/` (route paths); `infrastructure/persistence/` — `repositories/` (storage adapters), `mappers/` (persistence mappers), `records/` (record shapes), `constants/` (sort columns); `<module>.module.ts` and the `api/` folder (the public API of the module: the interface and token of what the module gives to its neighbors; only a module that has a consumer has it — today that is book) sit in the module root. A kind family folder is named in the plural and appears together with the first file of its kind. The module tree is in `docs/architecture.md` §1.
 
 Shared machinery lives in `nest-library/src/shared/` and is split into layers the same way as the modules (rule D-16):
 
@@ -230,7 +230,7 @@ Storage failure (a second instance of the application, the book read port is rep
 
 85. `GET /books/:id storage failure 500`
 
-## Catalog of the twenty-six kinds of files
+## Catalog of the twenty-seven file kinds
 
 The kind is determined by the second-to-last dot-separated element of the file name: `<name>.<kind>.ts`. The only exception is the module file (`*.module.ts`). Files of the shared machinery have no such name part at all, so they are not a kind by the rule itself, not by a list of exceptions (`docs/wire-contract.md` §12).
 
@@ -281,6 +281,7 @@ Both modules have a read side and it has one shape: a read query and a query han
 | `*.mapper-request.ts` | `infrastructure` | wire request to a command or a read query, only copies fields over | `nest-library/src/modules/book/infrastructure/http/mappers/book.mapper-request.ts`, `nest-library/src/modules/loan/infrastructure/http/mappers/loan.mapper-request.ts` |
 | `*.mapper-response.ts` | `infrastructure` | use case output to response | `nest-library/src/modules/book/infrastructure/http/mappers/book.mapper-response.ts`, `nest-library/src/modules/loan/infrastructure/http/mappers/loan.mapper-response.ts` |
 | `*.controller.ts` | `infrastructure` | imports and one class; the route body is a single line through the replier | `nest-library/src/modules/book/infrastructure/http/book.controller.ts`, `nest-library/src/modules/loan/infrastructure/http/loan.controller.ts` |
+| `*.constant-routes.ts` | `infrastructure` | route paths of the module: the collection root and the item template, `as const`; the controller takes paths only from here | `nest-library/src/modules/book/infrastructure/http/constants/book.constant-routes.ts`, `nest-library/src/modules/loan/infrastructure/http/constants/loan.constant-routes.ts` |
 
 ### Public API of a module
 
@@ -297,7 +298,7 @@ Both modules have a read side and it has one shape: a read query and a query han
 | `*.constant-token.ts` | `bootstrap` | tokens that have no port of their own; one member: tables are now taken from the storage by name, and neither books nor loans have a table token | `nest-library/src/bootstrap/config/app-config.constant-token.ts` |
 | `*.constant-tuning.ts` | `bootstrap` | assembly numbers: host, shutdown timeout; one member, modules have none of this kind: numbers that are the same for the whole application live in `shared` | `nest-library/src/bootstrap/config/server.constant-tuning.ts` |
 
-Count by kind: `command` 2, `command-handler` 2, `outcome` 2, `repository` 4, `query` 4, `query-handler` 4, `context` 6, `view` 2, `queries` 5, `entity` 2, `normalizer` 2, `record` 2, `mapper-persistence` 2, `constant-sort-keys` 2, `constant-sort-columns` 2, `constant-error-codes` 2, `dto-request` 6, `dto-response` 2, `mapper-request` 2, `mapper-response` 2, `controller` 2, `api` 1, `schema-config` 1, `module-config` 1, `constant-token` 1, `constant-tuning` 1. Total: 64 kind files.
+Count by kind: `command` 2, `command-handler` 2, `outcome` 2, `repository` 4, `query` 4, `query-handler` 4, `context` 6, `view` 2, `queries` 5, `entity` 2, `normalizer` 2, `record` 2, `mapper-persistence` 2, `constant-sort-keys` 2, `constant-sort-columns` 2, `constant-error-codes` 2, `dto-request` 6, `dto-response` 2, `mapper-request` 2, `mapper-response` 2, `controller` 2, `constant-routes` 2, `api` 1, `schema-config` 1, `module-config` 1, `constant-token` 1, `constant-tuning` 1. Total: 66 kind files.
 
 ## Files outside the kind catalog
 
@@ -338,7 +339,7 @@ Shared infrastructure, `shared/infrastructure/`:
 - `nest-library/src/shared/infrastructure/persistence/memory/memory-persistence.module.ts` — a Nest module that provides one store to all modules
 - `nest-library/src/shared/infrastructure/persistence/memory/memory-read.ts` — `readOffsetPage`: page slicing, size limit, token
 
-Total: 64 kind files + 26 outside the catalog = 90 in `src/`, plus the run `nest-library/test/smoke.ts` and the import check `nest-library/test/check-imports.ts` — 92 `.ts` files in the project.
+Total: 66 kind files + 26 outside the catalog = 92 in `src/`, plus the run `nest-library/test/smoke.ts` and the import check `nest-library/test/check-imports.ts` — 94 `.ts` files in the project.
 
 ## What the project does not have and why
 
