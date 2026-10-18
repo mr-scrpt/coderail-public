@@ -10,8 +10,9 @@ import { GetLoanDtoRequest } from "./dto/get-loan.dto-request";
 import { ListLoansDtoRequest } from "./dto/list-loans.dto-request";
 import { loanMapperResponse } from "./mappers/loan.mapper-response";
 import type { LoanDtoResponse, LoanPageDtoResponse } from "./dto/loan.dto-response";
+import { LOAN_ROUTES } from "./constants/loan.constant-routes";
 
-@Controller("loans")
+@Controller(LOAN_ROUTES.collection)
 export class LoanController {
   constructor(
     @Inject(HTTP_REPLIER) private readonly httpReplier: HttpReplier,
@@ -30,7 +31,7 @@ export class LoanController {
     return this.httpReplier.reply(await this.listLoansQueryHandler.execute(loanMapperRequest.toListLoansQuery(dto)), loanMapperResponse.toLoanPageResponse);
   }
 
-  @Get(":id")
+  @Get(LOAN_ROUTES.item)
   async get(@Param() dto: GetLoanDtoRequest): Promise<LoanDtoResponse> {
     return this.httpReplier.reply(await this.getLoanQueryHandler.execute(loanMapperRequest.toGetLoanQuery(dto)), loanMapperResponse.toLoanResponse);
   }
