@@ -11,8 +11,8 @@ import { memoryBookMapperPersistence } from "../mappers/memory-book.mapper-persi
 export class MemoryBookRepository implements BookRepository {
   private readonly table: Map<string, MemoryBookRecord>;
 
-  constructor(@Inject(MEMORY_STORE) store: MemoryStore) {
-    this.table = store.table<MemoryBookRecord>(MEMORY_BOOK_TABLE);
+  constructor(@Inject(MEMORY_STORE) memoryStore: MemoryStore) {
+    this.table = memoryStore.table<MemoryBookRecord>(MEMORY_BOOK_TABLE);
   }
 
   async add(book: Book): Promise<Book> {

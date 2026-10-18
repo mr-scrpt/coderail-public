@@ -17,8 +17,8 @@ import { MEMORY_LOAN_SORT_COLUMNS } from "../constants/memory-loan.constant-sort
 export class MemoryLoanQueries implements LoanQueries {
   private readonly table: Map<string, MemoryLoanRecord>;
 
-  constructor(@Inject(MEMORY_STORE) store: MemoryStore) {
-    this.table = store.table<MemoryLoanRecord>(MEMORY_LOAN_TABLE);
+  constructor(@Inject(MEMORY_STORE) memoryStore: MemoryStore) {
+    this.table = memoryStore.table<MemoryLoanRecord>(MEMORY_LOAN_TABLE);
   }
 
   async getLoan(query: GetLoanQuery): Promise<LoanView | undefined> {

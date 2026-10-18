@@ -14,7 +14,7 @@ import { LoanModule } from "./modules/loan/loan.module";
     LoanModule.register({
       imports: [BookModule],
       providers: [
-        { provide: LOAN_BOOK_QUERIES, useFactory: (books: BookApi): LoanBookQueries => books, inject: [BOOK_API] },
+        { provide: LOAN_BOOK_QUERIES, useFactory: (bookApi: BookApi): LoanBookQueries => bookApi, inject: [BOOK_API] },
       ],
     }),
   ],
