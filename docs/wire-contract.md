@@ -93,7 +93,7 @@ The "data or error" discriminator is the **HTTP code**, not a field in the body.
 | Where | What it checks | By what |
 |---|---|---|
 | edge | **shape only**, four checks, closed list (D-10) | a `*.dto-request.ts` class plus the global setup, table below |
-| use case, role `normalize`, before `validate` | **checks nothing, only brings to the norm**: whitespace at the edges; it cannot refuse | the normalizer of an entity field `*.normalizer.ts` from `domain`; the use case normalizes its own read request field (`search`) with the same core primitive `normalizeText`; the `validate` rules measure the already normalized value, and the normalized one is stored (decision of 2026-10-14 on IN-01) |
+| use case, `normalize` role, before `validate` | **checks nothing, only brings to canonical form**: trims whitespace at the ends, and lowercases identifiers (`normalizeUuid`); it cannot reject | the entity field normalizer `*.normalizer.ts` from `domain`; the use case normalizes its own read-request field (`search`) with the same core primitive `normalizeText`; the `validate` rules measure the already normalized value, and the normalized value is what gets stored (decision of 2026-10-14 on IN-01) |
 | inside | **meaning only**: is the address correct, is the length within bounds, is the state allowed | in the production project, value objects and the aggregate; **in ours, the use case `validate` step using the zod schema of the entity, command or read request (D-08)** |
 
 The four edge checks and the reason for each:

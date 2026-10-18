@@ -8,7 +8,7 @@ import { SERVER } from "../src/bootstrap/config/server.constant-tuning";
 import { BOOK_QUERIES } from "../src/modules/book/application/ports/book.queries";
 import type { BookQueries } from "../src/modules/book/application/ports/book.queries";
 
-const TOTAL_CASES = 83;
+const TOTAL_CASES = 85;
 
 const MISSING_BOOK_ID = "00000000-0000-0000-0000-000000000000";
 const MISSING_LOAN_ID = "00000000-0000-0000-0000-000000000000";
@@ -1004,6 +1004,23 @@ async function libraryCases(baseUrl: string): Promise<void> {
       paddedLoanId.body.bookId === dune?.id &&
       paddedLoanId.body.memberId === "member-1",
     `expected=200 with the same loan for the padded id got=${paddedLoanId.status} ${JSON.stringify(paddedLoanId.body)}`,
+  );
+
+  const upperBookId = await send<BookBody>(baseUrl, `/books/${dune?.id?.toUpperCase()}`);
+  check(
+    "GET /books/:id upper-case id 200",
+    upperBookId.status === 200 && upperBookId.body.id === dune?.id && upperBookId.body.title === dune?.title,
+    `expected=200 with the same book for the upper-case id got=${upperBookId.status} ${JSON.stringify(upperBookId.body)}`,
+  );
+
+  const upperLoanId = await send<LoanBody>(baseUrl, `/loans/${loanReply.body.id?.toUpperCase()}`);
+  check(
+    "GET /loans/:id upper-case id 200",
+    upperLoanId.status === 200 &&
+      upperLoanId.body.id === loanReply.body.id &&
+      upperLoanId.body.bookId === dune?.id &&
+      upperLoanId.body.memberId === "member-1",
+    `expected=200 with the same loan for the upper-case id got=${upperLoanId.status} ${JSON.stringify(upperLoanId.body)}`,
   );
 }
 
