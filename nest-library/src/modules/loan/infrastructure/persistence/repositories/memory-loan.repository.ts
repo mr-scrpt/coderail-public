@@ -11,8 +11,8 @@ import { memoryLoanMapperPersistence } from "../mappers/memory-loan.mapper-persi
 export class MemoryLoanRepository implements LoanRepository {
   private readonly table: Map<string, MemoryLoanRecord>;
 
-  constructor(@Inject(MEMORY_STORE) store: MemoryStore) {
-    this.table = store.table<MemoryLoanRecord>(MEMORY_LOAN_TABLE);
+  constructor(@Inject(MEMORY_STORE) memoryStore: MemoryStore) {
+    this.table = memoryStore.table<MemoryLoanRecord>(MEMORY_LOAN_TABLE);
   }
 
   async add(loan: Loan): Promise<Loan> {

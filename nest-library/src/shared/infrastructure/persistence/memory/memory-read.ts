@@ -31,6 +31,9 @@ export function readOffsetPage<R, T>(
   if (base === undefined) {
     return refusePage("pageToken", FIELD_REASONS.PAGE_TOKEN_INVALID, "pageToken is not a token issued by this service");
   }
+  if (!Number.isSafeInteger(page.skip) || page.skip < 0) {
+    return refusePage("skip", FIELD_REASONS.VALUE_NOT_ALLOWED, "skip must be a non-negative integer");
+  }
   const offset = base + page.skip;
   const next = offset + page.pageSize;
   return ok({

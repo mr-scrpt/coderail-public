@@ -20,7 +20,7 @@ import { BookController } from "./infrastructure/http/book.controller";
     provideHttpReplier(),
     { provide: BOOK_REPOSITORY, useClass: MemoryBookRepository },
     { provide: BOOK_QUERIES, useClass: MemoryBookQueries },
-    { provide: BOOK_API, useFactory: (books: BookQueries): BookApi => books, inject: [BOOK_QUERIES] },
+    { provide: BOOK_API, useFactory: (bookQueries: BookQueries): BookApi => bookQueries, inject: [BOOK_QUERIES] },
     CreateBookCommandHandler,
     GetBookQueryHandler,
     ListBooksQueryHandler,

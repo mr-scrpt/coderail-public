@@ -17,8 +17,8 @@ import { MEMORY_BOOK_SORT_COLUMNS } from "../constants/memory-book.constant-sort
 export class MemoryBookQueries implements BookQueries {
   private readonly table: Map<string, MemoryBookRecord>;
 
-  constructor(@Inject(MEMORY_STORE) store: MemoryStore) {
-    this.table = store.table<MemoryBookRecord>(MEMORY_BOOK_TABLE);
+  constructor(@Inject(MEMORY_STORE) memoryStore: MemoryStore) {
+    this.table = memoryStore.table<MemoryBookRecord>(MEMORY_BOOK_TABLE);
   }
 
   async getBook(query: GetBookQuery): Promise<BookView | undefined> {

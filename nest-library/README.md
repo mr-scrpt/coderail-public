@@ -16,7 +16,7 @@ npm run smoke
 npm start
 ```
 
-`npm run build` compiles the project with strict `tsc` into `dist/`. `npm run smoke` first runs the import check (`npm run check:imports`, section "Layers and import direction") and on a violation exits with a non-zero code without starting the application; then it starts the application inside the process (no separate port and no network except local HTTP) and goes through eighty-three cases in a row over six routes; the last case runs on a second application instance built through a Nest test module (`@nestjs/testing`) with a replaced book reading port — this checks the `INTERNAL` failure path without test routes in the application itself. The run itself numbers the cases, and the expected number of cases is recorded in the run and checked at the end. On a full match the last line is `SMOKE PASSED 83/83`; any mismatch, shortfall or excess of cases, and an exception inside the run, give a non-zero exit code and the last line `SMOKE FAILED <passed>/83`; the application is closed in any outcome. `npm start` starts the application for manual checking, but only if the `PORT` environment variable is set: without it the application fails deliberately instead of silently substituting a port (section 7 of `docs/architecture.md`). Example: `PORT=3000 npm start`.
+`npm run build` compiles the project with strict `tsc` into `dist/`. `npm run smoke` first runs the import check (`npm run check:imports`, section “Layers and import direction”) and on a violation exits with a non-zero code without starting the application; then it starts the application inside the process (no separate port and no network except local HTTP) and goes through eighty-five cases in a row over six routes; the last case runs on a second application instance, built through the Nest testing module (`@nestjs/testing`) with a replaced book read port — this checks the `INTERNAL` failure path without test routes in the application itself. The case numbers are assigned by the run itself, and the expected number of cases is recorded in the run and checked at the end. On a full match the last line is `SMOKE PASSED 85/85`; any mismatch, shortfall or excess of cases and any exception inside the run gives a non-zero exit code and the last line `SMOKE FAILED <passed>/85`; the application is closed in any outcome. `npm start` starts the application for manual checking, but only if the `PORT` environment variable is set: without it the application fails deliberately instead of silently substituting a port (section 7 of `docs/architecture.md`). Example: `PORT=3000 npm start`.
 
 ## Layers and import direction
 
@@ -105,9 +105,9 @@ Where each check lives; both steps give `VALIDATION_FAILED` and status 400:
 | Stage | What it checks | Reasons |
 |---|---|---|
 | edge: the `*.dto-request.ts` class and the global pipe setup | shape only | `WRONG_TYPE`, `FIELD_REQUIRED`, `VALUE_NOT_ALLOWED` |
-| use case, `normalize` role: normalizer `*.normalizer.ts` | checks nothing: trims whitespace at the edges and does not fail; the rules then measure the trimmed value, and the same value is stored | — |
+| use case, `normalize` role: normalizer `*.normalizer.ts` | checks nothing: trims whitespace at the edges, and for identifiers also lowercases them (`normalizeUuid`), and never fails; the rules further on measure the normalized value, and that same value is what gets stored | — |
 | schema at the `validate` step of the use case | meaning: lengths, format, bounds | `LENGTH_OUT_OF_RANGE`, `INVALID_UUID`, `INVALID_FORMAT` |
-| page machinery | page size and page token | `PAGE_SIZE_OUT_OF_BOUNDS`, `PAGE_TOKEN_INVALID` |
+| page machinery | page size, token and offset | `PAGE_SIZE_OUT_OF_BOUNDS`, `PAGE_TOKEN_INVALID`, `VALUE_NOT_ALLOWED` (field `skip`) |
 | use case steps | state | `NOT_FOUND`, `FAILED_PRECONDITION` |
 
 The only `throw` in the project is in `nest-library/src/shared/infrastructure/http/http-replier.ts`: the controller hands the use case result to the replier in one line, and the replier returns the projection or throws an `AppErrorException`, which `AppErrorFilter` turns into the body. Failures are not accumulated: the response carries the first failure, but `errors[]` remains an array.
@@ -116,7 +116,7 @@ The failure reasons of a module live in `*.constant-error-codes.ts`: for books `
 
 ## Run cases
 
-The eighty-three cases of `npm run smoke`, in output order, by route.
+The eighty-five cases of `npm run smoke`, in output order, by route.
 
 `POST /books`:
 
@@ -216,17 +216,19 @@ A route that does not exist:
 76. `GET /loans?memberId=long 400`
 77. `GET /loans?bookId=empty 400`
 
-Normalization on input (a book with surrounding whitespace is created after the loans are read, so as not to change the case count of the book list; a loan with surrounding whitespace is case 49, before the loans are read, the third entry of the loan list; an identifier with surrounding whitespace in the path is cases 81 and 82, one per module):
+Normalization on input (a book with surrounding spaces is created after the loans are read, so as not to change the case count of the book list; a loan with surrounding spaces is case 49, before the loans are read, the third entry of the loan list; an identifier with surrounding spaces in the path is cases 81 and 82, one per module; an identifier in uppercase in the path is cases 83 and 84, one per module):
 
 78. `POST /books padded title 201`
 79. `GET /books/:id padded title 200`
 80. `GET /books?author padded 200`
 81. `GET /books/:id padded id 200`
 82. `GET /loans/:id padded id 200`
+83. `GET /books/:id upper-case id 200`
+84. `GET /loans/:id upper-case id 200`
 
 Storage failure (a second instance of the application, the book read port is replaced in the run):
 
-83. `GET /books/:id storage failure 500`
+85. `GET /books/:id storage failure 500`
 
 ## Catalog of the twenty-six kinds of files
 
@@ -263,7 +265,7 @@ Both modules have a read side and it has one shape: a read query and a query han
 | Kind | Layer | What it contains | Members |
 |---|---|---|---|
 | `*.entity.ts` | `domain` | the zod schema of the entity and the `z.infer` type derived from it, the single source of rules | `nest-library/src/modules/book/domain/book.entity.ts`, `nest-library/src/modules/loan/domain/loan.entity.ts` |
-| `*.normalizer.ts` | `domain` | normalization of entity fields: a field → kernel primitive table, today only trimming; pure functions that never fail | `nest-library/src/modules/book/domain/book.normalizer.ts`, `nest-library/src/modules/loan/domain/loan.normalizer.ts` |
+| `*.normalizer.ts` | `domain` | normalization of entity fields: a field → kernel primitive table, trimming, and for identifiers also lowercase; pure functions that never fail | `nest-library/src/modules/book/domain/book.normalizer.ts`, `nest-library/src/modules/loan/domain/loan.normalizer.ts` |
 | `*.record.ts` | `infrastructure` | the record shape of one adapter and the name of its table | `nest-library/src/modules/book/infrastructure/persistence/records/memory-book.record.ts`, `nest-library/src/modules/loan/infrastructure/persistence/records/memory-loan.record.ts` |
 | `*.mapper-persistence.ts` | `infrastructure` | entity to storage record and record to what the adapter returns; only the directions the adapter calls; paired with the adapter | `nest-library/src/modules/book/infrastructure/persistence/mappers/memory-book.mapper-persistence.ts`, `nest-library/src/modules/loan/infrastructure/persistence/mappers/memory-loan.mapper-persistence.ts` |
 | `*.constant-sort-keys.ts` | `application` | the closed set of sort keys derived from its own projection | `nest-library/src/modules/book/application/constants/book.constant-sort-keys.ts`, `nest-library/src/modules/loan/application/constants/loan.constant-sort-keys.ts` |
@@ -319,7 +321,7 @@ The shared kernel, `shared/kernel/`:
 - `nest-library/src/shared/kernel/schema-check.ts` — `checkSchema`: checks the input against a schema, recording where the failure came from
 - `nest-library/src/shared/kernel/page.ts` — the page container `Page<T>` and the page request
 - `nest-library/src/shared/kernel/sort-direction.ts` — the closed set of sort directions
-- `nest-library/src/shared/kernel/text-normalization.ts` — `normalizeText`: the text normalization primitive, trims whitespace at the edges; the domain normalizers and the `search` field in the list use case point to it
+- `nest-library/src/shared/kernel/text-normalization.ts` — `normalizeText`: the text normalization primitive, trimming whitespace at the edges; domain normalizers and the `search` field in the list use case point to it; and `normalizeUuid`: trimming by the same `normalizeText` plus lowercase for identifiers (the `id` of a book, the `id` and `bookId` of a loan)
 - `nest-library/src/shared/kernel/filter-bounds.ts` — `FILTER`: the length limit of filter text in the list read query schemas, one for the whole application
 
 Shared infrastructure, `shared/infrastructure/`:

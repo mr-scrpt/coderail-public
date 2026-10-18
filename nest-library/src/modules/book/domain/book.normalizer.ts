@@ -1,7 +1,7 @@
-import { normalizeText } from "../../../shared/kernel/text-normalization";
+import { normalizeText, normalizeUuid } from "../../../shared/kernel/text-normalization";
 
 export const bookNormalizer = {
-  id: normalizeText,
+  id: normalizeUuid,
   title: normalizeText,
   author: normalizeText,
 };
