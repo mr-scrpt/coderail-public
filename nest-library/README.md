@@ -107,7 +107,7 @@ Where each check lives; both steps give `VALIDATION_FAILED` and status 400:
 | edge: the `*.dto-request.ts` class and the global pipe setup | shape only | `WRONG_TYPE`, `FIELD_REQUIRED`, `VALUE_NOT_ALLOWED` |
 | use case, `normalize` role: normalizer `*.normalizer.ts` | checks nothing: trims whitespace at the edges, and for identifiers also lowercases them (`normalizeUuid`), and never fails; the rules further on measure the normalized value, and that same value is what gets stored | — |
 | schema at the `validate` step of the use case | meaning: lengths, format, bounds | `LENGTH_OUT_OF_RANGE`, `INVALID_UUID`, `INVALID_FORMAT` |
-| page machinery | page size and page token | `PAGE_SIZE_OUT_OF_BOUNDS`, `PAGE_TOKEN_INVALID` |
+| page machinery | page size, token and offset | `PAGE_SIZE_OUT_OF_BOUNDS`, `PAGE_TOKEN_INVALID`, `VALUE_NOT_ALLOWED` (field `skip`) |
 | use case steps | state | `NOT_FOUND`, `FAILED_PRECONDITION` |
 
 The only `throw` in the project is in `nest-library/src/shared/infrastructure/http/http-replier.ts`: the controller hands the use case result to the replier in one line, and the replier returns the projection or throws an `AppErrorException`, which `AppErrorFilter` turns into the body. Failures are not accumulated: the response carries the first failure, but `errors[]` remains an array.

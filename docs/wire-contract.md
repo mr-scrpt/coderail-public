@@ -111,7 +111,7 @@ The edge **does not check** formats (UUID, date, address), lengths and bounds, r
 
 - edge — `WRONG_TYPE`, `FIELD_REQUIRED`, `VALUE_NOT_ALLOWED`;
 - schema — `LENGTH_OUT_OF_RANGE`, `INVALID_UUID`, `INVALID_FORMAT`;
-- page machinery — `PAGE_SIZE_OUT_OF_BOUNDS`, `PAGE_TOKEN_INVALID`.
+- page machinery — `PAGE_SIZE_OUT_OF_BOUNDS`, `PAGE_TOKEN_INVALID`, `VALUE_NOT_ALLOWED` (`VALUE_NOT_ALLOWED` — the `skip` field).
 
 Consequence: `id` and `bookId` at the edge are non-empty strings; that they are UUIDs is the schema's job. `GET /books/unknown` answers 400 `VALIDATION_FAILED` with `errors[{ field: "id", … }]`, and 404 happens only for a valid UUID that does not exist.
 
@@ -228,6 +228,7 @@ The choice is hidden behind a strategy: `PAGE_TOKEN_STRATEGY.offset` and `.keyse
 - The token is `{ v: 1, offset }` in `base64url`; an empty string is the first page; the client does not parse the token.
 - `offset = bookmark.offset + skip`; when following `nextPageToken` the client sends `skip=0` — the next bookmark has already accounted for the skip.
 - An unparseable bookmark → rejection `PAGE_TOKEN_INVALID` on the `pageToken` field.
+- A negative or non-integer `skip` → rejection `VALUE_NOT_ALLOWED` on the `skip` field; the edge cuts it off earlier, and the machinery checks independently (decision of 2026-10-18 on WR-02).
 - `skip` past the end of the set → 200, empty `items`, empty `nextPageToken`.
 - Numbered pages: `totalSize` says how many pages there are, and `skip` makes the jump.
 - The page kind is determined by which machinery function the adapter calls: `readOffsetPage` (a cursor would be a second function later, the wire shape does not change). There is no kind setting.
