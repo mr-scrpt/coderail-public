@@ -6,13 +6,13 @@ export class Pipeline {
   }
 }
 
-export class PipelineStart<In> {
+class PipelineStart<In> {
   normalize(fn: (ctx: In) => In): PipelineNormalized<In> {
     return new PipelineNormalized<In>(fn);
   }
 }
 
-export class PipelineNormalized<In> {
+class PipelineNormalized<In> {
   constructor(private readonly normalizeFn: (ctx: In) => In) {}
 
   validate(fn: (ctx: In) => Result<void>): PipelineSteps<In, In> {
@@ -25,7 +25,7 @@ export class PipelineNormalized<In> {
   }
 }
 
-export class PipelineSteps<In, Cur> {
+class PipelineSteps<In, Cur> {
   constructor(private readonly fn: (input: In) => AppResult<Cur>) {}
 
   step<Next>(fn: (ctx: Cur) => AppResult<Next>): PipelineSteps<In, Next> {
@@ -45,7 +45,7 @@ export class PipelineSteps<In, Cur> {
   }
 }
 
-export class PipelineEnd<In, Out> {
+class PipelineEnd<In, Out> {
   constructor(private readonly fn: (input: In) => AppResult<Out>) {}
 
   run(input: In): AppResult<Out> {
