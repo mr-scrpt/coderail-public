@@ -9,7 +9,7 @@ The contract consists of two documents, and they have equal standing:
 - **this one** — layers, port ownership, storage, reads and writes, terminology, the catalog of kinds, configuration;
 - **`docs/wire-contract.md`** — conversation across the process boundary: how data is requested, how successful responses are returned, how errors are returned, which check happens where. Agreed 2026-10-12, after phase 5.
 
-The `nest-library/` project **has matched sections 1–8 of this document and the wire contract since phase 6**: twenty-six kinds, 90 files in `src/` (92 with the run and the import check), ports in `application`, adapters in `infrastructure`, separated read and write, shared machinery by the layers `shared/kernel` and `shared/infrastructure`, configuration without magic values, run 85/85, before which `npm run check:imports` checks imports against the table of section 1. Appendix B in `docs/tz.md` describes an earlier shape and is still to be rewritten.
+The `nest-library/` project **has conformed to sections 1–8 of this document and to the wire contract since phase 6**: twenty-seven kinds, 92 files in `src/` (94 with the run and the import check), ports in `application`, adapters in `infrastructure`, separated reads and writes, shared machinery split across the `shared/kernel` and `shared/infrastructure` layers, configuration without magic values, run 85/85, preceded by `npm run check:imports`, which checks imports against the table in section 1. Appendix B in `docs/tz.md` describes an earlier shape and still has to be rewritten.
 
 Basis for the decisions: the canon (Evans, Vernon, Fowler, Young, Cockburn, Martin), positions on anti-patterns (Ayende, Ben Morris, Microsoft EF Core), the practice of industrial stacks (Spring Data, Ardalis.Specification, Prisma) and the code of the user's production project. The specs and the canon format of the production project are **not copied**: everything here is formulated from scratch.
 
@@ -42,6 +42,7 @@ src/modules/<module>/
     http/              *.controller.ts
       dto/             *.dto-request.ts  *.dto-response.ts
       mappers/         *.mapper-request.ts  *.mapper-response.ts
+      constants/       *.constant-routes.ts
     persistence/
       repositories/    *.repository.ts  *.queries.ts  (technology at the start of the name)
       mappers/         *.mapper-persistence.ts
@@ -102,7 +103,7 @@ The human's decision of 2026-10-15; in essence it closes IN-01 of the second rev
 
 How this works in Nest:
 
-- **Owner.** `api/<module>.api.ts` holds the interface and the token of what the module exposes; the types are its own, not derived from the port. In `<module>.module.ts` the token is bound by a factory to the module's own read port (`useFactory: (books: BookQueries): BookApi => books`, `inject: [BOOK_QUERIES]`) and only it is exported (`exports: [BOOK_API]`). An API method is the same third shape of the read port, `existsById` (§4).
+- **Owner.** `api/<module>.api.ts` holds the interface and token of what the module exposes; the types are its own, not derived from the port. In `<module>.module.ts` the token is bound by a factory to the module's own read port (`useFactory: (bookQueries: BookQueries): BookApi => bookQueries`, `inject: [BOOK_QUERIES]`) and only it is exported (`exports: [BOOK_API]`). An API method is the same third form of the read port, `existsById` (§4).
 - **Consumer.** Its own port lives in `application/ports/` (`loan-book.queries.ts`), and the module has no adapter for this port. The module is dynamic: an empty `@Module({})` and a static `register(wiring)` that accepts from the assembly the source modules (`imports`) and the bindings of external ports (`providers`) and adds them to its own.
 - **Assembly.** `app.module.ts` calls `LoanModule.register({ imports: [BookModule], providers: [binding of LOAN_BOOK_QUERIES by a factory from BOOK_API] })`. The type annotations of the factory (`(books: BookApi): LoanBookQueries => books`) make the compiler check that the shape of the owner's API fits the consumer's port.
 - **Who needs an API.** Only a module that has a consumer gets an API. Today there is one link: loans ask books "does the book exist", and a loan stores only `bookId`. Loans have no API, since no neighbour asks them anything, and this difference comes from the question, not from a violation of symmetry.
@@ -185,7 +186,7 @@ The word `result` is not used: it would collide with the `AppResult` wrapper.
 
 ## 6. Catalog of file kinds
 
-Twenty-six kinds. **A kind is the part of a file name after the dot, and this rule holds without exceptions.** The only exception is the module file `*.module.ts`. Files of the shared machinery (result, pipeline, page, replayer, filter, error body, sets of reasons, the schema validation helper, the text normalization primitive, the edge failure factory, the conversion of a request number to an integer, the page machinery, filter bounds, the in-memory storage) have **no** such name part at all and therefore do not enter the catalog by the rule itself, not by a list of exceptions — see `docs/wire-contract.md` §12.
+Twenty-seven kinds. **A kind is the part of the file name after the dot, and this rule holds without exceptions.** The only exception is the module file `*.module.ts`. Files of the shared machinery (result, pipeline, page, replayer, filter, error body, reason sets, schema validation helper, text normalization primitive, edge failure factory, conversion of a query number to an integer, page machinery, filter bounds, in-memory store) have **no** such name part at all and so are not in the catalog by the rule itself, not by a list of exceptions — see `docs/wire-contract.md` §12.
 
 ### Write side
 
@@ -232,6 +233,7 @@ Twenty-six kinds. **A kind is the part of a file name after the dot, and this ru
 | `*.mapper-request.ts` | wire request to a command or a read query |
 | `*.mapper-response.ts` | use case output to a response |
 | `*.controller.ts` | only imports and one class |
+| `*.constant-routes.ts` | the module's route paths: the collection root and the item template, `as const`; the controller takes paths only from here, and there are no string paths in decorators (decision of 2026-10-16) |
 
 ### Public API of a module
 

@@ -1,6 +1,6 @@
 # Symmetry of decisions: examples from nest-library
 
-Paths are from the repository root, following the layout after quick task `261015-cxd` (2026-10-15, folders of kind families). The code is described as of quick task `261016-lba` (2026-10-16: step contexts in their own kind `*.context.ts`).
+Paths are from the repository root, following the layout after quick task `261015-cxd` (2026-10-15, kind-family folders). The code is described as of after quick task `261016-lba` (2026-10-16: step contexts in their own kind `*.context.ts`) and after quick task `261018-l9w` (2026-10-18: route paths in their own kind `*.constant-routes.ts`).
 
 ## 1. Existence check: a separate "does it exist" method versus "fetch the entity and discard it"
 
