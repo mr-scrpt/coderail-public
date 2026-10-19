@@ -144,3 +144,9 @@ Ready for 07-02 (machinery tracer): the documents name `Transaction`, `TRANSACTI
 ---
 *Phase: 07-tranzaktsii-idempotentnost-i-rasshirenie-etalona*
 *Completed: 2026-10-19*
+
+## Self-Check: PASSED
+
+- FOUND: docs/architecture.md, docs/wire-contract.md, 07-01-SUMMARY.md
+- FOUND: f35060f, 32b33a5, 8bc73b0 on this branch (git log 36b529d..HEAD)
+- Both plan-level node checks print their success lines; nest-library untouched
