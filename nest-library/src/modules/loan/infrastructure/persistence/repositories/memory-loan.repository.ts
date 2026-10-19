@@ -26,4 +26,9 @@ export class MemoryLoanRepository implements LoanRepository {
     const updated = this.table.update(id, { status: "RETURNED" }, MEMORY_LOAN_GUARDS.active);
     return updated.ok ? ok(memoryLoanMapperPersistence.toLoan(updated.value)) : updated;
   }
+
+  async renew(id: string, currentDueAt: string, dueAt: string): Promise<Result<Loan>> {
+    const updated = this.table.update(id, { dueAt }, MEMORY_LOAN_GUARDS.activeWithDueAt(currentDueAt));
+    return updated.ok ? ok(memoryLoanMapperPersistence.toLoan(updated.value)) : updated;
+  }
 }

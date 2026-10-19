@@ -42,4 +42,12 @@ export const MEMORY_LOAN_GUARDS = {
         domain: LOAN_ERROR_DOMAIN,
       }),
   } satisfies MemoryGuard<MemoryLoanRecord>,
+  activeWithDueAt: (currentDueAt: string): MemoryGuard<MemoryLoanRecord> => ({
+    when: (record) => record.status === "ACTIVE" && record.dueAt === currentDueAt,
+    otherwise: (record) =>
+      AppErrors.aborted(`loan ${record.id} changed since it was read, read it again and retry`, {
+        reason: LOAN_ERROR_REASONS.LOAN_CHANGED_CONCURRENTLY,
+        domain: LOAN_ERROR_DOMAIN,
+      }),
+  }),
 } as const;
