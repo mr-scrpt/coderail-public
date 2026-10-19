@@ -10,7 +10,7 @@ import { MemoryBookRepository } from "../src/modules/book/infrastructure/persist
 import { MemoryLoanRepository } from "../src/modules/loan/infrastructure/persistence/repositories/memory-loan.repository";
 import type { Loan } from "../src/modules/loan/domain/loan.entity";
 
-const TOTAL_CASES = 20;
+const TOTAL_CASES = 21;
 
 const MACHINERY_DOMAIN = "machinery";
 const ROWS_TABLE = "rows";
@@ -373,6 +373,15 @@ async function adapterCases(): Promise<void> {
     "loan return of a returned loan refused by the guard",
     reasonOf(markedAgain) === "LOAN_ALREADY_RETURNED",
     `again=${JSON.stringify(markedAgain)}`,
+  );
+
+  const renewRepository = new MemoryLoanRepository(new MemoryStore());
+  await renewRepository.add(loan("l1", bookId));
+  const stale = await renewRepository.renew("l1", "2026-10-20T10:00:00.000Z", "2026-11-03T10:00:00.000Z");
+  check(
+    "loan renew with a stale due date aborted by the guard",
+    !stale.ok && stale.error.code === "ABORTED" && stale.error.reason === "LOAN_CHANGED_CONCURRENTLY",
+    `renew=${JSON.stringify(stale)}`,
   );
 }
 
