@@ -133,7 +133,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7
 | 4. Эталонный мини-проект новой архитектуры | 2/2 | In Progress |  |
 | 5. Перестройка эталона под согласованную архитектуру | 3/3 | Complete    | 2026-10-12 |
 | 6. Привести эталон к контракту провода | 3/3 | In Progress |  |
-| 7. Транзакции, идемпотентность и расширение эталона | 2/4 | In Progress |  |
+| 7. Транзакции, идемпотентность и расширение эталона | 3/4 | In Progress |  |
 
 Фазы 3 и 4 исполнены полностью, но не переведены в Complete: у них не пройден шаг проверки пользователем — `/gsd-verify-work 3` и `/gsd-verify-work 4`.
 
@@ -253,7 +253,7 @@ Plans:
 **Depends on**: Phase 6
 **Requirements**: NEXT-01 (эталон `nest-library`: транзакция, идемпотентность, новые сущности и маршруты)
 
-**Plans:** 2/4 plans executed
+**Plans:** 3/4 plans executed
 
 Plans:
 
@@ -264,7 +264,7 @@ Plans:
 - [x] 07-02-PLAN.md — машинерия и перевод всего кода (tracer: `POST /books` с `id` от клиента через `accept → transact`, договор транзакции и объявленный `books_pkey` до 409): пайплайн секциями, `Transaction`/`MemoryTransaction` (снимок, очередь, присоединение), `MemoryStore` с объявлениями, порты записи → `Result`, `id` от клиента у выдач, тест машинерии; прогон 93/93
 
 **Wave 3** *(blocked on Wave 2 completion)*
-- [ ] 07-03-PLAN.md — модуль `loan` сквозным срезом: статус и `dueAt`, `LOAN_PERIOD`, возврат `:return` и продление `:renew` с условиями записи, журнал выдачи в том же `transact` и `GET /loans/{id}/events`; прогон 110/110
+- [x] 07-03-PLAN.md — модуль `loan` сквозным срезом: статус и `dueAt`, `LOAN_PERIOD`, возврат `:return` и продление `:renew` с условиями записи, журнал выдачи в том же `transact` и `GET /loans/{id}/events`; прогон 110/110
 
 **Wave 4** *(blocked on Wave 3 completion)*
 - [ ] 07-04-PLAN.md — модуль `book` по проверенной форме: списание `:withdraw`, журнал книги и `GET /books/{id}/events`, `BookApi` «есть и доступна», отказ выдачи списанной; README по готовому коду, статусы документов, примеры скила `symmetry`; прогон 122/122
