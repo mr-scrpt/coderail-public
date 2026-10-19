@@ -210,3 +210,9 @@ None - no external service configuration required.
 ---
 *Phase: 07-tranzaktsii-idempotentnost-i-rasshirenie-etalona*
 *Completed: 2026-10-19*
+
+## Self-Check: PASSED
+
+- Files: transaction.ts, memory-transaction.ts, check-machinery.ts, 07-02-SUMMARY.md exist.
+- Commits 6c76fa4, 7fc583a, 6e89850 are on worktree-agent-ad1bf8e507c9c105a; evaluation-scope resolves the plan commits.
+- Re-run at the end: build clean, IMPORTS PASSED 94 files, MACHINERY PASSED 17/17, SMOKE PASSED 93/93, type closure 3/20, sweep, scenario, storage and edge checks green.
