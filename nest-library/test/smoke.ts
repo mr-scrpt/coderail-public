@@ -8,8 +8,9 @@ import type { ServerConfig } from "../src/bootstrap/config/app-config.constant-t
 import { SERVER } from "../src/bootstrap/config/server.constant-tuning";
 import { BOOK_QUERIES } from "../src/modules/book/application/ports/book.queries";
 import type { BookQueries } from "../src/modules/book/application/ports/book.queries";
+import { LOAN_PERIOD } from "../src/modules/loan/application/constants/loan.constant-tuning";
 
-const TOTAL_CASES = 93;
+const TOTAL_CASES = 110;
 
 const MISSING_BOOK_ID = "00000000-0000-0000-0000-000000000000";
 const MISSING_LOAN_ID = "00000000-0000-0000-0000-000000000000";
@@ -63,11 +64,26 @@ interface LoanBody {
   id?: string;
   bookId?: string;
   memberId?: string;
+  status?: string;
   issuedAt?: string;
+  dueAt?: string;
 }
 
 interface LoanPageBody {
   items?: LoanBody[];
+  nextPageToken?: string;
+  totalSize?: number;
+}
+
+interface LoanEventBody {
+  id?: string;
+  loanId?: string;
+  kind?: string;
+  occurredAt?: string;
+}
+
+interface LoanEventPageBody {
+  items?: LoanEventBody[];
   nextPageToken?: string;
   totalSize?: number;
 }
@@ -195,6 +211,14 @@ const LOAN_LIST_DEFAULTS: Readonly<Record<string, string>> = {
   sortDir: "asc",
 };
 
+const LOAN_EVENT_LIST_DEFAULTS: Readonly<Record<string, string>> = {
+  pageSize: "20",
+  pageToken: "",
+  skip: "0",
+  sortKey: "occurredAt",
+  sortDir: "asc",
+};
+
 function listPath(
   collection: string,
   defaults: Readonly<Record<string, string>>,
@@ -225,12 +249,36 @@ function listLoansProblem(baseUrl: string, overrides: Readonly<Record<string, st
   return send<ProblemBody>(baseUrl, listPath("loans", LOAN_LIST_DEFAULTS, overrides));
 }
 
+function listLoanEvents(
+  baseUrl: string,
+  loanId: string,
+  overrides: Readonly<Record<string, string | undefined>>,
+): Promise<Reply<LoanEventPageBody>> {
+  return send<LoanEventPageBody>(baseUrl, listPath(`loans/${loanId}/events`, LOAN_EVENT_LIST_DEFAULTS, overrides));
+}
+
+function listLoanEventsProblem(
+  baseUrl: string,
+  loanId: string,
+  overrides: Readonly<Record<string, string | undefined>>,
+): Promise<Reply<ProblemBody>> {
+  return send<ProblemBody>(baseUrl, listPath(`loans/${loanId}/events`, LOAN_EVENT_LIST_DEFAULTS, overrides));
+}
+
 function titlesOf(body: BookPageBody): string[] {
   return (body.items ?? []).map((item) => item.title ?? "");
 }
 
 function memberIdsOf(body: LoanPageBody): string[] {
   return (body.items ?? []).map((item) => item.memberId ?? "");
+}
+
+function kindsOf(body: LoanEventPageBody): string[] {
+  return (body.items ?? []).map((item) => item.kind ?? "");
+}
+
+function dueAfter(moment: string | undefined): string {
+  return new Date(Date.parse(moment ?? "") + LOAN_PERIOD.durationMs).toISOString();
 }
 
 function checkProblem(name: string, reply: Reply<ProblemBody>, expected: ExpectedProblem): void {
@@ -650,8 +698,10 @@ async function libraryCases(baseUrl: string): Promise<void> {
       typeof loanReply.body.issuedAt === "string" &&
       loanReply.body.issuedAt.length > 0 &&
       loanReply.body.bookId === dune?.id &&
-      loanReply.body.memberId === "member-1",
-    `expected=201 with own id/issuedAt and the same bookId/memberId got=${loanReply.status} ${JSON.stringify(loanReply.body)}`,
+      loanReply.body.memberId === "member-1" &&
+      loanReply.body.status === "ACTIVE" &&
+      loanReply.body.dueAt === dueAfter(loanReply.body.issuedAt),
+    `expected=201 with own id/issuedAt, the same bookId/memberId, status ACTIVE and dueAt one loan period later got=${loanReply.status} ${JSON.stringify(loanReply.body)}`,
   );
 
   checkProblem("POST /loans again 400", await postJson<ProblemBody>(baseUrl, "/loans", { id: randomUUID(), bookId: dune?.id, memberId: "member-2" }), {
@@ -735,7 +785,9 @@ async function libraryCases(baseUrl: string): Promise<void> {
       loanGet.body.id === loanReply.body.id &&
       loanGet.body.bookId === loanReply.body.bookId &&
       loanGet.body.memberId === loanReply.body.memberId &&
-      loanGet.body.issuedAt === loanReply.body.issuedAt,
+      loanGet.body.status === loanReply.body.status &&
+      loanGet.body.issuedAt === loanReply.body.issuedAt &&
+      loanGet.body.dueAt === loanReply.body.dueAt,
     `expected=200 with the same loan got=${loanGet.status} ${JSON.stringify(loanGet.body)}`,
   );
 
@@ -1118,6 +1170,172 @@ async function libraryCases(baseUrl: string): Promise<void> {
       afterSameLoanId.body.memberId === "member-1" &&
       afterSameLoanId.body.issuedAt === loanReply.body.issuedAt,
     `expected=200 with the first loan untouched got=${afterSameLoanId.status} ${JSON.stringify(afterSameLoanId.body)}`,
+  );
+
+  const returnPath = `/loans/${firstLoanId}:return`;
+  const returned = await postJson<LoanBody>(baseUrl, returnPath, {});
+  check(
+    "POST /loans/:id:return 200",
+    returned.status === 200 &&
+      returned.body.id === firstLoanId &&
+      returned.body.bookId === dune?.id &&
+      returned.body.memberId === "member-1" &&
+      returned.body.status === "RETURNED" &&
+      returned.body.issuedAt === loanReply.body.issuedAt &&
+      returned.body.dueAt === loanReply.body.dueAt,
+    `expected=200 with the same loan and status RETURNED got=${returned.status} ${JSON.stringify(returned.body)}`,
+  );
+
+  checkProblem("POST /loans/:id:return again 400", await postJson<ProblemBody>(baseUrl, returnPath, {}), {
+    status: 400,
+    title: TITLE_PRECONDITION,
+    reason: "LOAN_ALREADY_RETURNED",
+    instance: returnPath,
+  });
+
+  const missingReturnPath = `/loans/${MISSING_LOAN_ID}:return`;
+  checkProblem("POST /loans/:id:return missing 404", await postJson<ProblemBody>(baseUrl, missingReturnPath, {}), {
+    status: 404,
+    title: TITLE_NOT_FOUND,
+    reason: "LOAN_NOT_FOUND",
+    instance: missingReturnPath,
+  });
+
+  const extraReturnPath = `/loans/${afterRefusals.body.id}:return`;
+  checkProblem("POST /loans/:id:return extra field 400", await postJson<ProblemBody>(baseUrl, extraReturnPath, { extra: 1 }), {
+    status: 400,
+    title: TITLE_VALIDATION,
+    reason: "REQUEST_VALIDATION_FAILED",
+    instance: extraReturnPath,
+    violation: { field: "extra", code: "VALUE_NOT_ALLOWED" },
+  });
+
+  const bogusPath = `/loans/${firstLoanId}:bogus`;
+  checkProblem("POST /loans/:id:bogus 404", await postJson<ProblemBody>(baseUrl, bogusPath, {}), {
+    status: 404,
+    title: TITLE_STATUS_NOT_FOUND,
+    reason: "ROUTE_NOT_FOUND",
+    instance: bogusPath,
+  });
+
+  const secondLoanId = randomUUID();
+  const afterReturn = await postJson<LoanBody>(baseUrl, "/loans", { id: secondLoanId, bookId: dune?.id, memberId: "member-8" });
+  check(
+    "POST /loans after return 201",
+    afterReturn.status === 201 &&
+      afterReturn.body.id === secondLoanId &&
+      afterReturn.body.bookId === dune?.id &&
+      afterReturn.body.status === "ACTIVE",
+    `expected=201 with a new loan of the returned book got=${afterReturn.status} ${JSON.stringify(afterReturn.body)}`,
+  );
+
+  const renewPath = `/loans/${secondLoanId}:renew`;
+  const renewed = await postJson<LoanBody>(baseUrl, renewPath, { currentDueAt: afterReturn.body.dueAt });
+  check(
+    "POST /loans/:id:renew 200",
+    renewed.status === 200 &&
+      renewed.body.id === secondLoanId &&
+      renewed.body.issuedAt === afterReturn.body.issuedAt &&
+      renewed.body.status === "ACTIVE" &&
+      renewed.body.dueAt === dueAfter(afterReturn.body.dueAt),
+    `expected=200 with the same loan and dueAt one loan period later got=${renewed.status} ${JSON.stringify(renewed.body)}`,
+  );
+
+  checkProblem("POST /loans/:id:renew stale 400", await postJson<ProblemBody>(baseUrl, renewPath, { currentDueAt: afterReturn.body.dueAt }), {
+    status: 400,
+    title: TITLE_PRECONDITION,
+    reason: "LOAN_DUE_DATE_MISMATCH",
+    instance: renewPath,
+  });
+
+  const returnedRenewPath = `/loans/${firstLoanId}:renew`;
+  checkProblem(
+    "POST /loans/:id:renew returned 400",
+    await postJson<ProblemBody>(baseUrl, returnedRenewPath, { currentDueAt: loanReply.body.dueAt }),
+    {
+      status: 400,
+      title: TITLE_PRECONDITION,
+      reason: "LOAN_ALREADY_RETURNED",
+      instance: returnedRenewPath,
+    },
+  );
+
+  checkProblem("POST /loans/:id:renew without currentDueAt 400", await postJson<ProblemBody>(baseUrl, renewPath, {}), {
+    status: 400,
+    title: TITLE_VALIDATION,
+    reason: "REQUEST_VALIDATION_FAILED",
+    instance: renewPath,
+    violation: { field: "currentDueAt", code: "FIELD_REQUIRED" },
+  });
+
+  checkProblem(
+    "POST /loans/:id:renew bad currentDueAt 400",
+    await postJson<ProblemBody>(baseUrl, renewPath, { currentDueAt: "2026-11-02T10:00:00Z" }),
+    {
+      status: 400,
+      title: TITLE_VALIDATION,
+      reason: "LOAN_INVALID",
+      instance: renewPath,
+      violation: { field: "currentDueAt", code: "INVALID_FORMAT" },
+    },
+  );
+
+  const returnedEvents = await listLoanEvents(baseUrl, firstLoanId, {});
+  check(
+    "GET /loans/:id/events 200",
+    returnedEvents.status === 200 &&
+      returnedEvents.body.totalSize === 2 &&
+      kindsOf(returnedEvents.body).join("|") === "ISSUED|RETURNED" &&
+      (returnedEvents.body.items ?? []).every((item) => item.loanId === firstLoanId) &&
+      returnedEvents.body.items?.[0]?.occurredAt === loanReply.body.issuedAt &&
+      returnedEvents.body.nextPageToken === "",
+    `expected=200 with ISSUED and RETURNED of the first loan got=${returnedEvents.status} ${JSON.stringify(returnedEvents.body)}`,
+  );
+
+  const renewedEvents = await listLoanEvents(baseUrl, secondLoanId, {});
+  check(
+    "GET /loans/:id/events renewed 200",
+    renewedEvents.status === 200 &&
+      renewedEvents.body.totalSize === 2 &&
+      kindsOf(renewedEvents.body).join("|") === "ISSUED|RENEWED",
+    `expected=200 with ISSUED and RENEWED of the second loan got=${renewedEvents.status} ${JSON.stringify(renewedEvents.body)}`,
+  );
+
+  const firstEventPage = await listLoanEvents(baseUrl, secondLoanId, { pageSize: "1" });
+  check(
+    "GET /loans/:id/events first page 200",
+    firstEventPage.status === 200 &&
+      kindsOf(firstEventPage.body).join("|") === "ISSUED" &&
+      (firstEventPage.body.nextPageToken ?? "") !== "",
+    `expected=200 with ISSUED and a next token got=${firstEventPage.status} ${JSON.stringify(firstEventPage.body)}`,
+  );
+
+  const missingEventsPath = `/loans/${MISSING_LOAN_ID}/events`;
+  checkProblem("GET /loans/:id/events missing 404", await listLoanEventsProblem(baseUrl, MISSING_LOAN_ID, {}), {
+    status: 404,
+    title: TITLE_NOT_FOUND,
+    reason: "LOAN_NOT_FOUND",
+    instance: missingEventsPath,
+  });
+
+  checkProblem("GET /loans/unknown/events 400", await listLoanEventsProblem(baseUrl, "unknown", {}), {
+    status: 400,
+    title: TITLE_VALIDATION,
+    reason: "LOAN_INVALID",
+    instance: "/loans/unknown/events",
+    violation: { field: "loanId", code: "INVALID_UUID" },
+  });
+
+  checkProblem(
+    "GET /loans/:id/events without pageSize 400",
+    await listLoanEventsProblem(baseUrl, firstLoanId, { pageSize: undefined }),
+    {
+      status: 400,
+      title: TITLE_VALIDATION,
+      reason: "REQUEST_VALIDATION_FAILED",
+      instance: `/loans/${firstLoanId}/events`,
+      violation: { field: "pageSize", code: "FIELD_REQUIRED" },
+    },
   );
 }
 

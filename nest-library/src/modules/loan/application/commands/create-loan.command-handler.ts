@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { Inject, Injectable } from "@nestjs/common";
 import { AppErrors } from "../../../../shared/kernel/app-error";
 import type { AppResult } from "../../../../shared/kernel/app-result";
@@ -9,13 +10,16 @@ import type { Transaction } from "../../../../shared/kernel/transaction";
 import { loanNormalizer } from "../../domain/loan.normalizer";
 import { CreateLoanCommandSchema } from "./create-loan.command";
 import type { CreateLoanCommand } from "./create-loan.command";
-import type { CreateLoanContext, AddedLoanContext } from "./create-loan.context";
+import type { CreateLoanContext, AddedLoanContext, AddedLoanEventContext } from "./create-loan.context";
 import type { LoanOutcome } from "./loan.outcome";
 import type { LoanBookQueries } from "../ports/loan-book.queries";
 import { LOAN_BOOK_QUERIES } from "../ports/loan-book.queries";
 import { LOAN_ERROR_DOMAIN, LOAN_ERROR_REASONS, LOAN_INVALID_INPUT } from "../constants/loan.constant-error-codes";
+import { LOAN_PERIOD } from "../constants/loan.constant-tuning";
 import type { LoanRepository } from "../ports/loan.repository";
 import { LOAN_REPOSITORY } from "../ports/loan.repository";
+import type { LoanEventRepository } from "../ports/loan-event.repository";
+import { LOAN_EVENT_REPOSITORY } from "../ports/loan-event.repository";
 import type { LoanQueries } from "../ports/loan.queries";
 import { LOAN_QUERIES } from "../ports/loan.queries";
 
@@ -26,6 +30,7 @@ export class CreateLoanCommandHandler {
     @Inject(LOAN_QUERIES) private readonly loanQueries: LoanQueries,
     @Inject(TRANSACTION) private readonly transaction: Transaction,
     @Inject(LOAN_REPOSITORY) private readonly loanRepository: LoanRepository,
+    @Inject(LOAN_EVENT_REPOSITORY) private readonly loanEventRepository: LoanEventRepository,
   ) {}
 
   async execute(command: CreateLoanCommand): AppResult<LoanOutcome> {
@@ -37,7 +42,9 @@ export class CreateLoanCommandHandler {
         .ensure((ctx) => this.ensureLoanAbsent(ctx))
         .ensure((ctx) => this.ensureBookExists(ctx))
         .ensure((ctx) => this.ensureBookFree(ctx)))
-      .transact(this.transaction, (p) => p.write((ctx) => this.addLoan(ctx)))
+      .transact(this.transaction, (p) => p
+        .write((ctx) => this.addLoan(ctx))
+        .write((ctx) => this.addLoanEvent(ctx)))
       .map((ctx) => this.toOutcome(ctx))
       .run({ command });
   }
@@ -79,7 +86,7 @@ export class CreateLoanCommandHandler {
   }
 
   private async ensureBookFree(ctx: CreateLoanContext): AppResult<void> {
-    const loaned = await this.loanQueries.existsByBookId(ctx.command.bookId);
+    const loaned = await this.loanQueries.existsActiveByBookId(ctx.command.bookId);
     return loaned
       ? err(
           AppErrors.failedPrecondition(`book ${ctx.command.bookId} is already loaned`, {
@@ -91,16 +98,36 @@ export class CreateLoanCommandHandler {
   }
 
   private async addLoan(ctx: CreateLoanContext): AppResult<AddedLoanContext> {
+    const issuedAt = new Date().toISOString();
     const added = await this.loanRepository.add({
       id: ctx.command.id,
       bookId: ctx.command.bookId,
       memberId: ctx.command.memberId,
-      issuedAt: new Date().toISOString(),
+      status: "ACTIVE",
+      issuedAt,
+      dueAt: new Date(Date.parse(issuedAt) + LOAN_PERIOD.durationMs).toISOString(),
     });
     return added.ok ? ok({ ...ctx, loan: added.value }) : added;
   }
 
-  private toOutcome(ctx: AddedLoanContext): LoanOutcome {
-    return { id: ctx.loan.id, bookId: ctx.loan.bookId, memberId: ctx.loan.memberId, issuedAt: ctx.loan.issuedAt };
+  private async addLoanEvent(ctx: AddedLoanContext): AppResult<AddedLoanEventContext> {
+    const added = await this.loanEventRepository.add({
+      id: randomUUID(),
+      loanId: ctx.loan.id,
+      kind: "ISSUED",
+      occurredAt: ctx.loan.issuedAt,
+    });
+    return added.ok ? ok({ ...ctx, loanEvent: added.value }) : added;
+  }
+
+  private toOutcome(ctx: AddedLoanEventContext): LoanOutcome {
+    return {
+      id: ctx.loan.id,
+      bookId: ctx.loan.bookId,
+      memberId: ctx.loan.memberId,
+      status: ctx.loan.status,
+      issuedAt: ctx.loan.issuedAt,
+      dueAt: ctx.loan.dueAt,
+    };
   }
 }
