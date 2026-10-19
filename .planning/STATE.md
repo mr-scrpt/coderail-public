@@ -3,17 +3,17 @@ gsd_state_version: "1.0"
 current_phase: 06
 current_phase_name: Привести эталон к контракту провода
 status: executing
-stopped_at: Session resumed 2026-10-16, HANDOFF.json consumed; proceeding to quick 7/8 — step context types in *.context.ts (both modules, commands and queries), then quick 8/8 route constants, then human decisions on 9 findings, secure-phase, verify-work
-last_updated: "2026-10-18T12:44:02.214Z"
+stopped_at: Phase 7 context gathered
+last_updated: "2026-10-19T09:29:33.933Z"
 last_activity: 2026-10-18
 last_activity_desc: Phase 06 execution resumed (wave continue)
-state_head: a2a37be0886b153494196cc1c2952b7248f12134
+state_head: d7fc3a6f6f18e46dd47a9a9f719c00078d4eb599
 progress:
-  total_phases: 6
+  total_phases: 7
   completed_phases: 3
   total_plans: 22
   completed_plans: 22
-  percent: 50
+  percent: 43
 ---
 
 # Project State
@@ -32,7 +32,7 @@ Plan: 1 of 3
 Status: Executing Phase 06
 Last activity: 2026-10-18 - Completed quick task 261018-l9w: пути маршрутов в своём виде *.constant-routes.ts, 27 видов, 92/94 файла; verified 6/6. Серия квиков по решениям 2026-10-18 закрыта (A 261018-j8t код, B 261018-kas документы/скил strict-gsd/ведомость open 0, C 261018-l9w маршруты). Остаток на одну строку для /gsd-fast: docs/architecture.md:108 пример (books: BookApi) → (bookApi: BookApi). Дальше: /gsd-phase фаза 7 (транзакция, идемпотентность, «проверил → записал», новые сущности и маршруты) и /gsd-capture четыре вопроса, затем /gsd-secure-phase 06 и /gsd-verify-work 06.
 
-Progress: [████████████████████] 19/19 plans ([█████░░░░░] 50%)
+Progress: [████████████████████] 19/19 plans ([████░░░░░░] 43%)
 
 ## Performance Metrics
 
@@ -119,6 +119,7 @@ None yet.
 - Phase 4 added: Эталонный мини-проект новой архитектуры (решение человека 2026-10-06: строить дальше на классификаторе, но проверять на настоящей архитектуре; сначала эталон без нарушений, спеки и корпус — следующей фазой)
 - Phase 5 added: Перестройка эталона под согласованную архитектуру (2026-10-12): архитектура согласована и записана в `docs/architecture.md`, проект ей не соответствует. Критерии 2–4 фазы 4 устарели: они описывают прежние шесть видов файлов, их заменяют критерии фазы 5. Пункты проверки `04-UAT.md` закрываются фазой 5, а не повторным просмотром старой формы
 - Phase 6 added: Привести эталон к контракту провода — выросло из отложенных пунктов проверки фазы 5
+- Phase 7 added: Транзакции, идемпотентность и расширение эталона — транзакция в сценарии, «проверил → записал» (находка IN-03 обзора фазы 6, deferred), ключ идемпотентности, новые сущности и маршруты; аргументы только из скачанных референсов
 
 ## Deferred Items
 
@@ -130,6 +131,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-10-16T12:15:06.126Z
-Stopped at: Session resumed 2026-10-16, HANDOFF.json consumed; proceeding to quick 7/8 — step context types in *.context.ts (both modules, commands and queries), then quick 8/8 route constants, then human decisions on 9 findings, secure-phase, verify-work
-Resume file: .planning/phases/06-privesti-etalon-k-kontraktu-provoda/.continue-here.md
+Last session: 2026-10-19T09:29:33.887Z
+Stopped at: Phase 7 context gathered
+Resume file: .planning/phases/07-tranzaktsii-idempotentnost-i-rasshirenie-etalona/07-CONTEXT.md
