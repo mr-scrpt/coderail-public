@@ -8,8 +8,9 @@ import type { ServerConfig } from "../src/bootstrap/config/app-config.constant-t
 import { SERVER } from "../src/bootstrap/config/server.constant-tuning";
 import { BOOK_QUERIES } from "../src/modules/book/application/ports/book.queries";
 import type { BookQueries } from "../src/modules/book/application/ports/book.queries";
+import { LOAN_PERIOD } from "../src/modules/loan/application/constants/loan.constant-tuning";
 
-const TOTAL_CASES = 93;
+const TOTAL_CASES = 99;
 
 const MISSING_BOOK_ID = "00000000-0000-0000-0000-000000000000";
 const MISSING_LOAN_ID = "00000000-0000-0000-0000-000000000000";
@@ -63,7 +64,9 @@ interface LoanBody {
   id?: string;
   bookId?: string;
   memberId?: string;
+  status?: string;
   issuedAt?: string;
+  dueAt?: string;
 }
 
 interface LoanPageBody {
@@ -231,6 +234,10 @@ function titlesOf(body: BookPageBody): string[] {
 
 function memberIdsOf(body: LoanPageBody): string[] {
   return (body.items ?? []).map((item) => item.memberId ?? "");
+}
+
+function dueAfter(moment: string | undefined): string {
+  return new Date(Date.parse(moment ?? "") + LOAN_PERIOD.durationMs).toISOString();
 }
 
 function checkProblem(name: string, reply: Reply<ProblemBody>, expected: ExpectedProblem): void {
@@ -650,8 +657,10 @@ async function libraryCases(baseUrl: string): Promise<void> {
       typeof loanReply.body.issuedAt === "string" &&
       loanReply.body.issuedAt.length > 0 &&
       loanReply.body.bookId === dune?.id &&
-      loanReply.body.memberId === "member-1",
-    `expected=201 with own id/issuedAt and the same bookId/memberId got=${loanReply.status} ${JSON.stringify(loanReply.body)}`,
+      loanReply.body.memberId === "member-1" &&
+      loanReply.body.status === "ACTIVE" &&
+      loanReply.body.dueAt === dueAfter(loanReply.body.issuedAt),
+    `expected=201 with own id/issuedAt, the same bookId/memberId, status ACTIVE and dueAt one loan period later got=${loanReply.status} ${JSON.stringify(loanReply.body)}`,
   );
 
   checkProblem("POST /loans again 400", await postJson<ProblemBody>(baseUrl, "/loans", { id: randomUUID(), bookId: dune?.id, memberId: "member-2" }), {
@@ -735,7 +744,9 @@ async function libraryCases(baseUrl: string): Promise<void> {
       loanGet.body.id === loanReply.body.id &&
       loanGet.body.bookId === loanReply.body.bookId &&
       loanGet.body.memberId === loanReply.body.memberId &&
-      loanGet.body.issuedAt === loanReply.body.issuedAt,
+      loanGet.body.status === loanReply.body.status &&
+      loanGet.body.issuedAt === loanReply.body.issuedAt &&
+      loanGet.body.dueAt === loanReply.body.dueAt,
     `expected=200 with the same loan got=${loanGet.status} ${JSON.stringify(loanGet.body)}`,
   );
 
@@ -1118,6 +1129,63 @@ async function libraryCases(baseUrl: string): Promise<void> {
       afterSameLoanId.body.memberId === "member-1" &&
       afterSameLoanId.body.issuedAt === loanReply.body.issuedAt,
     `expected=200 with the first loan untouched got=${afterSameLoanId.status} ${JSON.stringify(afterSameLoanId.body)}`,
+  );
+
+  const returnPath = `/loans/${firstLoanId}:return`;
+  const returned = await postJson<LoanBody>(baseUrl, returnPath, {});
+  check(
+    "POST /loans/:id:return 200",
+    returned.status === 200 &&
+      returned.body.id === firstLoanId &&
+      returned.body.bookId === dune?.id &&
+      returned.body.memberId === "member-1" &&
+      returned.body.status === "RETURNED" &&
+      returned.body.issuedAt === loanReply.body.issuedAt &&
+      returned.body.dueAt === loanReply.body.dueAt,
+    `expected=200 with the same loan and status RETURNED got=${returned.status} ${JSON.stringify(returned.body)}`,
+  );
+
+  checkProblem("POST /loans/:id:return again 400", await postJson<ProblemBody>(baseUrl, returnPath, {}), {
+    status: 400,
+    title: TITLE_PRECONDITION,
+    reason: "LOAN_ALREADY_RETURNED",
+    instance: returnPath,
+  });
+
+  const missingReturnPath = `/loans/${MISSING_LOAN_ID}:return`;
+  checkProblem("POST /loans/:id:return missing 404", await postJson<ProblemBody>(baseUrl, missingReturnPath, {}), {
+    status: 404,
+    title: TITLE_NOT_FOUND,
+    reason: "LOAN_NOT_FOUND",
+    instance: missingReturnPath,
+  });
+
+  const extraReturnPath = `/loans/${afterRefusals.body.id}:return`;
+  checkProblem("POST /loans/:id:return extra field 400", await postJson<ProblemBody>(baseUrl, extraReturnPath, { extra: 1 }), {
+    status: 400,
+    title: TITLE_VALIDATION,
+    reason: "REQUEST_VALIDATION_FAILED",
+    instance: extraReturnPath,
+    violation: { field: "extra", code: "VALUE_NOT_ALLOWED" },
+  });
+
+  const bogusPath = `/loans/${firstLoanId}:bogus`;
+  checkProblem("POST /loans/:id:bogus 404", await postJson<ProblemBody>(baseUrl, bogusPath, {}), {
+    status: 404,
+    title: TITLE_STATUS_NOT_FOUND,
+    reason: "ROUTE_NOT_FOUND",
+    instance: bogusPath,
+  });
+
+  const secondLoanId = randomUUID();
+  const afterReturn = await postJson<LoanBody>(baseUrl, "/loans", { id: secondLoanId, bookId: dune?.id, memberId: "member-8" });
+  check(
+    "POST /loans after return 201",
+    afterReturn.status === 201 &&
+      afterReturn.body.id === secondLoanId &&
+      afterReturn.body.bookId === dune?.id &&
+      afterReturn.body.status === "ACTIVE",
+    `expected=201 with a new loan of the returned book got=${afterReturn.status} ${JSON.stringify(afterReturn.body)}`,
   );
 }
 

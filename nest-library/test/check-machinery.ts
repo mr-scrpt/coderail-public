@@ -10,7 +10,7 @@ import { MemoryBookRepository } from "../src/modules/book/infrastructure/persist
 import { MemoryLoanRepository } from "../src/modules/loan/infrastructure/persistence/repositories/memory-loan.repository";
 import type { Loan } from "../src/modules/loan/domain/loan.entity";
 
-const TOTAL_CASES = 17;
+const TOTAL_CASES = 20;
 
 const MACHINERY_DOMAIN = "machinery";
 const ROWS_TABLE = "rows";
@@ -86,7 +86,14 @@ function orStuck<T>(work: Promise<T>): Promise<T | typeof STUCK> {
 }
 
 function loan(id: string, bookId: string): Loan {
-  return { id, bookId, memberId: "member-1", issuedAt: new Date().toISOString() };
+  return {
+    id,
+    bookId,
+    memberId: "member-1",
+    status: "ACTIVE",
+    issuedAt: "2026-10-19T10:00:00.000Z",
+    dueAt: "2026-11-02T10:00:00.000Z",
+  };
 }
 
 function tableCases(): void {
@@ -340,6 +347,32 @@ async function adapterCases(): Promise<void> {
     "loan same id refused by the declared key",
     firstLoan.ok && reasonOf(sameLoan) === "LOAN_ALREADY_EXISTS",
     `first=${reasonOf(firstLoan)} same=${reasonOf(sameLoan)}`,
+  );
+
+  const activeRepository = new MemoryLoanRepository(new MemoryStore());
+  const firstActive = await activeRepository.add(loan("l1", bookId));
+  const secondActive = await activeRepository.add(loan("l2", bookId));
+  check(
+    "loan second active loan of a book refused by the declared key",
+    firstActive.ok && reasonOf(secondActive) === "BOOK_ALREADY_LOANED",
+    `first=${reasonOf(firstActive)} second=${reasonOf(secondActive)}`,
+  );
+
+  const returnRepository = new MemoryLoanRepository(new MemoryStore());
+  await returnRepository.add(loan("l1", bookId));
+  const marked = await returnRepository.markReturned("l1");
+  const nextLoan = await returnRepository.add(loan("l2", bookId));
+  check(
+    "loan returned frees the book for a new loan",
+    marked.ok && marked.value.status === "RETURNED" && nextLoan.ok,
+    `marked=${JSON.stringify(marked)} next=${reasonOf(nextLoan)}`,
+  );
+
+  const markedAgain = await returnRepository.markReturned("l1");
+  check(
+    "loan return of a returned loan refused by the guard",
+    reasonOf(markedAgain) === "LOAN_ALREADY_RETURNED",
+    `again=${JSON.stringify(markedAgain)}`,
   );
 }
 
