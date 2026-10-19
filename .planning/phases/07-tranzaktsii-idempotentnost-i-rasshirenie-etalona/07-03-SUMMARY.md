@@ -236,3 +236,10 @@ None - no external service configuration required.
 ---
 *Phase: 07-tranzaktsii-idempotentnost-i-rasshirenie-etalona*
 *Completed: 2026-10-19*
+
+## Self-Check: PASSED
+
+- Commits a54b1f4, d8478d8, a1af6e2, a58f17b and 00b1212 are on the branch (git log).
+- The key files exist on disk, including the return, renew and journal handlers, the loan_events record and its queries adapter, and loan.constant-tuning.ts.
+- Plan verification: IMPORTS PASSED 118 files, MACHINERY PASSED 21/21, SMOKE PASSED 110/110. All the loan slice, scenario, storage, edge and sweep checks pass.
+- NEXT-01 is not marked complete: requirements.ready-ids returned 0/1, because a sibling plan of the phase also declares it and has no SUMMARY yet.
