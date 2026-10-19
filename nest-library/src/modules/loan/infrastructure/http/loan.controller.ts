@@ -1,11 +1,13 @@
-import { Body, Controller, Get, Inject, Param, Post, Query } from "@nestjs/common";
+import { Body, Controller, Get, HttpCode, HttpStatus, Inject, Param, Post, Query } from "@nestjs/common";
 import { HTTP_REPLIER } from "../../../../shared/infrastructure/http/http-replier";
 import type { HttpReplier } from "../../../../shared/infrastructure/http/http-replier";
 import { CreateLoanCommandHandler } from "../../application/commands/create-loan.command-handler";
+import { ReturnLoanCommandHandler } from "../../application/commands/return-loan.command-handler";
 import { GetLoanQueryHandler } from "../../application/queries/get-loan.query-handler";
 import { ListLoansQueryHandler } from "../../application/queries/list-loans.query-handler";
 import { loanMapperRequest } from "./mappers/loan.mapper-request";
 import { CreateLoanDtoRequest } from "./dto/create-loan.dto-request";
+import { ReturnLoanDtoRequest, ReturnLoanPathDtoRequest } from "./dto/return-loan.dto-request";
 import { GetLoanDtoRequest } from "./dto/get-loan.dto-request";
 import { ListLoansDtoRequest } from "./dto/list-loans.dto-request";
 import { loanMapperResponse } from "./mappers/loan.mapper-response";
@@ -17,6 +19,7 @@ export class LoanController {
   constructor(
     @Inject(HTTP_REPLIER) private readonly httpReplier: HttpReplier,
     private readonly createLoanCommandHandler: CreateLoanCommandHandler,
+    private readonly returnLoanCommandHandler: ReturnLoanCommandHandler,
     private readonly getLoanQueryHandler: GetLoanQueryHandler,
     private readonly listLoansQueryHandler: ListLoansQueryHandler,
   ) {}
@@ -24,6 +27,12 @@ export class LoanController {
   @Post()
   async create(@Body() dto: CreateLoanDtoRequest): Promise<LoanDtoResponse> {
     return this.httpReplier.reply(await this.createLoanCommandHandler.execute(loanMapperRequest.toCreateLoanCommand(dto)), loanMapperResponse.toLoanOutcomeResponse);
+  }
+
+  @Post(LOAN_ROUTES.return)
+  @HttpCode(HttpStatus.OK)
+  async return(@Param() path: ReturnLoanPathDtoRequest, @Body() dto: ReturnLoanDtoRequest): Promise<LoanDtoResponse> {
+    return this.httpReplier.reply(await this.returnLoanCommandHandler.execute(loanMapperRequest.toReturnLoanCommand(path)), loanMapperResponse.toLoanOutcomeResponse);
   }
 
   @Get()

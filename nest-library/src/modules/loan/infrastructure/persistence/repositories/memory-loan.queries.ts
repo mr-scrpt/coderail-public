@@ -48,7 +48,7 @@ export class MemoryLoanQueries implements LoanQueries {
     return this.table.get(id) !== undefined;
   }
 
-  async existsByBookId(bookId: string): Promise<boolean> {
-    return this.table.values().some((record) => record.bookId === bookId);
+  async existsActiveByBookId(bookId: string): Promise<boolean> {
+    return this.table.values().some((record) => record.bookId === bookId && record.status === "ACTIVE");
   }
 }
