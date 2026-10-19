@@ -4,8 +4,9 @@
   "scripts": {
     "build": "tsc",
     "check:imports": "node dist/test/check-imports.js",
+    "check:machinery": "node dist/test/check-machinery.js",
     "start": "node dist/src/main.js",
-    "smoke": "node dist/test/check-imports.js && PORT=0 node dist/test/smoke.js"
+    "smoke": "node dist/test/check-imports.js && node dist/test/check-machinery.js && PORT=0 node dist/test/smoke.js"
   },
   "dependencies": {
     "@nestjs/common": "11.2.7",

@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import type { INestApplication } from "@nestjs/common";
 import { Test } from "@nestjs/testing";
 import { configureApp, createApp } from "../src/app";
@@ -8,7 +9,7 @@ import { SERVER } from "../src/bootstrap/config/server.constant-tuning";
 import { BOOK_QUERIES } from "../src/modules/book/application/ports/book.queries";
 import type { BookQueries } from "../src/modules/book/application/ports/book.queries";
 
-const TOTAL_CASES = 85;
+const TOTAL_CASES = 93;
 
 const MISSING_BOOK_ID = "00000000-0000-0000-0000-000000000000";
 const MISSING_LOAN_ID = "00000000-0000-0000-0000-000000000000";
@@ -20,6 +21,7 @@ const PROBLEM_REQUIRED_KEYS = ["type", "status", "title", "detail", "instance"];
 const TITLE_VALIDATION = "Validation failed";
 const TITLE_NOT_FOUND = "Resource not found";
 const TITLE_PRECONDITION = "Precondition failed";
+const TITLE_ALREADY_EXISTS = "Resource already exists";
 const TITLE_INTERNAL = "Internal server error";
 const TITLE_BAD_REQUEST = "Bad Request";
 const TITLE_STATUS_NOT_FOUND = "Not Found";
@@ -262,9 +264,9 @@ async function serve(app: INestApplication, run: (baseUrl: string) => Promise<vo
 
 async function libraryCases(baseUrl: string): Promise<void> {
   const seeds = [
-    { title: "Dune", author: "Frank Herbert" },
-    { title: "Dune Messiah", author: "Frank Herbert" },
-    { title: "Neuromancer", author: "William Gibson" },
+    { id: randomUUID(), title: "Dune", author: "Frank Herbert" },
+    { id: randomUUID(), title: "Dune Messiah", author: "Frank Herbert" },
+    { id: randomUUID(), title: "Neuromancer", author: "William Gibson" },
   ];
   const created: BookBody[] = [];
   let createOk = true;
@@ -274,8 +276,7 @@ async function libraryCases(baseUrl: string): Promise<void> {
     created.push(reply.body);
     const caseOk =
       reply.status === 201 &&
-      typeof reply.body.id === "string" &&
-      reply.body.id.length > 0 &&
+      reply.body.id === seed.id &&
       reply.body.title === seed.title &&
       reply.body.author === seed.author;
     createOk = createOk && caseOk;
@@ -290,10 +291,10 @@ async function libraryCases(baseUrl: string): Promise<void> {
     title: TITLE_VALIDATION,
     reason: "REQUEST_VALIDATION_FAILED",
     instance: "/books",
-    violation: { field: "title", code: "FIELD_REQUIRED" },
+    violation: { field: "id", code: "FIELD_REQUIRED" },
   });
 
-  checkProblem("POST /books wrong types 400", await postJson<ProblemBody>(baseUrl, "/books", { title: 1, author: 2 }), {
+  checkProblem("POST /books wrong types 400", await postJson<ProblemBody>(baseUrl, "/books", { id: randomUUID(), title: 1, author: 2 }), {
     status: 400,
     title: TITLE_VALIDATION,
     reason: "REQUEST_VALIDATION_FAILED",
@@ -303,7 +304,7 @@ async function libraryCases(baseUrl: string): Promise<void> {
 
   checkProblem(
     "POST /books extra field 400",
-    await postJson<ProblemBody>(baseUrl, "/books", { title: "Solaris", author: "Stanislaw Lem", extra: 1 }),
+    await postJson<ProblemBody>(baseUrl, "/books", { id: randomUUID(), title: "Solaris", author: "Stanislaw Lem", extra: 1 }),
     {
       status: 400,
       title: TITLE_VALIDATION,
@@ -315,7 +316,7 @@ async function libraryCases(baseUrl: string): Promise<void> {
 
   checkProblem(
     "POST /books long title 400",
-    await postJson<ProblemBody>(baseUrl, "/books", { title: "x".repeat(201), author: "Someone" }),
+    await postJson<ProblemBody>(baseUrl, "/books", { id: randomUUID(), title: "x".repeat(201), author: "Someone" }),
     {
       status: 400,
       title: TITLE_VALIDATION,
@@ -327,7 +328,7 @@ async function libraryCases(baseUrl: string): Promise<void> {
 
   checkProblem(
     "POST /books blank title 400",
-    await postJson<ProblemBody>(baseUrl, "/books", { title: "   ", author: "Someone" }),
+    await postJson<ProblemBody>(baseUrl, "/books", { id: randomUUID(), title: "   ", author: "Someone" }),
     {
       status: 400,
       title: TITLE_VALIDATION,
@@ -348,7 +349,7 @@ async function libraryCases(baseUrl: string): Promise<void> {
 
   checkProblem(
     "POST /books body over 100kb 413",
-    await postJson<ProblemBody>(baseUrl, "/books", { title: "x".repeat(110 * 1024), author: "Someone" }),
+    await postJson<ProblemBody>(baseUrl, "/books", { id: randomUUID(), title: "x".repeat(110 * 1024), author: "Someone" }),
     {
       status: 413,
       title: TITLE_PAYLOAD_TOO_LARGE,
@@ -364,7 +365,7 @@ async function libraryCases(baseUrl: string): Promise<void> {
     await send<ProblemBody>(baseUrl, "/books", {
       method: "POST",
       headers: { "content-type": "application/json; charset=iso-8859-1" },
-      body: JSON.stringify({ title: "Solaris", author: "Stanislaw Lem" }),
+      body: JSON.stringify({ id: randomUUID(), title: "Solaris", author: "Stanislaw Lem" }),
     }),
     {
       status: 415,
@@ -640,12 +641,12 @@ async function libraryCases(baseUrl: string): Promise<void> {
     violation: { field: "author", code: "LENGTH_OUT_OF_RANGE" },
   });
 
-  const loanReply = await postJson<LoanBody>(baseUrl, "/loans", { bookId: dune?.id, memberId: "member-1" });
+  const firstLoanId = randomUUID();
+  const loanReply = await postJson<LoanBody>(baseUrl, "/loans", { id: firstLoanId, bookId: dune?.id, memberId: "member-1" });
   check(
     "POST /loans 201",
     loanReply.status === 201 &&
-      typeof loanReply.body.id === "string" &&
-      loanReply.body.id.length > 0 &&
+      loanReply.body.id === firstLoanId &&
       typeof loanReply.body.issuedAt === "string" &&
       loanReply.body.issuedAt.length > 0 &&
       loanReply.body.bookId === dune?.id &&
@@ -653,7 +654,7 @@ async function libraryCases(baseUrl: string): Promise<void> {
     `expected=201 with own id/issuedAt and the same bookId/memberId got=${loanReply.status} ${JSON.stringify(loanReply.body)}`,
   );
 
-  checkProblem("POST /loans again 400", await postJson<ProblemBody>(baseUrl, "/loans", { bookId: dune?.id, memberId: "member-2" }), {
+  checkProblem("POST /loans again 400", await postJson<ProblemBody>(baseUrl, "/loans", { id: randomUUID(), bookId: dune?.id, memberId: "member-2" }), {
     status: 400,
     title: TITLE_PRECONDITION,
     reason: "BOOK_ALREADY_LOANED",
@@ -662,7 +663,7 @@ async function libraryCases(baseUrl: string): Promise<void> {
 
   checkProblem(
     "POST /loans missing book 404",
-    await postJson<ProblemBody>(baseUrl, "/loans", { bookId: MISSING_BOOK_ID, memberId: "member-3" }),
+    await postJson<ProblemBody>(baseUrl, "/loans", { id: randomUUID(), bookId: MISSING_BOOK_ID, memberId: "member-3" }),
     {
       status: 404,
       title: TITLE_NOT_FOUND,
@@ -676,12 +677,12 @@ async function libraryCases(baseUrl: string): Promise<void> {
     title: TITLE_VALIDATION,
     reason: "REQUEST_VALIDATION_FAILED",
     instance: "/loans",
-    violation: { field: "bookId", code: "FIELD_REQUIRED" },
+    violation: { field: "id", code: "FIELD_REQUIRED" },
   });
 
   checkProblem(
     "POST /loans wrong types 400",
-    await postJson<ProblemBody>(baseUrl, "/loans", { bookId: neuromancer?.id, memberId: 2 }),
+    await postJson<ProblemBody>(baseUrl, "/loans", { id: randomUUID(), bookId: neuromancer?.id, memberId: 2 }),
     {
       status: 400,
       title: TITLE_VALIDATION,
@@ -693,7 +694,7 @@ async function libraryCases(baseUrl: string): Promise<void> {
 
   checkProblem(
     "POST /loans unknown book id 400",
-    await postJson<ProblemBody>(baseUrl, "/loans", { bookId: "unknown", memberId: "member-4" }),
+    await postJson<ProblemBody>(baseUrl, "/loans", { id: randomUUID(), bookId: "unknown", memberId: "member-4" }),
     {
       status: 400,
       title: TITLE_VALIDATION,
@@ -703,22 +704,23 @@ async function libraryCases(baseUrl: string): Promise<void> {
     },
   );
 
-  const afterRefusals = await postJson<LoanBody>(baseUrl, "/loans", { bookId: neuromancer?.id, memberId: "member-5" });
+  const afterRefusals = await postJson<LoanBody>(baseUrl, "/loans", { id: randomUUID(), bookId: neuromancer?.id, memberId: "member-5" });
   check(
     "POST /loans after refusals 201",
     afterRefusals.status === 201 && afterRefusals.body.bookId === neuromancer?.id,
     `expected=201 for Neuromancer got=${afterRefusals.status} ${JSON.stringify(afterRefusals.body)}`,
   );
 
+  const paddedLoanUuid = randomUUID();
   const paddedLoan = await postJson<LoanBody>(baseUrl, "/loans", {
+    id: ` ${paddedLoanUuid.toUpperCase()} `,
     bookId: ` ${duneMessiah?.id} `,
     memberId: " member-6 ",
   });
   check(
     "POST /loans padded ids 201",
     paddedLoan.status === 201 &&
-      typeof paddedLoan.body.id === "string" &&
-      paddedLoan.body.id.length > 0 &&
+      paddedLoan.body.id === paddedLoanUuid &&
       typeof paddedLoan.body.issuedAt === "string" &&
       paddedLoan.body.issuedAt.length > 0 &&
       paddedLoan.body.bookId === duneMessiah?.id &&
@@ -962,12 +964,16 @@ async function libraryCases(baseUrl: string): Promise<void> {
     violation: { field: "bookId", code: "LENGTH_OUT_OF_RANGE" },
   });
 
-  const paddedReply = await postJson<BookBody>(baseUrl, "/books", { title: " Solaris ", author: " Stanislaw Lem " });
+  const solarisId = randomUUID();
+  const paddedReply = await postJson<BookBody>(baseUrl, "/books", {
+    id: ` ${solarisId.toUpperCase()} `,
+    title: " Solaris ",
+    author: " Stanislaw Lem ",
+  });
   check(
     "POST /books padded title 201",
     paddedReply.status === 201 &&
-      typeof paddedReply.body.id === "string" &&
-      paddedReply.body.id.length > 0 &&
+      paddedReply.body.id === solarisId &&
       paddedReply.body.title === "Solaris" &&
       paddedReply.body.author === "Stanislaw Lem",
     `expected=201 with trimmed Solaris / Stanislaw Lem got=${paddedReply.status} ${JSON.stringify(paddedReply.body)}`,
@@ -1021,6 +1027,97 @@ async function libraryCases(baseUrl: string): Promise<void> {
       upperLoanId.body.bookId === dune?.id &&
       upperLoanId.body.memberId === "member-1",
     `expected=200 with the same loan for the upper-case id got=${upperLoanId.status} ${JSON.stringify(upperLoanId.body)}`,
+  );
+
+  checkProblem(
+    "POST /books without id 400",
+    await postJson<ProblemBody>(baseUrl, "/books", { title: "Ubik", author: "Philip K. Dick" }),
+    {
+      status: 400,
+      title: TITLE_VALIDATION,
+      reason: "REQUEST_VALIDATION_FAILED",
+      instance: "/books",
+      violation: { field: "id", code: "FIELD_REQUIRED" },
+    },
+  );
+
+  checkProblem(
+    "POST /books bad id 400",
+    await postJson<ProblemBody>(baseUrl, "/books", { id: "not-a-uuid", title: "Ubik", author: "Philip K. Dick" }),
+    {
+      status: 400,
+      title: TITLE_VALIDATION,
+      reason: "BOOK_INVALID",
+      instance: "/books",
+      violation: { field: "id", code: "INVALID_UUID" },
+    },
+  );
+
+  checkProblem(
+    "POST /books same id 409",
+    await postJson<ProblemBody>(baseUrl, "/books", { id: dune?.id, title: "Ubik", author: "Philip K. Dick" }),
+    {
+      status: 409,
+      title: TITLE_ALREADY_EXISTS,
+      reason: "BOOK_ALREADY_EXISTS",
+      instance: "/books",
+    },
+  );
+
+  const afterSameBookId = await send<BookBody>(baseUrl, `/books/${dune?.id}`);
+  check(
+    "GET /books/:id after same id 200",
+    afterSameBookId.status === 200 &&
+      afterSameBookId.body.id === dune?.id &&
+      afterSameBookId.body.title === "Dune" &&
+      afterSameBookId.body.author === "Frank Herbert",
+    `expected=200 with the first Dune untouched got=${afterSameBookId.status} ${JSON.stringify(afterSameBookId.body)}`,
+  );
+
+  checkProblem(
+    "POST /loans without id 400",
+    await postJson<ProblemBody>(baseUrl, "/loans", { bookId: solarisId, memberId: "member-7" }),
+    {
+      status: 400,
+      title: TITLE_VALIDATION,
+      reason: "REQUEST_VALIDATION_FAILED",
+      instance: "/loans",
+      violation: { field: "id", code: "FIELD_REQUIRED" },
+    },
+  );
+
+  checkProblem(
+    "POST /loans bad id 400",
+    await postJson<ProblemBody>(baseUrl, "/loans", { id: "not-a-uuid", bookId: solarisId, memberId: "member-7" }),
+    {
+      status: 400,
+      title: TITLE_VALIDATION,
+      reason: "LOAN_INVALID",
+      instance: "/loans",
+      violation: { field: "id", code: "INVALID_UUID" },
+    },
+  );
+
+  checkProblem(
+    "POST /loans same id 409",
+    await postJson<ProblemBody>(baseUrl, "/loans", { id: firstLoanId, bookId: dune?.id, memberId: "member-1" }),
+    {
+      status: 409,
+      title: TITLE_ALREADY_EXISTS,
+      reason: "LOAN_ALREADY_EXISTS",
+      instance: "/loans",
+    },
+  );
+
+  const afterSameLoanId = await send<LoanBody>(baseUrl, `/loans/${firstLoanId}`);
+  check(
+    "GET /loans/:id after same id 200",
+    afterSameLoanId.status === 200 &&
+      afterSameLoanId.body.id === firstLoanId &&
+      afterSameLoanId.body.bookId === dune?.id &&
+      afterSameLoanId.body.memberId === "member-1" &&
+      afterSameLoanId.body.issuedAt === loanReply.body.issuedAt,
+    `expected=200 with the first loan untouched got=${afterSameLoanId.status} ${JSON.stringify(afterSameLoanId.body)}`,
   );
 }
 

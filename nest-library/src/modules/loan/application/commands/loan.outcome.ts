@@ -1,4 +1,4 @@
-export interface CreatedLoanOutcome {
+export interface LoanOutcome {
   id: string;
   bookId: string;
   memberId: string;

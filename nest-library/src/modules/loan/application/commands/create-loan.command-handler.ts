@@ -1,15 +1,16 @@
-import { randomUUID } from "node:crypto";
 import { Inject, Injectable } from "@nestjs/common";
 import { AppErrors } from "../../../../shared/kernel/app-error";
 import type { AppResult } from "../../../../shared/kernel/app-result";
 import { err, ok } from "../../../../shared/kernel/app-result";
 import { Pipeline } from "../../../../shared/kernel/pipeline";
 import { checkSchema } from "../../../../shared/kernel/schema-check";
+import { TRANSACTION } from "../../../../shared/kernel/transaction";
+import type { Transaction } from "../../../../shared/kernel/transaction";
 import { loanNormalizer } from "../../domain/loan.normalizer";
 import { CreateLoanCommandSchema } from "./create-loan.command";
 import type { CreateLoanCommand } from "./create-loan.command";
 import type { CreateLoanContext, AddedLoanContext } from "./create-loan.context";
-import type { CreatedLoanOutcome } from "./loan.outcome";
+import type { LoanOutcome } from "./loan.outcome";
 import type { LoanBookQueries } from "../ports/loan-book.queries";
 import { LOAN_BOOK_QUERIES } from "../ports/loan-book.queries";
 import { LOAN_ERROR_DOMAIN, LOAN_ERROR_REASONS, LOAN_INVALID_INPUT } from "../constants/loan.constant-error-codes";
@@ -23,16 +24,20 @@ export class CreateLoanCommandHandler {
   constructor(
     @Inject(LOAN_BOOK_QUERIES) private readonly loanBookQueries: LoanBookQueries,
     @Inject(LOAN_QUERIES) private readonly loanQueries: LoanQueries,
+    @Inject(TRANSACTION) private readonly transaction: Transaction,
     @Inject(LOAN_REPOSITORY) private readonly loanRepository: LoanRepository,
   ) {}
 
-  async execute(command: CreateLoanCommand): AppResult<CreatedLoanOutcome> {
+  async execute(command: CreateLoanCommand): AppResult<LoanOutcome> {
     return Pipeline.start<CreateLoanContext>()
-      .normalize((ctx) => this.normalizeCommand(ctx))
-      .validate((ctx) => checkSchema(CreateLoanCommandSchema, ctx.command, LOAN_INVALID_INPUT))
-      .step((ctx) => this.ensureBookExists(ctx))
-      .step((ctx) => this.ensureBookFree(ctx))
-      .step((ctx) => this.addLoan(ctx))
+      .accept((p) => p
+        .normalize((ctx) => this.normalizeCommand(ctx))
+        .validate((ctx) => checkSchema(CreateLoanCommandSchema, ctx.command, LOAN_INVALID_INPUT)))
+      .inspect((p) => p
+        .ensure((ctx) => this.ensureLoanAbsent(ctx))
+        .ensure((ctx) => this.ensureBookExists(ctx))
+        .ensure((ctx) => this.ensureBookFree(ctx)))
+      .transact(this.transaction, (p) => p.write((ctx) => this.addLoan(ctx)))
       .map((ctx) => this.toOutcome(ctx))
       .run({ command });
   }
@@ -42,16 +47,29 @@ export class CreateLoanCommandHandler {
       ...ctx,
       command: {
         ...ctx.command,
+        id: loanNormalizer.id(ctx.command.id),
         bookId: loanNormalizer.bookId(ctx.command.bookId),
         memberId: loanNormalizer.memberId(ctx.command.memberId),
       },
     };
   }
 
-  private async ensureBookExists(ctx: CreateLoanContext): AppResult<CreateLoanContext> {
+  private async ensureLoanAbsent(ctx: CreateLoanContext): AppResult<void> {
+    const exists = await this.loanQueries.existsById(ctx.command.id);
+    return exists
+      ? err(
+          AppErrors.alreadyExists(`loan ${ctx.command.id} already exists`, {
+            reason: LOAN_ERROR_REASONS.LOAN_ALREADY_EXISTS,
+            domain: LOAN_ERROR_DOMAIN,
+          }),
+        )
+      : ok(undefined);
+  }
+
+  private async ensureBookExists(ctx: CreateLoanContext): AppResult<void> {
     const exists = await this.loanBookQueries.existsById(ctx.command.bookId);
     return exists
-      ? ok(ctx)
+      ? ok(undefined)
       : err(
           AppErrors.notFound(`book ${ctx.command.bookId} not found`, {
             reason: LOAN_ERROR_REASONS.BOOK_NOT_FOUND,
@@ -60,7 +78,7 @@ export class CreateLoanCommandHandler {
         );
   }
 
-  private async ensureBookFree(ctx: CreateLoanContext): AppResult<CreateLoanContext> {
+  private async ensureBookFree(ctx: CreateLoanContext): AppResult<void> {
     const loaned = await this.loanQueries.existsByBookId(ctx.command.bookId);
     return loaned
       ? err(
@@ -69,20 +87,20 @@ export class CreateLoanCommandHandler {
             domain: LOAN_ERROR_DOMAIN,
           }),
         )
-      : ok(ctx);
+      : ok(undefined);
   }
 
   private async addLoan(ctx: CreateLoanContext): AppResult<AddedLoanContext> {
-    const loan = await this.loanRepository.add({
-      id: randomUUID(),
+    const added = await this.loanRepository.add({
+      id: ctx.command.id,
       bookId: ctx.command.bookId,
       memberId: ctx.command.memberId,
       issuedAt: new Date().toISOString(),
     });
-    return ok({ ...ctx, loan });
+    return added.ok ? ok({ ...ctx, loan: added.value }) : added;
   }
 
-  private toOutcome(ctx: AddedLoanContext): CreatedLoanOutcome {
+  private toOutcome(ctx: AddedLoanContext): LoanOutcome {
     return { id: ctx.loan.id, bookId: ctx.loan.bookId, memberId: ctx.loan.memberId, issuedAt: ctx.loan.issuedAt };
   }
 }

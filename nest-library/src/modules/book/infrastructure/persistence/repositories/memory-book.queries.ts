@@ -2,23 +2,23 @@ import { Inject, Injectable } from "@nestjs/common";
 import type { Result } from "../../../../../shared/kernel/app-result";
 import type { Page } from "../../../../../shared/kernel/page";
 import { MEMORY_STORE } from "../../../../../shared/infrastructure/persistence/memory/memory-store";
-import type { MemoryStore } from "../../../../../shared/infrastructure/persistence/memory/memory-store";
+import type { MemoryStore, MemoryTable } from "../../../../../shared/infrastructure/persistence/memory/memory-store";
 import { readOffsetPage } from "../../../../../shared/infrastructure/persistence/memory/memory-read";
 import type { BookView } from "../../../application/queries/book.view";
 import type { GetBookQuery } from "../../../application/queries/get-book.query";
 import type { ListBooksQuery } from "../../../application/queries/list-books.query";
 import type { BookQueries } from "../../../application/ports/book.queries";
-import { MEMORY_BOOK_TABLE } from "../records/memory-book.record";
+import { MEMORY_BOOK_CONSTRAINTS, MEMORY_BOOK_TABLE } from "../records/memory-book.record";
 import type { MemoryBookRecord } from "../records/memory-book.record";
 import { memoryBookMapperPersistence } from "../mappers/memory-book.mapper-persistence";
 import { MEMORY_BOOK_SORT_COLUMNS } from "../constants/memory-book.constant-sort-columns";
 
 @Injectable()
 export class MemoryBookQueries implements BookQueries {
-  private readonly table: Map<string, MemoryBookRecord>;
+  private readonly table: MemoryTable<MemoryBookRecord>;
 
   constructor(@Inject(MEMORY_STORE) memoryStore: MemoryStore) {
-    this.table = memoryStore.table<MemoryBookRecord>(MEMORY_BOOK_TABLE);
+    this.table = memoryStore.table<MemoryBookRecord>(MEMORY_BOOK_TABLE, MEMORY_BOOK_CONSTRAINTS);
   }
 
   async getBook(query: GetBookQuery): Promise<BookView | undefined> {
@@ -27,7 +27,7 @@ export class MemoryBookQueries implements BookQueries {
   }
 
   async listBooks(query: ListBooksQuery): Promise<Result<Page<BookView>>> {
-    let records = Array.from(this.table.values());
+    let records = this.table.values();
 
     if (query.author !== undefined) {
       records = records.filter((record) => record.author === query.author);
@@ -48,6 +48,6 @@ export class MemoryBookQueries implements BookQueries {
   }
 
   async existsById(id: string): Promise<boolean> {
-    return this.table.has(id);
+    return this.table.get(id) !== undefined;
   }
 }

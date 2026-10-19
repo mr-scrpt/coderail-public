@@ -7,7 +7,7 @@ import type { ListBooksDtoRequest } from "../dto/list-books.dto-request";
 
 export const bookMapperRequest = {
   toCreateBookCommand(dto: CreateBookDtoRequest): CreateBookCommand {
-    return { title: dto.title, author: dto.author };
+    return { id: dto.id, title: dto.title, author: dto.author };
   },
   toGetBookQuery(dto: GetBookDtoRequest): GetBookQuery {
     return { id: dto.id };
