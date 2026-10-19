@@ -1,4 +1,3 @@
-import { randomUUID } from "node:crypto";
 import { Inject, Injectable } from "@nestjs/common";
 import { AppErrors } from "../../../../shared/kernel/app-error";
 import type { AppResult } from "../../../../shared/kernel/app-result";
@@ -35,6 +34,7 @@ export class CreateLoanCommandHandler {
         .normalize((ctx) => this.normalizeCommand(ctx))
         .validate((ctx) => checkSchema(CreateLoanCommandSchema, ctx.command, LOAN_INVALID_INPUT)))
       .inspect((p) => p
+        .ensure((ctx) => this.ensureLoanAbsent(ctx))
         .ensure((ctx) => this.ensureBookExists(ctx))
         .ensure((ctx) => this.ensureBookFree(ctx)))
       .transact(this.transaction, (p) => p.write((ctx) => this.addLoan(ctx)))
@@ -47,10 +47,23 @@ export class CreateLoanCommandHandler {
       ...ctx,
       command: {
         ...ctx.command,
+        id: loanNormalizer.id(ctx.command.id),
         bookId: loanNormalizer.bookId(ctx.command.bookId),
         memberId: loanNormalizer.memberId(ctx.command.memberId),
       },
     };
+  }
+
+  private async ensureLoanAbsent(ctx: CreateLoanContext): AppResult<void> {
+    const exists = await this.loanQueries.existsById(ctx.command.id);
+    return exists
+      ? err(
+          AppErrors.alreadyExists(`loan ${ctx.command.id} already exists`, {
+            reason: LOAN_ERROR_REASONS.LOAN_ALREADY_EXISTS,
+            domain: LOAN_ERROR_DOMAIN,
+          }),
+        )
+      : ok(undefined);
   }
 
   private async ensureBookExists(ctx: CreateLoanContext): AppResult<void> {
@@ -79,7 +92,7 @@ export class CreateLoanCommandHandler {
 
   private async addLoan(ctx: CreateLoanContext): AppResult<AddedLoanContext> {
     const added = await this.loanRepository.add({
-      id: randomUUID(),
+      id: ctx.command.id,
       bookId: ctx.command.bookId,
       memberId: ctx.command.memberId,
       issuedAt: new Date().toISOString(),

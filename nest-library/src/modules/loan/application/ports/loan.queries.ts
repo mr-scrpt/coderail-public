@@ -7,6 +7,7 @@ import type { ListLoansQuery } from "../queries/list-loans.query";
 export interface LoanQueries {
   getLoan(query: GetLoanQuery): Promise<LoanView | undefined>;
   listLoans(query: ListLoansQuery): Promise<Result<Page<LoanView>>>;
+  existsById(id: string): Promise<boolean>;
   existsByBookId(bookId: string): Promise<boolean>;
 }
 

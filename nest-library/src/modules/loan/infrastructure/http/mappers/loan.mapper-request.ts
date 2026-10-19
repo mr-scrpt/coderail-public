@@ -7,7 +7,7 @@ import type { ListLoansDtoRequest } from "../dto/list-loans.dto-request";
 
 export const loanMapperRequest = {
   toCreateLoanCommand(dto: CreateLoanDtoRequest): CreateLoanCommand {
-    return { bookId: dto.bookId, memberId: dto.memberId };
+    return { id: dto.id, bookId: dto.bookId, memberId: dto.memberId };
   },
   toGetLoanQuery(dto: GetLoanDtoRequest): GetLoanQuery {
     return { id: dto.id };

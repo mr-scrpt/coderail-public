@@ -44,6 +44,10 @@ export class MemoryLoanQueries implements LoanQueries {
     return readOffsetPage(sorted, query.page, (record) => memoryLoanMapperPersistence.toLoanView(record));
   }
 
+  async existsById(id: string): Promise<boolean> {
+    return this.table.get(id) !== undefined;
+  }
+
   async existsByBookId(bookId: string): Promise<boolean> {
     return this.table.values().some((record) => record.bookId === bookId);
   }
