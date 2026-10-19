@@ -9,7 +9,7 @@ import { SERVER } from "../src/bootstrap/config/server.constant-tuning";
 import { BOOK_QUERIES } from "../src/modules/book/application/ports/book.queries";
 import type { BookQueries } from "../src/modules/book/application/ports/book.queries";
 
-const TOTAL_CASES = 89;
+const TOTAL_CASES = 93;
 
 const MISSING_BOOK_ID = "00000000-0000-0000-0000-000000000000";
 const MISSING_LOAN_ID = "00000000-0000-0000-0000-000000000000";
@@ -641,12 +641,12 @@ async function libraryCases(baseUrl: string): Promise<void> {
     violation: { field: "author", code: "LENGTH_OUT_OF_RANGE" },
   });
 
-  const loanReply = await postJson<LoanBody>(baseUrl, "/loans", { bookId: dune?.id, memberId: "member-1" });
+  const firstLoanId = randomUUID();
+  const loanReply = await postJson<LoanBody>(baseUrl, "/loans", { id: firstLoanId, bookId: dune?.id, memberId: "member-1" });
   check(
     "POST /loans 201",
     loanReply.status === 201 &&
-      typeof loanReply.body.id === "string" &&
-      loanReply.body.id.length > 0 &&
+      loanReply.body.id === firstLoanId &&
       typeof loanReply.body.issuedAt === "string" &&
       loanReply.body.issuedAt.length > 0 &&
       loanReply.body.bookId === dune?.id &&
@@ -654,7 +654,7 @@ async function libraryCases(baseUrl: string): Promise<void> {
     `expected=201 with own id/issuedAt and the same bookId/memberId got=${loanReply.status} ${JSON.stringify(loanReply.body)}`,
   );
 
-  checkProblem("POST /loans again 400", await postJson<ProblemBody>(baseUrl, "/loans", { bookId: dune?.id, memberId: "member-2" }), {
+  checkProblem("POST /loans again 400", await postJson<ProblemBody>(baseUrl, "/loans", { id: randomUUID(), bookId: dune?.id, memberId: "member-2" }), {
     status: 400,
     title: TITLE_PRECONDITION,
     reason: "BOOK_ALREADY_LOANED",
@@ -663,7 +663,7 @@ async function libraryCases(baseUrl: string): Promise<void> {
 
   checkProblem(
     "POST /loans missing book 404",
-    await postJson<ProblemBody>(baseUrl, "/loans", { bookId: MISSING_BOOK_ID, memberId: "member-3" }),
+    await postJson<ProblemBody>(baseUrl, "/loans", { id: randomUUID(), bookId: MISSING_BOOK_ID, memberId: "member-3" }),
     {
       status: 404,
       title: TITLE_NOT_FOUND,
@@ -677,12 +677,12 @@ async function libraryCases(baseUrl: string): Promise<void> {
     title: TITLE_VALIDATION,
     reason: "REQUEST_VALIDATION_FAILED",
     instance: "/loans",
-    violation: { field: "bookId", code: "FIELD_REQUIRED" },
+    violation: { field: "id", code: "FIELD_REQUIRED" },
   });
 
   checkProblem(
     "POST /loans wrong types 400",
-    await postJson<ProblemBody>(baseUrl, "/loans", { bookId: neuromancer?.id, memberId: 2 }),
+    await postJson<ProblemBody>(baseUrl, "/loans", { id: randomUUID(), bookId: neuromancer?.id, memberId: 2 }),
     {
       status: 400,
       title: TITLE_VALIDATION,
@@ -694,7 +694,7 @@ async function libraryCases(baseUrl: string): Promise<void> {
 
   checkProblem(
     "POST /loans unknown book id 400",
-    await postJson<ProblemBody>(baseUrl, "/loans", { bookId: "unknown", memberId: "member-4" }),
+    await postJson<ProblemBody>(baseUrl, "/loans", { id: randomUUID(), bookId: "unknown", memberId: "member-4" }),
     {
       status: 400,
       title: TITLE_VALIDATION,
@@ -704,22 +704,23 @@ async function libraryCases(baseUrl: string): Promise<void> {
     },
   );
 
-  const afterRefusals = await postJson<LoanBody>(baseUrl, "/loans", { bookId: neuromancer?.id, memberId: "member-5" });
+  const afterRefusals = await postJson<LoanBody>(baseUrl, "/loans", { id: randomUUID(), bookId: neuromancer?.id, memberId: "member-5" });
   check(
     "POST /loans after refusals 201",
     afterRefusals.status === 201 && afterRefusals.body.bookId === neuromancer?.id,
     `expected=201 for Neuromancer got=${afterRefusals.status} ${JSON.stringify(afterRefusals.body)}`,
   );
 
+  const paddedLoanUuid = randomUUID();
   const paddedLoan = await postJson<LoanBody>(baseUrl, "/loans", {
+    id: ` ${paddedLoanUuid.toUpperCase()} `,
     bookId: ` ${duneMessiah?.id} `,
     memberId: " member-6 ",
   });
   check(
     "POST /loans padded ids 201",
     paddedLoan.status === 201 &&
-      typeof paddedLoan.body.id === "string" &&
-      paddedLoan.body.id.length > 0 &&
+      paddedLoan.body.id === paddedLoanUuid &&
       typeof paddedLoan.body.issuedAt === "string" &&
       paddedLoan.body.issuedAt.length > 0 &&
       paddedLoan.body.bookId === duneMessiah?.id &&
@@ -1071,6 +1072,52 @@ async function libraryCases(baseUrl: string): Promise<void> {
       afterSameBookId.body.title === "Dune" &&
       afterSameBookId.body.author === "Frank Herbert",
     `expected=200 with the first Dune untouched got=${afterSameBookId.status} ${JSON.stringify(afterSameBookId.body)}`,
+  );
+
+  checkProblem(
+    "POST /loans without id 400",
+    await postJson<ProblemBody>(baseUrl, "/loans", { bookId: solarisId, memberId: "member-7" }),
+    {
+      status: 400,
+      title: TITLE_VALIDATION,
+      reason: "REQUEST_VALIDATION_FAILED",
+      instance: "/loans",
+      violation: { field: "id", code: "FIELD_REQUIRED" },
+    },
+  );
+
+  checkProblem(
+    "POST /loans bad id 400",
+    await postJson<ProblemBody>(baseUrl, "/loans", { id: "not-a-uuid", bookId: solarisId, memberId: "member-7" }),
+    {
+      status: 400,
+      title: TITLE_VALIDATION,
+      reason: "LOAN_INVALID",
+      instance: "/loans",
+      violation: { field: "id", code: "INVALID_UUID" },
+    },
+  );
+
+  checkProblem(
+    "POST /loans same id 409",
+    await postJson<ProblemBody>(baseUrl, "/loans", { id: firstLoanId, bookId: dune?.id, memberId: "member-1" }),
+    {
+      status: 409,
+      title: TITLE_ALREADY_EXISTS,
+      reason: "LOAN_ALREADY_EXISTS",
+      instance: "/loans",
+    },
+  );
+
+  const afterSameLoanId = await send<LoanBody>(baseUrl, `/loans/${firstLoanId}`);
+  check(
+    "GET /loans/:id after same id 200",
+    afterSameLoanId.status === 200 &&
+      afterSameLoanId.body.id === firstLoanId &&
+      afterSameLoanId.body.bookId === dune?.id &&
+      afterSameLoanId.body.memberId === "member-1" &&
+      afterSameLoanId.body.issuedAt === loanReply.body.issuedAt,
+    `expected=200 with the first loan untouched got=${afterSameLoanId.status} ${JSON.stringify(afterSameLoanId.body)}`,
   );
 }
 
