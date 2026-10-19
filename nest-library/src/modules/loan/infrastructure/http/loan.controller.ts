@@ -23,7 +23,7 @@ export class LoanController {
 
   @Post()
   async create(@Body() dto: CreateLoanDtoRequest): Promise<LoanDtoResponse> {
-    return this.httpReplier.reply(await this.createLoanCommandHandler.execute(loanMapperRequest.toCreateLoanCommand(dto)), loanMapperResponse.toCreatedLoanResponse);
+    return this.httpReplier.reply(await this.createLoanCommandHandler.execute(loanMapperRequest.toCreateLoanCommand(dto)), loanMapperResponse.toLoanOutcomeResponse);
   }
 
   @Get()

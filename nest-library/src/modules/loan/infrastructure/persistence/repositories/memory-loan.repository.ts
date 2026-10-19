@@ -1,23 +1,24 @@
 import { Inject, Injectable } from "@nestjs/common";
+import { ok } from "../../../../../shared/kernel/app-result";
+import type { Result } from "../../../../../shared/kernel/app-result";
 import { MEMORY_STORE } from "../../../../../shared/infrastructure/persistence/memory/memory-store";
-import type { MemoryStore } from "../../../../../shared/infrastructure/persistence/memory/memory-store";
+import type { MemoryStore, MemoryTable } from "../../../../../shared/infrastructure/persistence/memory/memory-store";
 import type { Loan } from "../../../domain/loan.entity";
 import type { LoanRepository } from "../../../application/ports/loan.repository";
-import { MEMORY_LOAN_TABLE } from "../records/memory-loan.record";
+import { MEMORY_LOAN_CONSTRAINTS, MEMORY_LOAN_TABLE } from "../records/memory-loan.record";
 import type { MemoryLoanRecord } from "../records/memory-loan.record";
 import { memoryLoanMapperPersistence } from "../mappers/memory-loan.mapper-persistence";
 
 @Injectable()
 export class MemoryLoanRepository implements LoanRepository {
-  private readonly table: Map<string, MemoryLoanRecord>;
+  private readonly table: MemoryTable<MemoryLoanRecord>;
 
   constructor(@Inject(MEMORY_STORE) memoryStore: MemoryStore) {
-    this.table = memoryStore.table<MemoryLoanRecord>(MEMORY_LOAN_TABLE);
+    this.table = memoryStore.table<MemoryLoanRecord>(MEMORY_LOAN_TABLE, MEMORY_LOAN_CONSTRAINTS);
   }
 
-  async add(loan: Loan): Promise<Loan> {
-    const record = memoryLoanMapperPersistence.toMemoryLoanRecord(loan);
-    this.table.set(record.id, record);
-    return loan;
+  async add(loan: Loan): Promise<Result<Loan>> {
+    const inserted = this.table.insert(memoryLoanMapperPersistence.toMemoryLoanRecord(loan));
+    return inserted.ok ? ok(loan) : inserted;
   }
 }

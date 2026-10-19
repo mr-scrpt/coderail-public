@@ -20,9 +20,10 @@ export class ListBooksQueryHandler {
 
   async execute(query: ListBooksQuery): AppResult<Page<BookView>> {
     return Pipeline.start<ListBooksContext>()
-      .normalize((ctx) => this.normalizeQuery(ctx))
-      .validate((ctx) => checkSchema(ListBooksQuerySchema, ctx.query, BOOK_INVALID_INPUT))
-      .step((ctx) => this.listBooks(ctx))
+      .accept((p) => p
+        .normalize((ctx) => this.normalizeQuery(ctx))
+        .validate((ctx) => checkSchema(ListBooksQuerySchema, ctx.query, BOOK_INVALID_INPUT)))
+      .inspect((p) => p.load((ctx) => this.listBooks(ctx)))
       .map((ctx) => this.toPage(ctx))
       .run({ query });
   }

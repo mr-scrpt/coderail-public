@@ -19,9 +19,10 @@ export class GetBookQueryHandler {
 
   async execute(query: GetBookQuery): AppResult<BookView> {
     return Pipeline.start<GetBookContext>()
-      .normalize((ctx) => this.normalizeQuery(ctx))
-      .validate((ctx) => checkSchema(GetBookQuerySchema, ctx.query, BOOK_INVALID_INPUT))
-      .step((ctx) => this.findBook(ctx))
+      .accept((p) => p
+        .normalize((ctx) => this.normalizeQuery(ctx))
+        .validate((ctx) => checkSchema(GetBookQuerySchema, ctx.query, BOOK_INVALID_INPUT)))
+      .inspect((p) => p.load((ctx) => this.findBook(ctx)))
       .map((ctx) => this.toView(ctx))
       .run({ query });
   }

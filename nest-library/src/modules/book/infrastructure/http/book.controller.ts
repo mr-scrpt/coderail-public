@@ -23,7 +23,7 @@ export class BookController {
 
   @Post()
   async create(@Body() dto: CreateBookDtoRequest): Promise<BookDtoResponse> {
-    return this.httpReplier.reply(await this.createBookCommandHandler.execute(bookMapperRequest.toCreateBookCommand(dto)), bookMapperResponse.toCreatedBookResponse);
+    return this.httpReplier.reply(await this.createBookCommandHandler.execute(bookMapperRequest.toCreateBookCommand(dto)), bookMapperResponse.toBookOutcomeResponse);
   }
 
   @Get()

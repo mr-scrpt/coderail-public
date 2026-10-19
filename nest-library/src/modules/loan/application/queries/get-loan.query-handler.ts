@@ -19,9 +19,10 @@ export class GetLoanQueryHandler {
 
   async execute(query: GetLoanQuery): AppResult<LoanView> {
     return Pipeline.start<GetLoanContext>()
-      .normalize((ctx) => this.normalizeQuery(ctx))
-      .validate((ctx) => checkSchema(GetLoanQuerySchema, ctx.query, LOAN_INVALID_INPUT))
-      .step((ctx) => this.findLoan(ctx))
+      .accept((p) => p
+        .normalize((ctx) => this.normalizeQuery(ctx))
+        .validate((ctx) => checkSchema(GetLoanQuerySchema, ctx.query, LOAN_INVALID_INPUT)))
+      .inspect((p) => p.load((ctx) => this.findLoan(ctx)))
       .map((ctx) => this.toView(ctx))
       .run({ query });
   }

@@ -1,10 +1,10 @@
-import type { CreatedBookOutcome } from "../../../application/commands/book.outcome";
+import type { BookOutcome } from "../../../application/commands/book.outcome";
 import type { BookView } from "../../../application/queries/book.view";
 import type { Page } from "../../../../../shared/kernel/page";
 import type { BookDtoResponse, BookPageDtoResponse } from "../dto/book.dto-response";
 
 export const bookMapperResponse = {
-  toCreatedBookResponse(outcome: CreatedBookOutcome): BookDtoResponse {
+  toBookOutcomeResponse(outcome: BookOutcome): BookDtoResponse {
     return { id: outcome.id, title: outcome.title, author: outcome.author };
   },
   toBookResponse(view: BookView): BookDtoResponse {

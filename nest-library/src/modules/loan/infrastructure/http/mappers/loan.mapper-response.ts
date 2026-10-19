@@ -1,10 +1,10 @@
-import type { CreatedLoanOutcome } from "../../../application/commands/loan.outcome";
+import type { LoanOutcome } from "../../../application/commands/loan.outcome";
 import type { LoanView } from "../../../application/queries/loan.view";
 import type { Page } from "../../../../../shared/kernel/page";
 import type { LoanDtoResponse, LoanPageDtoResponse } from "../dto/loan.dto-response";
 
 export const loanMapperResponse = {
-  toCreatedLoanResponse(outcome: CreatedLoanOutcome): LoanDtoResponse {
+  toLoanOutcomeResponse(outcome: LoanOutcome): LoanDtoResponse {
     return { id: outcome.id, bookId: outcome.bookId, memberId: outcome.memberId, issuedAt: outcome.issuedAt };
   },
   toLoanResponse(view: LoanView): LoanDtoResponse {
