@@ -10,7 +10,7 @@ import { BOOK_QUERIES } from "../src/modules/book/application/ports/book.queries
 import type { BookQueries } from "../src/modules/book/application/ports/book.queries";
 import { LOAN_PERIOD } from "../src/modules/loan/application/constants/loan.constant-tuning";
 
-const TOTAL_CASES = 110;
+const TOTAL_CASES = 117;
 
 const MISSING_BOOK_ID = "00000000-0000-0000-0000-000000000000";
 const MISSING_LOAN_ID = "00000000-0000-0000-0000-000000000000";
@@ -52,6 +52,7 @@ interface BookBody {
   id?: string;
   title?: string;
   author?: string;
+  status?: string;
 }
 
 interface BookPageBody {
@@ -290,6 +291,7 @@ const failingBookQueries: BookQueries = {
   getBook: () => Promise.reject(new Error(STORAGE_FAILURE)),
   listBooks: () => Promise.reject(new Error(STORAGE_FAILURE)),
   existsById: () => Promise.reject(new Error(STORAGE_FAILURE)),
+  existsAvailableById: () => Promise.reject(new Error(STORAGE_FAILURE)),
 };
 
 async function createFailingApp(): Promise<INestApplication> {
@@ -326,10 +328,11 @@ async function libraryCases(baseUrl: string): Promise<void> {
       reply.status === 201 &&
       reply.body.id === seed.id &&
       reply.body.title === seed.title &&
-      reply.body.author === seed.author;
+      reply.body.author === seed.author &&
+      reply.body.status === "AVAILABLE";
     createOk = createOk && caseOk;
     if (!caseOk) {
-      createDetail += `expected=201 with own id/title/author for ${seed.title} got=${reply.status} ${JSON.stringify(reply.body)}; `;
+      createDetail += `expected=201 with own id/title/author and status AVAILABLE for ${seed.title} got=${reply.status} ${JSON.stringify(reply.body)}; `;
     }
   }
   check("POST /books x3 201", createOk, createDetail);
@@ -1335,6 +1338,68 @@ async function libraryCases(baseUrl: string): Promise<void> {
       reason: "REQUEST_VALIDATION_FAILED",
       instance: `/loans/${firstLoanId}/events`,
       violation: { field: "pageSize", code: "FIELD_REQUIRED" },
+    },
+  );
+
+  const withdrawPath = `/books/${solarisId}:withdraw`;
+  const withdrawn = await postJson<BookBody>(baseUrl, withdrawPath, {});
+  check(
+    "POST /books/:id:withdraw 200",
+    withdrawn.status === 200 &&
+      withdrawn.body.id === solarisId &&
+      withdrawn.body.title === "Solaris" &&
+      withdrawn.body.author === "Stanislaw Lem" &&
+      withdrawn.body.status === "WITHDRAWN",
+    `expected=200 with the same book and status WITHDRAWN got=${withdrawn.status} ${JSON.stringify(withdrawn.body)}`,
+  );
+
+  checkProblem("POST /books/:id:withdraw again 400", await postJson<ProblemBody>(baseUrl, withdrawPath, {}), {
+    status: 400,
+    title: TITLE_PRECONDITION,
+    reason: "BOOK_ALREADY_WITHDRAWN",
+    instance: withdrawPath,
+  });
+
+  const missingWithdrawPath = `/books/${MISSING_BOOK_ID}:withdraw`;
+  checkProblem("POST /books/:id:withdraw missing 404", await postJson<ProblemBody>(baseUrl, missingWithdrawPath, {}), {
+    status: 404,
+    title: TITLE_NOT_FOUND,
+    reason: "BOOK_NOT_FOUND",
+    instance: missingWithdrawPath,
+  });
+
+  const extraWithdrawPath = `/books/${neuromancer?.id}:withdraw`;
+  checkProblem("POST /books/:id:withdraw extra field 400", await postJson<ProblemBody>(baseUrl, extraWithdrawPath, { extra: 1 }), {
+    status: 400,
+    title: TITLE_VALIDATION,
+    reason: "REQUEST_VALIDATION_FAILED",
+    instance: extraWithdrawPath,
+    violation: { field: "extra", code: "VALUE_NOT_ALLOWED" },
+  });
+
+  const bogusBookPath = `/books/${neuromancer?.id}:bogus`;
+  checkProblem("POST /books/:id:bogus 404", await postJson<ProblemBody>(baseUrl, bogusBookPath, {}), {
+    status: 404,
+    title: TITLE_STATUS_NOT_FOUND,
+    reason: "ROUTE_NOT_FOUND",
+    instance: bogusBookPath,
+  });
+
+  const withdrawnGet = await send<BookBody>(baseUrl, `/books/${solarisId}`);
+  check(
+    "GET /books/:id withdrawn 200",
+    withdrawnGet.status === 200 && withdrawnGet.body.id === solarisId && withdrawnGet.body.status === "WITHDRAWN",
+    `expected=200 with status WITHDRAWN got=${withdrawnGet.status} ${JSON.stringify(withdrawnGet.body)}`,
+  );
+
+  checkProblem(
+    "POST /loans withdrawn book 400",
+    await postJson<ProblemBody>(baseUrl, "/loans", { id: randomUUID(), bookId: solarisId, memberId: "member-9" }),
+    {
+      status: 400,
+      title: TITLE_PRECONDITION,
+      reason: "BOOK_WITHDRAWN",
+      instance: "/loans",
     },
   );
 }
