@@ -1,11 +1,13 @@
-import { Body, Controller, Get, Inject, Param, Post, Query } from "@nestjs/common";
+import { Body, Controller, Get, HttpCode, HttpStatus, Inject, Param, Post, Query } from "@nestjs/common";
 import { HTTP_REPLIER } from "../../../../shared/infrastructure/http/http-replier";
 import type { HttpReplier } from "../../../../shared/infrastructure/http/http-replier";
 import { CreateBookCommandHandler } from "../../application/commands/create-book.command-handler";
+import { WithdrawBookCommandHandler } from "../../application/commands/withdraw-book.command-handler";
 import { GetBookQueryHandler } from "../../application/queries/get-book.query-handler";
 import { ListBooksQueryHandler } from "../../application/queries/list-books.query-handler";
 import { bookMapperRequest } from "./mappers/book.mapper-request";
 import { CreateBookDtoRequest } from "./dto/create-book.dto-request";
+import { WithdrawBookDtoRequest, WithdrawBookPathDtoRequest } from "./dto/withdraw-book.dto-request";
 import { GetBookDtoRequest } from "./dto/get-book.dto-request";
 import { ListBooksDtoRequest } from "./dto/list-books.dto-request";
 import { bookMapperResponse } from "./mappers/book.mapper-response";
@@ -17,6 +19,7 @@ export class BookController {
   constructor(
     @Inject(HTTP_REPLIER) private readonly httpReplier: HttpReplier,
     private readonly createBookCommandHandler: CreateBookCommandHandler,
+    private readonly withdrawBookCommandHandler: WithdrawBookCommandHandler,
     private readonly getBookQueryHandler: GetBookQueryHandler,
     private readonly listBooksQueryHandler: ListBooksQueryHandler,
   ) {}
@@ -24,6 +27,12 @@ export class BookController {
   @Post()
   async create(@Body() dto: CreateBookDtoRequest): Promise<BookDtoResponse> {
     return this.httpReplier.reply(await this.createBookCommandHandler.execute(bookMapperRequest.toCreateBookCommand(dto)), bookMapperResponse.toBookOutcomeResponse);
+  }
+
+  @Post(BOOK_ROUTES.withdraw)
+  @HttpCode(HttpStatus.OK)
+  async withdraw(@Param() path: WithdrawBookPathDtoRequest, @Body() dto: WithdrawBookDtoRequest): Promise<BookDtoResponse> {
+    return this.httpReplier.reply(await this.withdrawBookCommandHandler.execute(bookMapperRequest.toWithdrawBookCommand(path)), bookMapperResponse.toBookOutcomeResponse);
   }
 
   @Get()

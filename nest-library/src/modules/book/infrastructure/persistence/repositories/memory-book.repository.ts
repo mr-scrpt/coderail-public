@@ -5,7 +5,7 @@ import { MEMORY_STORE } from "../../../../../shared/infrastructure/persistence/m
 import type { MemoryStore, MemoryTable } from "../../../../../shared/infrastructure/persistence/memory/memory-store";
 import type { Book } from "../../../domain/book.entity";
 import type { BookRepository } from "../../../application/ports/book.repository";
-import { MEMORY_BOOK_CONSTRAINTS, MEMORY_BOOK_TABLE } from "../records/memory-book.record";
+import { MEMORY_BOOK_CONSTRAINTS, MEMORY_BOOK_GUARDS, MEMORY_BOOK_TABLE } from "../records/memory-book.record";
 import type { MemoryBookRecord } from "../records/memory-book.record";
 import { memoryBookMapperPersistence } from "../mappers/memory-book.mapper-persistence";
 
@@ -20,5 +20,10 @@ export class MemoryBookRepository implements BookRepository {
   async add(book: Book): Promise<Result<Book>> {
     const inserted = this.table.insert(memoryBookMapperPersistence.toMemoryBookRecord(book));
     return inserted.ok ? ok(book) : inserted;
+  }
+
+  async markWithdrawn(id: string): Promise<Result<Book>> {
+    const updated = this.table.update(id, { status: "WITHDRAWN" }, MEMORY_BOOK_GUARDS.available);
+    return updated.ok ? ok(memoryBookMapperPersistence.toBook(updated.value)) : updated;
   }
 }

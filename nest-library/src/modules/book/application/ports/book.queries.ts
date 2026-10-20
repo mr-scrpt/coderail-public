@@ -8,6 +8,7 @@ export interface BookQueries {
   getBook(query: GetBookQuery): Promise<BookView | undefined>;
   listBooks(query: ListBooksQuery): Promise<Result<Page<BookView>>>;
   existsById(id: string): Promise<boolean>;
+  existsAvailableById(id: string): Promise<boolean>;
 }
 
 export const BOOK_QUERIES = Symbol("BookQueries");

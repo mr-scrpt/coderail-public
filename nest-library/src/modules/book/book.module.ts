@@ -4,13 +4,16 @@ import { MemoryPersistenceModule } from "../../shared/infrastructure/persistence
 import { BOOK_API } from "./api/book.api";
 import type { BookApi } from "./api/book.api";
 import { BOOK_REPOSITORY } from "./application/ports/book.repository";
+import { BOOK_EVENT_REPOSITORY } from "./application/ports/book-event.repository";
 import { CreateBookCommandHandler } from "./application/commands/create-book.command-handler";
+import { WithdrawBookCommandHandler } from "./application/commands/withdraw-book.command-handler";
 import { BOOK_QUERIES } from "./application/ports/book.queries";
 import type { BookQueries } from "./application/ports/book.queries";
 import { GetBookQueryHandler } from "./application/queries/get-book.query-handler";
 import { ListBooksQueryHandler } from "./application/queries/list-books.query-handler";
 import { MemoryBookRepository } from "./infrastructure/persistence/repositories/memory-book.repository";
 import { MemoryBookQueries } from "./infrastructure/persistence/repositories/memory-book.queries";
+import { MemoryBookEventRepository } from "./infrastructure/persistence/repositories/memory-book-event.repository";
 import { BookController } from "./infrastructure/http/book.controller";
 
 @Module({
@@ -20,8 +23,10 @@ import { BookController } from "./infrastructure/http/book.controller";
     provideHttpReplier(),
     { provide: BOOK_REPOSITORY, useClass: MemoryBookRepository },
     { provide: BOOK_QUERIES, useClass: MemoryBookQueries },
+    { provide: BOOK_EVENT_REPOSITORY, useClass: MemoryBookEventRepository },
     { provide: BOOK_API, useFactory: (bookQueries: BookQueries): BookApi => bookQueries, inject: [BOOK_QUERIES] },
     CreateBookCommandHandler,
+    WithdrawBookCommandHandler,
     GetBookQueryHandler,
     ListBooksQueryHandler,
   ],

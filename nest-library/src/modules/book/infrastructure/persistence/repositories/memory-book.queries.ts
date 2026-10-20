@@ -50,4 +50,8 @@ export class MemoryBookQueries implements BookQueries {
   async existsById(id: string): Promise<boolean> {
     return this.table.get(id) !== undefined;
   }
+
+  async existsAvailableById(id: string): Promise<boolean> {
+    return this.table.get(id)?.status === "AVAILABLE";
+  }
 }
