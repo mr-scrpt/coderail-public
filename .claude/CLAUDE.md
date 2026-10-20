@@ -51,19 +51,18 @@ Architecture not yet mapped. Follow existing patterns found in the codebase.
 | Skill | Description | Path |
 |-------|-------------|------|
 | symmetry | Symmetry of decisions in the golden code and future projects. Apply before adding a file, a port method, error handling, or a new shape of solution in any module, and during code review. Step one — find how the same question is already solved in a neighboring module and in docs/architecture.md; repeat the shape or change it everywhere with one recorded decision. Similar but not identical is a violation. | `.claude/skills/symmetry/SKILL.md` |
-| strict-gsd | Strictly by GSD — any change to project files happens only inside a GSD command. Apply before every step that changes project files or service records (STATE.md, the review sheet, the continuation file, SUMMARY), and before running any GSD command. The step is taken from the workflow in .claude/gsd-core/workflows/ and from the gsd-tools route, not from memory; the file and line it comes from are named. An edit outside a GSD command is forbidden, even a single line. | `.claude/skills/strict-gsd/SKILL.md` |
 <!-- GSD:skills-end -->
 
 <!-- GSD:workflow-start source:GSD defaults -->
 
 ## GSD Workflow Enforcement
 
-Before using Edit, Write, or other file-changing tools, start work through a GSD command so planning artifacts and execution context stay in sync.
+Before using Edit, Write, or other file-changing tools, work inside a GSD unit so planning artifacts and execution context stay in sync. GSD here is gsd-pi (`gsd`), state lives in `.gsd/`.
 
 Use these entry points:
-- `/gsd-quick` for small fixes, doc updates, and ad-hoc tasks
-- `/gsd-debug` for investigation and bug fixing
-- `/gsd-execute-phase` for planned phase work
+- `/gsd quick` for small fixes, doc updates, and ad-hoc tasks
+- `/gsd debug` for investigation and bug fixing
+- `/gsd` (one unit) or `/gsd auto` for planned slice work
 
 Do not make direct repo edits outside a GSD workflow unless the user explicitly asks to bypass it.
 <!-- GSD:workflow-end -->
