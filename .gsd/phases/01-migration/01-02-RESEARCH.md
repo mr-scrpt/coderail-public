@@ -584,4 +584,4 @@ function actionEntityNamesFromFile(fileName: string): EntityNames {
 
 **Research date:** 2026-10-02
 **Valid until:** до следующего релиза `@typesafe-ai/sdk` или `jev-1.13.0→1.x` (пиннинг версии защищает от дрейфа; переисследовать при смене версии модели)
-<!-- gsd:state-version=4:1 -->
+<!-- gsd:state-version=5:1 -->
