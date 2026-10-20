@@ -1,0 +1,147 @@
+{
+  "runId": "uat:M001:S06:attempt-1",
+  "attempt": 1,
+  "milestoneId": "M001",
+  "sliceId": "S06",
+  "uatType": "runtime-executable",
+  "verdict": "PASS",
+  "gateVerdict": "pass",
+  "evaluatedAt": "2026-10-20T07:56:52.559Z",
+  "worktreeRoot": "/home/mr/Hellkitchen/selfspace/coderail-pi",
+  "sourceRevision": "sha256:76bfec33e2eb6e23db479836d17f051b85171cbbaed5b348e91b18b40bb97f29",
+  "browserToolsPresented": false,
+  "modePolicy": {
+    "browserTools": false,
+    "partialEligible": false,
+    "passWithHumanFollowUp": false,
+    "requiredAnyModes": [
+      "runtime"
+    ]
+  },
+  "checks": [
+    {
+      "id": "smoke-test",
+      "description": "npm run build && npm run smoke exits 0 with SMOKE PASSED 122/122",
+      "mode": "runtime",
+      "result": "PASS",
+      "evidence": [
+        {
+          "kind": "gsd_uat_exec",
+          "ref": "4769ae48-8dd9-414c-867c-ddd6bd46b256"
+        }
+      ],
+      "notes": "tsc clean; SMOKE PASSED 122/122, EXIT=0."
+    },
+    {
+      "id": "tc1-layer-boundaries",
+      "description": "npm run check:imports: no import violations between shared/kernel and shared/infrastructure",
+      "mode": "runtime",
+      "result": "PASS",
+      "evidence": [
+        {
+          "kind": "gsd_uat_exec",
+          "ref": "8b2b3ee7-94ca-447a-aca9-325682b33365"
+        }
+      ],
+      "notes": "IMPORTS PASSED 137 files."
+    },
+    {
+      "id": "tc2-machinery",
+      "description": "npm run check:machinery passes",
+      "mode": "runtime",
+      "result": "PASS",
+      "evidence": [
+        {
+          "kind": "gsd_uat_exec",
+          "ref": "bfbde090-16a2-4f17-a34e-48398cc47af9"
+        }
+      ],
+      "notes": "MACHINERY PASSED 22/22."
+    },
+    {
+      "id": "tc3-http-smoke",
+      "description": "PORT=0 node dist/test/smoke.js: 122/122 including 400/404/500 error bodies",
+      "mode": "runtime",
+      "result": "PASS",
+      "evidence": [
+        {
+          "kind": "gsd_uat_exec",
+          "ref": "e1e711ae-e980-4975-9973-e59127e1bae4"
+        }
+      ],
+      "notes": "SMOKE PASSED 122/122."
+    },
+    {
+      "id": "edge-storage-failure",
+      "description": "Storage failure: getBook throws, response 500, a single ERROR log line with marker",
+      "mode": "runtime",
+      "result": "PASS",
+      "evidence": [
+        {
+          "kind": "gsd_uat_exec",
+          "ref": "e1e711ae-e980-4975-9973-e59127e1bae4"
+        }
+      ],
+      "notes": "SMOKE 122 storage failure 500 OK; one ERROR line with 'smoke storage failure marker' (expected)."
+    }
+  ],
+  "presentation": {
+    "surface": "mcp",
+    "presentedTools": [
+      "gsd_uat_exec",
+      "gsd_uat_result_save",
+      "gsd_resume",
+      "gsd_milestone_status",
+      "gsd_journal_query",
+      "find",
+      "glob",
+      "grep",
+      "ls",
+      "read"
+    ],
+    "blockedTools": [
+      {
+        "name": "edit",
+        "reason": "forbidden during run-uat"
+      },
+      {
+        "name": "write",
+        "reason": "forbidden during run-uat"
+      },
+      {
+        "name": "gsd_exec",
+        "reason": "forbidden during run-uat"
+      },
+      {
+        "name": "gsd_summary_save",
+        "reason": "forbidden during run-uat"
+      },
+      {
+        "name": "gsd_save_gate_result",
+        "reason": "forbidden during run-uat"
+      },
+      {
+        "name": "search-the-web",
+        "reason": "forbidden during run-uat"
+      },
+      {
+        "name": "WebSearch",
+        "reason": "forbidden during run-uat"
+      },
+      {
+        "name": "Bash",
+        "reason": "forbidden during run-uat"
+      },
+      {
+        "name": "Write",
+        "reason": "forbidden during run-uat"
+      },
+      {
+        "name": "Edit",
+        "reason": "forbidden during run-uat"
+      }
+    ],
+    "toolPresentationPlanId": "run-uat/default-v1"
+  },
+  "notes": "Build, import-boundary check, machinery check and HTTP smoke all passed (122/122, 22/22, 137 files)."
+}
