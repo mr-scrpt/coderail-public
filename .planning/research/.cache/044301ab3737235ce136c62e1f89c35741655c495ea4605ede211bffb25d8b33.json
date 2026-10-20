@@ -1,1 +1,0 @@
-{"content":"AIP-216: state enum output only, not set via update/create; transitions via custom state transition methods, HTTP POST; disallowed transition must error FAILED_PRECONDITION (400).","source":"web","provider":"webfetch","confidence":"LOW","fetched_at":"2026-10-19T10:19:45.091Z","ttl":86400000,"kind":"docs"}

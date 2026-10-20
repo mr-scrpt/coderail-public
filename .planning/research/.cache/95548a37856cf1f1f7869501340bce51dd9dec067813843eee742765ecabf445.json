@@ -1,1 +1,0 @@
-{"content":"AIP-136: custom methods use POST if side effects; URI uses ':' + custom verb matching RPC verb; body clause should be '*'; may return the resource itself; no HTTP status specified.","source":"web","provider":"webfetch","confidence":"LOW","fetched_at":"2026-10-19T10:19:44.803Z","ttl":86400000,"kind":"docs"}

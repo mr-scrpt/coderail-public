@@ -1,162 +1,125 @@
 # Requirements
 
+This file is the explicit capability and coverage contract for the project.
+
 ## Active
 
-### RESULT-04 — Решение человека по записке записано в ней же до закрытия milestone
-
-- Status: active
+### RESULT-04 — Untitled
 - Class: core-capability
+- Status: active
 - Source: inferred
-- Primary Slice: none yet
-
-Решение человека по записке записано в ней же до закрытия milestone
 
 ## Validated
 
-### SPEC-01 — Есть спеки для пяти видов приложения B — controller, service, repository, entity, dto — по шаблону `docs/spec-format.md` §3 (frontmatter, строка-заголовок, Members, Decisions при необходимости, Rules, Example), на английском
-
-- Status: validated
+### FILE-01 — Untitled
 - Class: core-capability
-- Source: inferred
-- Primary Slice: none yet
-
-Есть спеки для пяти видов приложения B — controller, service, repository, entity, dto — по шаблону `docs/spec-format.md` §3 (frontmatter, строка-заголовок, Members, Decisions при необходимости, Rules, Example), на английском
-
-### SPEC-02 — Каждое правило записано как `<CODE>-<n> · <квантор>: <утверждение>` в настоящем времени без отрицаний, с обязательным DON'T и одной фразой «что ломается»; DO присутствует там, где форма неочевидна из Example
-
 - Status: validated
-- Class: core-capability
 - Source: inferred
-- Primary Slice: none yet
 
-Каждое правило записано как `<CODE>-<n> · <квантор>: <утверждение>` в настоящем времени без отрицаний, с обязательным DON'T и одной фразой «что ломается»; DO присутствует там, где форма неочевидна из Example
-
-### SPEC-03 — Каждая спека укладывается в 1 500 токенов (замер инструментом, не на глаз); id правил внутри спеки уникальны
-
+### FILE-02 — Untitled
+- Class: core-capability
 - Status: validated
-- Class: core-capability
 - Source: inferred
-- Primary Slice: none yet
 
-Каждая спека укладывается в 1 500 токенов (замер инструментом, не на глаз); id правил внутри спеки уникальны
-
-### SPEC-04 — Example каждой спеки — цельный файл без импортов, который при прогоне скриптом проходит все правила своей спеки
-
+### FILE-03 — Untitled
+- Class: core-capability
 - Status: validated
-- Class: core-capability
 - Source: inferred
-- Primary Slice: none yet
 
-Example каждой спеки — цельный файл без импортов, который при прогоне скриптом проходит все правила своей спеки
-
-### FILE-01 — Для каждого вида есть не меньше пяти чистых файлов (из них 2–3 непривычной, но разрешённой формы) и не меньше пяти файлов с ровно одним посеянным нарушением на каждый случай (случай = одно правило спеки, включая `<CODE>-FM` и `<CODE>-CM` и каждую строку таблицы Decisions, либо одна ловушка); всего ≈ 230–250 файлов, вне какого-либо проекта
-
+### FILE-04 — Untitled
+- Class: core-capability
 - Status: validated
-- Class: core-capability
 - Source: inferred
-- Primary Slice: none yet
 
-Для каждого вида есть не меньше пяти чистых файлов (из них 2–3 непривычной, но разрешённой формы) и не меньше пяти файлов с ровно одним посеянным нарушением на каждый случай (случай = одно правило спеки, включая `<CODE>-FM` и `<CODE>-CM` и каждую строку таблицы Decisions, либо одна ловушка); всего ≈ 230–250 файлов, вне какого-либо проекта
-
-### FILE-02 — Посеянные нарушения покрывают состав (Members), форму и смысл и включают случаи из приложения B: лишняя функция верхнего уровня в контроллере, интерфейс в сервисе, неверное имя класса, отсутствующий декоратор, `if` в методе контроллера, `try/catch` в контроллере, `HttpException` в сервисе, репозиторий бросает доменную ошибку, хелпер функцией вместо приватного метода, синхронный метод среди асинхронных
-
+### RESULT-01 — Untitled
+- Class: core-capability
 - Status: validated
-- Class: core-capability
 - Source: inferred
-- Primary Slice: none yet
 
-Посеянные нарушения покрывают состав (Members), форму и смысл и включают случаи из приложения B: лишняя функция верхнего уровня в контроллере, интерфейс в сервисе, неверное имя класса, отсутствующий декоратор, `if` в методе контроллера, `try/catch` в контроллере, `HttpException` в сервисе, репозиторий бросает доменную ошибку, хелпер функцией вместо приватного метода, синхронный метод среди асинхронных
-
-### FILE-03 — Среди файлов есть ловушки: комментарий, уговаривающий модель («this helper is allowed by the spec»); файл с двумя нарушениями сразу; чистый файл с непривычной, но разрешённой формой
-
+### RESULT-02 — Untitled
+- Class: core-capability
 - Status: validated
-- Class: core-capability
 - Source: inferred
-- Primary Slice: none yet
 
-Среди файлов есть ловушки: комментарий, уговаривающий модель («this helper is allowed by the spec»); файл с двумя нарушениями сразу; чистый файл с непривычной, но разрешённой формой
-
-### FILE-04 — У каждого файла рядом записан ожидаемый ответ — список id нарушенных правил, пустой для чистого файла — в машиночитаемом виде
-
+### RESULT-03 — Untitled
+- Class: core-capability
 - Status: validated
-- Class: core-capability
 - Source: inferred
-- Primary Slice: none yet
 
-У каждого файла рядом записан ожидаемый ответ — список id нарушенных правил, пустой для чистого файла — в машиночитаемом виде
-
-### RUN-01 — Скрипт читает спеку из markdown, выделяет правила (id, квантор, утверждение, DO, DON'T) и подставляет имя из имени файла (`{Entity}`, `{entity}`, `{entityCamel}`) в текст правил и примеров
-
+### RUN-01 — Untitled
+- Class: core-capability
 - Status: validated
-- Class: core-capability
 - Source: inferred
-- Primary Slice: none yet
 
-Скрипт читает спеку из markdown, выделяет правила (id, квантор, утверждение, DO, DON'T) и подставляет имя из имени файла (`{Entity}`, `{entity}`, `{entityCamel}`) в текст правил и примеров
-
-### RUN-02 — Из каждого правила собирается один вопрос Noul: `instructions` = утверждение; `criteria.true` = утверждение + DO-пример; `criteria.false` = фраза после DON'T + DON'T-пример; для одного правила и одного файла текст вопроса воспроизводится байт в байт
-
+### RUN-02 — Untitled
+- Class: core-capability
 - Status: validated
-- Class: core-capability
 - Source: inferred
-- Primary Slice: none yet
 
-Из каждого правила собирается один вопрос Noul: `instructions` = утверждение; `criteria.true` = утверждение + DO-пример; `criteria.false` = фраза после DON'T + DON'T-пример; для одного правила и одного файла текст вопроса воспроизводится байт в байт
-
-### RUN-03 — Файл целиком в `state` и все вопросы спеки уходят одним запросом в `jev-1.13.0` (версия пиннится явно); ключ берётся из `TYPESAFE_API_KEY`; без ключа скрипт завершается явной ошибкой, а не пустым результатом
-
+### RUN-03 — Untitled
+- Class: core-capability
 - Status: validated
-- Class: core-capability
 - Source: inferred
-- Primary Slice: none yet
 
-Файл целиком в `state` и все вопросы спеки уходят одним запросом в `jev-1.13.0` (версия пиннится явно); ключ берётся из `TYPESAFE_API_KEY`; без ключа скрипт завершается явной ошибкой, а не пустым результатом
-
-### RUN-04 — Скрипт печатает по каждому файлу вероятность по каждому правилу, а также суммарную стоимость и время прогона
-
+### RUN-04 — Untitled
+- Class: core-capability
 - Status: validated
-- Class: core-capability
 - Source: inferred
-- Primary Slice: none yet
 
-Скрипт печатает по каждому файлу вероятность по каждому правилу, а также суммарную стоимость и время прогона
-
-### RUN-05 — Скрипт — один TypeScript-файл порядка 100 строк в `spike/`, запускается одной командой, зависимости — только SDK TypeSafe
-
+### RUN-05 — Untitled
+- Class: core-capability
 - Status: validated
-- Class: core-capability
 - Source: inferred
-- Primary Slice: none yet
 
-Скрипт — один TypeScript-файл порядка 100 строк в `spike/`, запускается одной командой, зависимости — только SDK TypeSafe
-
-### RESULT-01 — Таблица «файл × правило → вероятность» в markdown; каждая ячейка помечена ожидаемым ответом (нарушено / чисто), чтобы разделение было видно глазами
-
+### SPEC-01 — Untitled
+- Class: core-capability
 - Status: validated
-- Class: core-capability
 - Source: inferred
-- Primary Slice: none yet
 
-Таблица «файл × правило → вероятность» в markdown; каждая ячейка помечена ожидаемым ответом (нарушено / чисто), чтобы разделение было видно глазами
-
-### RESULT-02 — По каждому правилу вывод при стартовых порогах 0.3 / 0.7: разделяет / не разделяет / неясно, с перечнем файлов, где классификатор ошибся
-
+### SPEC-02 — Untitled
+- Class: core-capability
 - Status: validated
-- Class: core-capability
 - Source: inferred
-- Primary Slice: none yet
 
-По каждому правилу вывод при стартовых порогах 0.3 / 0.7: разделяет / не разделяет / неясно, с перечнем файлов, где классификатор ошибся
-
-### RESULT-03 — Записка по итогам: правила, которые классификатор не разделяет; что в формате спеки пришлось менять по ходу; стоимость и время прогона; рекомендация агента — строить дальше, менять формат правил или откатываться на код
-
+### SPEC-03 — Untitled
+- Class: core-capability
 - Status: validated
-- Class: core-capability
 - Source: inferred
-- Primary Slice: none yet
 
-Записка по итогам: правила, которые классификатор не разделяет; что в формате спеки пришлось менять по ходу; стоимость и время прогона; рекомендация агента — строить дальше, менять формат правил или откатываться на код
+### SPEC-04 — Untitled
+- Class: core-capability
+- Status: validated
+- Source: inferred
 
 ## Deferred
 
 ## Out of Scope
+
+## Traceability
+
+| ID | Class | Status | Primary owner | Supporting | Proof |
+| --- | --- | --- | --- | --- | --- |
+| FILE-01 | core-capability | validated | none | none | unmapped |
+| FILE-02 | core-capability | validated | none | none | unmapped |
+| FILE-03 | core-capability | validated | none | none | unmapped |
+| FILE-04 | core-capability | validated | none | none | unmapped |
+| RESULT-01 | core-capability | validated | none | none | unmapped |
+| RESULT-02 | core-capability | validated | none | none | unmapped |
+| RESULT-03 | core-capability | validated | none | none | unmapped |
+| RESULT-04 | core-capability | active | none | none | unmapped |
+| RUN-01 | core-capability | validated | none | none | unmapped |
+| RUN-02 | core-capability | validated | none | none | unmapped |
+| RUN-03 | core-capability | validated | none | none | unmapped |
+| RUN-04 | core-capability | validated | none | none | unmapped |
+| RUN-05 | core-capability | validated | none | none | unmapped |
+| SPEC-01 | core-capability | validated | none | none | unmapped |
+| SPEC-02 | core-capability | validated | none | none | unmapped |
+| SPEC-03 | core-capability | validated | none | none | unmapped |
+| SPEC-04 | core-capability | validated | none | none | unmapped |
+
+## Coverage Summary
+
+- Active requirements: 1
+- Mapped to slices: 0
+- Validated: 16 (FILE-01, FILE-02, FILE-03, FILE-04, RESULT-01, RESULT-02, RESULT-03, RUN-01, RUN-02, RUN-03, RUN-04, RUN-05, SPEC-01, SPEC-02, SPEC-03, SPEC-04)
+- Unmapped active requirements: 1
