@@ -52,4 +52,4 @@ None. WR-02/WR-03/IN-* were not touched (pipeline.ts and memory-store.ts unchang
 - `nest-library/test/check-machinery.ts`
 - `nest-library/README.md`
 - `docs/architecture.md`
-<!-- gsd:state-version=37:1 -->
+<!-- gsd:state-version=49:1 -->

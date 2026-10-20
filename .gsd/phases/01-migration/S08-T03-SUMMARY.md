@@ -42,4 +42,4 @@ None.
 ## Files Created/Modified
 
 - `nest-library/src/modules/book/book.module.ts`
-<!-- gsd:state-version=37:1 -->
+<!-- gsd:state-version=49:1 -->

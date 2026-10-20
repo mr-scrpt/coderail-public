@@ -2,4 +2,4 @@
 
 ## Milestones
 
-- 🔄 **M001: Migration** (`depends:[—]`)
+- ✅ **M001: Migration** (`depends:[—]`)
