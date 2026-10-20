@@ -246,3 +246,9 @@ None. No external service configuration is required.
 ---
 *Phase: 07-tranzaktsii-idempotentnost-i-rasshirenie-etalona*
 *Completed: 2026-10-20*
+
+## Self-Check: PASSED
+
+- Commits 1b83556, c7d80da, 8f7b145, 42f00ac, 9b453ed and e80dc6b are on the branch (git log).
+- Key files exist on disk: withdraw-book.command-handler.ts, list-book-events.query-handler.ts, memory-book-event.record.ts, book.api.ts, README.md.
+- Plan verification, final run: IMPORTS PASSED 137 files, MACHINERY PASSED 22/22, SMOKE PASSED 122/122. All checks of the book slice, journal symmetry (14 files), scenarios, storage, edge, whole-tree sweep, README, statuses and both documents pass. No loan file holds AVAILABLE or WITHDRAWN. app.module.ts, CLAUDE.md, .claude/CLAUDE.md and the symmetry SKILL.md are unchanged.
