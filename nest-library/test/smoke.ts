@@ -10,7 +10,7 @@ import { BOOK_QUERIES } from "../src/modules/book/application/ports/book.queries
 import type { BookQueries } from "../src/modules/book/application/ports/book.queries";
 import { LOAN_PERIOD } from "../src/modules/loan/application/constants/loan.constant-tuning";
 
-const TOTAL_CASES = 117;
+const TOTAL_CASES = 122;
 
 const MISSING_BOOK_ID = "00000000-0000-0000-0000-000000000000";
 const MISSING_LOAN_ID = "00000000-0000-0000-0000-000000000000";
@@ -85,6 +85,19 @@ interface LoanEventBody {
 
 interface LoanEventPageBody {
   items?: LoanEventBody[];
+  nextPageToken?: string;
+  totalSize?: number;
+}
+
+interface BookEventBody {
+  id?: string;
+  bookId?: string;
+  kind?: string;
+  occurredAt?: string;
+}
+
+interface BookEventPageBody {
+  items?: BookEventBody[];
   nextPageToken?: string;
   totalSize?: number;
 }
@@ -220,6 +233,14 @@ const LOAN_EVENT_LIST_DEFAULTS: Readonly<Record<string, string>> = {
   sortDir: "asc",
 };
 
+const BOOK_EVENT_LIST_DEFAULTS: Readonly<Record<string, string>> = {
+  pageSize: "20",
+  pageToken: "",
+  skip: "0",
+  sortKey: "occurredAt",
+  sortDir: "asc",
+};
+
 function listPath(
   collection: string,
   defaults: Readonly<Record<string, string>>,
@@ -266,6 +287,22 @@ function listLoanEventsProblem(
   return send<ProblemBody>(baseUrl, listPath(`loans/${loanId}/events`, LOAN_EVENT_LIST_DEFAULTS, overrides));
 }
 
+function listBookEvents(
+  baseUrl: string,
+  bookId: string,
+  overrides: Readonly<Record<string, string | undefined>>,
+): Promise<Reply<BookEventPageBody>> {
+  return send<BookEventPageBody>(baseUrl, listPath(`books/${bookId}/events`, BOOK_EVENT_LIST_DEFAULTS, overrides));
+}
+
+function listBookEventsProblem(
+  baseUrl: string,
+  bookId: string,
+  overrides: Readonly<Record<string, string | undefined>>,
+): Promise<Reply<ProblemBody>> {
+  return send<ProblemBody>(baseUrl, listPath(`books/${bookId}/events`, BOOK_EVENT_LIST_DEFAULTS, overrides));
+}
+
 function titlesOf(body: BookPageBody): string[] {
   return (body.items ?? []).map((item) => item.title ?? "");
 }
@@ -274,7 +311,7 @@ function memberIdsOf(body: LoanPageBody): string[] {
   return (body.items ?? []).map((item) => item.memberId ?? "");
 }
 
-function kindsOf(body: LoanEventPageBody): string[] {
+function kindsOf(body: { items?: { kind?: string }[] }): string[] {
   return (body.items ?? []).map((item) => item.kind ?? "");
 }
 
@@ -1400,6 +1437,54 @@ async function libraryCases(baseUrl: string): Promise<void> {
       title: TITLE_PRECONDITION,
       reason: "BOOK_WITHDRAWN",
       instance: "/loans",
+    },
+  );
+
+  const bookEvents = await listBookEvents(baseUrl, solarisId, {});
+  check(
+    "GET /books/:id/events 200",
+    bookEvents.status === 200 &&
+      bookEvents.body.totalSize === 2 &&
+      kindsOf(bookEvents.body).join("|") === "CREATED|WITHDRAWN" &&
+      (bookEvents.body.items ?? []).every((item) => item.bookId === solarisId) &&
+      bookEvents.body.nextPageToken === "",
+    `expected=200 with CREATED and WITHDRAWN of Solaris got=${bookEvents.status} ${JSON.stringify(bookEvents.body)}`,
+  );
+
+  const firstBookEventPage = await listBookEvents(baseUrl, solarisId, { pageSize: "1" });
+  check(
+    "GET /books/:id/events first page 200",
+    firstBookEventPage.status === 200 &&
+      kindsOf(firstBookEventPage.body).join("|") === "CREATED" &&
+      (firstBookEventPage.body.nextPageToken ?? "") !== "",
+    `expected=200 with CREATED and a next token got=${firstBookEventPage.status} ${JSON.stringify(firstBookEventPage.body)}`,
+  );
+
+  const missingBookEventsPath = `/books/${MISSING_BOOK_ID}/events`;
+  checkProblem("GET /books/:id/events missing 404", await listBookEventsProblem(baseUrl, MISSING_BOOK_ID, {}), {
+    status: 404,
+    title: TITLE_NOT_FOUND,
+    reason: "BOOK_NOT_FOUND",
+    instance: missingBookEventsPath,
+  });
+
+  checkProblem("GET /books/unknown/events 400", await listBookEventsProblem(baseUrl, "unknown", {}), {
+    status: 400,
+    title: TITLE_VALIDATION,
+    reason: "BOOK_INVALID",
+    instance: "/books/unknown/events",
+    violation: { field: "bookId", code: "INVALID_UUID" },
+  });
+
+  checkProblem(
+    "GET /books/:id/events without pageSize 400",
+    await listBookEventsProblem(baseUrl, solarisId, { pageSize: undefined }),
+    {
+      status: 400,
+      title: TITLE_VALIDATION,
+      reason: "REQUEST_VALIDATION_FAILED",
+      instance: `/books/${solarisId}/events`,
+      violation: { field: "pageSize", code: "FIELD_REQUIRED" },
     },
   );
 }
