@@ -4,7 +4,7 @@ How data is requested, how successful responses are returned, how errors are ret
 
 ## Status
 
-**Agreed by the human on 2026-10-12.** This is a contract, on a par with `docs/architecture.md`. `nest-library/` **complies** with it since phase 6; section 13 is kept as a history of what the phase closed. **Phase 7 decisions** (`07-CONTEXT.md`, D-01…D-22, 2026-10-19) — the uses of `ALREADY_EXISTS` and `ABORTED`, `id` in the create body, action routes, journals, the `catch` rule — are written into this document before the code; the code catches up with them in plans 07-02…07-04, and until the end of phase 7 the description is ahead of the code.
+**Agreed by the human 2026-10-12.** This is the contract, on a par with `docs/architecture.md`. `nest-library/` **conforms** to it since phase 7; section 13 is kept as the history of what phase 6 closed. **Phase 7 decisions** (`07-CONTEXT.md`, D-01…D-22, 2026-10-19) — the uses of `ALREADY_EXISTS` and `ABORTED`, `id` in the create body, action routes, logs, the `catch` rule — were written into this document before the code and implemented by plans 07-02…07-04.
 
 The basis is a production project: `github.com/mr-scrpt/email-platform-services`, branch `gsd/phase-44-campaign-definition-and-roster-materialization`. There this contract is **frozen by decision** — `.planning/adrs/ADR-api-response-error-canon.md` (accepted 2026-06-05, phases 33.1 and 33.4), decisions D-01…D-13. What follows is taken from there and rechecked against the code. The canon format of that project is not copied: what is taken here is the choice of standard and its consequences, not their text.
 

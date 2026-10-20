@@ -41,6 +41,7 @@ export class CreateLoanCommandHandler {
       .inspect((p) => p
         .ensure((ctx) => this.ensureLoanAbsent(ctx))
         .ensure((ctx) => this.ensureBookExists(ctx))
+        .ensure((ctx) => this.ensureBookAvailable(ctx))
         .ensure((ctx) => this.ensureBookFree(ctx)))
       .transact(this.transaction, (p) => p
         .write((ctx) => this.addLoan(ctx))
@@ -80,6 +81,18 @@ export class CreateLoanCommandHandler {
       : err(
           AppErrors.notFound(`book ${ctx.command.bookId} not found`, {
             reason: LOAN_ERROR_REASONS.BOOK_NOT_FOUND,
+            domain: LOAN_ERROR_DOMAIN,
+          }),
+        );
+  }
+
+  private async ensureBookAvailable(ctx: CreateLoanContext): AppResult<void> {
+    const available = await this.loanBookQueries.existsAvailableById(ctx.command.bookId);
+    return available
+      ? ok(undefined)
+      : err(
+          AppErrors.failedPrecondition(`book ${ctx.command.bookId} is withdrawn`, {
+            reason: LOAN_ERROR_REASONS.BOOK_WITHDRAWN,
             domain: LOAN_ERROR_DOMAIN,
           }),
         );

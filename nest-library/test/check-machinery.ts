@@ -10,7 +10,7 @@ import { MemoryBookRepository } from "../src/modules/book/infrastructure/persist
 import { MemoryLoanRepository } from "../src/modules/loan/infrastructure/persistence/repositories/memory-loan.repository";
 import type { Loan } from "../src/modules/loan/domain/loan.entity";
 
-const TOTAL_CASES = 21;
+const TOTAL_CASES = 22;
 
 const MACHINERY_DOMAIN = "machinery";
 const ROWS_TABLE = "rows";
@@ -330,8 +330,8 @@ async function pipelineCases(): Promise<void> {
 async function adapterCases(): Promise<void> {
   const bookRepository = new MemoryBookRepository(new MemoryStore());
   const bookId = "5f3c1f0e-7a52-4d0c-9b8e-2f6d4c1a9e01";
-  const firstBook = await bookRepository.add({ id: bookId, title: "Dune", author: "Frank Herbert" });
-  const sameBook = await bookRepository.add({ id: bookId, title: "Ubik", author: "Philip K. Dick" });
+  const firstBook = await bookRepository.add({ id: bookId, title: "Dune", author: "Frank Herbert", status: "AVAILABLE" });
+  const sameBook = await bookRepository.add({ id: bookId, title: "Ubik", author: "Philip K. Dick", status: "AVAILABLE" });
   check(
     "book same id refused by the declared key",
     firstBook.ok && reasonOf(sameBook) === "BOOK_ALREADY_EXISTS",
@@ -382,6 +382,16 @@ async function adapterCases(): Promise<void> {
     "loan renew with a stale due date aborted by the guard",
     !stale.ok && stale.error.code === "ABORTED" && stale.error.reason === "LOAN_CHANGED_CONCURRENTLY",
     `renew=${JSON.stringify(stale)}`,
+  );
+
+  const withdrawRepository = new MemoryBookRepository(new MemoryStore());
+  await withdrawRepository.add({ id: bookId, title: "Dune", author: "Frank Herbert", status: "AVAILABLE" });
+  const withdrawn = await withdrawRepository.markWithdrawn(bookId);
+  const withdrawnAgain = await withdrawRepository.markWithdrawn(bookId);
+  check(
+    "book withdraw of a withdrawn book refused by the guard",
+    withdrawn.ok && withdrawn.value.status === "WITHDRAWN" && reasonOf(withdrawnAgain) === "BOOK_ALREADY_WITHDRAWN",
+    `first=${JSON.stringify(withdrawn)} again=${JSON.stringify(withdrawnAgain)}`,
   );
 }
 
