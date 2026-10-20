@@ -4,12 +4,12 @@ import { MemoryPersistenceModule } from "../../shared/infrastructure/persistence
 import { BOOK_API } from "./api/book.api";
 import type { BookApi } from "./api/book.api";
 import { BOOK_REPOSITORY } from "./application/ports/book.repository";
+import { BOOK_QUERIES } from "./application/ports/book.queries";
+import type { BookQueries } from "./application/ports/book.queries";
 import { BOOK_EVENT_REPOSITORY } from "./application/ports/book-event.repository";
 import { BOOK_EVENT_QUERIES } from "./application/ports/book-event.queries";
 import { CreateBookCommandHandler } from "./application/commands/create-book.command-handler";
 import { WithdrawBookCommandHandler } from "./application/commands/withdraw-book.command-handler";
-import { BOOK_QUERIES } from "./application/ports/book.queries";
-import type { BookQueries } from "./application/ports/book.queries";
 import { GetBookQueryHandler } from "./application/queries/get-book.query-handler";
 import { ListBooksQueryHandler } from "./application/queries/list-books.query-handler";
 import { ListBookEventsQueryHandler } from "./application/queries/list-book-events.query-handler";
