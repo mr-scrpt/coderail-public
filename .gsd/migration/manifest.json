@@ -1,0 +1,2957 @@
+{
+  "sourcePath": "/home/mr/Hellkitchen/selfspace/coderail-pi/.planning",
+  "targetRoot": "/home/mr/Hellkitchen/selfspace/coderail-pi",
+  "backupPath": "/home/mr/Hellkitchen/selfspace/coderail-pi/.gsd-backups/migrate-20261020-101538",
+  "startedAt": "2026-10-20T07:15:37.302Z",
+  "completedAt": "2026-10-20T07:15:42.994Z",
+  "preview": {
+    "decisions": {
+      "total": 79
+    },
+    "migrationInputs": {
+      "milestonePhaseDirs": 0,
+      "decisions": 0,
+      "seeds": 0
+    },
+    "milestoneCount": 1,
+    "totalSlices": 7,
+    "totalTasks": 26,
+    "doneSlices": 3,
+    "doneTasks": 26,
+    "sliceCompletionPct": 43,
+    "taskCompletionPct": 100,
+    "requirements": {
+      "active": 1,
+      "validated": 16,
+      "deferred": 0,
+      "outOfScope": 0,
+      "total": 17
+    }
+  },
+  "written": {
+    "roadmaps": 1,
+    "plans": 7,
+    "taskPlans": 26,
+    "taskSummaries": 26,
+    "sliceSummaries": 3,
+    "research": 5,
+    "requirements": 1,
+    "contexts": 1,
+    "other": 2
+  },
+  "imported": {
+    "decisions": 79,
+    "requirements": 17,
+    "artifacts": 36,
+    "hierarchy": {
+      "milestones": 1,
+      "slices": 7,
+      "tasks": 26
+    },
+    "targets": [
+      {
+        "targetKind": "milestone",
+        "targetKey": "M001",
+        "contentHash": "sha256:4f4f86a6919ec824df79583d4fe7fa3ee448b0de2e1545dcdde3af7796d4f02c"
+      },
+      {
+        "targetKind": "slice",
+        "targetKey": "M001/S01",
+        "contentHash": "sha256:59fc5f5793fdb39c8f6e5d4f8adc1a68faa8bf6a056c6f41f3a06abe69648a41"
+      },
+      {
+        "targetKind": "slice",
+        "targetKey": "M001/S02",
+        "contentHash": "sha256:eaf9355444e05a0a3b2817c2eed43d287b9ea77e6cc55a4f3282f949ae1e45ef"
+      },
+      {
+        "targetKind": "slice",
+        "targetKey": "M001/S03",
+        "contentHash": "sha256:c834f8828da73088f783bdca5616ee954aee96a02b3818228a7851a508a80cb5"
+      },
+      {
+        "targetKind": "slice",
+        "targetKey": "M001/S04",
+        "contentHash": "sha256:26eecc53fb826fb1898eb69f17b15f02cf6b92c70b098f7cbbb35803a86686de"
+      },
+      {
+        "targetKind": "slice",
+        "targetKey": "M001/S05",
+        "contentHash": "sha256:3ba02ebe8ed721883f2d9f5014c1e3fed2034b2be4fdc6231ecf36f9659c6cd0"
+      },
+      {
+        "targetKind": "slice",
+        "targetKey": "M001/S06",
+        "contentHash": "sha256:ebc4106457d7c9be37d832965bb81fff501b2ab5156ef87802a97d2d02083441"
+      },
+      {
+        "targetKind": "slice",
+        "targetKey": "M001/S07",
+        "contentHash": "sha256:022e66d0ec1841f06d3bdc4991535fb88f40bd2ec782bc1ce370ec5f8dcf525d"
+      },
+      {
+        "targetKind": "task",
+        "targetKey": "M001/S01/T01",
+        "contentHash": "sha256:5dd79631a5b7bdfb091e651ffdece727dbcccf9a3d2b125dcd8c62f78457cab4"
+      },
+      {
+        "targetKind": "task",
+        "targetKey": "M001/S01/T02",
+        "contentHash": "sha256:50d859ce700688e5c8f6b3dbba3602be29947218d107d8817d247d4748b943d9"
+      },
+      {
+        "targetKind": "task",
+        "targetKey": "M001/S01/T03",
+        "contentHash": "sha256:83d93be007fe1d87ec5cebf66172e89a2be5ba933e2389e0d4fb5e8e1c220c05"
+      },
+      {
+        "targetKind": "task",
+        "targetKey": "M001/S02/T01",
+        "contentHash": "sha256:71e67b385572329f5f5bbc64b3d380deae846cb8b6d3ed66285b74084b171623"
+      },
+      {
+        "targetKind": "task",
+        "targetKey": "M001/S02/T02",
+        "contentHash": "sha256:2e563adec8b6254ad24387763cf01d95d9000929a3f5bf928498b6b0bcc33f0e"
+      },
+      {
+        "targetKind": "task",
+        "targetKey": "M001/S02/T03",
+        "contentHash": "sha256:90d19f46b85c482184277415a13dbb6fd6972c8e5171c6c1a86862bce2170d44"
+      },
+      {
+        "targetKind": "task",
+        "targetKey": "M001/S02/T04",
+        "contentHash": "sha256:ab8073f156e2b38ac4d4107241195c97e0a126719fb1c5a5b7d5002bb8c8dc0f"
+      },
+      {
+        "targetKind": "task",
+        "targetKey": "M001/S02/T05",
+        "contentHash": "sha256:2e7981c86e9c1595a8b6a6730c21ca10a080735f66b2625d5b2010b0b4e3b703"
+      },
+      {
+        "targetKind": "task",
+        "targetKey": "M001/S02/T06",
+        "contentHash": "sha256:4569ac1a182600a5f6678b64ee077d8094819bbd4289404cb50b4ef992d62dcc"
+      },
+      {
+        "targetKind": "task",
+        "targetKey": "M001/S03/T01",
+        "contentHash": "sha256:b4c11c55d6cd0abbe59ef4a15f0177c8c574657c8ea081d68029cf269841920d"
+      },
+      {
+        "targetKind": "task",
+        "targetKey": "M001/S03/T02",
+        "contentHash": "sha256:9be7e3e0c61389f28905e222f3c93067e23123014572be946f75745202484db3"
+      },
+      {
+        "targetKind": "task",
+        "targetKey": "M001/S03/T03",
+        "contentHash": "sha256:3b77edfd8617b7fa466509353b2cea5a4179e6eacf0fba626dcd0c736488e839"
+      },
+      {
+        "targetKind": "task",
+        "targetKey": "M001/S03/T04",
+        "contentHash": "sha256:95c7266e5377bcc89c68b36d7f1407e49093d6c7512dc232affd458108eb0b6f"
+      },
+      {
+        "targetKind": "task",
+        "targetKey": "M001/S03/T05",
+        "contentHash": "sha256:db0bde231d8b50a0bfcb167197c126afa94ffc323e1def4d3f78e946cfa85e20"
+      },
+      {
+        "targetKind": "task",
+        "targetKey": "M001/S04/T01",
+        "contentHash": "sha256:bc436a062436751e1541853edcc7355fa941ceb299d47de6f22e2e0e64e6d83e"
+      },
+      {
+        "targetKind": "task",
+        "targetKey": "M001/S04/T02",
+        "contentHash": "sha256:df3f0c42f6d44b9080c783d61e4cc83200de762dd494643bcbebb5aa3ad3546c"
+      },
+      {
+        "targetKind": "task",
+        "targetKey": "M001/S05/T01",
+        "contentHash": "sha256:eae7fefca09bf5bbbf6b9d13684a9aa6b86a7d01f08a434b6ee8f660de6bcebc"
+      },
+      {
+        "targetKind": "task",
+        "targetKey": "M001/S05/T02",
+        "contentHash": "sha256:59cfe66be89f31a2637f0e8ce000044a5e682a3094b5e2929aa28cd25f50f9b0"
+      },
+      {
+        "targetKind": "task",
+        "targetKey": "M001/S05/T03",
+        "contentHash": "sha256:6fb15ec2c19d96ee29170180d6982a8b3314e8adec3d4e311687dce185a72d70"
+      },
+      {
+        "targetKind": "task",
+        "targetKey": "M001/S06/T01",
+        "contentHash": "sha256:9b2b1f46cafc80887b36942bc89f6115acfefde9c73675faefa44798f9a18604"
+      },
+      {
+        "targetKind": "task",
+        "targetKey": "M001/S06/T02",
+        "contentHash": "sha256:64dbf2bc3aac27cc892a75819e79299df2cfdcf37c9be1caf8b7f85a3917644a"
+      },
+      {
+        "targetKind": "task",
+        "targetKey": "M001/S06/T03",
+        "contentHash": "sha256:58417c10d89141be505a5b2f0c01c90693f35ecac54e1ad8e4574afb446bda19"
+      },
+      {
+        "targetKind": "task",
+        "targetKey": "M001/S07/T01",
+        "contentHash": "sha256:7fd3da943ac19f90c9f8fca341ade317c1479277e136628851b04460df9d32e7"
+      },
+      {
+        "targetKind": "task",
+        "targetKey": "M001/S07/T02",
+        "contentHash": "sha256:a9a8a7b529d1eb60a905ccaeaad0ad5d2d1a70bc89f4a34a4f49eecf3f7b2952"
+      },
+      {
+        "targetKind": "task",
+        "targetKey": "M001/S07/T03",
+        "contentHash": "sha256:0ffa84dfdd64150df789bb9b53a035d88643cc545d3df0a2e24536714e2f8ed9"
+      },
+      {
+        "targetKind": "task",
+        "targetKey": "M001/S07/T04",
+        "contentHash": "sha256:7d0b6251fb0fe179ed54f46b40358c03772483b366a52b27f6d3730d5a11a70b"
+      },
+      {
+        "targetKind": "requirement",
+        "targetKey": "FILE-01",
+        "contentHash": "sha256:e227d3584c9be1f2979f6f4e39559d5c3b79b13b02c284ebbf981d4d3314de04"
+      },
+      {
+        "targetKind": "requirement",
+        "targetKey": "FILE-02",
+        "contentHash": "sha256:4dff7aa8853cbf71d52067d5bdfa718d5d44d2bf448329df49f4633b0697af7d"
+      },
+      {
+        "targetKind": "requirement",
+        "targetKey": "FILE-03",
+        "contentHash": "sha256:dc41d4e1f26bf3701cfc52bc34399f3427ffa056c9e5ac48956121d1314765ae"
+      },
+      {
+        "targetKind": "requirement",
+        "targetKey": "FILE-04",
+        "contentHash": "sha256:e8bdfcd8639c79617437d88160e8b150425a94b5d130a564cb272ddc0aafb960"
+      },
+      {
+        "targetKind": "requirement",
+        "targetKey": "RESULT-01",
+        "contentHash": "sha256:e9a55e8d2fcb75771a439d43b0c63e248b615d765e17691e74a6e0572a582856"
+      },
+      {
+        "targetKind": "requirement",
+        "targetKey": "RESULT-02",
+        "contentHash": "sha256:4b39ec717874ccf125f1a3b395f64707599e7c84cb42eeeaf90f414333285836"
+      },
+      {
+        "targetKind": "requirement",
+        "targetKey": "RESULT-03",
+        "contentHash": "sha256:bd4b6c356b66bea57202c763cefdb08e6c7f25dec276fb85cedb9ad0568738bb"
+      },
+      {
+        "targetKind": "requirement",
+        "targetKey": "RESULT-04",
+        "contentHash": "sha256:a3ee6a52ec0dd828d1e6cefbfb036f665e7a56a721e25463c8799efeaadd392a"
+      },
+      {
+        "targetKind": "requirement",
+        "targetKey": "RUN-01",
+        "contentHash": "sha256:b5e49a59abdc2001862d7cc8f87250b41b03748a1ba90476c176b2466a8f9e42"
+      },
+      {
+        "targetKind": "requirement",
+        "targetKey": "RUN-02",
+        "contentHash": "sha256:bb41f92003a447077bc020f4d60e8f7ef3452f646035169273f443666735c614"
+      },
+      {
+        "targetKind": "requirement",
+        "targetKey": "RUN-03",
+        "contentHash": "sha256:24d261dab1ff2dd20af967f5cee4e1fdd3fc75d83c01d3dcb78a0213cfc46e2e"
+      },
+      {
+        "targetKind": "requirement",
+        "targetKey": "RUN-04",
+        "contentHash": "sha256:e2b01170fe6bfcc954c9c75cfac0e91d9faeddcef9a0bf16a6022a74c91fefd2"
+      },
+      {
+        "targetKind": "requirement",
+        "targetKey": "RUN-05",
+        "contentHash": "sha256:09e57b2ab24fea8745960f758c292c66857942e11ac7ccda2b3314515fa2a997"
+      },
+      {
+        "targetKind": "requirement",
+        "targetKey": "SPEC-01",
+        "contentHash": "sha256:13ab3118910031ca2ec6901c696f039564ee0f58b5811c50f0934bf844b48c55"
+      },
+      {
+        "targetKind": "requirement",
+        "targetKey": "SPEC-02",
+        "contentHash": "sha256:fed180dc092aa2e8822db8dd7595a399044aeefb3681da893d459f28f8c80901"
+      },
+      {
+        "targetKind": "requirement",
+        "targetKey": "SPEC-03",
+        "contentHash": "sha256:a3104e623b64dd3f330f0bf222e67417b7272bd1a4ce758899676243ec4f3906"
+      },
+      {
+        "targetKind": "requirement",
+        "targetKey": "SPEC-04",
+        "contentHash": "sha256:477da5a928cfaa497bb7f54386c4459a5f7e9eaf37c0f735a46e558ecf0b85dd"
+      },
+      {
+        "targetKind": "decision",
+        "targetKey": "D001",
+        "contentHash": "sha256:ab343372f9ddecccadc7cc1952b77edaeb8660ccf8ab3d003de37a5d5c84980f"
+      },
+      {
+        "targetKind": "decision",
+        "targetKey": "D002",
+        "contentHash": "sha256:50a5c9bf2b9a83e519a8b18f51207eeb27301aefb66116263d5d479ad3993621"
+      },
+      {
+        "targetKind": "decision",
+        "targetKey": "D003",
+        "contentHash": "sha256:6fdd9e427d7e56f67d0b681db7c78ac384072104602160a077a1c0bc08c4ba10"
+      },
+      {
+        "targetKind": "decision",
+        "targetKey": "D004",
+        "contentHash": "sha256:56c1f5df18c941b39b2d88d26edb8bcf4701aca03121cbfec78854b42794ed0f"
+      },
+      {
+        "targetKind": "decision",
+        "targetKey": "D005",
+        "contentHash": "sha256:5bbff393b3cea212cd31cd231295ccdb7587d693b9232ed4dc820efc6593e1dd"
+      },
+      {
+        "targetKind": "decision",
+        "targetKey": "D006",
+        "contentHash": "sha256:57a5f6e63414534a19b7eb355f6a4132cfd8066a30a3b0b60fa9f28652cf6284"
+      },
+      {
+        "targetKind": "decision",
+        "targetKey": "D007",
+        "contentHash": "sha256:4c98190fe734d297f858dbb4f7461800f81180c0624d51876c82eb6fa5fea066"
+      },
+      {
+        "targetKind": "decision",
+        "targetKey": "D008",
+        "contentHash": "sha256:e8e8a5f428d6cd83fbf0817b1707ded6ad3542ecfa3043724d5a34812e03d3d7"
+      },
+      {
+        "targetKind": "decision",
+        "targetKey": "D009",
+        "contentHash": "sha256:7179a9d8e53cd4ce8476a34119707fa5f8b7822463ff7ac45924c64f282025d9"
+      },
+      {
+        "targetKind": "decision",
+        "targetKey": "D010",
+        "contentHash": "sha256:0543a351795f26a231e118ff6e09ec4920855e5de873b9effd41b64958d357e3"
+      },
+      {
+        "targetKind": "decision",
+        "targetKey": "D011",
+        "contentHash": "sha256:08642949bac1c695e35b3e3d4d883792e354e5af373e1a494c076b8f6ef159f1"
+      },
+      {
+        "targetKind": "decision",
+        "targetKey": "D012",
+        "contentHash": "sha256:efc80038724ded4169da4eda161beaa4c4de268822283b1b8e97eed3ee2e99f1"
+      },
+      {
+        "targetKind": "decision",
+        "targetKey": "D013",
+        "contentHash": "sha256:47c7eec401b72c0423d467a3f01bfd72799f8aa1bc4f0db16a06fa7e9514f394"
+      },
+      {
+        "targetKind": "decision",
+        "targetKey": "D014",
+        "contentHash": "sha256:af7619a32970d54f404211ac2f61197be04f67b177c1859dd18d11f3c4849a15"
+      },
+      {
+        "targetKind": "decision",
+        "targetKey": "D015",
+        "contentHash": "sha256:12f9a8fd9adcde0767ad59cf981fdb1dddbeed4a8b799b7320dcac7b8876c287"
+      },
+      {
+        "targetKind": "decision",
+        "targetKey": "D016",
+        "contentHash": "sha256:4f6da2173eb8cbe7ef142d94a7995b81aeb30fede19998578bd1ceecad248362"
+      },
+      {
+        "targetKind": "decision",
+        "targetKey": "D017",
+        "contentHash": "sha256:57838d88c1c02441d7c74652f796580ab114049e4edf635bbc54211d17b30ad8"
+      },
+      {
+        "targetKind": "decision",
+        "targetKey": "D018",
+        "contentHash": "sha256:2f7457f02fe0dd7086b419e8b6b97accc64372a1f639532386a272257f857d15"
+      },
+      {
+        "targetKind": "decision",
+        "targetKey": "D019",
+        "contentHash": "sha256:e1c662bc53fe00a50e624f04c4e973d51dc94cfe6ab63d4de371f81a22c38621"
+      },
+      {
+        "targetKind": "decision",
+        "targetKey": "D020",
+        "contentHash": "sha256:bed69ed568abfb31bfbca97ccf5eca3c9b8608e8f0c7fce61d7f50171c357722"
+      },
+      {
+        "targetKind": "decision",
+        "targetKey": "D021",
+        "contentHash": "sha256:4d57655fb5b8ffd9049b26e5ed5d04e67cc84ffc58699466d463f37aad6d301c"
+      },
+      {
+        "targetKind": "decision",
+        "targetKey": "D022",
+        "contentHash": "sha256:369fbab6dc446f7cfd869fc9b00a8353dafd62de8f8dad0d5eb328d91b4b5600"
+      },
+      {
+        "targetKind": "decision",
+        "targetKey": "D023",
+        "contentHash": "sha256:3c40c7996497c176159138612041443a3ac2cab338aeb23305668c287e41e39b"
+      },
+      {
+        "targetKind": "decision",
+        "targetKey": "D024",
+        "contentHash": "sha256:6180ea4ea697d7b9b29f721cc7f105101c178d6953367742fc060144266d7d3d"
+      },
+      {
+        "targetKind": "decision",
+        "targetKey": "D025",
+        "contentHash": "sha256:59a20740064f09608ba872364ca9066bee7ec88132ab749a5ca47194f2d1e94b"
+      },
+      {
+        "targetKind": "decision",
+        "targetKey": "D026",
+        "contentHash": "sha256:f6d1ad688420eb889ac034d048b2e00b6e3394804d2a51ea07c5b15488059e3b"
+      },
+      {
+        "targetKind": "decision",
+        "targetKey": "D027",
+        "contentHash": "sha256:5daf6a65abdfd01fc521142269d3e134905308882adf3149f6731e45c68b4b5c"
+      },
+      {
+        "targetKind": "decision",
+        "targetKey": "D028",
+        "contentHash": "sha256:b2b84bad44b2cd426e9a62123c8daa8f41af07b62997c6f9c19cdfd1f946cdfa"
+      },
+      {
+        "targetKind": "decision",
+        "targetKey": "D029",
+        "contentHash": "sha256:d25f1081d8a042538a78c4e3a3d56c83f50fac7b66fe1336dc8eee6bb6626716"
+      },
+      {
+        "targetKind": "decision",
+        "targetKey": "D030",
+        "contentHash": "sha256:6097a65788c70eda0009cbb5abb31b3dc2b14875a1f7d954ecef12b91620d7b0"
+      },
+      {
+        "targetKind": "decision",
+        "targetKey": "D031",
+        "contentHash": "sha256:07d6b8a4ef1b153bb04051a56a1dbef0a93969cf7f3c50f17e09a3653fe8049b"
+      },
+      {
+        "targetKind": "decision",
+        "targetKey": "D032",
+        "contentHash": "sha256:47765831964a5e884edeb903e2ceca2a0ddabe6cc66d8265f1e71993b36e853c"
+      },
+      {
+        "targetKind": "decision",
+        "targetKey": "D033",
+        "contentHash": "sha256:3626007fde872dd0732d1068f118d81c69a2bfc476979c00c36e35112bedfd83"
+      },
+      {
+        "targetKind": "decision",
+        "targetKey": "D034",
+        "contentHash": "sha256:96ec0aa3642691b41c1f762bbb7694249416975b8f85cb0e7a13e73eac6e4e6c"
+      },
+      {
+        "targetKind": "decision",
+        "targetKey": "D035",
+        "contentHash": "sha256:4b43b3242dd26599ee14cc717feb4ac36dde02194c4b8999d4ba0d65b1bee492"
+      },
+      {
+        "targetKind": "decision",
+        "targetKey": "D036",
+        "contentHash": "sha256:c238fd0d6a0e0978f6a40af45d0ca60a53c73f43f7fb55f36a60a2380a3c3633"
+      },
+      {
+        "targetKind": "decision",
+        "targetKey": "D037",
+        "contentHash": "sha256:78f2298439a74e0bbba189a3e55f65218c4c5700a9c887afb5fc00f81ae63353"
+      },
+      {
+        "targetKind": "decision",
+        "targetKey": "D038",
+        "contentHash": "sha256:5cf0177e1c61df26e5fecbbd69bf1ffa7c37e95c7b1b4ebb9e063d4244df856b"
+      },
+      {
+        "targetKind": "decision",
+        "targetKey": "D039",
+        "contentHash": "sha256:45bbea938ca1e39e29ef694c391fdf631e51f6d347eea16fd9672a6c26c5e89d"
+      },
+      {
+        "targetKind": "decision",
+        "targetKey": "D040",
+        "contentHash": "sha256:289d4545ff4027df1604c2bd07b65569d349efeff1172c1a8ab32f95098904ca"
+      },
+      {
+        "targetKind": "decision",
+        "targetKey": "D041",
+        "contentHash": "sha256:93b7a9ace0ccf2ce5c94053db7899fbd811c5243da19eb6276a0ba3c504220b5"
+      },
+      {
+        "targetKind": "decision",
+        "targetKey": "D042",
+        "contentHash": "sha256:ded8c50809d644f43d92a7eae92c49af3ae119e21fb401055fa1a41deb1e4882"
+      },
+      {
+        "targetKind": "decision",
+        "targetKey": "D043",
+        "contentHash": "sha256:fda1fc7632d067cbb22801eca5ae0b17f5101ace4640b858dd0c13617c05c9b8"
+      },
+      {
+        "targetKind": "decision",
+        "targetKey": "D044",
+        "contentHash": "sha256:60cd33925427e396f6475ccffc09c9033fc5df784d50f6ebb3737f04536b844f"
+      },
+      {
+        "targetKind": "decision",
+        "targetKey": "D045",
+        "contentHash": "sha256:d6cd8f76b294493f33a3030f8030ab9ead8b677509857cedced79bbb849c53e0"
+      },
+      {
+        "targetKind": "decision",
+        "targetKey": "D046",
+        "contentHash": "sha256:eff6dc084f38e7a85caaa530a5c910ec19e00c9046d75b2dad0d5b823d998cfb"
+      },
+      {
+        "targetKind": "decision",
+        "targetKey": "D047",
+        "contentHash": "sha256:a57ee93d54fa72994a987565d05c5c66b0f3e9869286873fa354eee849648e5e"
+      },
+      {
+        "targetKind": "decision",
+        "targetKey": "D048",
+        "contentHash": "sha256:5ef7f87be635c978c1957344dafcc8598ac588f899393bdf2d1f5e81a5f1d69d"
+      },
+      {
+        "targetKind": "decision",
+        "targetKey": "D049",
+        "contentHash": "sha256:b73c23e4c673cbfee8256c81642819141dbd58d25eea3988f48b510d94094f5d"
+      },
+      {
+        "targetKind": "decision",
+        "targetKey": "D050",
+        "contentHash": "sha256:a025cd32110d71e388cbf8f26210b831e0fba98966e385e923b9f4a5d2abb98b"
+      },
+      {
+        "targetKind": "decision",
+        "targetKey": "D051",
+        "contentHash": "sha256:28b3cb32247f51cb69138299a2e0ed34fb80a24287c059dd3f615209311aca59"
+      },
+      {
+        "targetKind": "decision",
+        "targetKey": "D052",
+        "contentHash": "sha256:b7bc12f3bb1de0bcf08a2073d11cbf299272dda8a403d6d676b6fd552dbe2a12"
+      },
+      {
+        "targetKind": "decision",
+        "targetKey": "D053",
+        "contentHash": "sha256:9b8ba4cf92a4880cac96907d1a3e086e7e8147c4645e8e972475c12c133eec57"
+      },
+      {
+        "targetKind": "decision",
+        "targetKey": "D054",
+        "contentHash": "sha256:2c3ecb6f4e0598e7c47662f89e8e2d363d8097044828be123692ca02c76c1087"
+      },
+      {
+        "targetKind": "decision",
+        "targetKey": "D055",
+        "contentHash": "sha256:e55e33ceea9bf086c3a66c859009e8231a7fb2f4a0952d7b1c140f318213a751"
+      },
+      {
+        "targetKind": "decision",
+        "targetKey": "D056",
+        "contentHash": "sha256:8c4869544aa85d80334f71027d5cfe0aa7f86dc92845beaab4a9cd533194f116"
+      },
+      {
+        "targetKind": "decision",
+        "targetKey": "D057",
+        "contentHash": "sha256:f2ca40856db25fdad2ab7c7702380ea6188d2fad92094e5c92b433c30f600f3d"
+      },
+      {
+        "targetKind": "decision",
+        "targetKey": "D058",
+        "contentHash": "sha256:acfdc0b8cc8798265114bae9ef7ac071723ccd0c41ae222e37595b1e5b667ab2"
+      },
+      {
+        "targetKind": "decision",
+        "targetKey": "D059",
+        "contentHash": "sha256:0d02c3ddc93681f6f79d2e56fb2926a5afb2ce03bbc7acdf0934053272ea2818"
+      },
+      {
+        "targetKind": "decision",
+        "targetKey": "D060",
+        "contentHash": "sha256:eff4d912349cc0598c5c8850334416421fe78b20735983ca1bbd69e02a874d33"
+      },
+      {
+        "targetKind": "decision",
+        "targetKey": "D061",
+        "contentHash": "sha256:3de4a67142b64362e4793673aeaedde58af21540ab1d2155beaf31bc33194359"
+      },
+      {
+        "targetKind": "decision",
+        "targetKey": "D062",
+        "contentHash": "sha256:6e44e985c46b0d3e3c8dd0ce8107f9c9d311bfc57fab6cc037568b947c0bb79e"
+      },
+      {
+        "targetKind": "decision",
+        "targetKey": "D063",
+        "contentHash": "sha256:cf738d0fa44dbea2f7d3ee4ce8794a984286c866675fc8cb888a3c0e5a7586f6"
+      },
+      {
+        "targetKind": "decision",
+        "targetKey": "D064",
+        "contentHash": "sha256:a885eebafabdeb7e5585aad80e0e4b12ac3f476489c51894de9b393255f3b886"
+      },
+      {
+        "targetKind": "decision",
+        "targetKey": "D065",
+        "contentHash": "sha256:0de26d94e1c7513b0050f7f42ecf47a62a04b8d8aea4e2390aa9c1aa8c2733a0"
+      },
+      {
+        "targetKind": "decision",
+        "targetKey": "D066",
+        "contentHash": "sha256:81a1600a869df417971a98a7950c44562af9c8e98df27de72af2882c80f30d0b"
+      },
+      {
+        "targetKind": "decision",
+        "targetKey": "D067",
+        "contentHash": "sha256:6d50ad2bcaab6175936bc3f4bb276ce76f9371eeadfbefb4a742690d5fab7f8e"
+      },
+      {
+        "targetKind": "decision",
+        "targetKey": "D068",
+        "contentHash": "sha256:7df74924b07aca1468185b19cc5c5070f1b1c8e44984ab8387617e2438fcc579"
+      },
+      {
+        "targetKind": "decision",
+        "targetKey": "D069",
+        "contentHash": "sha256:b18ff4af96256595b83df2fe492d02af383495c1a1d39ec1b37e9fa1f52b70b7"
+      },
+      {
+        "targetKind": "decision",
+        "targetKey": "D070",
+        "contentHash": "sha256:bde78a7aeb9c31a9a1ae3ece2f56839409ab9891dd7c01eb33e6936deb6a6c5e"
+      },
+      {
+        "targetKind": "decision",
+        "targetKey": "D071",
+        "contentHash": "sha256:6176bb07c2589858335dc3e40cfc89763e6a2d466dc8627f6b28813b26988324"
+      },
+      {
+        "targetKind": "decision",
+        "targetKey": "D072",
+        "contentHash": "sha256:4f7260cfb471a299cb5bf9642019a47296b8ca9e152f85e12afa4813230ccc17"
+      },
+      {
+        "targetKind": "decision",
+        "targetKey": "D073",
+        "contentHash": "sha256:d43f5cba1d17ee2cbe809622703a18ece5b3c17067e4b7f9cc83a30d279f1ca9"
+      },
+      {
+        "targetKind": "decision",
+        "targetKey": "D074",
+        "contentHash": "sha256:0173c738e3922ebee1847ed260426b2e5e936d23bd83314bcbc5d41b86e942a7"
+      },
+      {
+        "targetKind": "decision",
+        "targetKey": "D075",
+        "contentHash": "sha256:6e40b695a4fa9224051f3644436d467ddc5a0946abe194685a0e9cd53919ff0b"
+      },
+      {
+        "targetKind": "decision",
+        "targetKey": "D076",
+        "contentHash": "sha256:0fb178fc9f8e528c4f0a9f1ffd61a063731c331986f047b153f8876a20d285bf"
+      },
+      {
+        "targetKind": "decision",
+        "targetKey": "D077",
+        "contentHash": "sha256:3355b81bdb43c1ab4ad86804104cab3acbb138790f62781b751ad1e8e6bf51ec"
+      },
+      {
+        "targetKind": "decision",
+        "targetKey": "D078",
+        "contentHash": "sha256:b27b64ca354e7494324dccfd6628a737931b34ec4f73b29d9d52e683c5c2814d"
+      },
+      {
+        "targetKind": "decision",
+        "targetKey": "D079",
+        "contentHash": "sha256:a51dab1617ac2369a4e47ec807e4f16f871137b399c0931128e74f7e825f7974"
+      },
+      {
+        "targetKind": "artifact",
+        "targetKey": ".gsd/PROJECT.md",
+        "contentHash": "sha256:8414db6b88459afbb152d093286aeacf31dc8d83e1ea0ec51594735b77140091"
+      },
+      {
+        "targetKind": "artifact",
+        "targetKey": ".gsd/milestones/M001/M001-CONTEXT.md",
+        "contentHash": "sha256:d8355333d8b306b7784f90f591f745d975214b8336d3c04f0df895e4fff74b6d"
+      },
+      {
+        "targetKind": "artifact",
+        "targetKey": ".gsd/milestones/M001/slices/S01/S01-RESEARCH.md",
+        "contentHash": "sha256:ee64a59d3935168ea54f1bf478a3dbe9862d12ddb3a6385b629e8ef90627d880"
+      },
+      {
+        "targetKind": "artifact",
+        "targetKey": ".gsd/milestones/M001/slices/S01/S01-SUMMARY.md",
+        "contentHash": "sha256:2b294817aa83a0d56ef587f3ae7e84bb386e1f054849e2d7537a712b997077d7"
+      },
+      {
+        "targetKind": "artifact",
+        "targetKey": ".gsd/milestones/M001/slices/S01/tasks/T01-SUMMARY.md",
+        "contentHash": "sha256:76628385f4da3c5eb9c795c82d60ed66315146e1859cf9104a13dbd79477e19c"
+      },
+      {
+        "targetKind": "artifact",
+        "targetKey": ".gsd/milestones/M001/slices/S01/tasks/T02-SUMMARY.md",
+        "contentHash": "sha256:c410f288076462434aac67307e7526204c87dbf688f1c5daba0b013e923441e4"
+      },
+      {
+        "targetKind": "artifact",
+        "targetKey": ".gsd/milestones/M001/slices/S01/tasks/T03-SUMMARY.md",
+        "contentHash": "sha256:b9bac4fd4e1a91262c17d82b6837773b77870d43afb63efcf7c3d623ee9212d0"
+      },
+      {
+        "targetKind": "artifact",
+        "targetKey": ".gsd/milestones/M001/slices/S02/S02-RESEARCH.md",
+        "contentHash": "sha256:a7e93bc7ecf29f7f3e5c2d6138fb6004dedd38f179f300a37d73bb3920934b45"
+      },
+      {
+        "targetKind": "artifact",
+        "targetKey": ".gsd/milestones/M001/slices/S02/S02-SUMMARY.md",
+        "contentHash": "sha256:a003ec3b2d36977b0499e7b4d89033bdbf562425dc1edf58799fcfb10c6d8fb2"
+      },
+      {
+        "targetKind": "artifact",
+        "targetKey": ".gsd/milestones/M001/slices/S02/tasks/T01-SUMMARY.md",
+        "contentHash": "sha256:c81213d5047fd7a5ebf37cf19114f7cab11d1a16f875f4d5bfd9da1dc71608bd"
+      },
+      {
+        "targetKind": "artifact",
+        "targetKey": ".gsd/milestones/M001/slices/S02/tasks/T02-SUMMARY.md",
+        "contentHash": "sha256:44a10c78544f908a0dd5581cf996d67b2a5af988c4fd7a9fe3b8d3c78c460f76"
+      },
+      {
+        "targetKind": "artifact",
+        "targetKey": ".gsd/milestones/M001/slices/S02/tasks/T03-SUMMARY.md",
+        "contentHash": "sha256:8348e7fd1bb3753abd9e5d06f108250a74051e7475f85ae4e1385f6ab86b39c2"
+      },
+      {
+        "targetKind": "artifact",
+        "targetKey": ".gsd/milestones/M001/slices/S02/tasks/T04-SUMMARY.md",
+        "contentHash": "sha256:5a3416528f4e67f49160de3d2d2521aef55985d73883e0479d13c98a4a0d168e"
+      },
+      {
+        "targetKind": "artifact",
+        "targetKey": ".gsd/milestones/M001/slices/S02/tasks/T05-SUMMARY.md",
+        "contentHash": "sha256:5b9a604749ef0e7c8b276b29748ea7aff19a29425f721bc6e1780d71b222639d"
+      },
+      {
+        "targetKind": "artifact",
+        "targetKey": ".gsd/milestones/M001/slices/S02/tasks/T06-SUMMARY.md",
+        "contentHash": "sha256:61d7838756f15f34a7f902d5b4c1a98928c05bc0550d9fde36a3e78906f2bd42"
+      },
+      {
+        "targetKind": "artifact",
+        "targetKey": ".gsd/milestones/M001/slices/S03/S03-RESEARCH.md",
+        "contentHash": "sha256:0935c4c63d4862a5380dbcd35770acc4bcb529346fc0d146697436b3bc21972d"
+      },
+      {
+        "targetKind": "artifact",
+        "targetKey": ".gsd/milestones/M001/slices/S03/tasks/T01-SUMMARY.md",
+        "contentHash": "sha256:92a7ee90ae7f51e13434659d1847967e77720e5d53a30ff67b8d9b51bae1f612"
+      },
+      {
+        "targetKind": "artifact",
+        "targetKey": ".gsd/milestones/M001/slices/S03/tasks/T02-SUMMARY.md",
+        "contentHash": "sha256:d69e2cc7491127705b4d700c419f5430559b7b582298e34b2e208549b54c865d"
+      },
+      {
+        "targetKind": "artifact",
+        "targetKey": ".gsd/milestones/M001/slices/S03/tasks/T03-SUMMARY.md",
+        "contentHash": "sha256:57cd7921d4c3e6199189fab767f2de3b586236aad8116dd00fa5ac19bb1e7bbd"
+      },
+      {
+        "targetKind": "artifact",
+        "targetKey": ".gsd/milestones/M001/slices/S03/tasks/T04-SUMMARY.md",
+        "contentHash": "sha256:9c1f929667d8f7ae3ba807abcc004aaf72ad7819ee4ef53359488024523d5f97"
+      },
+      {
+        "targetKind": "artifact",
+        "targetKey": ".gsd/milestones/M001/slices/S03/tasks/T05-SUMMARY.md",
+        "contentHash": "sha256:a9d45ba3803e7966c4b4fe1c45d3708d1a68285f721e4b0d0ab93c7b46c3449d"
+      },
+      {
+        "targetKind": "artifact",
+        "targetKey": ".gsd/milestones/M001/slices/S04/tasks/T01-SUMMARY.md",
+        "contentHash": "sha256:a3703e63d80644f60425b5a1f83a956c33ef30d43b6294bc74ce758edd9958b5"
+      },
+      {
+        "targetKind": "artifact",
+        "targetKey": ".gsd/milestones/M001/slices/S04/tasks/T02-SUMMARY.md",
+        "contentHash": "sha256:486c1fdb6c5b4fc89e865c49270b613a6508b29628ea9758bddc69770ed96f3c"
+      },
+      {
+        "targetKind": "artifact",
+        "targetKey": ".gsd/milestones/M001/slices/S05/S05-SUMMARY.md",
+        "contentHash": "sha256:2a17ccb1420284f9a31bbee499552d526617530ec1e9804b67ffc7f846b0cf7c"
+      },
+      {
+        "targetKind": "artifact",
+        "targetKey": ".gsd/milestones/M001/slices/S05/tasks/T01-SUMMARY.md",
+        "contentHash": "sha256:6669cf15fee9d6d1bc45c86e875c41ba7d3910671e14edeb56463006acb66204"
+      },
+      {
+        "targetKind": "artifact",
+        "targetKey": ".gsd/milestones/M001/slices/S05/tasks/T02-SUMMARY.md",
+        "contentHash": "sha256:d59f6abcb28cfdac37bce81adb05d1e6bc84cc220bfd897d8c8650aa980fd0d8"
+      },
+      {
+        "targetKind": "artifact",
+        "targetKey": ".gsd/milestones/M001/slices/S05/tasks/T03-SUMMARY.md",
+        "contentHash": "sha256:f30aea11b1711119b5fdb83fb7214e2a19e1e1b18827c66d5d0055f051c83f8b"
+      },
+      {
+        "targetKind": "artifact",
+        "targetKey": ".gsd/milestones/M001/slices/S06/S06-RESEARCH.md",
+        "contentHash": "sha256:137ce526e93c4684d15d8e0bfa237e6d24e9bf7121d1fe00ca8723b4daa0f98b"
+      },
+      {
+        "targetKind": "artifact",
+        "targetKey": ".gsd/milestones/M001/slices/S06/tasks/T01-SUMMARY.md",
+        "contentHash": "sha256:fac26c0a0ed71e62fe187850342e7b73eb7d5b43a186fe2fc3885130662af5d4"
+      },
+      {
+        "targetKind": "artifact",
+        "targetKey": ".gsd/milestones/M001/slices/S06/tasks/T02-SUMMARY.md",
+        "contentHash": "sha256:43715112cfa2f081651e4cce6197128003d248572aa67eaeb764a437721958d0"
+      },
+      {
+        "targetKind": "artifact",
+        "targetKey": ".gsd/milestones/M001/slices/S06/tasks/T03-SUMMARY.md",
+        "contentHash": "sha256:e14a86ad024a0f6311c3ee268a946b6d6fe8c75e92773420de742abcce6ce04a"
+      },
+      {
+        "targetKind": "artifact",
+        "targetKey": ".gsd/milestones/M001/slices/S07/S07-RESEARCH.md",
+        "contentHash": "sha256:4d7671ed582e1b8e57fb393dc20dd4c74a08d63a9cb437bb9dc9ca22d9b0fd12"
+      },
+      {
+        "targetKind": "artifact",
+        "targetKey": ".gsd/milestones/M001/slices/S07/tasks/T01-SUMMARY.md",
+        "contentHash": "sha256:0b7e9eb6117c67dd38a3dcffc0c16f7b504488892ccb23555554a467d9405283"
+      },
+      {
+        "targetKind": "artifact",
+        "targetKey": ".gsd/milestones/M001/slices/S07/tasks/T02-SUMMARY.md",
+        "contentHash": "sha256:019999d2024ccfa989d47f840fd14f95d8629e5c20038465a9affaa5a1c1833a"
+      },
+      {
+        "targetKind": "artifact",
+        "targetKey": ".gsd/milestones/M001/slices/S07/tasks/T03-SUMMARY.md",
+        "contentHash": "sha256:f7e48400666eb6e989324fd70fc0a1d5d3a459771b78847bd04e883876e57c93"
+      },
+      {
+        "targetKind": "artifact",
+        "targetKey": ".gsd/milestones/M001/slices/S07/tasks/T04-SUMMARY.md",
+        "contentHash": "sha256:d7d8577b3344e5fbeec6f00084074b3d5052caec6d165a81b81f079d5d3e3893"
+      },
+      {
+        "targetKind": "slice-dependencies",
+        "targetKey": "M001/S01",
+        "contentHash": "sha256:93d148493df53411bd7dc7f63b09bba13970fadf57f29e2c36a690ab8dc94880"
+      },
+      {
+        "targetKind": "slice-dependencies",
+        "targetKey": "M001/S02",
+        "contentHash": "sha256:d57e9606b7d9394267c8ef34459e17922b187f19970e5edd3ff0b38e434086dd"
+      },
+      {
+        "targetKind": "slice-dependencies",
+        "targetKey": "M001/S03",
+        "contentHash": "sha256:29fbb1e4b0c578055b356d468deac954f7375c3469b1870f22d6c05bb937d362"
+      },
+      {
+        "targetKind": "slice-dependencies",
+        "targetKey": "M001/S04",
+        "contentHash": "sha256:bccd490989a62aadb93409e9fe8620f60c9de9dbb9a32abe76d8c8ce726b7a2c"
+      },
+      {
+        "targetKind": "slice-dependencies",
+        "targetKey": "M001/S05",
+        "contentHash": "sha256:89bfd5075ff6307bfabf092945a5db356298f567f6dad3f98d709cfc21692a3b"
+      },
+      {
+        "targetKind": "slice-dependencies",
+        "targetKey": "M001/S06",
+        "contentHash": "sha256:3952ab112535e5c8ca6af92af0f16edf48746a8cc79c9dfdf188d2371f8eba85"
+      },
+      {
+        "targetKind": "slice-dependencies",
+        "targetKey": "M001/S07",
+        "contentHash": "sha256:eac69e78c3a984fceb3d73b1cfd51c6f0e8e7fb6c697df0b3fb03013d873ccec"
+      },
+      {
+        "targetKind": "milestone-lifecycle",
+        "targetKey": "M001",
+        "contentHash": "sha256:650ee65cd070ef12fed0c325b7275937fb975d8be29e9684eb852d9fe2d9c4b3"
+      },
+      {
+        "targetKind": "slice-lifecycle",
+        "targetKey": "M001/S01",
+        "contentHash": "sha256:43b9ebe4ecbf4e693c2f984b611a8295b3d3663305cfbcb57f5da4fc4d27e85f"
+      },
+      {
+        "targetKind": "slice-lifecycle",
+        "targetKey": "M001/S02",
+        "contentHash": "sha256:eca68f0b25a3fb0010d2efa6e7242458d3d3aa9f5efc3329786697584c187a57"
+      },
+      {
+        "targetKind": "slice-lifecycle",
+        "targetKey": "M001/S03",
+        "contentHash": "sha256:1f6dcf9e70070f46f83ba8c9f58f5476ad1e4b93bee0377ff1ff75c06c2dc3b4"
+      },
+      {
+        "targetKind": "slice-lifecycle",
+        "targetKey": "M001/S04",
+        "contentHash": "sha256:2335a13355bb75ea8afa1046bf6ba0bda4f5377046a21363623617ac9f3229a0"
+      },
+      {
+        "targetKind": "slice-lifecycle",
+        "targetKey": "M001/S05",
+        "contentHash": "sha256:bee1793e1660425ba48fae44084af91775b74f30af8d4e2b609b7b65c72cad72"
+      },
+      {
+        "targetKind": "slice-lifecycle",
+        "targetKey": "M001/S06",
+        "contentHash": "sha256:df0b01fcc86244f828e0e760ff054d998cd627fc141db34171a300c78d6575d1"
+      },
+      {
+        "targetKind": "slice-lifecycle",
+        "targetKey": "M001/S07",
+        "contentHash": "sha256:7a5a54576b370b92f6345b01e70542c75da4d7388785be9dd4ef5230867d8caf"
+      },
+      {
+        "targetKind": "task-lifecycle",
+        "targetKey": "M001/S01/T01",
+        "contentHash": "sha256:611fb30c9ea018862d1644c054403e1ca863e3b0552eead5bfef10ad4d7c4661"
+      },
+      {
+        "targetKind": "task-lifecycle",
+        "targetKey": "M001/S01/T02",
+        "contentHash": "sha256:1b58756213ba7c6b430d5236332a3d6ee74fe02827e00b8cbbc9e95edc941b3d"
+      },
+      {
+        "targetKind": "task-lifecycle",
+        "targetKey": "M001/S01/T03",
+        "contentHash": "sha256:6d9d0da7f7a694132915b210e343d28c3832b6cd9a3578fd24e90529dca5f8a4"
+      },
+      {
+        "targetKind": "task-lifecycle",
+        "targetKey": "M001/S02/T01",
+        "contentHash": "sha256:caec0ec90b0785274648a8b7552a09d1622f01df27a3188d16b7616aa8a2b401"
+      },
+      {
+        "targetKind": "task-lifecycle",
+        "targetKey": "M001/S02/T02",
+        "contentHash": "sha256:9504cd4c0496f8f40b6c3e29757b18ecb0f3aea10009e47816991814d51b6be9"
+      },
+      {
+        "targetKind": "task-lifecycle",
+        "targetKey": "M001/S02/T03",
+        "contentHash": "sha256:c89dab741b15b0e939db05204d019b4ddc375269000232b1cdd5191854eb43ac"
+      },
+      {
+        "targetKind": "task-lifecycle",
+        "targetKey": "M001/S02/T04",
+        "contentHash": "sha256:1795e7f18a5b85002fbdc48a033c3db34fb8cc0707298883b778fcb4ea479c68"
+      },
+      {
+        "targetKind": "task-lifecycle",
+        "targetKey": "M001/S02/T05",
+        "contentHash": "sha256:9e3187fa70ba82268dd24b46336633cabc73731e5a434287927ac17ec17d66ef"
+      },
+      {
+        "targetKind": "task-lifecycle",
+        "targetKey": "M001/S02/T06",
+        "contentHash": "sha256:a5a4a01d9a110000e2074c19f3a883ea7b4b29403d73b6eaf980fa218247ebfb"
+      },
+      {
+        "targetKind": "task-lifecycle",
+        "targetKey": "M001/S03/T01",
+        "contentHash": "sha256:860898b9ed281d590f4e0f9f1384a5903c704ede0fab098867fe814db0bc74d0"
+      },
+      {
+        "targetKind": "task-lifecycle",
+        "targetKey": "M001/S03/T02",
+        "contentHash": "sha256:1d07748f04884c8bef14209e1d4201349b563d197bf974ef73086795af428116"
+      },
+      {
+        "targetKind": "task-lifecycle",
+        "targetKey": "M001/S03/T03",
+        "contentHash": "sha256:be15c889a20135dfe85cf75dee1e41259bd74a99acbe3248a32f1945618ce197"
+      },
+      {
+        "targetKind": "task-lifecycle",
+        "targetKey": "M001/S03/T04",
+        "contentHash": "sha256:8e842414a9903fb7c1d3ef7d90ffb004e11e32d8b6fe069c823c2236c296e207"
+      },
+      {
+        "targetKind": "task-lifecycle",
+        "targetKey": "M001/S03/T05",
+        "contentHash": "sha256:425c80224321851d46e850e28f93f745d84620a65c6716e4cb22ce823c822d80"
+      },
+      {
+        "targetKind": "task-lifecycle",
+        "targetKey": "M001/S04/T01",
+        "contentHash": "sha256:2869e62e22506b81c8e1668f8f70fd3ca9e1ea461fe41f67ce6295e46f2fd713"
+      },
+      {
+        "targetKind": "task-lifecycle",
+        "targetKey": "M001/S04/T02",
+        "contentHash": "sha256:54e343255a73c87a90c8a799875ae55d4d0dbe1db5c03ae3ac3ca96e9645706e"
+      },
+      {
+        "targetKind": "task-lifecycle",
+        "targetKey": "M001/S05/T01",
+        "contentHash": "sha256:5897537b171ade29df807a8be71bdae926f287ee9d4349c7ff5e817d57d6041e"
+      },
+      {
+        "targetKind": "task-lifecycle",
+        "targetKey": "M001/S05/T02",
+        "contentHash": "sha256:6bb41432af4717f504e88fc721ad366daa5dedb9b6beed03591a574b775344ff"
+      },
+      {
+        "targetKind": "task-lifecycle",
+        "targetKey": "M001/S05/T03",
+        "contentHash": "sha256:581136cf006bf6d0f119c7f4974f008e5e729b1f545db3b05107e815d0b33330"
+      },
+      {
+        "targetKind": "task-lifecycle",
+        "targetKey": "M001/S06/T01",
+        "contentHash": "sha256:76464f5a46ede3a582cbd31c9c4244a9f6a279a774d52e231413d504f0b32cb2"
+      },
+      {
+        "targetKind": "task-lifecycle",
+        "targetKey": "M001/S06/T02",
+        "contentHash": "sha256:4138a00c50bc9b22403562e9f26988f59da9b5be8063e3ebb78c3f82d857e169"
+      },
+      {
+        "targetKind": "task-lifecycle",
+        "targetKey": "M001/S06/T03",
+        "contentHash": "sha256:aa2839c72dc2c5981d7cf954f769984edf15097a59cb3abeb237d3bf0cf77bea"
+      },
+      {
+        "targetKind": "task-lifecycle",
+        "targetKey": "M001/S07/T01",
+        "contentHash": "sha256:60a26e23640fecf005a8dde293d5cbca48c75f158ce33524486811e85bcb33c5"
+      },
+      {
+        "targetKind": "task-lifecycle",
+        "targetKey": "M001/S07/T02",
+        "contentHash": "sha256:29c34dc16dbe3b2ee879a6529fa10c2179a5ef980b859efc2f82a03b5e12c459"
+      },
+      {
+        "targetKind": "task-lifecycle",
+        "targetKey": "M001/S07/T03",
+        "contentHash": "sha256:f55e61dceba9a87189cb622fd38c52de5d5abfc00f230f4778dfe9891072f654"
+      },
+      {
+        "targetKind": "task-lifecycle",
+        "targetKey": "M001/S07/T04",
+        "contentHash": "sha256:eea55b98eabb757203ca5288c5a787cc1a1158479cc055c03d701abcf127c163"
+      },
+      {
+        "targetKind": "slice-quality-gate",
+        "targetKey": "M001/S01",
+        "contentHash": "sha256:b89b8b26ca51d8aca783fff4ebeae680c530981511c76440c3cfe20e6db44bcc"
+      },
+      {
+        "targetKind": "slice-quality-gate",
+        "targetKey": "M001/S02",
+        "contentHash": "sha256:b813395cbeabbca36df676b1b250801d7f6ef6e1ad1d779d5ecb66983f102d43"
+      },
+      {
+        "targetKind": "slice-quality-gate",
+        "targetKey": "M001/S03",
+        "contentHash": "sha256:09247a62a6b16a46075b1ffe0735b1d868a352acf3d87093d4f08bdd1154056c"
+      },
+      {
+        "targetKind": "slice-quality-gate",
+        "targetKey": "M001/S04",
+        "contentHash": "sha256:6c89d5ea0cc29be00c2f654729b66039932d000d689dda5f46f9eaa99739c812"
+      },
+      {
+        "targetKind": "slice-quality-gate",
+        "targetKey": "M001/S05",
+        "contentHash": "sha256:9d75928732654585bfc061a96020793d46d11b4baf813a1e4b55bfd956017dc4"
+      },
+      {
+        "targetKind": "slice-quality-gate",
+        "targetKey": "M001/S06",
+        "contentHash": "sha256:35b876cfa65c19204d9d3f04b93775db05b3d198bf8eaeba72c339a97d96ff6b"
+      },
+      {
+        "targetKind": "slice-quality-gate",
+        "targetKey": "M001/S07",
+        "contentHash": "sha256:a850e1e492445db40417f2f19d6560b15ad0822596c96cb2dae6d63cac9eb4dc"
+      }
+    ],
+    "application": {
+      "operationId": "8480b13b-9f23-45ab-82a0-2f53767712f7",
+      "previewId": "sha256:5302e4442bab4aa410709528f048aa3b23e32ee2c77de1b1c087d9217f047274",
+      "resultingRevision": 1,
+      "resultingAuthorityEpoch": 0,
+      "previewHash": "sha256:5adb7282680f0cd8e575b6ae539d7c34a5c462bab550f55c0383eedee7b5d847",
+      "sourceSetHash": "sha256:80977eb99a6751936e1f2b31c84797e0f39826cc5421d873762232275d297344",
+      "changeSetHash": "sha256:d119f5f9b0b8aa4b786eef2b792a483ab3d25c2f094b280435cf6cb6c5cb2103",
+      "applicationRelevantRowsHash": "sha256:034079b376f1a54122c03b184fc56fdfed579810f5695667a906e3cfaa72bc72",
+      "projectionTargets": [
+        {
+          "sourceId": "sha256:f48bdaea0cf8186d40d5173b43f79dbe3bdf3cb6913dd8a54958744cee66f397",
+          "logicalPath": "DECISIONS.md",
+          "sha256": "sha256:ae268cc820bcdd729d6ed87d6f6ba85dad959c8f61f8b164d2ae677a482dcacb"
+        },
+        {
+          "sourceId": "migration-artifact:milestones/M001/M001-CONTEXT.md",
+          "logicalPath": "milestones/M001/M001-CONTEXT.md",
+          "sha256": "sha256:59b54425268a2a91046e8d7d32c7723b422ebaa486c5066d4aea04a0b8757624"
+        },
+        {
+          "sourceId": "sha256:cc86a4ad330991b160b945c5281e0a5b56183c17ebdf8a67aaf3b23ad413a9d9",
+          "logicalPath": "milestones/M001/M001-ROADMAP.md",
+          "sha256": "sha256:436bbf535c5370836855524d060663e60269ca97135684d82179098f6188d0c8"
+        },
+        {
+          "sourceId": "sha256:b9d474a00cffc660f92ce522f65a76bd287cf6e932e8acd20ce3c185bffde820",
+          "logicalPath": "milestones/M001/slices/S01/S01-PLAN.md",
+          "sha256": "sha256:b1ba6784cbc91d69e04169f2b9ef3d93d22a61779b40e148554a74e478fb503e"
+        },
+        {
+          "sourceId": "migration-artifact:milestones/M001/slices/S01/S01-RESEARCH.md",
+          "logicalPath": "milestones/M001/slices/S01/S01-RESEARCH.md",
+          "sha256": "sha256:dc3aa17b423738a1e721b57bea09ea13510d85b956f2491fcc724bb39b8cf716"
+        },
+        {
+          "sourceId": "migration-artifact:milestones/M001/slices/S01/S01-SUMMARY.md",
+          "logicalPath": "milestones/M001/slices/S01/S01-SUMMARY.md",
+          "sha256": "sha256:97f1679a5f8f8e38ee93986ad0eed9f08f27cbb3b1ea2a46940ce2e23066ad5b"
+        },
+        {
+          "sourceId": "sha256:a136d82e6f078556c66f24d1e4738100def284db46aba4d28054500843f8a450",
+          "logicalPath": "milestones/M001/slices/S01/tasks/T01-PLAN.md",
+          "sha256": "sha256:461cb496cd1972a25a7c41563bd8cb582af87c0babdfc8b1c463cf59b8d73412"
+        },
+        {
+          "sourceId": "migration-artifact:milestones/M001/slices/S01/tasks/T01-SUMMARY.md",
+          "logicalPath": "milestones/M001/slices/S01/tasks/T01-SUMMARY.md",
+          "sha256": "sha256:4ed790dfc6b68d07e42dacafb383dd1e90227fedc9f8715c56cf01b101c805a9"
+        },
+        {
+          "sourceId": "sha256:e9bf401fb72c80d1b626174c235e640ae85697a7afb5f83b29538ecd5822f84d",
+          "logicalPath": "milestones/M001/slices/S01/tasks/T02-PLAN.md",
+          "sha256": "sha256:5ae33b6bcde7d9fc851a162753c25756f35a6e214ff886c383c3c8e4c5d13b7c"
+        },
+        {
+          "sourceId": "migration-artifact:milestones/M001/slices/S01/tasks/T02-SUMMARY.md",
+          "logicalPath": "milestones/M001/slices/S01/tasks/T02-SUMMARY.md",
+          "sha256": "sha256:2bb5038b16029a99273b5e7915c036fd94694c90cf9fec28e985cc639f8a23d0"
+        },
+        {
+          "sourceId": "sha256:286b40337aff8c956d740c058c38f7b3633043fed2ed1b144ee95c6bdb9292af",
+          "logicalPath": "milestones/M001/slices/S01/tasks/T03-PLAN.md",
+          "sha256": "sha256:80cdcb198ddb72250dfe6746cd957df811db02a8580548ce7c6ad3eaf321b831"
+        },
+        {
+          "sourceId": "migration-artifact:milestones/M001/slices/S01/tasks/T03-SUMMARY.md",
+          "logicalPath": "milestones/M001/slices/S01/tasks/T03-SUMMARY.md",
+          "sha256": "sha256:51e5b689fe00172b0be9b0443048bf71ef6bbd8bbf15fdc9af61f33375320066"
+        },
+        {
+          "sourceId": "sha256:be23dc83f0efe76cb1c3d6e4b9411b703bb84d1670ac4697d385da58ac3b2424",
+          "logicalPath": "milestones/M001/slices/S02/S02-PLAN.md",
+          "sha256": "sha256:7d6b0b8a69394469bf193cfe4909febf08f8dc4dc1b7e0103ccbca2e7465e584"
+        },
+        {
+          "sourceId": "migration-artifact:milestones/M001/slices/S02/S02-RESEARCH.md",
+          "logicalPath": "milestones/M001/slices/S02/S02-RESEARCH.md",
+          "sha256": "sha256:4191361c07539be284ee3a74f50292c8de5931534db251494d2646b626fb83f9"
+        },
+        {
+          "sourceId": "migration-artifact:milestones/M001/slices/S02/S02-SUMMARY.md",
+          "logicalPath": "milestones/M001/slices/S02/S02-SUMMARY.md",
+          "sha256": "sha256:678ae95fc398058ce3f83fcef08c79eea1f4377b22f03e56638ae7aca6d2bc13"
+        },
+        {
+          "sourceId": "sha256:4b84404635c065ac0f8e3f4aff1c7541d0cd7abe661010874cb24935207cf780",
+          "logicalPath": "milestones/M001/slices/S02/tasks/T01-PLAN.md",
+          "sha256": "sha256:74614de2409235629b5c332d2166016d7599075279399940a73ab0e9600357b8"
+        },
+        {
+          "sourceId": "migration-artifact:milestones/M001/slices/S02/tasks/T01-SUMMARY.md",
+          "logicalPath": "milestones/M001/slices/S02/tasks/T01-SUMMARY.md",
+          "sha256": "sha256:8ec96902662138eee7e5e82f0fb2e556c86e7c78115336facaae9c4f662caf81"
+        },
+        {
+          "sourceId": "sha256:2400ab86a975d82e05eb94ad15712bc28697adea6a609e099d8e8aa69c9a6795",
+          "logicalPath": "milestones/M001/slices/S02/tasks/T02-PLAN.md",
+          "sha256": "sha256:47b385e41df72db8918a20f429051a82d03884751ccb937a7f230893ca0bf7e1"
+        },
+        {
+          "sourceId": "migration-artifact:milestones/M001/slices/S02/tasks/T02-SUMMARY.md",
+          "logicalPath": "milestones/M001/slices/S02/tasks/T02-SUMMARY.md",
+          "sha256": "sha256:0cdfbd9f1797fb5e7a443a4fbffe16a6b27c2f7558651b33afe4987efb57ebdf"
+        },
+        {
+          "sourceId": "sha256:aa3ec2b92f8f0759e13d3b269f432e9cfafdb21d77dfbb2ffa039f11bcd888fd",
+          "logicalPath": "milestones/M001/slices/S02/tasks/T03-PLAN.md",
+          "sha256": "sha256:3e3b3be9b8853c797be2756c0287063e0e7a26742dcbac48fc1d63e144c75aa0"
+        },
+        {
+          "sourceId": "migration-artifact:milestones/M001/slices/S02/tasks/T03-SUMMARY.md",
+          "logicalPath": "milestones/M001/slices/S02/tasks/T03-SUMMARY.md",
+          "sha256": "sha256:6624f50adea9638d08aa6d0d2e347870486268939053164e44fc608079083589"
+        },
+        {
+          "sourceId": "sha256:4db377444782221ac2a876bb1dc8530c66f9cf9385468c1d6ae9210d0d87c18f",
+          "logicalPath": "milestones/M001/slices/S02/tasks/T04-PLAN.md",
+          "sha256": "sha256:29a0646008946bb9da7a479d7b6767d869dbf2d4fa03daab9ef7c311ed1940ea"
+        },
+        {
+          "sourceId": "migration-artifact:milestones/M001/slices/S02/tasks/T04-SUMMARY.md",
+          "logicalPath": "milestones/M001/slices/S02/tasks/T04-SUMMARY.md",
+          "sha256": "sha256:0cf84d4b3d90b691ce1ae435f6bc2ce7b96ad88d73c93f412d1abb2d9d789dbf"
+        },
+        {
+          "sourceId": "sha256:9db7e63447d04df5e9d64d0b5d22373e72b11715313fd245255f40427b0042dc",
+          "logicalPath": "milestones/M001/slices/S02/tasks/T05-PLAN.md",
+          "sha256": "sha256:7fe566540e253dea9bc5af9e3f53f3d4502250399a01e6e6078c652f8ce77816"
+        },
+        {
+          "sourceId": "migration-artifact:milestones/M001/slices/S02/tasks/T05-SUMMARY.md",
+          "logicalPath": "milestones/M001/slices/S02/tasks/T05-SUMMARY.md",
+          "sha256": "sha256:580cb77fd06f3446ccc5861a9d146777a60efb4f9ca0b11f27e6b302bc1bad44"
+        },
+        {
+          "sourceId": "sha256:d2c842c6299963afc6ffb959149e33279eb971f4af60f953fbc7b62caef7ffd2",
+          "logicalPath": "milestones/M001/slices/S02/tasks/T06-PLAN.md",
+          "sha256": "sha256:f8d845076e8176c43c6f63d89c6637ff74f5b032ebdb61a84f4e7fceebc41f23"
+        },
+        {
+          "sourceId": "migration-artifact:milestones/M001/slices/S02/tasks/T06-SUMMARY.md",
+          "logicalPath": "milestones/M001/slices/S02/tasks/T06-SUMMARY.md",
+          "sha256": "sha256:ada72bed11fc5cd3ffdfa68f82035e14d6ea14ecfa33d418e40e8478416ecf4a"
+        },
+        {
+          "sourceId": "sha256:2784b1c9e997f89b76a032d886a92f301b912fbc60394d3ece1f838a9638f226",
+          "logicalPath": "milestones/M001/slices/S03/S03-PLAN.md",
+          "sha256": "sha256:940e0613063f43a9bcfe58f2b8c26a846668dc6227a5b4f04357756a75570157"
+        },
+        {
+          "sourceId": "migration-artifact:milestones/M001/slices/S03/S03-RESEARCH.md",
+          "logicalPath": "milestones/M001/slices/S03/S03-RESEARCH.md",
+          "sha256": "sha256:01ee1974af129ca397528cfa116302349c7c843226a3e61953e24274d857c86b"
+        },
+        {
+          "sourceId": "sha256:cc4e8e01a0ee382efa3f010a3d7f88983d5348dd277b7479e98887e2bd010ec3",
+          "logicalPath": "milestones/M001/slices/S03/tasks/T01-PLAN.md",
+          "sha256": "sha256:86f709fb2052f2e216a7956e6fb0e7331c234b8b53adf491e16f9d01b122dba2"
+        },
+        {
+          "sourceId": "migration-artifact:milestones/M001/slices/S03/tasks/T01-SUMMARY.md",
+          "logicalPath": "milestones/M001/slices/S03/tasks/T01-SUMMARY.md",
+          "sha256": "sha256:406bdc49bb0c4ca3d14140c8d00533aae229548a24b68150a77b62405b5a076f"
+        },
+        {
+          "sourceId": "sha256:fd09e0343034c57b25015eecd54d12575658f7d814c1d8b06e892c3d7bea730d",
+          "logicalPath": "milestones/M001/slices/S03/tasks/T02-PLAN.md",
+          "sha256": "sha256:7136e7cb2f0d882ba7e8c5569a38ace1fcd3597ae0e6e92f2057a784ec549527"
+        },
+        {
+          "sourceId": "migration-artifact:milestones/M001/slices/S03/tasks/T02-SUMMARY.md",
+          "logicalPath": "milestones/M001/slices/S03/tasks/T02-SUMMARY.md",
+          "sha256": "sha256:60adcc97a66961d0da715d3146ee099885dd6b61c67551c72211f69e910bf1e8"
+        },
+        {
+          "sourceId": "sha256:25bf4d0ea191fb4b107c0f6cccc79738917389807e385ed6bd964e870e1398f3",
+          "logicalPath": "milestones/M001/slices/S03/tasks/T03-PLAN.md",
+          "sha256": "sha256:1eea3a0877054dced3ec2c7115784f9c9911c11d6ac582cfe8afba5ee298fb4b"
+        },
+        {
+          "sourceId": "migration-artifact:milestones/M001/slices/S03/tasks/T03-SUMMARY.md",
+          "logicalPath": "milestones/M001/slices/S03/tasks/T03-SUMMARY.md",
+          "sha256": "sha256:1d349bdadc91d8aaf79bfcfd7419804052bcaf1057cc8ccd02479618d6e02b6d"
+        },
+        {
+          "sourceId": "sha256:95eded847513609051737863e7953a342c7b7decd442b657898cc97d4cad3c87",
+          "logicalPath": "milestones/M001/slices/S03/tasks/T04-PLAN.md",
+          "sha256": "sha256:bfe8e59f101194ff7c43177657a3c7c582b0700959ffceca1fd7d7005309f04f"
+        },
+        {
+          "sourceId": "migration-artifact:milestones/M001/slices/S03/tasks/T04-SUMMARY.md",
+          "logicalPath": "milestones/M001/slices/S03/tasks/T04-SUMMARY.md",
+          "sha256": "sha256:833aac634ccb29d83814305f2f9bd2e66c2778f01aa958d923f9823d53b0dde8"
+        },
+        {
+          "sourceId": "sha256:5c43d6a3c16e7566c4b03d6a1f76ddff1cd934aeb41e0253288c79f2a88f0478",
+          "logicalPath": "milestones/M001/slices/S03/tasks/T05-PLAN.md",
+          "sha256": "sha256:6632e268ab1938f68818075b078ce289315fab0f3bc533b472c12b7cb9a26007"
+        },
+        {
+          "sourceId": "migration-artifact:milestones/M001/slices/S03/tasks/T05-SUMMARY.md",
+          "logicalPath": "milestones/M001/slices/S03/tasks/T05-SUMMARY.md",
+          "sha256": "sha256:c74f8d9a09e20045f6a4bf74e82baa05f6a9e801d4a2cc978d5c8def7e9a102c"
+        },
+        {
+          "sourceId": "sha256:486243b0326d5de1cc33fae9122e0c1211e442b456365e984a59b203ec65ce67",
+          "logicalPath": "milestones/M001/slices/S04/S04-PLAN.md",
+          "sha256": "sha256:38680b0a1f9a866d9cd633128b45720758b286d3ddbf18902c9bc6a269529387"
+        },
+        {
+          "sourceId": "sha256:83980e7da89bb597b899aecd7be70c7e45393eaf65f6ff5a39e3b94b0ac064f2",
+          "logicalPath": "milestones/M001/slices/S04/tasks/T01-PLAN.md",
+          "sha256": "sha256:b390703da49fc23c99cbd9a12aabf5f4dcd4999715d72f2324436f9d94d156d8"
+        },
+        {
+          "sourceId": "migration-artifact:milestones/M001/slices/S04/tasks/T01-SUMMARY.md",
+          "logicalPath": "milestones/M001/slices/S04/tasks/T01-SUMMARY.md",
+          "sha256": "sha256:9b2c676785dcfefb2f4811386861d77c5d1efa1e677521c034987d26cca583c8"
+        },
+        {
+          "sourceId": "sha256:7048d8210a65bc2ddce36a6c4654534a25c984f12cf62ef27058ff623e04d2cf",
+          "logicalPath": "milestones/M001/slices/S04/tasks/T02-PLAN.md",
+          "sha256": "sha256:5e3670f7aae7e86f908242853fd9c6ff4ecae00b226990df3494620b39c6bc65"
+        },
+        {
+          "sourceId": "migration-artifact:milestones/M001/slices/S04/tasks/T02-SUMMARY.md",
+          "logicalPath": "milestones/M001/slices/S04/tasks/T02-SUMMARY.md",
+          "sha256": "sha256:51f35ee19c49e464c57f490f92772bf1fab96109f2c93c3de15f061b5fd5caf6"
+        },
+        {
+          "sourceId": "sha256:680a1b9fca0dea14805c10a05c0fabdde6fb4ed14c6e163b6dbd9efa38482cb9",
+          "logicalPath": "milestones/M001/slices/S05/S05-PLAN.md",
+          "sha256": "sha256:60c88dabb4de260ffb70712c3fbbd5f469d493fbe2904be761f98faeb95de9a6"
+        },
+        {
+          "sourceId": "migration-artifact:milestones/M001/slices/S05/S05-SUMMARY.md",
+          "logicalPath": "milestones/M001/slices/S05/S05-SUMMARY.md",
+          "sha256": "sha256:5cafecf513ed3385f9c8390f31fcedcbffa783f23267b723c7540dae653cbf25"
+        },
+        {
+          "sourceId": "sha256:39eeee3732d0aaa129c40351aa362e484cf586985325de336bcb1f0b71ef3a38",
+          "logicalPath": "milestones/M001/slices/S05/tasks/T01-PLAN.md",
+          "sha256": "sha256:cc573d0fb7d03506d39d8166fcda7dd9e36393e0f0d151c5226aa0561eea1ff0"
+        },
+        {
+          "sourceId": "migration-artifact:milestones/M001/slices/S05/tasks/T01-SUMMARY.md",
+          "logicalPath": "milestones/M001/slices/S05/tasks/T01-SUMMARY.md",
+          "sha256": "sha256:1f975f638b354649ce76ce2ec3de120a609684cf6206f45afe5ab457aa166506"
+        },
+        {
+          "sourceId": "sha256:4ed6ec035072fcc10be6692f0a6cf00293d05e7966f05ebdaee6718f503b028b",
+          "logicalPath": "milestones/M001/slices/S05/tasks/T02-PLAN.md",
+          "sha256": "sha256:54d83501d14403027d3f3caeeba14fab6dbc7b14cd6fd39550025f1eca5b5fbb"
+        },
+        {
+          "sourceId": "migration-artifact:milestones/M001/slices/S05/tasks/T02-SUMMARY.md",
+          "logicalPath": "milestones/M001/slices/S05/tasks/T02-SUMMARY.md",
+          "sha256": "sha256:4d5bd78f88e24a53da37234dff595a17c311339bda05400c962c7bcee5987c41"
+        },
+        {
+          "sourceId": "sha256:f0b4679b2b8bc610129392b6f538ba940537308ef4812e03eb399d40ecd7d4f5",
+          "logicalPath": "milestones/M001/slices/S05/tasks/T03-PLAN.md",
+          "sha256": "sha256:fdc14617d1c67c153dd7d10f777c0e208fc80aaa13f984638dccd78862f83886"
+        },
+        {
+          "sourceId": "migration-artifact:milestones/M001/slices/S05/tasks/T03-SUMMARY.md",
+          "logicalPath": "milestones/M001/slices/S05/tasks/T03-SUMMARY.md",
+          "sha256": "sha256:6171e5dd1dd8036e28bc40b3075adacfbeb84400e97ce872eb756c6f35855c68"
+        },
+        {
+          "sourceId": "sha256:091f607aa7ac1f56264eb3c5f9656f76079fe18a2ea0336588f4d262f3192cb5",
+          "logicalPath": "milestones/M001/slices/S06/S06-PLAN.md",
+          "sha256": "sha256:403c17b2383289874148e63742b5cee611b240c5664a5cef0c724f4a4cc26bd5"
+        },
+        {
+          "sourceId": "migration-artifact:milestones/M001/slices/S06/S06-RESEARCH.md",
+          "logicalPath": "milestones/M001/slices/S06/S06-RESEARCH.md",
+          "sha256": "sha256:165cf0de0f12eaeb9fa1cd46ef69aa7ea5edf045e7a0da9a2ff7a730eeb3edcd"
+        },
+        {
+          "sourceId": "sha256:4881f33b22207cf052ff8b5363042368b08014b034af514ba5eecfa0faa5d1c2",
+          "logicalPath": "milestones/M001/slices/S06/tasks/T01-PLAN.md",
+          "sha256": "sha256:80462b8ade218ba2fed8b1a2982c2af32735cb7b604e9f2c30766d024086b3d4"
+        },
+        {
+          "sourceId": "migration-artifact:milestones/M001/slices/S06/tasks/T01-SUMMARY.md",
+          "logicalPath": "milestones/M001/slices/S06/tasks/T01-SUMMARY.md",
+          "sha256": "sha256:11899af1bf3955a06c9d54c022d33203da931f72532079637c75dd321d1d98f7"
+        },
+        {
+          "sourceId": "sha256:7fe4d3adb5d4d9896ffa820f58f1a7998bd5aa7421a310bae20131571e550bf2",
+          "logicalPath": "milestones/M001/slices/S06/tasks/T02-PLAN.md",
+          "sha256": "sha256:09bf5f2fa78573f874a32d2dddf3e1652c5a55d24f6588a84835a8e4bc2c6e50"
+        },
+        {
+          "sourceId": "migration-artifact:milestones/M001/slices/S06/tasks/T02-SUMMARY.md",
+          "logicalPath": "milestones/M001/slices/S06/tasks/T02-SUMMARY.md",
+          "sha256": "sha256:33ba6cd6457633cd55e2a4f4e23f4569ac75539de48d7ec2db9ea7ec97a1192f"
+        },
+        {
+          "sourceId": "sha256:f217570688cd2753c4bfec2a37f32e52f927d703af649fcebd2f6e9aef141068",
+          "logicalPath": "milestones/M001/slices/S06/tasks/T03-PLAN.md",
+          "sha256": "sha256:6e824b413f6cbdcf7ab3103520def0d6ceb5df2c045ff6eb699f4a064109a2cc"
+        },
+        {
+          "sourceId": "migration-artifact:milestones/M001/slices/S06/tasks/T03-SUMMARY.md",
+          "logicalPath": "milestones/M001/slices/S06/tasks/T03-SUMMARY.md",
+          "sha256": "sha256:c211f294203cf403c7f9919855aa01ec1fcc8a6e08aeeece17c881543d2be25d"
+        },
+        {
+          "sourceId": "sha256:2a32cccd53f06ffd7b420cb040d8170ec1671dad7bff63fbf665ca8735750002",
+          "logicalPath": "milestones/M001/slices/S07/S07-PLAN.md",
+          "sha256": "sha256:68f38ab2f6189012a86749a467394c1db59fd1b81678c604ce99d147750e1ee7"
+        },
+        {
+          "sourceId": "migration-artifact:milestones/M001/slices/S07/S07-RESEARCH.md",
+          "logicalPath": "milestones/M001/slices/S07/S07-RESEARCH.md",
+          "sha256": "sha256:0faa2e649417b5cb9a00b103338561f6033197337381f8e198fb33818f8c293f"
+        },
+        {
+          "sourceId": "sha256:1f5edf4a0d41c646b8f8698022bc426ddd25015562c4c891298ad40477d98e61",
+          "logicalPath": "milestones/M001/slices/S07/tasks/T01-PLAN.md",
+          "sha256": "sha256:1c2f7ccbf82f82d98e4911bb614c046295f96b9060aba021c8e47d68b5dc0848"
+        },
+        {
+          "sourceId": "migration-artifact:milestones/M001/slices/S07/tasks/T01-SUMMARY.md",
+          "logicalPath": "milestones/M001/slices/S07/tasks/T01-SUMMARY.md",
+          "sha256": "sha256:509ca160c124dc6916d4368ff8de70a9d6d92f2ab68ee6818ac4a86ce7547b4a"
+        },
+        {
+          "sourceId": "sha256:f162f5ec284f9c57b1a5a686e17d0945631b6933a590a4e5d16122026b2c9895",
+          "logicalPath": "milestones/M001/slices/S07/tasks/T02-PLAN.md",
+          "sha256": "sha256:e92c412cd8e72337c8dbefb17f41a649630995c8c929ad7a9769043ed7fca31b"
+        },
+        {
+          "sourceId": "migration-artifact:milestones/M001/slices/S07/tasks/T02-SUMMARY.md",
+          "logicalPath": "milestones/M001/slices/S07/tasks/T02-SUMMARY.md",
+          "sha256": "sha256:568828337f70f727d21eaefece76d2d5c5946d8b9460ac8a80e139c646289c0c"
+        },
+        {
+          "sourceId": "sha256:a9786dd1f81e611b8bbb6c4165b3d87783df60aacb4b92ac0e683eb6d6cd83e2",
+          "logicalPath": "milestones/M001/slices/S07/tasks/T03-PLAN.md",
+          "sha256": "sha256:6ce6bbecc2ec3378636449e2af9d09c74e6c9cbd72ddd8381257bedcfdff5814"
+        },
+        {
+          "sourceId": "migration-artifact:milestones/M001/slices/S07/tasks/T03-SUMMARY.md",
+          "logicalPath": "milestones/M001/slices/S07/tasks/T03-SUMMARY.md",
+          "sha256": "sha256:5d207c621b19325b8ab42015f30759019d657bb7560a7bfca864dcafda755cf6"
+        },
+        {
+          "sourceId": "sha256:a7d4dbf55d37e3e6a6c7ad05656c4a27d56c65b942498da83085bbf1fabc590c",
+          "logicalPath": "milestones/M001/slices/S07/tasks/T04-PLAN.md",
+          "sha256": "sha256:64390db5f57b747e3378fce37768f0d159132f9c377869c661fb25d68d6a2ec6"
+        },
+        {
+          "sourceId": "migration-artifact:milestones/M001/slices/S07/tasks/T04-SUMMARY.md",
+          "logicalPath": "milestones/M001/slices/S07/tasks/T04-SUMMARY.md",
+          "sha256": "sha256:5d5e32bcae887fa412d09eb89cedcc6375ebd239dea51c0fd6ae325f8c27dfa9"
+        },
+        {
+          "sourceId": "migration-artifact:PROJECT.md",
+          "logicalPath": "PROJECT.md",
+          "sha256": "sha256:361b730a413ed7c895f7c0b107c39a74dfade819c703ab99ead7f321926e3d41"
+        },
+        {
+          "sourceId": "sha256:be4e306d9193d598f709cda73058ced59a95109ed961dc5b9f0afa8ba81823d8",
+          "logicalPath": "REQUIREMENTS.md",
+          "sha256": "sha256:de5450a91c420ecf1a2c66c0097a22661bfb8e0d6540d501a9820d9804b8d895"
+        }
+      ],
+      "targets": [
+        {
+          "targetKind": "milestone",
+          "targetKey": "M001",
+          "contentHash": "sha256:4f4f86a6919ec824df79583d4fe7fa3ee448b0de2e1545dcdde3af7796d4f02c"
+        },
+        {
+          "targetKind": "slice",
+          "targetKey": "M001/S01",
+          "contentHash": "sha256:59fc5f5793fdb39c8f6e5d4f8adc1a68faa8bf6a056c6f41f3a06abe69648a41"
+        },
+        {
+          "targetKind": "slice",
+          "targetKey": "M001/S02",
+          "contentHash": "sha256:eaf9355444e05a0a3b2817c2eed43d287b9ea77e6cc55a4f3282f949ae1e45ef"
+        },
+        {
+          "targetKind": "slice",
+          "targetKey": "M001/S03",
+          "contentHash": "sha256:c834f8828da73088f783bdca5616ee954aee96a02b3818228a7851a508a80cb5"
+        },
+        {
+          "targetKind": "slice",
+          "targetKey": "M001/S04",
+          "contentHash": "sha256:26eecc53fb826fb1898eb69f17b15f02cf6b92c70b098f7cbbb35803a86686de"
+        },
+        {
+          "targetKind": "slice",
+          "targetKey": "M001/S05",
+          "contentHash": "sha256:3ba02ebe8ed721883f2d9f5014c1e3fed2034b2be4fdc6231ecf36f9659c6cd0"
+        },
+        {
+          "targetKind": "slice",
+          "targetKey": "M001/S06",
+          "contentHash": "sha256:ebc4106457d7c9be37d832965bb81fff501b2ab5156ef87802a97d2d02083441"
+        },
+        {
+          "targetKind": "slice",
+          "targetKey": "M001/S07",
+          "contentHash": "sha256:022e66d0ec1841f06d3bdc4991535fb88f40bd2ec782bc1ce370ec5f8dcf525d"
+        },
+        {
+          "targetKind": "task",
+          "targetKey": "M001/S01/T01",
+          "contentHash": "sha256:5dd79631a5b7bdfb091e651ffdece727dbcccf9a3d2b125dcd8c62f78457cab4"
+        },
+        {
+          "targetKind": "task",
+          "targetKey": "M001/S01/T02",
+          "contentHash": "sha256:50d859ce700688e5c8f6b3dbba3602be29947218d107d8817d247d4748b943d9"
+        },
+        {
+          "targetKind": "task",
+          "targetKey": "M001/S01/T03",
+          "contentHash": "sha256:83d93be007fe1d87ec5cebf66172e89a2be5ba933e2389e0d4fb5e8e1c220c05"
+        },
+        {
+          "targetKind": "task",
+          "targetKey": "M001/S02/T01",
+          "contentHash": "sha256:71e67b385572329f5f5bbc64b3d380deae846cb8b6d3ed66285b74084b171623"
+        },
+        {
+          "targetKind": "task",
+          "targetKey": "M001/S02/T02",
+          "contentHash": "sha256:2e563adec8b6254ad24387763cf01d95d9000929a3f5bf928498b6b0bcc33f0e"
+        },
+        {
+          "targetKind": "task",
+          "targetKey": "M001/S02/T03",
+          "contentHash": "sha256:90d19f46b85c482184277415a13dbb6fd6972c8e5171c6c1a86862bce2170d44"
+        },
+        {
+          "targetKind": "task",
+          "targetKey": "M001/S02/T04",
+          "contentHash": "sha256:ab8073f156e2b38ac4d4107241195c97e0a126719fb1c5a5b7d5002bb8c8dc0f"
+        },
+        {
+          "targetKind": "task",
+          "targetKey": "M001/S02/T05",
+          "contentHash": "sha256:2e7981c86e9c1595a8b6a6730c21ca10a080735f66b2625d5b2010b0b4e3b703"
+        },
+        {
+          "targetKind": "task",
+          "targetKey": "M001/S02/T06",
+          "contentHash": "sha256:4569ac1a182600a5f6678b64ee077d8094819bbd4289404cb50b4ef992d62dcc"
+        },
+        {
+          "targetKind": "task",
+          "targetKey": "M001/S03/T01",
+          "contentHash": "sha256:b4c11c55d6cd0abbe59ef4a15f0177c8c574657c8ea081d68029cf269841920d"
+        },
+        {
+          "targetKind": "task",
+          "targetKey": "M001/S03/T02",
+          "contentHash": "sha256:9be7e3e0c61389f28905e222f3c93067e23123014572be946f75745202484db3"
+        },
+        {
+          "targetKind": "task",
+          "targetKey": "M001/S03/T03",
+          "contentHash": "sha256:3b77edfd8617b7fa466509353b2cea5a4179e6eacf0fba626dcd0c736488e839"
+        },
+        {
+          "targetKind": "task",
+          "targetKey": "M001/S03/T04",
+          "contentHash": "sha256:95c7266e5377bcc89c68b36d7f1407e49093d6c7512dc232affd458108eb0b6f"
+        },
+        {
+          "targetKind": "task",
+          "targetKey": "M001/S03/T05",
+          "contentHash": "sha256:db0bde231d8b50a0bfcb167197c126afa94ffc323e1def4d3f78e946cfa85e20"
+        },
+        {
+          "targetKind": "task",
+          "targetKey": "M001/S04/T01",
+          "contentHash": "sha256:bc436a062436751e1541853edcc7355fa941ceb299d47de6f22e2e0e64e6d83e"
+        },
+        {
+          "targetKind": "task",
+          "targetKey": "M001/S04/T02",
+          "contentHash": "sha256:df3f0c42f6d44b9080c783d61e4cc83200de762dd494643bcbebb5aa3ad3546c"
+        },
+        {
+          "targetKind": "task",
+          "targetKey": "M001/S05/T01",
+          "contentHash": "sha256:eae7fefca09bf5bbbf6b9d13684a9aa6b86a7d01f08a434b6ee8f660de6bcebc"
+        },
+        {
+          "targetKind": "task",
+          "targetKey": "M001/S05/T02",
+          "contentHash": "sha256:59cfe66be89f31a2637f0e8ce000044a5e682a3094b5e2929aa28cd25f50f9b0"
+        },
+        {
+          "targetKind": "task",
+          "targetKey": "M001/S05/T03",
+          "contentHash": "sha256:6fb15ec2c19d96ee29170180d6982a8b3314e8adec3d4e311687dce185a72d70"
+        },
+        {
+          "targetKind": "task",
+          "targetKey": "M001/S06/T01",
+          "contentHash": "sha256:9b2b1f46cafc80887b36942bc89f6115acfefde9c73675faefa44798f9a18604"
+        },
+        {
+          "targetKind": "task",
+          "targetKey": "M001/S06/T02",
+          "contentHash": "sha256:64dbf2bc3aac27cc892a75819e79299df2cfdcf37c9be1caf8b7f85a3917644a"
+        },
+        {
+          "targetKind": "task",
+          "targetKey": "M001/S06/T03",
+          "contentHash": "sha256:58417c10d89141be505a5b2f0c01c90693f35ecac54e1ad8e4574afb446bda19"
+        },
+        {
+          "targetKind": "task",
+          "targetKey": "M001/S07/T01",
+          "contentHash": "sha256:7fd3da943ac19f90c9f8fca341ade317c1479277e136628851b04460df9d32e7"
+        },
+        {
+          "targetKind": "task",
+          "targetKey": "M001/S07/T02",
+          "contentHash": "sha256:a9a8a7b529d1eb60a905ccaeaad0ad5d2d1a70bc89f4a34a4f49eecf3f7b2952"
+        },
+        {
+          "targetKind": "task",
+          "targetKey": "M001/S07/T03",
+          "contentHash": "sha256:0ffa84dfdd64150df789bb9b53a035d88643cc545d3df0a2e24536714e2f8ed9"
+        },
+        {
+          "targetKind": "task",
+          "targetKey": "M001/S07/T04",
+          "contentHash": "sha256:7d0b6251fb0fe179ed54f46b40358c03772483b366a52b27f6d3730d5a11a70b"
+        },
+        {
+          "targetKind": "requirement",
+          "targetKey": "FILE-01",
+          "contentHash": "sha256:e227d3584c9be1f2979f6f4e39559d5c3b79b13b02c284ebbf981d4d3314de04"
+        },
+        {
+          "targetKind": "requirement",
+          "targetKey": "FILE-02",
+          "contentHash": "sha256:4dff7aa8853cbf71d52067d5bdfa718d5d44d2bf448329df49f4633b0697af7d"
+        },
+        {
+          "targetKind": "requirement",
+          "targetKey": "FILE-03",
+          "contentHash": "sha256:dc41d4e1f26bf3701cfc52bc34399f3427ffa056c9e5ac48956121d1314765ae"
+        },
+        {
+          "targetKind": "requirement",
+          "targetKey": "FILE-04",
+          "contentHash": "sha256:e8bdfcd8639c79617437d88160e8b150425a94b5d130a564cb272ddc0aafb960"
+        },
+        {
+          "targetKind": "requirement",
+          "targetKey": "RESULT-01",
+          "contentHash": "sha256:e9a55e8d2fcb75771a439d43b0c63e248b615d765e17691e74a6e0572a582856"
+        },
+        {
+          "targetKind": "requirement",
+          "targetKey": "RESULT-02",
+          "contentHash": "sha256:4b39ec717874ccf125f1a3b395f64707599e7c84cb42eeeaf90f414333285836"
+        },
+        {
+          "targetKind": "requirement",
+          "targetKey": "RESULT-03",
+          "contentHash": "sha256:bd4b6c356b66bea57202c763cefdb08e6c7f25dec276fb85cedb9ad0568738bb"
+        },
+        {
+          "targetKind": "requirement",
+          "targetKey": "RESULT-04",
+          "contentHash": "sha256:a3ee6a52ec0dd828d1e6cefbfb036f665e7a56a721e25463c8799efeaadd392a"
+        },
+        {
+          "targetKind": "requirement",
+          "targetKey": "RUN-01",
+          "contentHash": "sha256:b5e49a59abdc2001862d7cc8f87250b41b03748a1ba90476c176b2466a8f9e42"
+        },
+        {
+          "targetKind": "requirement",
+          "targetKey": "RUN-02",
+          "contentHash": "sha256:bb41f92003a447077bc020f4d60e8f7ef3452f646035169273f443666735c614"
+        },
+        {
+          "targetKind": "requirement",
+          "targetKey": "RUN-03",
+          "contentHash": "sha256:24d261dab1ff2dd20af967f5cee4e1fdd3fc75d83c01d3dcb78a0213cfc46e2e"
+        },
+        {
+          "targetKind": "requirement",
+          "targetKey": "RUN-04",
+          "contentHash": "sha256:e2b01170fe6bfcc954c9c75cfac0e91d9faeddcef9a0bf16a6022a74c91fefd2"
+        },
+        {
+          "targetKind": "requirement",
+          "targetKey": "RUN-05",
+          "contentHash": "sha256:09e57b2ab24fea8745960f758c292c66857942e11ac7ccda2b3314515fa2a997"
+        },
+        {
+          "targetKind": "requirement",
+          "targetKey": "SPEC-01",
+          "contentHash": "sha256:13ab3118910031ca2ec6901c696f039564ee0f58b5811c50f0934bf844b48c55"
+        },
+        {
+          "targetKind": "requirement",
+          "targetKey": "SPEC-02",
+          "contentHash": "sha256:fed180dc092aa2e8822db8dd7595a399044aeefb3681da893d459f28f8c80901"
+        },
+        {
+          "targetKind": "requirement",
+          "targetKey": "SPEC-03",
+          "contentHash": "sha256:a3104e623b64dd3f330f0bf222e67417b7272bd1a4ce758899676243ec4f3906"
+        },
+        {
+          "targetKind": "requirement",
+          "targetKey": "SPEC-04",
+          "contentHash": "sha256:477da5a928cfaa497bb7f54386c4459a5f7e9eaf37c0f735a46e558ecf0b85dd"
+        },
+        {
+          "targetKind": "decision",
+          "targetKey": "D001",
+          "contentHash": "sha256:ab343372f9ddecccadc7cc1952b77edaeb8660ccf8ab3d003de37a5d5c84980f"
+        },
+        {
+          "targetKind": "decision",
+          "targetKey": "D002",
+          "contentHash": "sha256:50a5c9bf2b9a83e519a8b18f51207eeb27301aefb66116263d5d479ad3993621"
+        },
+        {
+          "targetKind": "decision",
+          "targetKey": "D003",
+          "contentHash": "sha256:6fdd9e427d7e56f67d0b681db7c78ac384072104602160a077a1c0bc08c4ba10"
+        },
+        {
+          "targetKind": "decision",
+          "targetKey": "D004",
+          "contentHash": "sha256:56c1f5df18c941b39b2d88d26edb8bcf4701aca03121cbfec78854b42794ed0f"
+        },
+        {
+          "targetKind": "decision",
+          "targetKey": "D005",
+          "contentHash": "sha256:5bbff393b3cea212cd31cd231295ccdb7587d693b9232ed4dc820efc6593e1dd"
+        },
+        {
+          "targetKind": "decision",
+          "targetKey": "D006",
+          "contentHash": "sha256:57a5f6e63414534a19b7eb355f6a4132cfd8066a30a3b0b60fa9f28652cf6284"
+        },
+        {
+          "targetKind": "decision",
+          "targetKey": "D007",
+          "contentHash": "sha256:4c98190fe734d297f858dbb4f7461800f81180c0624d51876c82eb6fa5fea066"
+        },
+        {
+          "targetKind": "decision",
+          "targetKey": "D008",
+          "contentHash": "sha256:e8e8a5f428d6cd83fbf0817b1707ded6ad3542ecfa3043724d5a34812e03d3d7"
+        },
+        {
+          "targetKind": "decision",
+          "targetKey": "D009",
+          "contentHash": "sha256:7179a9d8e53cd4ce8476a34119707fa5f8b7822463ff7ac45924c64f282025d9"
+        },
+        {
+          "targetKind": "decision",
+          "targetKey": "D010",
+          "contentHash": "sha256:0543a351795f26a231e118ff6e09ec4920855e5de873b9effd41b64958d357e3"
+        },
+        {
+          "targetKind": "decision",
+          "targetKey": "D011",
+          "contentHash": "sha256:08642949bac1c695e35b3e3d4d883792e354e5af373e1a494c076b8f6ef159f1"
+        },
+        {
+          "targetKind": "decision",
+          "targetKey": "D012",
+          "contentHash": "sha256:efc80038724ded4169da4eda161beaa4c4de268822283b1b8e97eed3ee2e99f1"
+        },
+        {
+          "targetKind": "decision",
+          "targetKey": "D013",
+          "contentHash": "sha256:47c7eec401b72c0423d467a3f01bfd72799f8aa1bc4f0db16a06fa7e9514f394"
+        },
+        {
+          "targetKind": "decision",
+          "targetKey": "D014",
+          "contentHash": "sha256:af7619a32970d54f404211ac2f61197be04f67b177c1859dd18d11f3c4849a15"
+        },
+        {
+          "targetKind": "decision",
+          "targetKey": "D015",
+          "contentHash": "sha256:12f9a8fd9adcde0767ad59cf981fdb1dddbeed4a8b799b7320dcac7b8876c287"
+        },
+        {
+          "targetKind": "decision",
+          "targetKey": "D016",
+          "contentHash": "sha256:4f6da2173eb8cbe7ef142d94a7995b81aeb30fede19998578bd1ceecad248362"
+        },
+        {
+          "targetKind": "decision",
+          "targetKey": "D017",
+          "contentHash": "sha256:57838d88c1c02441d7c74652f796580ab114049e4edf635bbc54211d17b30ad8"
+        },
+        {
+          "targetKind": "decision",
+          "targetKey": "D018",
+          "contentHash": "sha256:2f7457f02fe0dd7086b419e8b6b97accc64372a1f639532386a272257f857d15"
+        },
+        {
+          "targetKind": "decision",
+          "targetKey": "D019",
+          "contentHash": "sha256:e1c662bc53fe00a50e624f04c4e973d51dc94cfe6ab63d4de371f81a22c38621"
+        },
+        {
+          "targetKind": "decision",
+          "targetKey": "D020",
+          "contentHash": "sha256:bed69ed568abfb31bfbca97ccf5eca3c9b8608e8f0c7fce61d7f50171c357722"
+        },
+        {
+          "targetKind": "decision",
+          "targetKey": "D021",
+          "contentHash": "sha256:4d57655fb5b8ffd9049b26e5ed5d04e67cc84ffc58699466d463f37aad6d301c"
+        },
+        {
+          "targetKind": "decision",
+          "targetKey": "D022",
+          "contentHash": "sha256:369fbab6dc446f7cfd869fc9b00a8353dafd62de8f8dad0d5eb328d91b4b5600"
+        },
+        {
+          "targetKind": "decision",
+          "targetKey": "D023",
+          "contentHash": "sha256:3c40c7996497c176159138612041443a3ac2cab338aeb23305668c287e41e39b"
+        },
+        {
+          "targetKind": "decision",
+          "targetKey": "D024",
+          "contentHash": "sha256:6180ea4ea697d7b9b29f721cc7f105101c178d6953367742fc060144266d7d3d"
+        },
+        {
+          "targetKind": "decision",
+          "targetKey": "D025",
+          "contentHash": "sha256:59a20740064f09608ba872364ca9066bee7ec88132ab749a5ca47194f2d1e94b"
+        },
+        {
+          "targetKind": "decision",
+          "targetKey": "D026",
+          "contentHash": "sha256:f6d1ad688420eb889ac034d048b2e00b6e3394804d2a51ea07c5b15488059e3b"
+        },
+        {
+          "targetKind": "decision",
+          "targetKey": "D027",
+          "contentHash": "sha256:5daf6a65abdfd01fc521142269d3e134905308882adf3149f6731e45c68b4b5c"
+        },
+        {
+          "targetKind": "decision",
+          "targetKey": "D028",
+          "contentHash": "sha256:b2b84bad44b2cd426e9a62123c8daa8f41af07b62997c6f9c19cdfd1f946cdfa"
+        },
+        {
+          "targetKind": "decision",
+          "targetKey": "D029",
+          "contentHash": "sha256:d25f1081d8a042538a78c4e3a3d56c83f50fac7b66fe1336dc8eee6bb6626716"
+        },
+        {
+          "targetKind": "decision",
+          "targetKey": "D030",
+          "contentHash": "sha256:6097a65788c70eda0009cbb5abb31b3dc2b14875a1f7d954ecef12b91620d7b0"
+        },
+        {
+          "targetKind": "decision",
+          "targetKey": "D031",
+          "contentHash": "sha256:07d6b8a4ef1b153bb04051a56a1dbef0a93969cf7f3c50f17e09a3653fe8049b"
+        },
+        {
+          "targetKind": "decision",
+          "targetKey": "D032",
+          "contentHash": "sha256:47765831964a5e884edeb903e2ceca2a0ddabe6cc66d8265f1e71993b36e853c"
+        },
+        {
+          "targetKind": "decision",
+          "targetKey": "D033",
+          "contentHash": "sha256:3626007fde872dd0732d1068f118d81c69a2bfc476979c00c36e35112bedfd83"
+        },
+        {
+          "targetKind": "decision",
+          "targetKey": "D034",
+          "contentHash": "sha256:96ec0aa3642691b41c1f762bbb7694249416975b8f85cb0e7a13e73eac6e4e6c"
+        },
+        {
+          "targetKind": "decision",
+          "targetKey": "D035",
+          "contentHash": "sha256:4b43b3242dd26599ee14cc717feb4ac36dde02194c4b8999d4ba0d65b1bee492"
+        },
+        {
+          "targetKind": "decision",
+          "targetKey": "D036",
+          "contentHash": "sha256:c238fd0d6a0e0978f6a40af45d0ca60a53c73f43f7fb55f36a60a2380a3c3633"
+        },
+        {
+          "targetKind": "decision",
+          "targetKey": "D037",
+          "contentHash": "sha256:78f2298439a74e0bbba189a3e55f65218c4c5700a9c887afb5fc00f81ae63353"
+        },
+        {
+          "targetKind": "decision",
+          "targetKey": "D038",
+          "contentHash": "sha256:5cf0177e1c61df26e5fecbbd69bf1ffa7c37e95c7b1b4ebb9e063d4244df856b"
+        },
+        {
+          "targetKind": "decision",
+          "targetKey": "D039",
+          "contentHash": "sha256:45bbea938ca1e39e29ef694c391fdf631e51f6d347eea16fd9672a6c26c5e89d"
+        },
+        {
+          "targetKind": "decision",
+          "targetKey": "D040",
+          "contentHash": "sha256:289d4545ff4027df1604c2bd07b65569d349efeff1172c1a8ab32f95098904ca"
+        },
+        {
+          "targetKind": "decision",
+          "targetKey": "D041",
+          "contentHash": "sha256:93b7a9ace0ccf2ce5c94053db7899fbd811c5243da19eb6276a0ba3c504220b5"
+        },
+        {
+          "targetKind": "decision",
+          "targetKey": "D042",
+          "contentHash": "sha256:ded8c50809d644f43d92a7eae92c49af3ae119e21fb401055fa1a41deb1e4882"
+        },
+        {
+          "targetKind": "decision",
+          "targetKey": "D043",
+          "contentHash": "sha256:fda1fc7632d067cbb22801eca5ae0b17f5101ace4640b858dd0c13617c05c9b8"
+        },
+        {
+          "targetKind": "decision",
+          "targetKey": "D044",
+          "contentHash": "sha256:60cd33925427e396f6475ccffc09c9033fc5df784d50f6ebb3737f04536b844f"
+        },
+        {
+          "targetKind": "decision",
+          "targetKey": "D045",
+          "contentHash": "sha256:d6cd8f76b294493f33a3030f8030ab9ead8b677509857cedced79bbb849c53e0"
+        },
+        {
+          "targetKind": "decision",
+          "targetKey": "D046",
+          "contentHash": "sha256:eff6dc084f38e7a85caaa530a5c910ec19e00c9046d75b2dad0d5b823d998cfb"
+        },
+        {
+          "targetKind": "decision",
+          "targetKey": "D047",
+          "contentHash": "sha256:a57ee93d54fa72994a987565d05c5c66b0f3e9869286873fa354eee849648e5e"
+        },
+        {
+          "targetKind": "decision",
+          "targetKey": "D048",
+          "contentHash": "sha256:5ef7f87be635c978c1957344dafcc8598ac588f899393bdf2d1f5e81a5f1d69d"
+        },
+        {
+          "targetKind": "decision",
+          "targetKey": "D049",
+          "contentHash": "sha256:b73c23e4c673cbfee8256c81642819141dbd58d25eea3988f48b510d94094f5d"
+        },
+        {
+          "targetKind": "decision",
+          "targetKey": "D050",
+          "contentHash": "sha256:a025cd32110d71e388cbf8f26210b831e0fba98966e385e923b9f4a5d2abb98b"
+        },
+        {
+          "targetKind": "decision",
+          "targetKey": "D051",
+          "contentHash": "sha256:28b3cb32247f51cb69138299a2e0ed34fb80a24287c059dd3f615209311aca59"
+        },
+        {
+          "targetKind": "decision",
+          "targetKey": "D052",
+          "contentHash": "sha256:b7bc12f3bb1de0bcf08a2073d11cbf299272dda8a403d6d676b6fd552dbe2a12"
+        },
+        {
+          "targetKind": "decision",
+          "targetKey": "D053",
+          "contentHash": "sha256:9b8ba4cf92a4880cac96907d1a3e086e7e8147c4645e8e972475c12c133eec57"
+        },
+        {
+          "targetKind": "decision",
+          "targetKey": "D054",
+          "contentHash": "sha256:2c3ecb6f4e0598e7c47662f89e8e2d363d8097044828be123692ca02c76c1087"
+        },
+        {
+          "targetKind": "decision",
+          "targetKey": "D055",
+          "contentHash": "sha256:e55e33ceea9bf086c3a66c859009e8231a7fb2f4a0952d7b1c140f318213a751"
+        },
+        {
+          "targetKind": "decision",
+          "targetKey": "D056",
+          "contentHash": "sha256:8c4869544aa85d80334f71027d5cfe0aa7f86dc92845beaab4a9cd533194f116"
+        },
+        {
+          "targetKind": "decision",
+          "targetKey": "D057",
+          "contentHash": "sha256:f2ca40856db25fdad2ab7c7702380ea6188d2fad92094e5c92b433c30f600f3d"
+        },
+        {
+          "targetKind": "decision",
+          "targetKey": "D058",
+          "contentHash": "sha256:acfdc0b8cc8798265114bae9ef7ac071723ccd0c41ae222e37595b1e5b667ab2"
+        },
+        {
+          "targetKind": "decision",
+          "targetKey": "D059",
+          "contentHash": "sha256:0d02c3ddc93681f6f79d2e56fb2926a5afb2ce03bbc7acdf0934053272ea2818"
+        },
+        {
+          "targetKind": "decision",
+          "targetKey": "D060",
+          "contentHash": "sha256:eff4d912349cc0598c5c8850334416421fe78b20735983ca1bbd69e02a874d33"
+        },
+        {
+          "targetKind": "decision",
+          "targetKey": "D061",
+          "contentHash": "sha256:3de4a67142b64362e4793673aeaedde58af21540ab1d2155beaf31bc33194359"
+        },
+        {
+          "targetKind": "decision",
+          "targetKey": "D062",
+          "contentHash": "sha256:6e44e985c46b0d3e3c8dd0ce8107f9c9d311bfc57fab6cc037568b947c0bb79e"
+        },
+        {
+          "targetKind": "decision",
+          "targetKey": "D063",
+          "contentHash": "sha256:cf738d0fa44dbea2f7d3ee4ce8794a984286c866675fc8cb888a3c0e5a7586f6"
+        },
+        {
+          "targetKind": "decision",
+          "targetKey": "D064",
+          "contentHash": "sha256:a885eebafabdeb7e5585aad80e0e4b12ac3f476489c51894de9b393255f3b886"
+        },
+        {
+          "targetKind": "decision",
+          "targetKey": "D065",
+          "contentHash": "sha256:0de26d94e1c7513b0050f7f42ecf47a62a04b8d8aea4e2390aa9c1aa8c2733a0"
+        },
+        {
+          "targetKind": "decision",
+          "targetKey": "D066",
+          "contentHash": "sha256:81a1600a869df417971a98a7950c44562af9c8e98df27de72af2882c80f30d0b"
+        },
+        {
+          "targetKind": "decision",
+          "targetKey": "D067",
+          "contentHash": "sha256:6d50ad2bcaab6175936bc3f4bb276ce76f9371eeadfbefb4a742690d5fab7f8e"
+        },
+        {
+          "targetKind": "decision",
+          "targetKey": "D068",
+          "contentHash": "sha256:7df74924b07aca1468185b19cc5c5070f1b1c8e44984ab8387617e2438fcc579"
+        },
+        {
+          "targetKind": "decision",
+          "targetKey": "D069",
+          "contentHash": "sha256:b18ff4af96256595b83df2fe492d02af383495c1a1d39ec1b37e9fa1f52b70b7"
+        },
+        {
+          "targetKind": "decision",
+          "targetKey": "D070",
+          "contentHash": "sha256:bde78a7aeb9c31a9a1ae3ece2f56839409ab9891dd7c01eb33e6936deb6a6c5e"
+        },
+        {
+          "targetKind": "decision",
+          "targetKey": "D071",
+          "contentHash": "sha256:6176bb07c2589858335dc3e40cfc89763e6a2d466dc8627f6b28813b26988324"
+        },
+        {
+          "targetKind": "decision",
+          "targetKey": "D072",
+          "contentHash": "sha256:4f7260cfb471a299cb5bf9642019a47296b8ca9e152f85e12afa4813230ccc17"
+        },
+        {
+          "targetKind": "decision",
+          "targetKey": "D073",
+          "contentHash": "sha256:d43f5cba1d17ee2cbe809622703a18ece5b3c17067e4b7f9cc83a30d279f1ca9"
+        },
+        {
+          "targetKind": "decision",
+          "targetKey": "D074",
+          "contentHash": "sha256:0173c738e3922ebee1847ed260426b2e5e936d23bd83314bcbc5d41b86e942a7"
+        },
+        {
+          "targetKind": "decision",
+          "targetKey": "D075",
+          "contentHash": "sha256:6e40b695a4fa9224051f3644436d467ddc5a0946abe194685a0e9cd53919ff0b"
+        },
+        {
+          "targetKind": "decision",
+          "targetKey": "D076",
+          "contentHash": "sha256:0fb178fc9f8e528c4f0a9f1ffd61a063731c331986f047b153f8876a20d285bf"
+        },
+        {
+          "targetKind": "decision",
+          "targetKey": "D077",
+          "contentHash": "sha256:3355b81bdb43c1ab4ad86804104cab3acbb138790f62781b751ad1e8e6bf51ec"
+        },
+        {
+          "targetKind": "decision",
+          "targetKey": "D078",
+          "contentHash": "sha256:b27b64ca354e7494324dccfd6628a737931b34ec4f73b29d9d52e683c5c2814d"
+        },
+        {
+          "targetKind": "decision",
+          "targetKey": "D079",
+          "contentHash": "sha256:a51dab1617ac2369a4e47ec807e4f16f871137b399c0931128e74f7e825f7974"
+        },
+        {
+          "targetKind": "artifact",
+          "targetKey": ".gsd/PROJECT.md",
+          "contentHash": "sha256:8414db6b88459afbb152d093286aeacf31dc8d83e1ea0ec51594735b77140091"
+        },
+        {
+          "targetKind": "artifact",
+          "targetKey": ".gsd/milestones/M001/M001-CONTEXT.md",
+          "contentHash": "sha256:d8355333d8b306b7784f90f591f745d975214b8336d3c04f0df895e4fff74b6d"
+        },
+        {
+          "targetKind": "artifact",
+          "targetKey": ".gsd/milestones/M001/slices/S01/S01-RESEARCH.md",
+          "contentHash": "sha256:ee64a59d3935168ea54f1bf478a3dbe9862d12ddb3a6385b629e8ef90627d880"
+        },
+        {
+          "targetKind": "artifact",
+          "targetKey": ".gsd/milestones/M001/slices/S01/S01-SUMMARY.md",
+          "contentHash": "sha256:2b294817aa83a0d56ef587f3ae7e84bb386e1f054849e2d7537a712b997077d7"
+        },
+        {
+          "targetKind": "artifact",
+          "targetKey": ".gsd/milestones/M001/slices/S01/tasks/T01-SUMMARY.md",
+          "contentHash": "sha256:76628385f4da3c5eb9c795c82d60ed66315146e1859cf9104a13dbd79477e19c"
+        },
+        {
+          "targetKind": "artifact",
+          "targetKey": ".gsd/milestones/M001/slices/S01/tasks/T02-SUMMARY.md",
+          "contentHash": "sha256:c410f288076462434aac67307e7526204c87dbf688f1c5daba0b013e923441e4"
+        },
+        {
+          "targetKind": "artifact",
+          "targetKey": ".gsd/milestones/M001/slices/S01/tasks/T03-SUMMARY.md",
+          "contentHash": "sha256:b9bac4fd4e1a91262c17d82b6837773b77870d43afb63efcf7c3d623ee9212d0"
+        },
+        {
+          "targetKind": "artifact",
+          "targetKey": ".gsd/milestones/M001/slices/S02/S02-RESEARCH.md",
+          "contentHash": "sha256:a7e93bc7ecf29f7f3e5c2d6138fb6004dedd38f179f300a37d73bb3920934b45"
+        },
+        {
+          "targetKind": "artifact",
+          "targetKey": ".gsd/milestones/M001/slices/S02/S02-SUMMARY.md",
+          "contentHash": "sha256:a003ec3b2d36977b0499e7b4d89033bdbf562425dc1edf58799fcfb10c6d8fb2"
+        },
+        {
+          "targetKind": "artifact",
+          "targetKey": ".gsd/milestones/M001/slices/S02/tasks/T01-SUMMARY.md",
+          "contentHash": "sha256:c81213d5047fd7a5ebf37cf19114f7cab11d1a16f875f4d5bfd9da1dc71608bd"
+        },
+        {
+          "targetKind": "artifact",
+          "targetKey": ".gsd/milestones/M001/slices/S02/tasks/T02-SUMMARY.md",
+          "contentHash": "sha256:44a10c78544f908a0dd5581cf996d67b2a5af988c4fd7a9fe3b8d3c78c460f76"
+        },
+        {
+          "targetKind": "artifact",
+          "targetKey": ".gsd/milestones/M001/slices/S02/tasks/T03-SUMMARY.md",
+          "contentHash": "sha256:8348e7fd1bb3753abd9e5d06f108250a74051e7475f85ae4e1385f6ab86b39c2"
+        },
+        {
+          "targetKind": "artifact",
+          "targetKey": ".gsd/milestones/M001/slices/S02/tasks/T04-SUMMARY.md",
+          "contentHash": "sha256:5a3416528f4e67f49160de3d2d2521aef55985d73883e0479d13c98a4a0d168e"
+        },
+        {
+          "targetKind": "artifact",
+          "targetKey": ".gsd/milestones/M001/slices/S02/tasks/T05-SUMMARY.md",
+          "contentHash": "sha256:5b9a604749ef0e7c8b276b29748ea7aff19a29425f721bc6e1780d71b222639d"
+        },
+        {
+          "targetKind": "artifact",
+          "targetKey": ".gsd/milestones/M001/slices/S02/tasks/T06-SUMMARY.md",
+          "contentHash": "sha256:61d7838756f15f34a7f902d5b4c1a98928c05bc0550d9fde36a3e78906f2bd42"
+        },
+        {
+          "targetKind": "artifact",
+          "targetKey": ".gsd/milestones/M001/slices/S03/S03-RESEARCH.md",
+          "contentHash": "sha256:0935c4c63d4862a5380dbcd35770acc4bcb529346fc0d146697436b3bc21972d"
+        },
+        {
+          "targetKind": "artifact",
+          "targetKey": ".gsd/milestones/M001/slices/S03/tasks/T01-SUMMARY.md",
+          "contentHash": "sha256:92a7ee90ae7f51e13434659d1847967e77720e5d53a30ff67b8d9b51bae1f612"
+        },
+        {
+          "targetKind": "artifact",
+          "targetKey": ".gsd/milestones/M001/slices/S03/tasks/T02-SUMMARY.md",
+          "contentHash": "sha256:d69e2cc7491127705b4d700c419f5430559b7b582298e34b2e208549b54c865d"
+        },
+        {
+          "targetKind": "artifact",
+          "targetKey": ".gsd/milestones/M001/slices/S03/tasks/T03-SUMMARY.md",
+          "contentHash": "sha256:57cd7921d4c3e6199189fab767f2de3b586236aad8116dd00fa5ac19bb1e7bbd"
+        },
+        {
+          "targetKind": "artifact",
+          "targetKey": ".gsd/milestones/M001/slices/S03/tasks/T04-SUMMARY.md",
+          "contentHash": "sha256:9c1f929667d8f7ae3ba807abcc004aaf72ad7819ee4ef53359488024523d5f97"
+        },
+        {
+          "targetKind": "artifact",
+          "targetKey": ".gsd/milestones/M001/slices/S03/tasks/T05-SUMMARY.md",
+          "contentHash": "sha256:a9d45ba3803e7966c4b4fe1c45d3708d1a68285f721e4b0d0ab93c7b46c3449d"
+        },
+        {
+          "targetKind": "artifact",
+          "targetKey": ".gsd/milestones/M001/slices/S04/tasks/T01-SUMMARY.md",
+          "contentHash": "sha256:a3703e63d80644f60425b5a1f83a956c33ef30d43b6294bc74ce758edd9958b5"
+        },
+        {
+          "targetKind": "artifact",
+          "targetKey": ".gsd/milestones/M001/slices/S04/tasks/T02-SUMMARY.md",
+          "contentHash": "sha256:486c1fdb6c5b4fc89e865c49270b613a6508b29628ea9758bddc69770ed96f3c"
+        },
+        {
+          "targetKind": "artifact",
+          "targetKey": ".gsd/milestones/M001/slices/S05/S05-SUMMARY.md",
+          "contentHash": "sha256:2a17ccb1420284f9a31bbee499552d526617530ec1e9804b67ffc7f846b0cf7c"
+        },
+        {
+          "targetKind": "artifact",
+          "targetKey": ".gsd/milestones/M001/slices/S05/tasks/T01-SUMMARY.md",
+          "contentHash": "sha256:6669cf15fee9d6d1bc45c86e875c41ba7d3910671e14edeb56463006acb66204"
+        },
+        {
+          "targetKind": "artifact",
+          "targetKey": ".gsd/milestones/M001/slices/S05/tasks/T02-SUMMARY.md",
+          "contentHash": "sha256:d59f6abcb28cfdac37bce81adb05d1e6bc84cc220bfd897d8c8650aa980fd0d8"
+        },
+        {
+          "targetKind": "artifact",
+          "targetKey": ".gsd/milestones/M001/slices/S05/tasks/T03-SUMMARY.md",
+          "contentHash": "sha256:f30aea11b1711119b5fdb83fb7214e2a19e1e1b18827c66d5d0055f051c83f8b"
+        },
+        {
+          "targetKind": "artifact",
+          "targetKey": ".gsd/milestones/M001/slices/S06/S06-RESEARCH.md",
+          "contentHash": "sha256:137ce526e93c4684d15d8e0bfa237e6d24e9bf7121d1fe00ca8723b4daa0f98b"
+        },
+        {
+          "targetKind": "artifact",
+          "targetKey": ".gsd/milestones/M001/slices/S06/tasks/T01-SUMMARY.md",
+          "contentHash": "sha256:fac26c0a0ed71e62fe187850342e7b73eb7d5b43a186fe2fc3885130662af5d4"
+        },
+        {
+          "targetKind": "artifact",
+          "targetKey": ".gsd/milestones/M001/slices/S06/tasks/T02-SUMMARY.md",
+          "contentHash": "sha256:43715112cfa2f081651e4cce6197128003d248572aa67eaeb764a437721958d0"
+        },
+        {
+          "targetKind": "artifact",
+          "targetKey": ".gsd/milestones/M001/slices/S06/tasks/T03-SUMMARY.md",
+          "contentHash": "sha256:e14a86ad024a0f6311c3ee268a946b6d6fe8c75e92773420de742abcce6ce04a"
+        },
+        {
+          "targetKind": "artifact",
+          "targetKey": ".gsd/milestones/M001/slices/S07/S07-RESEARCH.md",
+          "contentHash": "sha256:4d7671ed582e1b8e57fb393dc20dd4c74a08d63a9cb437bb9dc9ca22d9b0fd12"
+        },
+        {
+          "targetKind": "artifact",
+          "targetKey": ".gsd/milestones/M001/slices/S07/tasks/T01-SUMMARY.md",
+          "contentHash": "sha256:0b7e9eb6117c67dd38a3dcffc0c16f7b504488892ccb23555554a467d9405283"
+        },
+        {
+          "targetKind": "artifact",
+          "targetKey": ".gsd/milestones/M001/slices/S07/tasks/T02-SUMMARY.md",
+          "contentHash": "sha256:019999d2024ccfa989d47f840fd14f95d8629e5c20038465a9affaa5a1c1833a"
+        },
+        {
+          "targetKind": "artifact",
+          "targetKey": ".gsd/milestones/M001/slices/S07/tasks/T03-SUMMARY.md",
+          "contentHash": "sha256:f7e48400666eb6e989324fd70fc0a1d5d3a459771b78847bd04e883876e57c93"
+        },
+        {
+          "targetKind": "artifact",
+          "targetKey": ".gsd/milestones/M001/slices/S07/tasks/T04-SUMMARY.md",
+          "contentHash": "sha256:d7d8577b3344e5fbeec6f00084074b3d5052caec6d165a81b81f079d5d3e3893"
+        },
+        {
+          "targetKind": "slice-dependencies",
+          "targetKey": "M001/S01",
+          "contentHash": "sha256:93d148493df53411bd7dc7f63b09bba13970fadf57f29e2c36a690ab8dc94880"
+        },
+        {
+          "targetKind": "slice-dependencies",
+          "targetKey": "M001/S02",
+          "contentHash": "sha256:d57e9606b7d9394267c8ef34459e17922b187f19970e5edd3ff0b38e434086dd"
+        },
+        {
+          "targetKind": "slice-dependencies",
+          "targetKey": "M001/S03",
+          "contentHash": "sha256:29fbb1e4b0c578055b356d468deac954f7375c3469b1870f22d6c05bb937d362"
+        },
+        {
+          "targetKind": "slice-dependencies",
+          "targetKey": "M001/S04",
+          "contentHash": "sha256:bccd490989a62aadb93409e9fe8620f60c9de9dbb9a32abe76d8c8ce726b7a2c"
+        },
+        {
+          "targetKind": "slice-dependencies",
+          "targetKey": "M001/S05",
+          "contentHash": "sha256:89bfd5075ff6307bfabf092945a5db356298f567f6dad3f98d709cfc21692a3b"
+        },
+        {
+          "targetKind": "slice-dependencies",
+          "targetKey": "M001/S06",
+          "contentHash": "sha256:3952ab112535e5c8ca6af92af0f16edf48746a8cc79c9dfdf188d2371f8eba85"
+        },
+        {
+          "targetKind": "slice-dependencies",
+          "targetKey": "M001/S07",
+          "contentHash": "sha256:eac69e78c3a984fceb3d73b1cfd51c6f0e8e7fb6c697df0b3fb03013d873ccec"
+        },
+        {
+          "targetKind": "milestone-lifecycle",
+          "targetKey": "M001",
+          "contentHash": "sha256:650ee65cd070ef12fed0c325b7275937fb975d8be29e9684eb852d9fe2d9c4b3"
+        },
+        {
+          "targetKind": "slice-lifecycle",
+          "targetKey": "M001/S01",
+          "contentHash": "sha256:43b9ebe4ecbf4e693c2f984b611a8295b3d3663305cfbcb57f5da4fc4d27e85f"
+        },
+        {
+          "targetKind": "slice-lifecycle",
+          "targetKey": "M001/S02",
+          "contentHash": "sha256:eca68f0b25a3fb0010d2efa6e7242458d3d3aa9f5efc3329786697584c187a57"
+        },
+        {
+          "targetKind": "slice-lifecycle",
+          "targetKey": "M001/S03",
+          "contentHash": "sha256:1f6dcf9e70070f46f83ba8c9f58f5476ad1e4b93bee0377ff1ff75c06c2dc3b4"
+        },
+        {
+          "targetKind": "slice-lifecycle",
+          "targetKey": "M001/S04",
+          "contentHash": "sha256:2335a13355bb75ea8afa1046bf6ba0bda4f5377046a21363623617ac9f3229a0"
+        },
+        {
+          "targetKind": "slice-lifecycle",
+          "targetKey": "M001/S05",
+          "contentHash": "sha256:bee1793e1660425ba48fae44084af91775b74f30af8d4e2b609b7b65c72cad72"
+        },
+        {
+          "targetKind": "slice-lifecycle",
+          "targetKey": "M001/S06",
+          "contentHash": "sha256:df0b01fcc86244f828e0e760ff054d998cd627fc141db34171a300c78d6575d1"
+        },
+        {
+          "targetKind": "slice-lifecycle",
+          "targetKey": "M001/S07",
+          "contentHash": "sha256:7a5a54576b370b92f6345b01e70542c75da4d7388785be9dd4ef5230867d8caf"
+        },
+        {
+          "targetKind": "task-lifecycle",
+          "targetKey": "M001/S01/T01",
+          "contentHash": "sha256:611fb30c9ea018862d1644c054403e1ca863e3b0552eead5bfef10ad4d7c4661"
+        },
+        {
+          "targetKind": "task-lifecycle",
+          "targetKey": "M001/S01/T02",
+          "contentHash": "sha256:1b58756213ba7c6b430d5236332a3d6ee74fe02827e00b8cbbc9e95edc941b3d"
+        },
+        {
+          "targetKind": "task-lifecycle",
+          "targetKey": "M001/S01/T03",
+          "contentHash": "sha256:6d9d0da7f7a694132915b210e343d28c3832b6cd9a3578fd24e90529dca5f8a4"
+        },
+        {
+          "targetKind": "task-lifecycle",
+          "targetKey": "M001/S02/T01",
+          "contentHash": "sha256:caec0ec90b0785274648a8b7552a09d1622f01df27a3188d16b7616aa8a2b401"
+        },
+        {
+          "targetKind": "task-lifecycle",
+          "targetKey": "M001/S02/T02",
+          "contentHash": "sha256:9504cd4c0496f8f40b6c3e29757b18ecb0f3aea10009e47816991814d51b6be9"
+        },
+        {
+          "targetKind": "task-lifecycle",
+          "targetKey": "M001/S02/T03",
+          "contentHash": "sha256:c89dab741b15b0e939db05204d019b4ddc375269000232b1cdd5191854eb43ac"
+        },
+        {
+          "targetKind": "task-lifecycle",
+          "targetKey": "M001/S02/T04",
+          "contentHash": "sha256:1795e7f18a5b85002fbdc48a033c3db34fb8cc0707298883b778fcb4ea479c68"
+        },
+        {
+          "targetKind": "task-lifecycle",
+          "targetKey": "M001/S02/T05",
+          "contentHash": "sha256:9e3187fa70ba82268dd24b46336633cabc73731e5a434287927ac17ec17d66ef"
+        },
+        {
+          "targetKind": "task-lifecycle",
+          "targetKey": "M001/S02/T06",
+          "contentHash": "sha256:a5a4a01d9a110000e2074c19f3a883ea7b4b29403d73b6eaf980fa218247ebfb"
+        },
+        {
+          "targetKind": "task-lifecycle",
+          "targetKey": "M001/S03/T01",
+          "contentHash": "sha256:860898b9ed281d590f4e0f9f1384a5903c704ede0fab098867fe814db0bc74d0"
+        },
+        {
+          "targetKind": "task-lifecycle",
+          "targetKey": "M001/S03/T02",
+          "contentHash": "sha256:1d07748f04884c8bef14209e1d4201349b563d197bf974ef73086795af428116"
+        },
+        {
+          "targetKind": "task-lifecycle",
+          "targetKey": "M001/S03/T03",
+          "contentHash": "sha256:be15c889a20135dfe85cf75dee1e41259bd74a99acbe3248a32f1945618ce197"
+        },
+        {
+          "targetKind": "task-lifecycle",
+          "targetKey": "M001/S03/T04",
+          "contentHash": "sha256:8e842414a9903fb7c1d3ef7d90ffb004e11e32d8b6fe069c823c2236c296e207"
+        },
+        {
+          "targetKind": "task-lifecycle",
+          "targetKey": "M001/S03/T05",
+          "contentHash": "sha256:425c80224321851d46e850e28f93f745d84620a65c6716e4cb22ce823c822d80"
+        },
+        {
+          "targetKind": "task-lifecycle",
+          "targetKey": "M001/S04/T01",
+          "contentHash": "sha256:2869e62e22506b81c8e1668f8f70fd3ca9e1ea461fe41f67ce6295e46f2fd713"
+        },
+        {
+          "targetKind": "task-lifecycle",
+          "targetKey": "M001/S04/T02",
+          "contentHash": "sha256:54e343255a73c87a90c8a799875ae55d4d0dbe1db5c03ae3ac3ca96e9645706e"
+        },
+        {
+          "targetKind": "task-lifecycle",
+          "targetKey": "M001/S05/T01",
+          "contentHash": "sha256:5897537b171ade29df807a8be71bdae926f287ee9d4349c7ff5e817d57d6041e"
+        },
+        {
+          "targetKind": "task-lifecycle",
+          "targetKey": "M001/S05/T02",
+          "contentHash": "sha256:6bb41432af4717f504e88fc721ad366daa5dedb9b6beed03591a574b775344ff"
+        },
+        {
+          "targetKind": "task-lifecycle",
+          "targetKey": "M001/S05/T03",
+          "contentHash": "sha256:581136cf006bf6d0f119c7f4974f008e5e729b1f545db3b05107e815d0b33330"
+        },
+        {
+          "targetKind": "task-lifecycle",
+          "targetKey": "M001/S06/T01",
+          "contentHash": "sha256:76464f5a46ede3a582cbd31c9c4244a9f6a279a774d52e231413d504f0b32cb2"
+        },
+        {
+          "targetKind": "task-lifecycle",
+          "targetKey": "M001/S06/T02",
+          "contentHash": "sha256:4138a00c50bc9b22403562e9f26988f59da9b5be8063e3ebb78c3f82d857e169"
+        },
+        {
+          "targetKind": "task-lifecycle",
+          "targetKey": "M001/S06/T03",
+          "contentHash": "sha256:aa2839c72dc2c5981d7cf954f769984edf15097a59cb3abeb237d3bf0cf77bea"
+        },
+        {
+          "targetKind": "task-lifecycle",
+          "targetKey": "M001/S07/T01",
+          "contentHash": "sha256:60a26e23640fecf005a8dde293d5cbca48c75f158ce33524486811e85bcb33c5"
+        },
+        {
+          "targetKind": "task-lifecycle",
+          "targetKey": "M001/S07/T02",
+          "contentHash": "sha256:29c34dc16dbe3b2ee879a6529fa10c2179a5ef980b859efc2f82a03b5e12c459"
+        },
+        {
+          "targetKind": "task-lifecycle",
+          "targetKey": "M001/S07/T03",
+          "contentHash": "sha256:f55e61dceba9a87189cb622fd38c52de5d5abfc00f230f4778dfe9891072f654"
+        },
+        {
+          "targetKind": "task-lifecycle",
+          "targetKey": "M001/S07/T04",
+          "contentHash": "sha256:eea55b98eabb757203ca5288c5a787cc1a1158479cc055c03d701abcf127c163"
+        },
+        {
+          "targetKind": "slice-quality-gate",
+          "targetKey": "M001/S01",
+          "contentHash": "sha256:b89b8b26ca51d8aca783fff4ebeae680c530981511c76440c3cfe20e6db44bcc"
+        },
+        {
+          "targetKind": "slice-quality-gate",
+          "targetKey": "M001/S02",
+          "contentHash": "sha256:b813395cbeabbca36df676b1b250801d7f6ef6e1ad1d779d5ecb66983f102d43"
+        },
+        {
+          "targetKind": "slice-quality-gate",
+          "targetKey": "M001/S03",
+          "contentHash": "sha256:09247a62a6b16a46075b1ffe0735b1d868a352acf3d87093d4f08bdd1154056c"
+        },
+        {
+          "targetKind": "slice-quality-gate",
+          "targetKey": "M001/S04",
+          "contentHash": "sha256:6c89d5ea0cc29be00c2f654729b66039932d000d689dda5f46f9eaa99739c812"
+        },
+        {
+          "targetKind": "slice-quality-gate",
+          "targetKey": "M001/S05",
+          "contentHash": "sha256:9d75928732654585bfc061a96020793d46d11b4baf813a1e4b55bfd956017dc4"
+        },
+        {
+          "targetKind": "slice-quality-gate",
+          "targetKey": "M001/S06",
+          "contentHash": "sha256:35b876cfa65c19204d9d3f04b93775db05b3d198bf8eaeba72c339a97d96ff6b"
+        },
+        {
+          "targetKind": "slice-quality-gate",
+          "targetKey": "M001/S07",
+          "contentHash": "sha256:a850e1e492445db40417f2f19d6560b15ad0822596c96cb2dae6d63cac9eb4dc"
+        }
+      ]
+    }
+  },
+  "legacyArchive": {
+    "archived": true,
+    "path": "migration/legacy/planning",
+    "manifestPath": "migration/legacy/manifest.json",
+    "strategy": "full-source-copy"
+  },
+  "verification": {
+    "markdown": {
+      "milestones": 1,
+      "slices": 7,
+      "tasks": 26
+    },
+    "db": {
+      "milestones": 1,
+      "slices": 7,
+      "tasks": 26
+    },
+    "dbReadiness": {
+      "phase": "summarizing",
+      "registry": 1
+    },
+    "rendered": 0,
+    "skipped": 0,
+    "errors": [],
+    "importedTargets": [
+      {
+        "sourceId": "sha256:f48bdaea0cf8186d40d5173b43f79dbe3bdf3cb6913dd8a54958744cee66f397",
+        "logicalPath": "DECISIONS.md",
+        "sha256": "sha256:ae268cc820bcdd729d6ed87d6f6ba85dad959c8f61f8b164d2ae677a482dcacb"
+      },
+      {
+        "sourceId": "migration-artifact:milestones/M001/M001-CONTEXT.md",
+        "logicalPath": "milestones/M001/M001-CONTEXT.md",
+        "sha256": "sha256:59b54425268a2a91046e8d7d32c7723b422ebaa486c5066d4aea04a0b8757624"
+      },
+      {
+        "sourceId": "sha256:cc86a4ad330991b160b945c5281e0a5b56183c17ebdf8a67aaf3b23ad413a9d9",
+        "logicalPath": "milestones/M001/M001-ROADMAP.md",
+        "sha256": "sha256:436bbf535c5370836855524d060663e60269ca97135684d82179098f6188d0c8"
+      },
+      {
+        "sourceId": "sha256:b9d474a00cffc660f92ce522f65a76bd287cf6e932e8acd20ce3c185bffde820",
+        "logicalPath": "milestones/M001/slices/S01/S01-PLAN.md",
+        "sha256": "sha256:b1ba6784cbc91d69e04169f2b9ef3d93d22a61779b40e148554a74e478fb503e"
+      },
+      {
+        "sourceId": "migration-artifact:milestones/M001/slices/S01/S01-RESEARCH.md",
+        "logicalPath": "milestones/M001/slices/S01/S01-RESEARCH.md",
+        "sha256": "sha256:dc3aa17b423738a1e721b57bea09ea13510d85b956f2491fcc724bb39b8cf716"
+      },
+      {
+        "sourceId": "migration-artifact:milestones/M001/slices/S01/S01-SUMMARY.md",
+        "logicalPath": "milestones/M001/slices/S01/S01-SUMMARY.md",
+        "sha256": "sha256:97f1679a5f8f8e38ee93986ad0eed9f08f27cbb3b1ea2a46940ce2e23066ad5b"
+      },
+      {
+        "sourceId": "sha256:a136d82e6f078556c66f24d1e4738100def284db46aba4d28054500843f8a450",
+        "logicalPath": "milestones/M001/slices/S01/tasks/T01-PLAN.md",
+        "sha256": "sha256:461cb496cd1972a25a7c41563bd8cb582af87c0babdfc8b1c463cf59b8d73412"
+      },
+      {
+        "sourceId": "migration-artifact:milestones/M001/slices/S01/tasks/T01-SUMMARY.md",
+        "logicalPath": "milestones/M001/slices/S01/tasks/T01-SUMMARY.md",
+        "sha256": "sha256:4ed790dfc6b68d07e42dacafb383dd1e90227fedc9f8715c56cf01b101c805a9"
+      },
+      {
+        "sourceId": "sha256:e9bf401fb72c80d1b626174c235e640ae85697a7afb5f83b29538ecd5822f84d",
+        "logicalPath": "milestones/M001/slices/S01/tasks/T02-PLAN.md",
+        "sha256": "sha256:5ae33b6bcde7d9fc851a162753c25756f35a6e214ff886c383c3c8e4c5d13b7c"
+      },
+      {
+        "sourceId": "migration-artifact:milestones/M001/slices/S01/tasks/T02-SUMMARY.md",
+        "logicalPath": "milestones/M001/slices/S01/tasks/T02-SUMMARY.md",
+        "sha256": "sha256:2bb5038b16029a99273b5e7915c036fd94694c90cf9fec28e985cc639f8a23d0"
+      },
+      {
+        "sourceId": "sha256:286b40337aff8c956d740c058c38f7b3633043fed2ed1b144ee95c6bdb9292af",
+        "logicalPath": "milestones/M001/slices/S01/tasks/T03-PLAN.md",
+        "sha256": "sha256:80cdcb198ddb72250dfe6746cd957df811db02a8580548ce7c6ad3eaf321b831"
+      },
+      {
+        "sourceId": "migration-artifact:milestones/M001/slices/S01/tasks/T03-SUMMARY.md",
+        "logicalPath": "milestones/M001/slices/S01/tasks/T03-SUMMARY.md",
+        "sha256": "sha256:51e5b689fe00172b0be9b0443048bf71ef6bbd8bbf15fdc9af61f33375320066"
+      },
+      {
+        "sourceId": "sha256:be23dc83f0efe76cb1c3d6e4b9411b703bb84d1670ac4697d385da58ac3b2424",
+        "logicalPath": "milestones/M001/slices/S02/S02-PLAN.md",
+        "sha256": "sha256:7d6b0b8a69394469bf193cfe4909febf08f8dc4dc1b7e0103ccbca2e7465e584"
+      },
+      {
+        "sourceId": "migration-artifact:milestones/M001/slices/S02/S02-RESEARCH.md",
+        "logicalPath": "milestones/M001/slices/S02/S02-RESEARCH.md",
+        "sha256": "sha256:4191361c07539be284ee3a74f50292c8de5931534db251494d2646b626fb83f9"
+      },
+      {
+        "sourceId": "migration-artifact:milestones/M001/slices/S02/S02-SUMMARY.md",
+        "logicalPath": "milestones/M001/slices/S02/S02-SUMMARY.md",
+        "sha256": "sha256:678ae95fc398058ce3f83fcef08c79eea1f4377b22f03e56638ae7aca6d2bc13"
+      },
+      {
+        "sourceId": "sha256:4b84404635c065ac0f8e3f4aff1c7541d0cd7abe661010874cb24935207cf780",
+        "logicalPath": "milestones/M001/slices/S02/tasks/T01-PLAN.md",
+        "sha256": "sha256:74614de2409235629b5c332d2166016d7599075279399940a73ab0e9600357b8"
+      },
+      {
+        "sourceId": "migration-artifact:milestones/M001/slices/S02/tasks/T01-SUMMARY.md",
+        "logicalPath": "milestones/M001/slices/S02/tasks/T01-SUMMARY.md",
+        "sha256": "sha256:8ec96902662138eee7e5e82f0fb2e556c86e7c78115336facaae9c4f662caf81"
+      },
+      {
+        "sourceId": "sha256:2400ab86a975d82e05eb94ad15712bc28697adea6a609e099d8e8aa69c9a6795",
+        "logicalPath": "milestones/M001/slices/S02/tasks/T02-PLAN.md",
+        "sha256": "sha256:47b385e41df72db8918a20f429051a82d03884751ccb937a7f230893ca0bf7e1"
+      },
+      {
+        "sourceId": "migration-artifact:milestones/M001/slices/S02/tasks/T02-SUMMARY.md",
+        "logicalPath": "milestones/M001/slices/S02/tasks/T02-SUMMARY.md",
+        "sha256": "sha256:0cdfbd9f1797fb5e7a443a4fbffe16a6b27c2f7558651b33afe4987efb57ebdf"
+      },
+      {
+        "sourceId": "sha256:aa3ec2b92f8f0759e13d3b269f432e9cfafdb21d77dfbb2ffa039f11bcd888fd",
+        "logicalPath": "milestones/M001/slices/S02/tasks/T03-PLAN.md",
+        "sha256": "sha256:3e3b3be9b8853c797be2756c0287063e0e7a26742dcbac48fc1d63e144c75aa0"
+      },
+      {
+        "sourceId": "migration-artifact:milestones/M001/slices/S02/tasks/T03-SUMMARY.md",
+        "logicalPath": "milestones/M001/slices/S02/tasks/T03-SUMMARY.md",
+        "sha256": "sha256:6624f50adea9638d08aa6d0d2e347870486268939053164e44fc608079083589"
+      },
+      {
+        "sourceId": "sha256:4db377444782221ac2a876bb1dc8530c66f9cf9385468c1d6ae9210d0d87c18f",
+        "logicalPath": "milestones/M001/slices/S02/tasks/T04-PLAN.md",
+        "sha256": "sha256:29a0646008946bb9da7a479d7b6767d869dbf2d4fa03daab9ef7c311ed1940ea"
+      },
+      {
+        "sourceId": "migration-artifact:milestones/M001/slices/S02/tasks/T04-SUMMARY.md",
+        "logicalPath": "milestones/M001/slices/S02/tasks/T04-SUMMARY.md",
+        "sha256": "sha256:0cf84d4b3d90b691ce1ae435f6bc2ce7b96ad88d73c93f412d1abb2d9d789dbf"
+      },
+      {
+        "sourceId": "sha256:9db7e63447d04df5e9d64d0b5d22373e72b11715313fd245255f40427b0042dc",
+        "logicalPath": "milestones/M001/slices/S02/tasks/T05-PLAN.md",
+        "sha256": "sha256:7fe566540e253dea9bc5af9e3f53f3d4502250399a01e6e6078c652f8ce77816"
+      },
+      {
+        "sourceId": "migration-artifact:milestones/M001/slices/S02/tasks/T05-SUMMARY.md",
+        "logicalPath": "milestones/M001/slices/S02/tasks/T05-SUMMARY.md",
+        "sha256": "sha256:580cb77fd06f3446ccc5861a9d146777a60efb4f9ca0b11f27e6b302bc1bad44"
+      },
+      {
+        "sourceId": "sha256:d2c842c6299963afc6ffb959149e33279eb971f4af60f953fbc7b62caef7ffd2",
+        "logicalPath": "milestones/M001/slices/S02/tasks/T06-PLAN.md",
+        "sha256": "sha256:f8d845076e8176c43c6f63d89c6637ff74f5b032ebdb61a84f4e7fceebc41f23"
+      },
+      {
+        "sourceId": "migration-artifact:milestones/M001/slices/S02/tasks/T06-SUMMARY.md",
+        "logicalPath": "milestones/M001/slices/S02/tasks/T06-SUMMARY.md",
+        "sha256": "sha256:ada72bed11fc5cd3ffdfa68f82035e14d6ea14ecfa33d418e40e8478416ecf4a"
+      },
+      {
+        "sourceId": "sha256:2784b1c9e997f89b76a032d886a92f301b912fbc60394d3ece1f838a9638f226",
+        "logicalPath": "milestones/M001/slices/S03/S03-PLAN.md",
+        "sha256": "sha256:940e0613063f43a9bcfe58f2b8c26a846668dc6227a5b4f04357756a75570157"
+      },
+      {
+        "sourceId": "migration-artifact:milestones/M001/slices/S03/S03-RESEARCH.md",
+        "logicalPath": "milestones/M001/slices/S03/S03-RESEARCH.md",
+        "sha256": "sha256:01ee1974af129ca397528cfa116302349c7c843226a3e61953e24274d857c86b"
+      },
+      {
+        "sourceId": "sha256:cc4e8e01a0ee382efa3f010a3d7f88983d5348dd277b7479e98887e2bd010ec3",
+        "logicalPath": "milestones/M001/slices/S03/tasks/T01-PLAN.md",
+        "sha256": "sha256:86f709fb2052f2e216a7956e6fb0e7331c234b8b53adf491e16f9d01b122dba2"
+      },
+      {
+        "sourceId": "migration-artifact:milestones/M001/slices/S03/tasks/T01-SUMMARY.md",
+        "logicalPath": "milestones/M001/slices/S03/tasks/T01-SUMMARY.md",
+        "sha256": "sha256:406bdc49bb0c4ca3d14140c8d00533aae229548a24b68150a77b62405b5a076f"
+      },
+      {
+        "sourceId": "sha256:fd09e0343034c57b25015eecd54d12575658f7d814c1d8b06e892c3d7bea730d",
+        "logicalPath": "milestones/M001/slices/S03/tasks/T02-PLAN.md",
+        "sha256": "sha256:7136e7cb2f0d882ba7e8c5569a38ace1fcd3597ae0e6e92f2057a784ec549527"
+      },
+      {
+        "sourceId": "migration-artifact:milestones/M001/slices/S03/tasks/T02-SUMMARY.md",
+        "logicalPath": "milestones/M001/slices/S03/tasks/T02-SUMMARY.md",
+        "sha256": "sha256:60adcc97a66961d0da715d3146ee099885dd6b61c67551c72211f69e910bf1e8"
+      },
+      {
+        "sourceId": "sha256:25bf4d0ea191fb4b107c0f6cccc79738917389807e385ed6bd964e870e1398f3",
+        "logicalPath": "milestones/M001/slices/S03/tasks/T03-PLAN.md",
+        "sha256": "sha256:1eea3a0877054dced3ec2c7115784f9c9911c11d6ac582cfe8afba5ee298fb4b"
+      },
+      {
+        "sourceId": "migration-artifact:milestones/M001/slices/S03/tasks/T03-SUMMARY.md",
+        "logicalPath": "milestones/M001/slices/S03/tasks/T03-SUMMARY.md",
+        "sha256": "sha256:1d349bdadc91d8aaf79bfcfd7419804052bcaf1057cc8ccd02479618d6e02b6d"
+      },
+      {
+        "sourceId": "sha256:95eded847513609051737863e7953a342c7b7decd442b657898cc97d4cad3c87",
+        "logicalPath": "milestones/M001/slices/S03/tasks/T04-PLAN.md",
+        "sha256": "sha256:bfe8e59f101194ff7c43177657a3c7c582b0700959ffceca1fd7d7005309f04f"
+      },
+      {
+        "sourceId": "migration-artifact:milestones/M001/slices/S03/tasks/T04-SUMMARY.md",
+        "logicalPath": "milestones/M001/slices/S03/tasks/T04-SUMMARY.md",
+        "sha256": "sha256:833aac634ccb29d83814305f2f9bd2e66c2778f01aa958d923f9823d53b0dde8"
+      },
+      {
+        "sourceId": "sha256:5c43d6a3c16e7566c4b03d6a1f76ddff1cd934aeb41e0253288c79f2a88f0478",
+        "logicalPath": "milestones/M001/slices/S03/tasks/T05-PLAN.md",
+        "sha256": "sha256:6632e268ab1938f68818075b078ce289315fab0f3bc533b472c12b7cb9a26007"
+      },
+      {
+        "sourceId": "migration-artifact:milestones/M001/slices/S03/tasks/T05-SUMMARY.md",
+        "logicalPath": "milestones/M001/slices/S03/tasks/T05-SUMMARY.md",
+        "sha256": "sha256:c74f8d9a09e20045f6a4bf74e82baa05f6a9e801d4a2cc978d5c8def7e9a102c"
+      },
+      {
+        "sourceId": "sha256:486243b0326d5de1cc33fae9122e0c1211e442b456365e984a59b203ec65ce67",
+        "logicalPath": "milestones/M001/slices/S04/S04-PLAN.md",
+        "sha256": "sha256:38680b0a1f9a866d9cd633128b45720758b286d3ddbf18902c9bc6a269529387"
+      },
+      {
+        "sourceId": "sha256:83980e7da89bb597b899aecd7be70c7e45393eaf65f6ff5a39e3b94b0ac064f2",
+        "logicalPath": "milestones/M001/slices/S04/tasks/T01-PLAN.md",
+        "sha256": "sha256:b390703da49fc23c99cbd9a12aabf5f4dcd4999715d72f2324436f9d94d156d8"
+      },
+      {
+        "sourceId": "migration-artifact:milestones/M001/slices/S04/tasks/T01-SUMMARY.md",
+        "logicalPath": "milestones/M001/slices/S04/tasks/T01-SUMMARY.md",
+        "sha256": "sha256:9b2c676785dcfefb2f4811386861d77c5d1efa1e677521c034987d26cca583c8"
+      },
+      {
+        "sourceId": "sha256:7048d8210a65bc2ddce36a6c4654534a25c984f12cf62ef27058ff623e04d2cf",
+        "logicalPath": "milestones/M001/slices/S04/tasks/T02-PLAN.md",
+        "sha256": "sha256:5e3670f7aae7e86f908242853fd9c6ff4ecae00b226990df3494620b39c6bc65"
+      },
+      {
+        "sourceId": "migration-artifact:milestones/M001/slices/S04/tasks/T02-SUMMARY.md",
+        "logicalPath": "milestones/M001/slices/S04/tasks/T02-SUMMARY.md",
+        "sha256": "sha256:51f35ee19c49e464c57f490f92772bf1fab96109f2c93c3de15f061b5fd5caf6"
+      },
+      {
+        "sourceId": "sha256:680a1b9fca0dea14805c10a05c0fabdde6fb4ed14c6e163b6dbd9efa38482cb9",
+        "logicalPath": "milestones/M001/slices/S05/S05-PLAN.md",
+        "sha256": "sha256:60c88dabb4de260ffb70712c3fbbd5f469d493fbe2904be761f98faeb95de9a6"
+      },
+      {
+        "sourceId": "migration-artifact:milestones/M001/slices/S05/S05-SUMMARY.md",
+        "logicalPath": "milestones/M001/slices/S05/S05-SUMMARY.md",
+        "sha256": "sha256:5cafecf513ed3385f9c8390f31fcedcbffa783f23267b723c7540dae653cbf25"
+      },
+      {
+        "sourceId": "sha256:39eeee3732d0aaa129c40351aa362e484cf586985325de336bcb1f0b71ef3a38",
+        "logicalPath": "milestones/M001/slices/S05/tasks/T01-PLAN.md",
+        "sha256": "sha256:cc573d0fb7d03506d39d8166fcda7dd9e36393e0f0d151c5226aa0561eea1ff0"
+      },
+      {
+        "sourceId": "migration-artifact:milestones/M001/slices/S05/tasks/T01-SUMMARY.md",
+        "logicalPath": "milestones/M001/slices/S05/tasks/T01-SUMMARY.md",
+        "sha256": "sha256:1f975f638b354649ce76ce2ec3de120a609684cf6206f45afe5ab457aa166506"
+      },
+      {
+        "sourceId": "sha256:4ed6ec035072fcc10be6692f0a6cf00293d05e7966f05ebdaee6718f503b028b",
+        "logicalPath": "milestones/M001/slices/S05/tasks/T02-PLAN.md",
+        "sha256": "sha256:54d83501d14403027d3f3caeeba14fab6dbc7b14cd6fd39550025f1eca5b5fbb"
+      },
+      {
+        "sourceId": "migration-artifact:milestones/M001/slices/S05/tasks/T02-SUMMARY.md",
+        "logicalPath": "milestones/M001/slices/S05/tasks/T02-SUMMARY.md",
+        "sha256": "sha256:4d5bd78f88e24a53da37234dff595a17c311339bda05400c962c7bcee5987c41"
+      },
+      {
+        "sourceId": "sha256:f0b4679b2b8bc610129392b6f538ba940537308ef4812e03eb399d40ecd7d4f5",
+        "logicalPath": "milestones/M001/slices/S05/tasks/T03-PLAN.md",
+        "sha256": "sha256:fdc14617d1c67c153dd7d10f777c0e208fc80aaa13f984638dccd78862f83886"
+      },
+      {
+        "sourceId": "migration-artifact:milestones/M001/slices/S05/tasks/T03-SUMMARY.md",
+        "logicalPath": "milestones/M001/slices/S05/tasks/T03-SUMMARY.md",
+        "sha256": "sha256:6171e5dd1dd8036e28bc40b3075adacfbeb84400e97ce872eb756c6f35855c68"
+      },
+      {
+        "sourceId": "sha256:091f607aa7ac1f56264eb3c5f9656f76079fe18a2ea0336588f4d262f3192cb5",
+        "logicalPath": "milestones/M001/slices/S06/S06-PLAN.md",
+        "sha256": "sha256:403c17b2383289874148e63742b5cee611b240c5664a5cef0c724f4a4cc26bd5"
+      },
+      {
+        "sourceId": "migration-artifact:milestones/M001/slices/S06/S06-RESEARCH.md",
+        "logicalPath": "milestones/M001/slices/S06/S06-RESEARCH.md",
+        "sha256": "sha256:165cf0de0f12eaeb9fa1cd46ef69aa7ea5edf045e7a0da9a2ff7a730eeb3edcd"
+      },
+      {
+        "sourceId": "sha256:4881f33b22207cf052ff8b5363042368b08014b034af514ba5eecfa0faa5d1c2",
+        "logicalPath": "milestones/M001/slices/S06/tasks/T01-PLAN.md",
+        "sha256": "sha256:80462b8ade218ba2fed8b1a2982c2af32735cb7b604e9f2c30766d024086b3d4"
+      },
+      {
+        "sourceId": "migration-artifact:milestones/M001/slices/S06/tasks/T01-SUMMARY.md",
+        "logicalPath": "milestones/M001/slices/S06/tasks/T01-SUMMARY.md",
+        "sha256": "sha256:11899af1bf3955a06c9d54c022d33203da931f72532079637c75dd321d1d98f7"
+      },
+      {
+        "sourceId": "sha256:7fe4d3adb5d4d9896ffa820f58f1a7998bd5aa7421a310bae20131571e550bf2",
+        "logicalPath": "milestones/M001/slices/S06/tasks/T02-PLAN.md",
+        "sha256": "sha256:09bf5f2fa78573f874a32d2dddf3e1652c5a55d24f6588a84835a8e4bc2c6e50"
+      },
+      {
+        "sourceId": "migration-artifact:milestones/M001/slices/S06/tasks/T02-SUMMARY.md",
+        "logicalPath": "milestones/M001/slices/S06/tasks/T02-SUMMARY.md",
+        "sha256": "sha256:33ba6cd6457633cd55e2a4f4e23f4569ac75539de48d7ec2db9ea7ec97a1192f"
+      },
+      {
+        "sourceId": "sha256:f217570688cd2753c4bfec2a37f32e52f927d703af649fcebd2f6e9aef141068",
+        "logicalPath": "milestones/M001/slices/S06/tasks/T03-PLAN.md",
+        "sha256": "sha256:6e824b413f6cbdcf7ab3103520def0d6ceb5df2c045ff6eb699f4a064109a2cc"
+      },
+      {
+        "sourceId": "migration-artifact:milestones/M001/slices/S06/tasks/T03-SUMMARY.md",
+        "logicalPath": "milestones/M001/slices/S06/tasks/T03-SUMMARY.md",
+        "sha256": "sha256:c211f294203cf403c7f9919855aa01ec1fcc8a6e08aeeece17c881543d2be25d"
+      },
+      {
+        "sourceId": "sha256:2a32cccd53f06ffd7b420cb040d8170ec1671dad7bff63fbf665ca8735750002",
+        "logicalPath": "milestones/M001/slices/S07/S07-PLAN.md",
+        "sha256": "sha256:68f38ab2f6189012a86749a467394c1db59fd1b81678c604ce99d147750e1ee7"
+      },
+      {
+        "sourceId": "migration-artifact:milestones/M001/slices/S07/S07-RESEARCH.md",
+        "logicalPath": "milestones/M001/slices/S07/S07-RESEARCH.md",
+        "sha256": "sha256:0faa2e649417b5cb9a00b103338561f6033197337381f8e198fb33818f8c293f"
+      },
+      {
+        "sourceId": "sha256:1f5edf4a0d41c646b8f8698022bc426ddd25015562c4c891298ad40477d98e61",
+        "logicalPath": "milestones/M001/slices/S07/tasks/T01-PLAN.md",
+        "sha256": "sha256:1c2f7ccbf82f82d98e4911bb614c046295f96b9060aba021c8e47d68b5dc0848"
+      },
+      {
+        "sourceId": "migration-artifact:milestones/M001/slices/S07/tasks/T01-SUMMARY.md",
+        "logicalPath": "milestones/M001/slices/S07/tasks/T01-SUMMARY.md",
+        "sha256": "sha256:509ca160c124dc6916d4368ff8de70a9d6d92f2ab68ee6818ac4a86ce7547b4a"
+      },
+      {
+        "sourceId": "sha256:f162f5ec284f9c57b1a5a686e17d0945631b6933a590a4e5d16122026b2c9895",
+        "logicalPath": "milestones/M001/slices/S07/tasks/T02-PLAN.md",
+        "sha256": "sha256:e92c412cd8e72337c8dbefb17f41a649630995c8c929ad7a9769043ed7fca31b"
+      },
+      {
+        "sourceId": "migration-artifact:milestones/M001/slices/S07/tasks/T02-SUMMARY.md",
+        "logicalPath": "milestones/M001/slices/S07/tasks/T02-SUMMARY.md",
+        "sha256": "sha256:568828337f70f727d21eaefece76d2d5c5946d8b9460ac8a80e139c646289c0c"
+      },
+      {
+        "sourceId": "sha256:a9786dd1f81e611b8bbb6c4165b3d87783df60aacb4b92ac0e683eb6d6cd83e2",
+        "logicalPath": "milestones/M001/slices/S07/tasks/T03-PLAN.md",
+        "sha256": "sha256:6ce6bbecc2ec3378636449e2af9d09c74e6c9cbd72ddd8381257bedcfdff5814"
+      },
+      {
+        "sourceId": "migration-artifact:milestones/M001/slices/S07/tasks/T03-SUMMARY.md",
+        "logicalPath": "milestones/M001/slices/S07/tasks/T03-SUMMARY.md",
+        "sha256": "sha256:5d207c621b19325b8ab42015f30759019d657bb7560a7bfca864dcafda755cf6"
+      },
+      {
+        "sourceId": "sha256:a7d4dbf55d37e3e6a6c7ad05656c4a27d56c65b942498da83085bbf1fabc590c",
+        "logicalPath": "milestones/M001/slices/S07/tasks/T04-PLAN.md",
+        "sha256": "sha256:64390db5f57b747e3378fce37768f0d159132f9c377869c661fb25d68d6a2ec6"
+      },
+      {
+        "sourceId": "migration-artifact:milestones/M001/slices/S07/tasks/T04-SUMMARY.md",
+        "logicalPath": "milestones/M001/slices/S07/tasks/T04-SUMMARY.md",
+        "sha256": "sha256:5d5e32bcae887fa412d09eb89cedcc6375ebd239dea51c0fd6ae325f8c27dfa9"
+      },
+      {
+        "sourceId": "migration-artifact:PROJECT.md",
+        "logicalPath": "PROJECT.md",
+        "sha256": "sha256:361b730a413ed7c895f7c0b107c39a74dfade819c703ab99ead7f321926e3d41"
+      },
+      {
+        "sourceId": "sha256:be4e306d9193d598f709cda73058ced59a95109ed961dc5b9f0afa8ba81823d8",
+        "logicalPath": "REQUIREMENTS.md",
+        "sha256": "sha256:de5450a91c420ecf1a2c66c0097a22661bfb8e0d6540d501a9820d9804b8d895"
+      }
+    ],
+    "applicationOperationId": "8480b13b-9f23-45ab-82a0-2f53767712f7",
+    "forwardRepairOperationId": null
+  }
+}
