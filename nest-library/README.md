@@ -20,9 +20,9 @@ npm start
 
 1. the import check (`npm run check:imports`, `nest-library/test/check-imports.ts`, section "Layers and import direction") — on a full match prints `IMPORTS PASSED 137 files`;
 2. the machinery test (script `check:machinery`, i.e. `npm run check:machinery`; file `nest-library/test/check-machinery.ts`) — the in-memory table (`insert`, `update`, declared keys and conditions), the in-memory transaction (snapshot and rollback, queue, nested block; a run deferred from a closed block is queued), the pipeline sections (`inspect` failed — `transact` does not run; `transact` failed — rollback happens and `after` does not run; `after` — after commit) and the declared guarantees of the book and loan adapters, the order of the book and loan logs on a tie in `occurredAt` (events of the same millisecond go in insertion order in the requested direction); on a full match prints `MACHINERY PASSED 25/25`;
-3. the run `nest-library/test/smoke.ts`: starts the application inside the process (no separate port and no network except local HTTP) and goes through one hundred twenty-two cases in a row over eleven routes; the last case runs on a second application instance built through a Nest test module (`@nestjs/testing`) with a replaced book reading port — this checks the `INTERNAL` failure path without test routes in the application itself.
+3. a run of `nest-library/test/smoke.ts`: it starts the application inside the process (no separate port and no network except local HTTP) and goes through one hundred twenty-five cases in sequence over eleven routes; the last case runs on a second application instance assembled via the Nest testing module (`@nestjs/testing`) with a substituted book read port — this checks the `INTERNAL` failure path without test routes in the application itself.
 
-Case numbers are assigned by the run itself, and the expected number of cases is recorded in the run and checked at the end. On a full match the last line is `SMOKE PASSED 122/122`; any mismatch, a shortfall or excess of cases, and an exception inside the run result in a non-zero exit code and the last line `SMOKE FAILED <passed>/122`; the application is closed in any outcome. The machinery test works the same way: `MACHINERY FAILED <passed>/25` and a non-zero code. `npm start` starts the application for manual checking, but only if the `PORT` environment variable is set: without it the application fails deliberately instead of silently substituting a port (section 7 of `docs/architecture.md`). Example: `PORT=3000 npm start`.
+The case numbers are assigned by the run itself, and the expected number of cases is recorded in the run and checked at the end. On a full match the last line is `SMOKE PASSED 125/125`; any mismatch, shortfall or excess of cases, and any exception inside the run, gives a non-zero exit code and the last line `SMOKE FAILED <passed>/125`; the application is closed in any outcome. The machinery test is built the same way: `MACHINERY FAILED <passed>/25` and a non-zero code. `npm start` starts the application for a manual check, but only if the `PORT` environment variable is set: without it the application deliberately fails rather than silently substituting a port (section 7 of `docs/architecture.md`). Example: `PORT=3000 npm start`.
 
 ## Layers and import direction
 
@@ -116,7 +116,7 @@ Nine codes are closed by the `AppErrorCode` type; two tables (code → status an
 
 The body of an error response has the five RFC 9457 fields: `type`, `status`, `title`, `detail`, `instance`; plus `errors[]` only for field failures (`field`, `code`, `message`). The content type is `application/problem+json`. `type` is `urn:nest-library:error/<reason>`, for the `INTERNAL` fault it is `about:blank`, and its `detail` is generic, with no details. The `domain` field lives in the error model and is not put into the body: the reason is visible in `type`.
 
-A transport failure means the request is rejected before the use case: no route (404), the body or path could not be parsed (400), the body is larger than 100 KB (413), the body encoding is not supported (415). The status of such a failure is the transport's own status, not one from the code table; `type` is `urn:nest-library:error/<reason>` with the reason `ROUTE_NOT_FOUND`, `MALFORMED_REQUEST`, `PAYLOAD_TOO_LARGE` or `UNSUPPORTED_MEDIA_TYPE`; `title` is the standard status phrase (`Not Found`, `Bad Request`, `Payload Too Large`, `Unsupported Media Type`); `detail` is generic; there is no `errors[]`. Any other 4xx failure has its own status and `about:blank`. Any 5xx and any unknown exception give `500 INTERNAL`, and the filter writes the exception itself to the log through the Nest `Logger`.
+A transport failure is a request rejected before the use case: no route (404), the body or path could not be parsed, the body is an array (400), the body is larger than 100 KB (413), the body encoding is not supported (415). The status of such a failure is the transport's own status, not from the code table; `type` is `urn:nest-library:error/<reason>` with the reason `ROUTE_NOT_FOUND`, `MALFORMED_REQUEST`, `PAYLOAD_TOO_LARGE` or `UNSUPPORTED_MEDIA_TYPE`; `title` is the standard status phrase (`Not Found`, `Bad Request`, `Payload Too Large`, `Unsupported Media Type`); `detail` is generic; there is no `errors[]`. Any other 4xx failure has its own status and `about:blank`. Any 5xx and an unknown exception give `500 INTERNAL`, and the filter writes the exception itself to the log via the Nest `Logger`.
 
 Where each check lives:
 
@@ -128,13 +128,13 @@ Where each check lives:
 | page machinery | page size, token and offset | `PAGE_SIZE_OUT_OF_BOUNDS`, `PAGE_TOKEN_INVALID`, `VALUE_NOT_ALLOWED` (field `skip`) |
 | `inspect` and `transact` sections | state: the precondition in `inspect`, the write guarantee in `transact` | `NOT_FOUND`, `ALREADY_EXISTS`, `FAILED_PRECONDITION`, `ABORTED` |
 
-The first three stages and the page machinery produce `VALIDATION_FAILED` and status 400. The project's only `throw` is in `nest-library/src/shared/infrastructure/http/http-replier.ts`: the controller hands the use case result to the replier in one line, and the replier returns the projection or throws an `AppErrorException`, which `AppErrorFilter` turns into the body. `catch` is placed only at three boundaries — `main.ts`, `app-error-filter.ts` and `page-token.ts`; `try` without `catch` (`try/finally`) is in `memory-transaction.ts`, to restore the snapshot in any outcome. There is no accumulation of failures: the response carries the first failure, but `errors[]` remains an array.
+The first three steps and the page machinery give `VALIDATION_FAILED` and status 400. There are two places with `throw` in the project, because the Nest mechanism understands only exceptions: in `nest-library/src/shared/infrastructure/http/http-replier.ts` — the controller hands the use case result to the replier in one line, and the replier returns the projection or throws an `AppErrorException`, which `AppErrorFilter` turns into the body; and in the body shape check at the edge in `nest-library/src/app.ts` — an array body is rejected with `BadRequestException` before `ValidationPipe`, as the transport failure `400 MALFORMED_REQUEST` (D080). `catch` stands only at three boundaries — `main.ts`, `app-error-filter.ts` and `page-token.ts`; `try` without `catch` (`try/finally`) is in `memory-transaction.ts`, to restore the snapshot on any outcome. There is no accumulation of failures: the response carries the first failure, but `errors[]` remains an array.
 
 Rejection reasons of a module's own live in `*.constant-error-codes.ts`: for books `BOOK_INVALID`, `BOOK_NOT_FOUND`, `BOOK_ALREADY_EXISTS`, `BOOK_ALREADY_WITHDRAWN`; for loans `LOAN_INVALID`, `LOAN_NOT_FOUND`, `BOOK_NOT_FOUND`, `BOOK_WITHDRAWN`, `BOOK_ALREADY_LOANED`, `LOAN_ALREADY_EXISTS`, `LOAN_ALREADY_RETURNED`, `LOAN_DUE_DATE_MISMATCH`, `LOAN_CHANGED_CONCURRENTLY` (all in the `loan` domain). A collision of a log entry `id` is `INTERNAL`: that `id` is generated by the server.
 
 ## Run cases
 
-The one hundred twenty-two cases of `npm run smoke`, in output order, by route.
+The one hundred and twenty-five cases of `npm run smoke`, in output order, by route.
 
 `POST /books`:
 
@@ -145,163 +145,166 @@ The one hundred twenty-two cases of `npm run smoke`, in output order, by route.
 5. `POST /books long title 400`
 6. `POST /books blank title 400`
 7. `POST /books malformed json 400`
-8. `POST /books body over 100kb 413`
-9. `POST /books charset=iso-8859-1 415`
+8. `POST /books array body 400`
+9. `POST /books body over 100kb 413`
+10. `POST /books charset=iso-8859-1 415`
 
 A route that does not exist:
 
-10. `GET /nope 404`
+11. `GET /nope 404`
 
 `GET /books/:id`:
 
-11. `GET /books/:id 200`
-12. `GET /books/:id missing 404`
-13. `GET /books/unknown 400`
-14. `GET /books/%FF 400`
+12. `GET /books/:id 200`
+13. `GET /books/:id missing 404`
+14. `GET /books/unknown 400`
+15. `GET /books/%FF 400`
 
 `GET /books`:
 
-15. `GET /books 200`
-16. `GET /books no match 200`
-17. `GET /books?author 200`
-18. `GET /books?search 200`
-19. `GET /books?sortDir=desc 200`
-20. `GET /books first page 200`
-21. `GET /books next page 200`
-22. `GET /books last page 200`
-23. `GET /books?skip 200`
-24. `GET /books skip past end 200`
-25. `GET /books without pageSize 400`
-26. `GET /books?pageSize=empty 400`
-27. `GET /books without pageToken 400`
-28. `GET /books without skip 400`
-29. `GET /books?skip=empty 400`
-30. `GET /books without sortKey 400`
-31. `GET /books without sortDir 400`
-32. `GET /books?pageSize=1e1 400`
-33. `GET /books?skip=-1 400`
-34. `GET /books?sortKey=unknown 400`
-35. `GET /books extra param 400`
-36. `GET /books?pageSize=101 400`
-37. `GET /books?pageSize=0 400`
-38. `GET /books?pageToken=bad 400`
-39. `GET /books?pageToken=padded 400`
-40. `GET /books?search=long 400`
-41. `GET /books?author=empty 400`
+16. `GET /books 200`
+17. `GET /books no match 200`
+18. `GET /books?author 200`
+19. `GET /books?search 200`
+20. `GET /books?sortDir=desc 200`
+21. `GET /books first page 200`
+22. `GET /books next page 200`
+23. `GET /books last page 200`
+24. `GET /books?skip 200`
+25. `GET /books skip past end 200`
+26. `GET /books without pageSize 400`
+27. `GET /books?pageSize=empty 400`
+28. `GET /books without pageToken 400`
+29. `GET /books without skip 400`
+30. `GET /books?skip=empty 400`
+31. `GET /books without sortKey 400`
+32. `GET /books without sortDir 400`
+33. `GET /books?pageSize=1e1 400`
+34. `GET /books?skip=-1 400`
+35. `GET /books?sortKey=unknown 400`
+36. `GET /books extra param 400`
+37. `GET /books?pageSize=101 400`
+38. `GET /books?pageSize=0 400`
+39. `GET /books?pageToken=bad 400`
+40. `GET /books?pageToken=padded 400`
+41. `GET /books?search=long 400`
+42. `GET /books?author=empty 400`
 
 `POST /loans`:
 
-42. `POST /loans 201`
-43. `POST /loans again 400`
-44. `POST /loans missing book 404`
-45. `POST /loans empty body 400`
-46. `POST /loans wrong types 400`
-47. `POST /loans unknown book id 400`
-48. `POST /loans after refusals 201`
-49. `POST /loans padded ids 201`
+43. `POST /loans 201`
+44. `POST /loans again 400`
+45. `POST /loans missing book 404`
+46. `POST /loans empty body 400`
+47. `POST /loans wrong types 400`
+48. `POST /loans unknown book id 400`
+49. `POST /loans after refusals 201`
+50. `POST /loans padded ids 201`
 
 `GET /loans/:id`:
 
-50. `GET /loans/:id 200`
-51. `GET /loans/:id missing 404`
-52. `GET /loans/unknown 400`
+51. `GET /loans/:id 200`
+52. `GET /loans/:id missing 404`
+53. `GET /loans/unknown 400`
 
 `GET /loans`:
 
-53. `GET /loans 200`
-54. `GET /loans no match 200`
-55. `GET /loans?bookId 200`
-56. `GET /loans?memberId 200`
-57. `GET /loans?sortDir=desc 200`
-58. `GET /loans first page 200`
-59. `GET /loans next page 200`
-60. `GET /loans last page 200`
-61. `GET /loans?skip 200`
-62. `GET /loans skip past end 200`
-63. `GET /loans without pageSize 400`
-64. `GET /loans?pageSize=empty 400`
-65. `GET /loans without pageToken 400`
-66. `GET /loans without skip 400`
-67. `GET /loans?skip=empty 400`
-68. `GET /loans without sortKey 400`
-69. `GET /loans without sortDir 400`
-70. `GET /loans?skip=-1 400`
-71. `GET /loans?sortKey=unknown 400`
-72. `GET /loans extra param 400`
-73. `GET /loans?pageSize=101 400`
-74. `GET /loans?pageSize=0 400`
-75. `GET /loans?pageToken=bad 400`
-76. `GET /loans?memberId=long 400`
-77. `GET /loans?bookId=empty 400`
+54. `GET /loans 200`
+55. `GET /loans no match 200`
+56. `GET /loans?bookId 200`
+57. `GET /loans?memberId 200`
+58. `GET /loans?sortDir=desc 200`
+59. `GET /loans first page 200`
+60. `GET /loans next page 200`
+61. `GET /loans last page 200`
+62. `GET /loans?skip 200`
+63. `GET /loans skip past end 200`
+64. `GET /loans without pageSize 400`
+65. `GET /loans?pageSize=empty 400`
+66. `GET /loans without pageToken 400`
+67. `GET /loans without skip 400`
+68. `GET /loans?skip=empty 400`
+69. `GET /loans without sortKey 400`
+70. `GET /loans without sortDir 400`
+71. `GET /loans?skip=-1 400`
+72. `GET /loans?sortKey=unknown 400`
+73. `GET /loans extra param 400`
+74. `GET /loans?pageSize=101 400`
+75. `GET /loans?pageSize=0 400`
+76. `GET /loans?pageToken=bad 400`
+77. `GET /loans?memberId=long 400`
+78. `GET /loans?bookId=empty 400`
 
 Normalization on input (a book with surrounding spaces is created after the loans are read, so as not to change the case count of the book list; a loan with surrounding spaces is case 49, before the loans are read, the third entry of the loan list; an identifier with surrounding spaces in the path is cases 81 and 82, one per module; an identifier in uppercase in the path is cases 83 and 84, one per module):
 
-78. `POST /books padded title 201`
-79. `GET /books/:id padded title 200`
-80. `GET /books?author padded 200`
-81. `GET /books/:id padded id 200`
-82. `GET /loans/:id padded id 200`
-83. `GET /books/:id upper-case id 200`
-84. `GET /loans/:id upper-case id 200`
+79. `POST /books padded title 201`
+80. `GET /books/:id padded title 200`
+81. `GET /books?author padded 200`
+82. `GET /books/:id padded id 200`
+83. `GET /loans/:id padded id 200`
+84. `GET /books/:id upper-case id 200`
+85. `GET /loans/:id upper-case id 200`
 
 `id` from the client on create (no `id`, not a UUID, a repeat of the same `id` gives 409 and the first record after the repeat is untouched), four cases per module:
 
-85. `POST /books without id 400`
-86. `POST /books bad id 400`
-87. `POST /books same id 409`
-88. `GET /books/:id after same id 200`
-89. `POST /loans without id 400`
-90. `POST /loans bad id 400`
-91. `POST /loans same id 409`
-92. `GET /loans/:id after same id 200`
+86. `POST /books without id 400`
+87. `POST /books bad id 400`
+88. `POST /books same id 409`
+89. `GET /books/:id after same id 200`
+90. `POST /loans without id 400`
+91. `POST /loans bad id 400`
+92. `POST /loans same id 409`
+93. `GET /loans/:id after same id 200`
+94. `POST /loans/:id:return array body 400`
 
 `POST /loans/:id:return` (the last case: the same book is loaned out again after the return):
 
-93. `POST /loans/:id:return 200`
-94. `POST /loans/:id:return again 400`
-95. `POST /loans/:id:return missing 404`
-96. `POST /loans/:id:return extra field 400`
-97. `POST /loans/:id:bogus 404`
-98. `POST /loans after return 201`
+95. `POST /loans/:id:return 200`
+96. `POST /loans/:id:return again 400`
+97. `POST /loans/:id:return missing 404`
+98. `POST /loans/:id:return extra field 400`
+99. `POST /loans/:id:bogus 404`
+100. `POST /loans after return 201`
 
 `POST /loans/:id:renew`:
 
-99. `POST /loans/:id:renew 200`
-100. `POST /loans/:id:renew stale 400`
-101. `POST /loans/:id:renew returned 400`
-102. `POST /loans/:id:renew without currentDueAt 400`
-103. `POST /loans/:id:renew bad currentDueAt 400`
+101. `POST /loans/:id:renew 200`
+102. `POST /loans/:id:renew stale 400`
+103. `POST /loans/:id:renew returned 400`
+104. `POST /loans/:id:renew without currentDueAt 400`
+105. `POST /loans/:id:renew bad currentDueAt 400`
 
 `GET /loans/:id/events`:
 
-104. `GET /loans/:id/events 200`
-105. `GET /loans/:id/events renewed 200`
-106. `GET /loans/:id/events first page 200`
-107. `GET /loans/:id/events missing 404`
-108. `GET /loans/unknown/events 400`
-109. `GET /loans/:id/events without pageSize 400`
+106. `GET /loans/:id/events 200`
+107. `GET /loans/:id/events renewed 200`
+108. `GET /loans/:id/events first page 200`
+109. `GET /loans/:id/events missing 404`
+110. `GET /loans/unknown/events 400`
+111. `GET /loans/:id/events without pageSize 400`
+112. `POST /books/:id:withdraw array body 400`
 
 `POST /books/:id:withdraw` (`Solaris` is withdrawn, it has no loans; the extra field and the unknown action are on `Neuromancer`; the last two cases are the book after withdrawal and the rejection to loan out a withdrawn book):
 
-110. `POST /books/:id:withdraw 200`
-111. `POST /books/:id:withdraw again 400`
-112. `POST /books/:id:withdraw missing 404`
-113. `POST /books/:id:withdraw extra field 400`
-114. `POST /books/:id:bogus 404`
-115. `GET /books/:id withdrawn 200`
-116. `POST /loans withdrawn book 400`
+113. `POST /books/:id:withdraw 200`
+114. `POST /books/:id:withdraw again 400`
+115. `POST /books/:id:withdraw missing 404`
+116. `POST /books/:id:withdraw extra field 400`
+117. `POST /books/:id:bogus 404`
+118. `GET /books/:id withdrawn 200`
+119. `POST /loans withdrawn book 400`
 
 `GET /books/:id/events`:
 
-117. `GET /books/:id/events 200`
-118. `GET /books/:id/events first page 200`
-119. `GET /books/:id/events missing 404`
-120. `GET /books/unknown/events 400`
-121. `GET /books/:id/events without pageSize 400`
+120. `GET /books/:id/events 200`
+121. `GET /books/:id/events first page 200`
+122. `GET /books/:id/events missing 404`
+123. `GET /books/unknown/events 400`
+124. `GET /books/:id/events without pageSize 400`
 
 Storage failure (a second instance of the application, the book read port is replaced in the run):
 
-122. `GET /books/:id storage failure 500`
+125. `GET /books/:id storage failure 500`
 
 ## Catalog of the twenty-seven file kinds
 
@@ -380,7 +383,7 @@ Twenty-eight `src` files belong to no kind: five modules and entry points and tw
 Modules and entry points:
 
 - `nest-library/src/main.ts` — the process entry point: takes the config, starts the application, listens for `SIGTERM`
-- `nest-library/src/app.ts` — builds the Nest application instance: a global shape-validation pipe and `AppErrorFilter`; exposes the pipe and filter setup as a separate `configureApp` function so that the run can apply the same setup to a test module with a replaced provider
+- `nest-library/src/app.ts` — builds the Nest application instance: the `ArrayBodyPipe` pipe (an array body gives `400 MALFORMED_REQUEST`), then the global shape-validation pipe, and `AppErrorFilter`; the pipe and filter setup is exposed as a separate `configureApp` function so that a run can apply the same setup to a test module with an overridden provider
 - `nest-library/src/app.module.ts` — the root module and the only place for links between modules: assembles `AppConfigModule`, `BookModule` and `LoanModule.register(...)`, where the loans book port is bound by the factory `(bookApi: BookApi): LoanBookQueries => bookApi` to the public book API `BOOK_API`; the factory type annotations make the compiler check that the shapes match
 - `nest-library/src/modules/book/book.module.ts` — the book module: imports the storage technology, binds the book and book event log ports to adapters, the replier; binds the public API `BOOK_API` to the book read port and exports it, the only export of the module
 - `nest-library/src/modules/loan/loan.module.ts` — the loan module, dynamic: `register` accepts from the assembly the source modules and the binding of the external book port; imports the storage technology, binds the loan and loan event log ports to adapters, the replier
@@ -401,7 +404,7 @@ The shared kernel, `shared/kernel/`:
 
 Shared infrastructure, `shared/infrastructure/`:
 
-- `nest-library/src/shared/infrastructure/http/http-replier.ts` — the replier: the only `throw`
+- `nest-library/src/shared/infrastructure/http/http-replier.ts` — the replier: `throw` on output; the second place for `throw` is the body check at the edge in `app.ts`
 - `nest-library/src/shared/infrastructure/http/app-error-exception.ts` — the exception carrying an application error
 - `nest-library/src/shared/infrastructure/http/problem-details.ts` — the code → status and title tables, building the RFC 9457 body for an application error and for a transport failure (the failure title is the status phrase from `STATUS_CODES`)
 - `nest-library/src/shared/infrastructure/http/app-error-filter.ts` — global filter: an application error or a transport rejection goes into the error body; an unknown exception becomes `500 INTERNAL` and is written to the log
@@ -418,7 +421,7 @@ Shared infrastructure, `shared/infrastructure/`:
 
 - `nest-library/test/check-imports.ts` — check of import direction across the whole `src`
 - `nest-library/test/check-machinery.ts` — machinery test: table, transaction, pipeline sections and the declared adapter guarantees, log order on a tie, twenty-five cases
-- `nest-library/test/smoke.ts` — the application run over eleven routes, one hundred twenty-two cases
+- `nest-library/test/smoke.ts` — app run over eleven routes, one hundred twenty-five cases
 
 Total: 109 kind files + 28 outside the catalog = 137 in `src/`, plus three `test/` files — 140 `.ts` files in the project.
 

@@ -10,7 +10,7 @@ import { BOOK_QUERIES } from "../src/modules/book/application/ports/book.queries
 import type { BookQueries } from "../src/modules/book/application/ports/book.queries";
 import { LOAN_PERIOD } from "../src/modules/loan/application/constants/loan.constant-tuning";
 
-const TOTAL_CASES = 122;
+const TOTAL_CASES = 125;
 
 const MISSING_BOOK_ID = "00000000-0000-0000-0000-000000000000";
 const MISSING_LOAN_ID = "00000000-0000-0000-0000-000000000000";
@@ -434,6 +434,18 @@ async function libraryCases(baseUrl: string): Promise<void> {
     detail: DETAIL_MALFORMED,
     hidden: "Unexpected end of JSON input",
   });
+
+  checkProblem(
+    "POST /books array body 400",
+    await postJson<ProblemBody>(baseUrl, "/books", [{ id: randomUUID(), title: "Array", author: "Someone" }]),
+    {
+      status: 400,
+      title: TITLE_BAD_REQUEST,
+      reason: "MALFORMED_REQUEST",
+      instance: "/books",
+      detail: DETAIL_MALFORMED,
+    },
+  );
 
   checkProblem(
     "POST /books body over 100kb 413",
@@ -1213,6 +1225,14 @@ async function libraryCases(baseUrl: string): Promise<void> {
   );
 
   const returnPath = `/loans/${firstLoanId}:return`;
+  checkProblem("POST /loans/:id:return array body 400", await postJson<ProblemBody>(baseUrl, returnPath, []), {
+    status: 400,
+    title: TITLE_BAD_REQUEST,
+    reason: "MALFORMED_REQUEST",
+    instance: returnPath,
+    detail: DETAIL_MALFORMED,
+  });
+
   const returned = await postJson<LoanBody>(baseUrl, returnPath, {});
   check(
     "POST /loans/:id:return 200",
@@ -1379,6 +1399,14 @@ async function libraryCases(baseUrl: string): Promise<void> {
   );
 
   const withdrawPath = `/books/${solarisId}:withdraw`;
+  checkProblem("POST /books/:id:withdraw array body 400", await postJson<ProblemBody>(baseUrl, withdrawPath, []), {
+    status: 400,
+    title: TITLE_BAD_REQUEST,
+    reason: "MALFORMED_REQUEST",
+    instance: withdrawPath,
+    detail: DETAIL_MALFORMED,
+  });
+
   const withdrawn = await postJson<BookBody>(baseUrl, withdrawPath, {});
   check(
     "POST /books/:id:withdraw 200",
