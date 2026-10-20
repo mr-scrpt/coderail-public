@@ -19,10 +19,10 @@ npm start
 `npm run build` compiles the project with strict `tsc` into `dist/`. `npm run smoke` goes in three steps and stops at the first one that fails, with a non-zero exit code:
 
 1. the import check (`npm run check:imports`, `nest-library/test/check-imports.ts`, section "Layers and import direction") — on a full match prints `IMPORTS PASSED 137 files`;
-2. the machinery test (script `check:machinery`, that is `npm run check:machinery`; file `nest-library/test/check-machinery.ts`) — an in-memory table (`insert`, `update`, declared keys and conditions), an in-memory transaction (snapshot and rollback, queue, nested block), pipeline sections (`inspect` refused — `transact` does not run; `transact` refused — rollback and `after` does not run; `after` — after commit) and the declared guarantees of the book and loan adapters; on a full match it prints `MACHINERY PASSED 22/22`;
+2. machinery test (script `check:machinery`, that is `npm run check:machinery`; file `nest-library/test/check-machinery.ts`) — an in-memory table (`insert`, `update`, declared keys and conditions), an in-memory transaction (snapshot and rollback, queue, nested block; a run deferred from a closed block is queued), pipeline sections (`inspect` rejected — `transact` does not run; `transact` rejected — rollback and `after` does not run; `after` — after commit) and the declared guarantees of the book and loan adapters; on a full match it prints `MACHINERY PASSED 23/23`;
 3. the run `nest-library/test/smoke.ts`: starts the application inside the process (no separate port and no network except local HTTP) and goes through one hundred twenty-two cases in a row over eleven routes; the last case runs on a second application instance built through a Nest test module (`@nestjs/testing`) with a replaced book reading port — this checks the `INTERNAL` failure path without test routes in the application itself.
 
-Case numbers are assigned by the run itself, and the expected number of cases is recorded in the run and checked at the end. On a full match the last line is `SMOKE PASSED 122/122`; any mismatch, a shortfall or excess of cases, and an exception inside the run result in a non-zero exit code and the last line `SMOKE FAILED <passed>/122`; the application is closed in any outcome. The machinery test works the same way: `MACHINERY FAILED <passed>/22` and a non-zero code. `npm start` starts the application for manual checking, but only if the `PORT` environment variable is set: without it the application fails deliberately instead of silently substituting a port (section 7 of `docs/architecture.md`). Example: `PORT=3000 npm start`.
+The run itself numbers the cases, and the expected number of cases is recorded in the run and checked at the end. On a full match the last line is `SMOKE PASSED 122/122`; any mismatch, shortfall or excess of cases, and an exception inside the run, give a non-zero exit code and the last line `SMOKE FAILED <passed>/122`; the application is closed in any outcome. The machinery test works the same way: `MACHINERY FAILED <passed>/23` and a non-zero code. `npm start` starts the application for manual checking, but only if the `PORT` environment variable is set: without it the application fails deliberately instead of silently substituting a port (section 7 of `docs/architecture.md`). Example: `PORT=3000 npm start`.
 
 ## Layers and import direction
 
@@ -417,7 +417,7 @@ Shared infrastructure, `shared/infrastructure/`:
 `test/` files:
 
 - `nest-library/test/check-imports.ts` — check of import direction across the whole `src`
-- `nest-library/test/check-machinery.ts` — the machinery test: table, transaction, pipeline sections and the declared guarantees of the adapters, twenty-two cases
+- `nest-library/test/check-machinery.ts` — the machinery test: table, transaction, pipeline sections and declared adapter guarantees, twenty-three cases
 - `nest-library/test/smoke.ts` — the application run over eleven routes, one hundred twenty-two cases
 
 Total: 109 kind files + 28 outside the catalog = 137 in `src/`, plus three `test/` files — 140 `.ts` files in the project.

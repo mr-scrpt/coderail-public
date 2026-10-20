@@ -7,13 +7,13 @@ import type { MemoryStore } from "./memory-store";
 
 @Injectable()
 export class MemoryTransaction implements Transaction {
-  private readonly scope = new AsyncLocalStorage<true>();
+  private readonly scope = new AsyncLocalStorage<{ open: boolean }>();
   private tail: Promise<void> = Promise.resolve();
 
   constructor(@Inject(MEMORY_STORE) private readonly memoryStore: MemoryStore) {}
 
   run<T>(work: () => AppResult<T>): AppResult<T> {
-    if (this.scope.getStore() === true) {
+    if (this.scope.getStore()?.open === true) {
       return work();
     }
     const previous = this.tail;
@@ -21,10 +21,13 @@ export class MemoryTransaction implements Transaction {
     this.tail = new Promise<void>((resolve) => {
       release = resolve;
     });
-    return previous.then(() => this.scope.run(true, () => this.attempt(work, release)));
+    return previous.then(() => {
+      const frame = { open: true };
+      return this.scope.run(frame, () => this.attempt(work, release, frame));
+    });
   }
 
-  private async attempt<T>(work: () => AppResult<T>, release: () => void): AppResult<T> {
+  private async attempt<T>(work: () => AppResult<T>, release: () => void, frame: { open: boolean }): AppResult<T> {
     const saved = this.memoryStore.snapshot();
     let settled = false;
     try {
@@ -38,6 +41,7 @@ export class MemoryTransaction implements Transaction {
       if (!settled) {
         this.memoryStore.restore(saved);
       }
+      frame.open = false;
       release();
     }
   }

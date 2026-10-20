@@ -10,7 +10,7 @@ import { MemoryBookRepository } from "../src/modules/book/infrastructure/persist
 import { MemoryLoanRepository } from "../src/modules/loan/infrastructure/persistence/repositories/memory-loan.repository";
 import type { Loan } from "../src/modules/loan/domain/loan.entity";
 
-const TOTAL_CASES = 22;
+const TOTAL_CASES = 23;
 
 const MACHINERY_DOMAIN = "machinery";
 const ROWS_TABLE = "rows";
@@ -252,6 +252,42 @@ async function transactionCases(): Promise<void> {
     "transaction nested block joins the open one",
     nested !== STUCK && reasonOf(nested) === "BLOCK_REFUSED" && rowsOf(nestStore).values().length === 0,
     `run=${nested === STUCK ? STUCK : reasonOf(nested)} rows=${JSON.stringify(rowsOf(nestStore).values())}`,
+  );
+
+  const deferStore = new MemoryStore();
+  const deferRows = rowsOf(deferStore);
+  const deferTransaction = new MemoryTransaction(deferStore);
+  let deferred: AppResult<undefined> | undefined;
+  const committed = deferTransaction.run(async () => {
+    deferRows.insert(row("a", "ga", "OPEN"));
+    setTimeout(() => {
+      deferred = deferTransaction.run(async () => {
+        deferRows.insert(row("late", "glate", "OPEN"));
+        return ok(undefined);
+      });
+    });
+    return ok(undefined);
+  });
+  const holding = deferTransaction.run(async () => {
+    deferRows.insert(row("other", "gother", "OPEN"));
+    await pause(QUEUE_PAUSE_MS);
+    return err(BLOCK_REFUSED);
+  });
+  const blocks = await orStuck(Promise.all([committed, holding]));
+  const late = deferred === undefined ? STUCK : await orStuck(deferred);
+  const deferIds = rowsOf(deferStore)
+    .values()
+    .map((seen) => seen.id)
+    .sort();
+  check(
+    "transaction deferred run after commit queues instead of joining",
+    blocks !== STUCK &&
+      blocks[0].ok &&
+      reasonOf(blocks[1]) === "BLOCK_REFUSED" &&
+      late !== STUCK &&
+      late.ok &&
+      deferIds.join(",") === "a,late",
+    `blocks=${blocks === STUCK ? STUCK : blocks.map(reasonOf).join(",")} late=${late === STUCK ? STUCK : reasonOf(late)} rows=${JSON.stringify(deferIds)}`,
   );
 }
 
