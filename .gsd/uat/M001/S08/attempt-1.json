@@ -1,0 +1,138 @@
+{
+  "runId": "uat:M001:S08:attempt-1",
+  "attempt": 1,
+  "milestoneId": "M001",
+  "sliceId": "S08",
+  "uatType": "runtime-executable",
+  "verdict": "PASS",
+  "gateVerdict": "pass",
+  "evaluatedAt": "2026-10-20T12:33:36.241Z",
+  "worktreeRoot": "/home/mr/Hellkitchen/selfspace/coderail-pi",
+  "sourceRevision": "sha256:7c2f9be5fd130a2b6a51ce1c5f19aa3052cbc058452667d66dd7df52967a2992",
+  "browserToolsPresented": false,
+  "modePolicy": {
+    "browserTools": false,
+    "partialEligible": false,
+    "passWithHumanFollowUp": false,
+    "requiredAnyModes": [
+      "runtime"
+    ]
+  },
+  "checks": [
+    {
+      "id": "build",
+      "description": "npm --prefix nest-library run build completes without errors",
+      "mode": "runtime",
+      "result": "PASS",
+      "evidence": [
+        {
+          "kind": "gsd_uat_exec",
+          "ref": "94716b9a-d7e6-4723-a1ca-a26e25b50425"
+        }
+      ],
+      "notes": "tsc, EXIT=0"
+    },
+    {
+      "id": "smoke",
+      "description": "npm --prefix nest-library run smoke passes",
+      "mode": "runtime",
+      "result": "PASS",
+      "evidence": [
+        {
+          "kind": "gsd_uat_exec",
+          "ref": "8cf2ecb9-0129-4703-a89c-b335d89a1d5e"
+        },
+        {
+          "kind": "gsd_uat_exec",
+          "ref": "f1b0c106-82d1-4f4a-8dfe-475b36e6c35c"
+        }
+      ],
+      "notes": "IMPORTS PASSED 137 files, MACHINERY PASSED 25/25, SMOKE PASSED 125/125, EXIT=0"
+    },
+    {
+      "id": "array-body",
+      "description": "Array body [] on withdraw, return and POST /books gives 400",
+      "mode": "runtime",
+      "result": "PASS",
+      "evidence": [
+        {
+          "kind": "gsd_uat_exec",
+          "ref": "8cf2ecb9-0129-4703-a89c-b335d89a1d5e"
+        }
+      ],
+      "notes": "Smoke cases 8, 94, 112 OK; case 113 withdraw 200 afterward, 118 book withdrawn as expected"
+    },
+    {
+      "id": "edge-cases",
+      "description": "Empty body and {} pass; deferred run queues; sortDir=desc reverses same-ms order",
+      "mode": "runtime",
+      "result": "PASS",
+      "evidence": [
+        {
+          "kind": "gsd_uat_exec",
+          "ref": "50ecd39d-bafd-40e3-a713-11759e631ba0"
+        }
+      ],
+      "notes": "MACHINERY 13, 24, 25 OK; the only FAIL-matching lines are an intentional storage failure marker (smoke 125)"
+    }
+  ],
+  "presentation": {
+    "surface": "mcp",
+    "presentedTools": [
+      "gsd_uat_exec",
+      "gsd_uat_result_save",
+      "gsd_resume",
+      "gsd_milestone_status",
+      "gsd_journal_query",
+      "find",
+      "glob",
+      "grep",
+      "ls",
+      "read"
+    ],
+    "blockedTools": [
+      {
+        "name": "edit",
+        "reason": "forbidden during run-uat"
+      },
+      {
+        "name": "write",
+        "reason": "forbidden during run-uat"
+      },
+      {
+        "name": "gsd_exec",
+        "reason": "forbidden during run-uat"
+      },
+      {
+        "name": "gsd_summary_save",
+        "reason": "forbidden during run-uat"
+      },
+      {
+        "name": "gsd_save_gate_result",
+        "reason": "forbidden during run-uat"
+      },
+      {
+        "name": "search-the-web",
+        "reason": "forbidden during run-uat"
+      },
+      {
+        "name": "WebSearch",
+        "reason": "forbidden during run-uat"
+      },
+      {
+        "name": "Bash",
+        "reason": "forbidden during run-uat"
+      },
+      {
+        "name": "Write",
+        "reason": "forbidden during run-uat"
+      },
+      {
+        "name": "Edit",
+        "reason": "forbidden during run-uat"
+      }
+    ],
+    "toolPresentationPlanId": "run-uat/default-v1"
+  },
+  "notes": "Build succeeded; IMPORTS PASSED, MACHINERY 25/25, SMOKE 125/125 with array-body 400 and edge cases covered."
+}

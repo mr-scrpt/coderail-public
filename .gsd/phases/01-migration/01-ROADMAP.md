@@ -25,6 +25,6 @@
 - [x] **S07: Tranzaktsii Idempotentnost I Rasshirenie Etalona** `risk:medium` `depends:[S06]`
   > After this: Первое задание фазы по D-21: оба документа контракта получают решения D-01…D-22 до кода.
 
-- [ ] **S08: Ispravlenie Chetyryoh Nakhodok Obzora Fazy 7** `risk:medium` `depends:[S07]`
+- [x] **S08: Ispravlenie Chetyryoh Nakhodok Obzora Fazy 7** `risk:medium` `depends:[S07]`
   > After this: After this: четыре находки обзора фазы 7 (WR-01, WR-04, WR-05, IN-05) исправлены, у каждой есть smoke- или machinery-случай; WR-04 остановлен до ответа человека, если код ошибки в docs/wire-contract.md §5 не определён однозначно. WR-02, WR-03, IN-01..IN-04 не трогаются.
-<!-- gsd:state-version=37:1 -->
+<!-- gsd:state-version=44:1 -->
