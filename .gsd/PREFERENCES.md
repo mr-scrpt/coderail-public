@@ -1,0 +1,27 @@
+---
+version: 1
+token_profile: quality
+models:
+  research: claude-code/claude-opus-5-5
+  planning: claude-code/claude-opus-5-5
+  discuss: claude-code/claude-opus-5-5
+  execution: claude-code/claude-opus-5-5
+  completion: claude-code/claude-sonnet-5-5
+  validation: claude-code/claude-sonnet-5-5
+  subagent: claude-code/claude-sonnet-5-5
+  uat: claude-code/claude-sonnet-5-5
+git:
+  isolation: none
+  main_branch: gsd-pi
+  auto_push: false
+  auto_pr: false
+verification_commands:
+  - npm --prefix nest-library run build
+  - npm --prefix nest-library run smoke
+---
+
+# coderail — gsd-pi test copy
+
+Models mirror the GSD Core `quality` profile used in ../coderail (planner/executor/code review on Opus 5.5,
+verifier on Sonnet 5.5), all through the local Claude Code CLI (subscription). Commits land on branch
+`gsd-pi`; nothing is pushed.
