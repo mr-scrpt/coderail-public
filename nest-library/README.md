@@ -5,7 +5,7 @@ A golden mini-project of the architecture: NestJS 11, TypeScript strict, in-memo
 - [`docs/architecture.md`](../docs/architecture.md) — layers, ports, storage, reads and writes, terminology, the catalog of kinds, configuration.
 - [`docs/wire-contract.md`](../docs/wire-contract.md) — the conversation across the process boundary: request, successful response, error, which check happens where.
 
-**The project conforms to both documents as of phase 6.** Section 13 of the wire contract is kept as history: it is a list of what the phase closed, not a list of what remains.
+**The project has conformed to both documents since phase 7.** Section 13 of the wire contract is kept as the history of phase 6: it is a list of what that phase closed, not a list of what remains.
 
 ## How to build and run
 
@@ -16,7 +16,13 @@ npm run smoke
 npm start
 ```
 
-`npm run build` compiles the project with strict `tsc` into `dist/`. `npm run smoke` first runs the import check (`npm run check:imports`, section “Layers and import direction”) and on a violation exits with a non-zero code without starting the application; then it starts the application inside the process (no separate port and no network except local HTTP) and goes through eighty-five cases in a row over six routes; the last case runs on a second application instance, built through the Nest testing module (`@nestjs/testing`) with a replaced book read port — this checks the `INTERNAL` failure path without test routes in the application itself. The case numbers are assigned by the run itself, and the expected number of cases is recorded in the run and checked at the end. On a full match the last line is `SMOKE PASSED 85/85`; any mismatch, shortfall or excess of cases and any exception inside the run gives a non-zero exit code and the last line `SMOKE FAILED <passed>/85`; the application is closed in any outcome. `npm start` starts the application for manual checking, but only if the `PORT` environment variable is set: without it the application fails deliberately instead of silently substituting a port (section 7 of `docs/architecture.md`). Example: `PORT=3000 npm start`.
+`npm run build` compiles the project with strict `tsc` into `dist/`. `npm run smoke` goes in three steps and stops at the first one that fails, with a non-zero exit code:
+
+1. the import check (`npm run check:imports`, `nest-library/test/check-imports.ts`, section "Layers and import direction") — on a full match prints `IMPORTS PASSED 137 files`;
+2. the machinery test (script `check:machinery`, that is `npm run check:machinery`; file `nest-library/test/check-machinery.ts`) — an in-memory table (`insert`, `update`, declared keys and conditions), an in-memory transaction (snapshot and rollback, queue, nested block), pipeline sections (`inspect` refused — `transact` does not run; `transact` refused — rollback and `after` does not run; `after` — after commit) and the declared guarantees of the book and loan adapters; on a full match it prints `MACHINERY PASSED 22/22`;
+3. the run `nest-library/test/smoke.ts`: starts the application inside the process (no separate port and no network except local HTTP) and goes through one hundred twenty-two cases in a row over eleven routes; the last case runs on a second application instance built through a Nest test module (`@nestjs/testing`) with a replaced book reading port — this checks the `INTERNAL` failure path without test routes in the application itself.
+
+Case numbers are assigned by the run itself, and the expected number of cases is recorded in the run and checked at the end. On a full match the last line is `SMOKE PASSED 122/122`; any mismatch, a shortfall or excess of cases, and an exception inside the run result in a non-zero exit code and the last line `SMOKE FAILED <passed>/122`; the application is closed in any outcome. The machinery test works the same way: `MACHINERY FAILED <passed>/22` and a non-zero code. `npm start` starts the application for manual checking, but only if the `PORT` environment variable is set: without it the application fails deliberately instead of silently substituting a port (section 7 of `docs/architecture.md`). Example: `PORT=3000 npm start`.
 
 ## Layers and import direction
 
@@ -27,54 +33,66 @@ npm start
 | `infrastructure` | adapters: controller, mappers, repositories | `application`, `domain`, `shared/kernel`, `shared/infrastructure` | `bootstrap`, a neighboring adapter |
 | `bootstrap` | config, server | all layers | no prohibitions |
 
-Modules live in `nest-library/src/modules/<module>/`: `domain/` (the entity and its normalizer); `application/` is split into folders of kind families — `ports/` (write and read ports), `commands/` (the command, the command handler, the contexts of its steps and the write outcome), `queries/` (the read query, the handler, the contexts of its steps and the view), `constants/` (failure reasons, sort keys); `infrastructure/http/` — the controller in the root, `dto/` (request classes and responses), `mappers/` (wire mappers), `constants/` (route paths); `infrastructure/persistence/` — `repositories/` (storage adapters), `mappers/` (persistence mappers), `records/` (record shapes), `constants/` (sort columns); `<module>.module.ts` and the `api/` folder (the public API of the module: the interface and token of what the module gives to its neighbors; only a module that has a consumer has it — today that is book) sit in the module root. A kind family folder is named in the plural and appears together with the first file of its kind. The module tree is in `docs/architecture.md` §1.
+Modules live in `nest-library/src/modules/<module>/`: `domain/` (entity, journal entity and normalizer); `application/` is split into folders by kind family — `ports/` (write and read ports), `commands/` (command, command handler, contexts of its sections and the write outcome), `queries/` (read query, handler, contexts of its sections and the projection), `constants/` (failure reasons, sort keys, module numbers in `*.constant-tuning.ts` — today the loan period for loans); `infrastructure/http/` — the controller at the root, `dto/` (request classes and responses), `mappers/` (wire mappers), `constants/` (route paths); `infrastructure/persistence/` — `repositories/` (storage adapters), `mappers/` (persistence mappers), `records/` (record shapes with table declarations), `constants/` (sort columns); `<module>.module.ts` and the `api/` folder (the module's public API: the interface and token of what the module gives to its neighbors; only a module that has a consumer has it — today that is books) sit at the module root. A kind-family folder is named in the plural and appears together with the first file of its kind. The module tree is in `docs/architecture.md` §1.
 
-Shared machinery lives in `nest-library/src/shared/` and is split into layers the same way as the modules (rule D-16):
+Shared machinery lives in `nest-library/src/shared/` and is split into layers the same way as the modules (rule D-16 of phase 6):
 
 | Directory | What it contains | What it imports |
 |---|---|---|
-| `shared/kernel/` | result, error, pipeline, schema helper, text normalization, page, sets of reasons | nothing from the project; from packages only `zod`; no Nest, no HTTP, no storage |
-| `shared/infrastructure/` | replayer, filter, error body, conversion of a request number to an integer, page token, in-memory storage | only `shared/kernel` |
+| `shared/kernel/` | result, error, pipeline with sections, transaction contract, schema helper, text normalization, page, reason sets | nothing from the project; from packages only `zod`; no Nest, no HTTP, no storage |
+| `shared/infrastructure/` | replier, filter, error body, conversion of a request number to an integer, page token, in-memory storage with tables and declared guarantees, in-memory transaction adapter | only `shared/kernel` |
 
 `modules/*/application` imports only `shared/kernel` from the shared layer; `modules/*/infrastructure` imports `shared/kernel` and `shared/infrastructure`; `modules/*/api` imports only `shared/kernel`. The direction in both tables is checked by `npm run check:imports` (`nest-library/test/check-imports.ts`) across the whole `src`: module layers and `shared` per the tables above; importing from another module or from a neighboring adapter is forbidden; a module's `api/` file may be imported only by assembly files (importing its own `api/` from a layer of its own module is `api-only-from-module`); `*.module.ts`, `app.ts`, `main.ts` and `bootstrap/` are unrestricted; `test/` is not covered by the tables; each violation is a line "file -> import (rule)" and a non-zero exit code; `npm run smoke` runs the check first. Environment variables are read in one place only — `nest-library/src/bootstrap/config/app-config.module-config.ts`.
 
-## Six routes
+## Eleven routes
 
 | Route | What it does |
 |---|---|
-| `POST /books` | creates a book through a narrow write port |
+| `POST /books` | creates a book with status `AVAILABLE` using the client-supplied `id`; the book and the `CREATED` log event are written in one `transact` block; repeating the same `id` gives 409 `BOOK_ALREADY_EXISTS` from the key `books_pkey` |
 | `GET /books/:id` | reads one book through the read port, the read query and the projection |
 | `GET /books` | a list with an author filter, search, sorting by a closed set of keys and a token-based page |
-| `POST /loans` | loans a book to a member: two own loan read ports answer whether the book exists (`existsById`; the implementation of this port comes from the assembly out of the public API of book) and whether it is already loaned (`existsByBookId`); the loan write port only adds a loan |
+| `POST /books/:id:withdraw` | withdraws the book: `inspect` loads it and checks that it is available; `transact` writes the `markWithdrawn` transition under the `available` condition and the `WITHDRAWN` event; a repeat gives 400 `BOOK_ALREADY_WITHDRAWN` |
+| `GET /books/:id/events` | the book log as a page: the book exists (otherwise 404), then the `CREATED`, `WITHDRAWN` events by `occurredAt` |
+| `POST /loans` | loans a book to a member using the client-supplied `id`: four checks in `inspect`, then the loan with status `ACTIVE` and due date `dueAt` and the `ISSUED` event in one `transact` block |
 | `GET /loans/:id` | reads one loan through the read port, the read query and the projection |
 | `GET /loans` | a list with filters by book and by member, sorting by a closed set of keys and a token-based page |
+| `POST /loans/:id:return` | returns the loan: load it, check that it is active, write `markReturned` under the `active` condition and the `RETURNED` event; a repeat gives 400 `LOAN_ALREADY_RETURNED` |
+| `POST /loans/:id:renew` | renews the loan by a period using the due-date echo `currentDueAt`: a mismatch before the write gives 400 `LOAN_DUE_DATE_MISMATCH`, a race on the write under the `activeWithDueAt` condition gives 409 `LOAN_CHANGED_CONCURRENTLY` (`ABORTED`) |
+| `GET /loans/:id/events` | the loan log as a page: the loan exists (otherwise 404), then the `ISSUED`, `RETURNED`, `RENEWED` events by `occurredAt` |
 
-Both questions of the loan use case, whether the book exists and whether it is already on loan, are existence checks, and both are solved the same way: an `existsBy<Field>` method answering yes or no on its own read port of the `loan` module: `existsById` on `loan-book.queries.ts`, `existsByBookId` on `loan.queries.ts` (the third shape of a read port method, section 4 of `docs/architecture.md`). The write ports of both modules hold only `add`. The port is declared by whoever needs it (section 2): books give loans only the public API `nest-library/src/modules/book/api/book.api.ts` (the `existsById` method, backed by the book read port), the binding of the loan port to this API is done by the assembly `nest-library/src/app.module.ts` (`LoanModule.register`), the loan module imports nothing from the book module, and only the book module reads the books table (subsection "Links between modules" of section 2 of `docs/architecture.md`). Lending the same book again is a `FAILED_PRECONDITION` refusal, response 400.
+An action on a resource goes through a colon, a child collection through a slash (Google AIP-136, `docs/architecture.md` §6): the paths live in `*.constant-routes.ts` (`withdraw: ":id\\:withdraw"`, `events: ":id/events"`), an action responds 200 (`@HttpCode(HttpStatus.OK)`) and validates both the path and the body at the edge: a pair of classes `<Question>PathDtoRequest` and `<Question>DtoRequest`; for `:return` and `:withdraw` the body class is empty, so an extra body field is a `VALUE_NOT_ALLOWED` finding.
 
-The read side of loans has the same shape as that of books (decision of the human, 2026-10-14): the same kinds of files, the same use case chain, the same `NOT_FOUND` refusal with its own reason `LOAN_NOT_FOUND`, the same `readOffsetPage` page slice with a shared limit; only the subject, the filters and the sort keys differ.
+The create-loan use case asks four questions, all in the `inspect` section and all in one existence-check shape `exists…By<Field>` with a yes-or-no answer on the read port: `existsById` of the loan on `loan.queries.ts` ("no loan with this `id` yet", otherwise 409 `LOAN_ALREADY_EXISTS`), `existsById` and `existsAvailableById` of the book on `loan-book.queries.ts` ("the book exists", otherwise 404 `BOOK_NOT_FOUND`; "the book is available", otherwise 400 `BOOK_WITHDRAWN`), `existsActiveByBookId` on `loan.queries.ts` ("the book has no active loan", otherwise 400 `BOOK_ALREADY_LOANED`). The status word stands between `exists` and `By` (`docs/architecture.md` §4). The port is declared by the one who needs it (section 2): books give loans only the public API `nest-library/src/modules/book/api/book.api.ts` (methods `existsById` and `existsAvailableById`, backed by the book read port), the binding of the loan port to this API is made by the assembly `nest-library/src/app.module.ts` (`LoanModule.register`), the loan module imports nothing from the book module and does not know the book status vocabulary, and the book table is read only by the book module (subsection "Links between modules" of section 2 of `docs/architecture.md`).
+
+The checks in `inspect` are preconditions for the sake of a clear error, not guarantees. The guarantees are held by the write: the declarations in `*.record.ts` are the keys `books_pkey`, `loans_pkey`, `loans_one_active_per_book` (partial: the `bookId` key applies only to an active loan), `book_events_pkey`, `loan_events_pkey` and the write conditions `active`, `activeWithDueAt` for loans and `available` for books; they are enforced by the in-memory storage table, and the adapter checks nothing by hand. The write use case consists of the sections `accept` (`normalize`, `validate`) → `inspect` (`load`, `ensure`) → `transact` (`write`) → `map`; the `after` section (`effect`) exists in the core but has no usages, since there are no effects. Writing the subject and writing the event of its log happen in one `transact` block: a failure of either rolls back both. The differences from the question are recorded (D-20): book creation has no `inspect`, so a repeat runs straight into `books_pkey`; the book has no renewal and no guard "if the current value matched"; the loan has no "is available" question.
+
+The read side of loans has the same shape as that of books: the same kinds, the same use case chain `accept` → `inspect` → `map`, the same `NOT_FOUND` rejection with its own reason, the same `readOffsetPage` page slice with a shared limit; only the subject, filters and sort keys differ. The logs of the two modules are the same set of fourteen files with the subject swapped.
 
 ### List request
 
-Both lists, `GET /books` and `GET /loans`, accept one request shape. All fields are required except the filters:
+All four lists, `GET /books`, `GET /loans`, `GET /books/:id/events` and `GET /loans/:id/events`, accept one request shape. All fields are required except the filters:
 
 | Field | What it is | Required |
 |---|---|---|
 | `pageSize` | how many records per page | yes |
 | `pageToken` | opaque page token; an empty string means the first page | yes |
 | `skip` | how many records to skip; `0` means no skip | yes |
-| `sortKey` | sort key from the closed set of its own list: `title`, `author` for books; `issuedAt`, `memberId` for loans | yes |
+| `sortKey` | a sort key from the closed set of its list: `title`, `author` for books; `issuedAt`, `memberId` for loans; `occurredAt`, `kind` for logs | yes |
 | `sortDir` | `asc` or `desc` | yes |
 | `author` | book list: exact match on the author | no |
 | `search` | book list: substring match on title and author | no |
 | `bookId` | loan list: exact match on the book | no |
 | `memberId` | loan list: exact match on the member | no |
 
-An empty value of a required field is the same as a missing field: a `FIELD_REQUIRED` failure; the exception is `pageToken`, where an empty string means the first page. The numbers `pageSize` and `skip` are accepted only in the canonical integer notation, `0` or digits without a leading zero: `1e1`, `0x10`, `007`, `-0` and a number with a space give a `WRONG_TYPE` failure, a negative number gives `VALUE_NOT_ALLOWED`. The conversion is done by one function for both list request classes, `toCanonicalInteger` from `nest-library/src/shared/infrastructure/http/canonical-integer.ts`.
+Logs have no filters in the query string: the parent is set by the path (`bookId` or `loanId` in the read query), and a nonexistent parent gives 404.
+
+An empty value of a required field is the same as a missing field: the failure `FIELD_REQUIRED`; the exception is `pageToken`, where an empty string means the first page. The numbers `pageSize` and `skip` are accepted only in the canonical integer notation — `0` or digits without a leading zero: `1e1`, `0x10`, `007`, `-0` and a number with a space give the failure `WRONG_TYPE`, a negative number gives `VALUE_NOT_ALLOWED`. The conversion is done by one function for all list request classes — `toCanonicalInteger` from `nest-library/src/shared/infrastructure/http/canonical-integer.ts`.
 
 Example URLs:
 
 - `GET /books?pageSize=20&pageToken=&skip=0&sortKey=title&sortDir=asc&author=Tolkien`
 - `GET /loans?pageSize=20&pageToken=&skip=0&sortKey=issuedAt&sortDir=desc&memberId=member-1`
+- `GET /loans/{id}/events?pageSize=20&pageToken=&skip=0&sortKey=occurredAt&sortDir=asc`
 
 The response: `{ items, nextPageToken, totalSize }`. On the last page `nextPageToken` is an empty string, not `null`. The token is opaque: the client does not parse it, and when following it sends `skip=0`. There is one page size limit for the whole application — 100 (`PAGINATION.maxPageSize` in `nest-library/src/shared/infrastructure/pagination/pagination-bounds.ts`), a list has no limit of its own; a size outside `1..100` is the failure `PAGE_SIZE_OUT_OF_BOUNDS`.
 
@@ -94,29 +112,29 @@ Nine codes are closed by the `AppErrorCode` type; two tables (code → status an
 | `INTERNAL` | 500 | `Internal server error` |
 | `UNAVAILABLE` | 503 | `Service temporarily unavailable` |
 
-`ALREADY_EXISTS`, `ABORTED`, `FORBIDDEN`, `UNAUTHORIZED` and `UNAVAILABLE` are declared, but no use case uses them yet.
+`ALREADY_EXISTS` is used when a create is repeated with the same `id` (keys `books_pkey` and `loans_pkey`), `ABORTED` when a renewal race is lost at write time (condition `activeWithDueAt`, "re-read and retry"). `FORBIDDEN`, `UNAUTHORIZED` and `UNAVAILABLE` are declared, but no use case uses them yet.
 
 The body of an error response has the five RFC 9457 fields: `type`, `status`, `title`, `detail`, `instance`; plus `errors[]` only for field failures (`field`, `code`, `message`). The content type is `application/problem+json`. `type` is `urn:nest-library:error/<reason>`, for the `INTERNAL` fault it is `about:blank`, and its `detail` is generic, with no details. The `domain` field lives in the error model and is not put into the body: the reason is visible in `type`.
 
 A transport failure means the request is rejected before the use case: no route (404), the body or path could not be parsed (400), the body is larger than 100 KB (413), the body encoding is not supported (415). The status of such a failure is the transport's own status, not one from the code table; `type` is `urn:nest-library:error/<reason>` with the reason `ROUTE_NOT_FOUND`, `MALFORMED_REQUEST`, `PAYLOAD_TOO_LARGE` or `UNSUPPORTED_MEDIA_TYPE`; `title` is the standard status phrase (`Not Found`, `Bad Request`, `Payload Too Large`, `Unsupported Media Type`); `detail` is generic; there is no `errors[]`. Any other 4xx failure has its own status and `about:blank`. Any 5xx and any unknown exception give `500 INTERNAL`, and the filter writes the exception itself to the log through the Nest `Logger`.
 
-Where each check lives; both steps give `VALIDATION_FAILED` and status 400:
+Where each check lives:
 
 | Stage | What it checks | Reasons |
 |---|---|---|
 | edge: the `*.dto-request.ts` class and the global pipe setup | shape only | `WRONG_TYPE`, `FIELD_REQUIRED`, `VALUE_NOT_ALLOWED` |
-| use case, `normalize` role: normalizer `*.normalizer.ts` | checks nothing: trims whitespace at the edges, and for identifiers also lowercases them (`normalizeUuid`), and never fails; the rules further on measure the normalized value, and that same value is what gets stored | — |
-| schema at the `validate` step of the use case | meaning: lengths, format, bounds | `LENGTH_OUT_OF_RANGE`, `INVALID_UUID`, `INVALID_FORMAT` |
+| `accept` section, `normalize` role: the `*.normalizer.ts` normalizer | checks nothing: trims surrounding whitespace, lowercases identifiers too (`normalizeUuid`), and never rejects; the rules further on measure the normalized value, and that same value is what gets stored | — |
+| `accept` section, `validate` role: the schema | meaning: lengths, format, bounds | `LENGTH_OUT_OF_RANGE`, `INVALID_UUID`, `INVALID_FORMAT` |
 | page machinery | page size, token and offset | `PAGE_SIZE_OUT_OF_BOUNDS`, `PAGE_TOKEN_INVALID`, `VALUE_NOT_ALLOWED` (field `skip`) |
-| use case steps | state | `NOT_FOUND`, `FAILED_PRECONDITION` |
+| `inspect` and `transact` sections | state: the precondition in `inspect`, the write guarantee in `transact` | `NOT_FOUND`, `ALREADY_EXISTS`, `FAILED_PRECONDITION`, `ABORTED` |
 
-The only `throw` in the project is in `nest-library/src/shared/infrastructure/http/http-replier.ts`: the controller hands the use case result to the replier in one line, and the replier returns the projection or throws an `AppErrorException`, which `AppErrorFilter` turns into the body. Failures are not accumulated: the response carries the first failure, but `errors[]` remains an array.
+The first three stages and the page machinery produce `VALIDATION_FAILED` and status 400. The project's only `throw` is in `nest-library/src/shared/infrastructure/http/http-replier.ts`: the controller hands the use case result to the replier in one line, and the replier returns the projection or throws an `AppErrorException`, which `AppErrorFilter` turns into the body. `catch` is placed only at three boundaries — `main.ts`, `app-error-filter.ts` and `page-token.ts`; `try` without `catch` (`try/finally`) is in `memory-transaction.ts`, to restore the snapshot in any outcome. There is no accumulation of failures: the response carries the first failure, but `errors[]` remains an array.
 
-The failure reasons of a module live in `*.constant-error-codes.ts`: for books `BOOK_INVALID`, `BOOK_NOT_FOUND`, for loans `LOAN_INVALID`, `LOAN_NOT_FOUND`, `BOOK_NOT_FOUND` (domain `loan`), `BOOK_ALREADY_LOANED`.
+Rejection reasons of a module's own live in `*.constant-error-codes.ts`: for books `BOOK_INVALID`, `BOOK_NOT_FOUND`, `BOOK_ALREADY_EXISTS`, `BOOK_ALREADY_WITHDRAWN`; for loans `LOAN_INVALID`, `LOAN_NOT_FOUND`, `BOOK_NOT_FOUND`, `BOOK_WITHDRAWN`, `BOOK_ALREADY_LOANED`, `LOAN_ALREADY_EXISTS`, `LOAN_ALREADY_RETURNED`, `LOAN_DUE_DATE_MISMATCH`, `LOAN_CHANGED_CONCURRENTLY` (all in the `loan` domain). A collision of a log entry `id` is `INTERNAL`: that `id` is generated by the server.
 
 ## Run cases
 
-The eighty-five cases of `npm run smoke`, in output order, by route.
+The one hundred twenty-two cases of `npm run smoke`, in output order, by route.
 
 `POST /books`:
 
@@ -226,68 +244,123 @@ Normalization on input (a book with surrounding spaces is created after the loan
 83. `GET /books/:id upper-case id 200`
 84. `GET /loans/:id upper-case id 200`
 
+`id` from the client on create (no `id`, not a UUID, a repeat of the same `id` gives 409 and the first record after the repeat is untouched), four cases per module:
+
+85. `POST /books without id 400`
+86. `POST /books bad id 400`
+87. `POST /books same id 409`
+88. `GET /books/:id after same id 200`
+89. `POST /loans without id 400`
+90. `POST /loans bad id 400`
+91. `POST /loans same id 409`
+92. `GET /loans/:id after same id 200`
+
+`POST /loans/:id:return` (the last case: the same book is loaned out again after the return):
+
+93. `POST /loans/:id:return 200`
+94. `POST /loans/:id:return again 400`
+95. `POST /loans/:id:return missing 404`
+96. `POST /loans/:id:return extra field 400`
+97. `POST /loans/:id:bogus 404`
+98. `POST /loans after return 201`
+
+`POST /loans/:id:renew`:
+
+99. `POST /loans/:id:renew 200`
+100. `POST /loans/:id:renew stale 400`
+101. `POST /loans/:id:renew returned 400`
+102. `POST /loans/:id:renew without currentDueAt 400`
+103. `POST /loans/:id:renew bad currentDueAt 400`
+
+`GET /loans/:id/events`:
+
+104. `GET /loans/:id/events 200`
+105. `GET /loans/:id/events renewed 200`
+106. `GET /loans/:id/events first page 200`
+107. `GET /loans/:id/events missing 404`
+108. `GET /loans/unknown/events 400`
+109. `GET /loans/:id/events without pageSize 400`
+
+`POST /books/:id:withdraw` (`Solaris` is withdrawn, it has no loans; the extra field and the unknown action are on `Neuromancer`; the last two cases are the book after withdrawal and the rejection to loan out a withdrawn book):
+
+110. `POST /books/:id:withdraw 200`
+111. `POST /books/:id:withdraw again 400`
+112. `POST /books/:id:withdraw missing 404`
+113. `POST /books/:id:withdraw extra field 400`
+114. `POST /books/:id:bogus 404`
+115. `GET /books/:id withdrawn 200`
+116. `POST /loans withdrawn book 400`
+
+`GET /books/:id/events`:
+
+117. `GET /books/:id/events 200`
+118. `GET /books/:id/events first page 200`
+119. `GET /books/:id/events missing 404`
+120. `GET /books/unknown/events 400`
+121. `GET /books/:id/events without pageSize 400`
+
 Storage failure (a second instance of the application, the book read port is replaced in the run):
 
-85. `GET /books/:id storage failure 500`
+122. `GET /books/:id storage failure 500`
 
 ## Catalog of the twenty-seven file kinds
 
-The kind is determined by the second-to-last dot-separated element of the file name: `<name>.<kind>.ts`. The only exception is the module file (`*.module.ts`). Files of the shared machinery have no such name part at all, so they are not a kind by the rule itself, not by a list of exceptions (`docs/wire-contract.md` §12).
+The kind is determined by the second-to-last dot-separated element of the file name: `<name>.<kind>.ts`. The only exception is the module file (`*.module.ts`). Files of the shared machinery have no such name component at all, so they are not a kind by the rule itself, not by an exception list (`docs/wire-contract.md` §12). Phase 7 produced no new kinds: logs, transitions and actions fit into the existing kinds.
 
 ### Write side
 
 | Kind | Layer | What it contains | Members |
 |---|---|---|---|
-| `*.command.ts` | `application` | input of a write use case: a schema made of entity fields and the type derived from it | `nest-library/src/modules/book/application/commands/create-book.command.ts`, `nest-library/src/modules/loan/application/commands/create-loan.command.ts` |
-| `*.command-handler.ts` | `application` | command handler: a write use case on `Pipeline`: `normalize`, `validate`, steps, `map`; nothing in the header, step contexts live in `*.context.ts` alongside | `nest-library/src/modules/book/application/commands/create-book.command-handler.ts`, `nest-library/src/modules/loan/application/commands/create-loan.command-handler.ts` |
-| `*.outcome.ts` | `application` | output of a command handler, the file is named after the subject | `nest-library/src/modules/book/application/commands/book.outcome.ts`, `nest-library/src/modules/loan/application/commands/loan.outcome.ts` |
-| `*.repository.ts` | `application`, `infrastructure` | two roles by layer: in `application/ports/` the write port, an interface and its token; in `infrastructure/persistence/repositories/` the adapter, a class with the technology at the start of the file name | `nest-library/src/modules/book/application/ports/book.repository.ts`, `nest-library/src/modules/loan/application/ports/loan.repository.ts`, `nest-library/src/modules/book/infrastructure/persistence/repositories/memory-book.repository.ts`, `nest-library/src/modules/loan/infrastructure/persistence/repositories/memory-loan.repository.ts` |
+| `*.command.ts` | `application` | command — the input of a write use case: a schema built from entity fields (`.pick`) and the type derived from it; for renewal — `.pick` and `.extend` with the field `currentDueAt` carrying the rule of the field `dueAt` | `nest-library/src/modules/book/application/commands/create-book.command.ts`, `nest-library/src/modules/book/application/commands/withdraw-book.command.ts`, `nest-library/src/modules/loan/application/commands/create-loan.command.ts`, `nest-library/src/modules/loan/application/commands/renew-loan.command.ts`, `nest-library/src/modules/loan/application/commands/return-loan.command.ts` |
+| `*.command-handler.ts` | `application` | command handler: a write use case on `Pipeline` with the sections `accept` → `inspect` → `transact` → `map`; a command always has `transact`; constructor dependencies are in section order: read ports, `transaction: Transaction`, write ports; nothing in the header, contexts are in `*.context.ts` alongside | `nest-library/src/modules/book/application/commands/create-book.command-handler.ts`, `nest-library/src/modules/book/application/commands/withdraw-book.command-handler.ts`, `nest-library/src/modules/loan/application/commands/create-loan.command-handler.ts`, `nest-library/src/modules/loan/application/commands/renew-loan.command-handler.ts`, `nest-library/src/modules/loan/application/commands/return-loan.command-handler.ts` |
+| `*.outcome.ts` | `application` | the output of a command handler, one type per subject — the state of the subject after the write; the file is named after the subject | `nest-library/src/modules/book/application/commands/book.outcome.ts`, `nest-library/src/modules/loan/application/commands/loan.outcome.ts` |
+| `*.repository.ts` | `application`, `infrastructure` | two roles by layer: in `application/ports/` — the write port, an interface and its token, methods return `Promise<Result<…>>` (`add`, transitions `markReturned`, `renew`, `markWithdrawn`; journal ports have only `add`); in `infrastructure/persistence/repositories/` — the adapter, a class with the technology at the start of the file name, calls the table `insert` or `update` with a declared condition and returns their `Result` | `nest-library/src/modules/book/application/ports/book-event.repository.ts`, `nest-library/src/modules/book/application/ports/book.repository.ts`, `nest-library/src/modules/loan/application/ports/loan-event.repository.ts`, `nest-library/src/modules/loan/application/ports/loan.repository.ts`, `nest-library/src/modules/book/infrastructure/persistence/repositories/memory-book-event.repository.ts`, `nest-library/src/modules/book/infrastructure/persistence/repositories/memory-book.repository.ts`, `nest-library/src/modules/loan/infrastructure/persistence/repositories/memory-loan-event.repository.ts`, `nest-library/src/modules/loan/infrastructure/persistence/repositories/memory-loan.repository.ts` |
 
 ### Read side
 
-Both modules have a read side and it has one shape: a read query and a query handler for the questions "get one" and "get a list", with one projection per module. In addition, the loan command handler asks whether the book exists through its own narrow read port `loan-book.queries.ts`, so the loans module has one more port of the `queries` kind; this port has no adapter in the loans module, the implementation is provided by the assembly from the public API of books.
+Both modules have a read side, and it has the same shape: a read query and a query handler for the questions "get one", "get a list" and "get a log", with a projection per subject and per log event. In addition, the loan command handler asks about the book through its own narrow read port `loan-book.queries.ts`, so the loans have one more port of the `queries` kind; this port has no adapter in the loan module: the implementation is supplied by the assembly from the public API of books.
 
 | Kind | Layer | What it contains | Members |
 |---|---|---|---|
-| `*.query.ts` | `application` | read query: a schema with read rules and the type derived from it | `nest-library/src/modules/book/application/queries/get-book.query.ts`, `nest-library/src/modules/book/application/queries/list-books.query.ts`, `nest-library/src/modules/loan/application/queries/get-loan.query.ts`, `nest-library/src/modules/loan/application/queries/list-loans.query.ts` |
-| `*.query-handler.ts` | `application` | read query handler: a read use case on `Pipeline`: `normalize`, `validate`, steps, `map`; nothing in the header, step contexts live in `*.context.ts` alongside | `nest-library/src/modules/book/application/queries/get-book.query-handler.ts`, `nest-library/src/modules/book/application/queries/list-books.query-handler.ts`, `nest-library/src/modules/loan/application/queries/get-loan.query-handler.ts`, `nest-library/src/modules/loan/application/queries/list-loans.query-handler.ts` |
-| `*.view.ts` | `application` | read projection | `nest-library/src/modules/book/application/queries/book.view.ts`, `nest-library/src/modules/loan/application/queries/loan.view.ts` |
-| `*.queries.ts` | `application`, `infrastructure` | two roles by layer: in `application/ports/` the read port, an interface and its token; in `infrastructure/persistence/repositories/` the adapter, a class with the technology at the start of the file name | `nest-library/src/modules/book/application/ports/book.queries.ts`, `nest-library/src/modules/loan/application/ports/loan-book.queries.ts`, `nest-library/src/modules/loan/application/ports/loan.queries.ts`, `nest-library/src/modules/book/infrastructure/persistence/repositories/memory-book.queries.ts`, `nest-library/src/modules/loan/infrastructure/persistence/repositories/memory-loan.queries.ts` |
+| `*.query.ts` | `application` | read query: a schema with read rules and the type derived from it | `nest-library/src/modules/book/application/queries/get-book.query.ts`, `nest-library/src/modules/book/application/queries/list-book-events.query.ts`, `nest-library/src/modules/book/application/queries/list-books.query.ts`, `nest-library/src/modules/loan/application/queries/get-loan.query.ts`, `nest-library/src/modules/loan/application/queries/list-loan-events.query.ts`, `nest-library/src/modules/loan/application/queries/list-loans.query.ts` |
+| `*.query-handler.ts` | `application` | read query handler: a read use case on `Pipeline` with the sections `accept` → `inspect` → `map`, without `transact`; for a journal, `inspect` first does `ensure` "the parent exists", then `load` of the page; nothing in the header, contexts are in `*.context.ts` alongside | `nest-library/src/modules/book/application/queries/get-book.query-handler.ts`, `nest-library/src/modules/book/application/queries/list-book-events.query-handler.ts`, `nest-library/src/modules/book/application/queries/list-books.query-handler.ts`, `nest-library/src/modules/loan/application/queries/get-loan.query-handler.ts`, `nest-library/src/modules/loan/application/queries/list-loan-events.query-handler.ts`, `nest-library/src/modules/loan/application/queries/list-loans.query-handler.ts` |
+| `*.view.ts` | `application` | read projection | `nest-library/src/modules/book/application/queries/book-event.view.ts`, `nest-library/src/modules/book/application/queries/book.view.ts`, `nest-library/src/modules/loan/application/queries/loan-event.view.ts`, `nest-library/src/modules/loan/application/queries/loan.view.ts` |
+| `*.queries.ts` | `application`, `infrastructure` | two roles by layer: in `application/ports/` — the read port, an interface and its token; methods are "get one", "get a list" and the existence check `exists…By<Field>`; in `infrastructure/persistence/repositories/` — the adapter, a class with the technology at the start of the file name | `nest-library/src/modules/book/application/ports/book-event.queries.ts`, `nest-library/src/modules/book/application/ports/book.queries.ts`, `nest-library/src/modules/loan/application/ports/loan-book.queries.ts`, `nest-library/src/modules/loan/application/ports/loan-event.queries.ts`, `nest-library/src/modules/loan/application/ports/loan.queries.ts`, `nest-library/src/modules/book/infrastructure/persistence/repositories/memory-book-event.queries.ts`, `nest-library/src/modules/book/infrastructure/persistence/repositories/memory-book.queries.ts`, `nest-library/src/modules/loan/infrastructure/persistence/repositories/memory-loan-event.queries.ts`, `nest-library/src/modules/loan/infrastructure/persistence/repositories/memory-loan.queries.ts` |
 
 ### Both sides
 
 | Kind | Layer | What it contains | Members |
 |---|---|---|---|
-| `*.context.ts` | `application` | step contexts of one use case, the file is named after the use case and lives next to it; the first context is the input under its key, the following ones are intersections | `nest-library/src/modules/book/application/commands/create-book.context.ts`, `nest-library/src/modules/loan/application/commands/create-loan.context.ts`, `nest-library/src/modules/book/application/queries/get-book.context.ts`, `nest-library/src/modules/book/application/queries/list-books.context.ts`, `nest-library/src/modules/loan/application/queries/get-loan.context.ts`, `nest-library/src/modules/loan/application/queries/list-loans.context.ts` |
+| `*.context.ts` | `application` | contexts of the sections of one use case, the file is named after the use case and sits next to it; the first context is the input under its key, the following ones are intersections, each adding what a `load` or `write` role brought | `nest-library/src/modules/book/application/commands/create-book.context.ts`, `nest-library/src/modules/book/application/commands/withdraw-book.context.ts`, `nest-library/src/modules/book/application/queries/get-book.context.ts`, `nest-library/src/modules/book/application/queries/list-book-events.context.ts`, `nest-library/src/modules/book/application/queries/list-books.context.ts`, `nest-library/src/modules/loan/application/commands/create-loan.context.ts`, `nest-library/src/modules/loan/application/commands/renew-loan.context.ts`, `nest-library/src/modules/loan/application/commands/return-loan.context.ts`, `nest-library/src/modules/loan/application/queries/get-loan.context.ts`, `nest-library/src/modules/loan/application/queries/list-loan-events.context.ts`, `nest-library/src/modules/loan/application/queries/list-loans.context.ts` |
 
 ### Domain, storage, dictionaries
 
 | Kind | Layer | What it contains | Members |
 |---|---|---|---|
-| `*.entity.ts` | `domain` | the zod schema of the entity and the `z.infer` type derived from it, the single source of rules | `nest-library/src/modules/book/domain/book.entity.ts`, `nest-library/src/modules/loan/domain/loan.entity.ts` |
+| `*.entity.ts` | `domain` | the zod schema of the entity and the `z.infer` type derived from it, the single source of rules; status is an enum (`ACTIVE`, `RETURNED` for a loan; `AVAILABLE`, `WITHDRAWN` for a book); event-log entities are the same kind | `nest-library/src/modules/book/domain/book-event.entity.ts`, `nest-library/src/modules/book/domain/book.entity.ts`, `nest-library/src/modules/loan/domain/loan-event.entity.ts`, `nest-library/src/modules/loan/domain/loan.entity.ts` |
 | `*.normalizer.ts` | `domain` | normalization of entity fields: a field → kernel primitive table, trimming, and for identifiers also lowercase; pure functions that never fail | `nest-library/src/modules/book/domain/book.normalizer.ts`, `nest-library/src/modules/loan/domain/loan.normalizer.ts` |
-| `*.record.ts` | `infrastructure` | the record shape of one adapter and the name of its table | `nest-library/src/modules/book/infrastructure/persistence/records/memory-book.record.ts`, `nest-library/src/modules/loan/infrastructure/persistence/records/memory-loan.record.ts` |
-| `*.mapper-persistence.ts` | `infrastructure` | entity to storage record and record to what the adapter returns; only the directions the adapter calls; paired with the adapter | `nest-library/src/modules/book/infrastructure/persistence/mappers/memory-book.mapper-persistence.ts`, `nest-library/src/modules/loan/infrastructure/persistence/mappers/memory-loan.mapper-persistence.ts` |
-| `*.constant-sort-keys.ts` | `application` | the closed set of sort keys derived from its own projection | `nest-library/src/modules/book/application/constants/book.constant-sort-keys.ts`, `nest-library/src/modules/loan/application/constants/loan.constant-sort-keys.ts` |
-| `*.constant-sort-columns.ts` | `infrastructure` | mapping of a sort key to a field | `nest-library/src/modules/book/infrastructure/persistence/constants/memory-book.constant-sort-columns.ts`, `nest-library/src/modules/loan/infrastructure/persistence/constants/memory-loan.constant-sort-columns.ts` |
+| `*.record.ts` | `infrastructure` | the record shape of one adapter, the name of its table and declarations: the `MEMORY_*_CONSTRAINTS` constraints (primary key `<table>_pkey`, partial `loans_one_active_per_book`) and the `MEMORY_*_GUARDS` write conditions (`active`, `activeWithDueAt`, `available`), each with the error of its own module | `nest-library/src/modules/book/infrastructure/persistence/records/memory-book-event.record.ts`, `nest-library/src/modules/book/infrastructure/persistence/records/memory-book.record.ts`, `nest-library/src/modules/loan/infrastructure/persistence/records/memory-loan-event.record.ts`, `nest-library/src/modules/loan/infrastructure/persistence/records/memory-loan.record.ts` |
+| `*.mapper-persistence.ts` | `infrastructure` | entity to storage record and record to what the adapter returns; only the directions the adapter calls; paired with the adapter | `nest-library/src/modules/book/infrastructure/persistence/mappers/memory-book-event.mapper-persistence.ts`, `nest-library/src/modules/book/infrastructure/persistence/mappers/memory-book.mapper-persistence.ts`, `nest-library/src/modules/loan/infrastructure/persistence/mappers/memory-loan-event.mapper-persistence.ts`, `nest-library/src/modules/loan/infrastructure/persistence/mappers/memory-loan.mapper-persistence.ts` |
+| `*.constant-sort-keys.ts` | `application` | the closed set of sort keys of its projection | `nest-library/src/modules/book/application/constants/book-event.constant-sort-keys.ts`, `nest-library/src/modules/book/application/constants/book.constant-sort-keys.ts`, `nest-library/src/modules/loan/application/constants/loan-event.constant-sort-keys.ts`, `nest-library/src/modules/loan/application/constants/loan.constant-sort-keys.ts` |
+| `*.constant-sort-columns.ts` | `infrastructure` | mapping of a sort key to a field | `nest-library/src/modules/book/infrastructure/persistence/constants/memory-book-event.constant-sort-columns.ts`, `nest-library/src/modules/book/infrastructure/persistence/constants/memory-book.constant-sort-columns.ts`, `nest-library/src/modules/loan/infrastructure/persistence/constants/memory-loan-event.constant-sort-columns.ts`, `nest-library/src/modules/loan/infrastructure/persistence/constants/memory-loan.constant-sort-columns.ts` |
 | `*.constant-error-codes.ts` | `application` | the closed set of failure reasons of its module and the domain of the module | `nest-library/src/modules/book/application/constants/book.constant-error-codes.ts`, `nest-library/src/modules/loan/application/constants/loan.constant-error-codes.ts` |
 
 ### HTTP
 
 | Kind | Layer | What it contains | Members |
 |---|---|---|---|
-| `*.dto-request.ts` | `infrastructure` | class of the request body or parameters with shape checks; books and loans have three classes each (create, read one, read a list) | `nest-library/src/modules/book/infrastructure/http/dto/create-book.dto-request.ts`, `nest-library/src/modules/book/infrastructure/http/dto/get-book.dto-request.ts`, `nest-library/src/modules/book/infrastructure/http/dto/list-books.dto-request.ts`, `nest-library/src/modules/loan/infrastructure/http/dto/create-loan.dto-request.ts`, `nest-library/src/modules/loan/infrastructure/http/dto/get-loan.dto-request.ts`, `nest-library/src/modules/loan/infrastructure/http/dto/list-loans.dto-request.ts` |
-| `*.dto-response.ts` | `infrastructure` | shape of the response body | `nest-library/src/modules/book/infrastructure/http/dto/book.dto-response.ts`, `nest-library/src/modules/loan/infrastructure/http/dto/loan.dto-response.ts` |
+| `*.dto-request.ts` | `infrastructure` | a class for the request body, path parameters or query string with shape checks; one file per question; a route with two sources gets a pair of classes `<Question>PathDtoRequest` and `<Question>DtoRequest` (actions and event logs); a create body starts with the `id` field | `nest-library/src/modules/book/infrastructure/http/dto/create-book.dto-request.ts`, `nest-library/src/modules/book/infrastructure/http/dto/get-book.dto-request.ts`, `nest-library/src/modules/book/infrastructure/http/dto/list-book-events.dto-request.ts`, `nest-library/src/modules/book/infrastructure/http/dto/list-books.dto-request.ts`, `nest-library/src/modules/book/infrastructure/http/dto/withdraw-book.dto-request.ts`, `nest-library/src/modules/loan/infrastructure/http/dto/create-loan.dto-request.ts`, `nest-library/src/modules/loan/infrastructure/http/dto/get-loan.dto-request.ts`, `nest-library/src/modules/loan/infrastructure/http/dto/list-loan-events.dto-request.ts`, `nest-library/src/modules/loan/infrastructure/http/dto/list-loans.dto-request.ts`, `nest-library/src/modules/loan/infrastructure/http/dto/renew-loan.dto-request.ts`, `nest-library/src/modules/loan/infrastructure/http/dto/return-loan.dto-request.ts` |
+| `*.dto-response.ts` | `infrastructure` | the shape of the response body and of a page | `nest-library/src/modules/book/infrastructure/http/dto/book-event.dto-response.ts`, `nest-library/src/modules/book/infrastructure/http/dto/book.dto-response.ts`, `nest-library/src/modules/loan/infrastructure/http/dto/loan-event.dto-response.ts`, `nest-library/src/modules/loan/infrastructure/http/dto/loan.dto-response.ts` |
 | `*.mapper-request.ts` | `infrastructure` | wire request to a command or a read query, only copies fields over | `nest-library/src/modules/book/infrastructure/http/mappers/book.mapper-request.ts`, `nest-library/src/modules/loan/infrastructure/http/mappers/loan.mapper-request.ts` |
 | `*.mapper-response.ts` | `infrastructure` | use case output to response | `nest-library/src/modules/book/infrastructure/http/mappers/book.mapper-response.ts`, `nest-library/src/modules/loan/infrastructure/http/mappers/loan.mapper-response.ts` |
 | `*.controller.ts` | `infrastructure` | imports and one class; the route body is a single line through the replier | `nest-library/src/modules/book/infrastructure/http/book.controller.ts`, `nest-library/src/modules/loan/infrastructure/http/loan.controller.ts` |
-| `*.constant-routes.ts` | `infrastructure` | route paths of the module: the collection root and the item template, `as const`; the controller takes paths only from here | `nest-library/src/modules/book/infrastructure/http/constants/book.constant-routes.ts`, `nest-library/src/modules/loan/infrastructure/http/constants/loan.constant-routes.ts` |
+| `*.constant-routes.ts` | `infrastructure` | the route paths of the module: collection root, item template, child collection `:id/events` and actions `:id\\:<verb>`, `as const`; the controller takes paths only from here | `nest-library/src/modules/book/infrastructure/http/constants/book.constant-routes.ts`, `nest-library/src/modules/loan/infrastructure/http/constants/loan.constant-routes.ts` |
 
 ### Public API of a module
 
 | Kind | Layer | What it contains | Members |
 |---|---|---|---|
-| `*.api.ts` | `api` (module folder) | interface and token of what the module gives to its neighbors, its own types, imports only `shared/kernel`, imported only by assembly files; one member: only a module that has a consumer has an API, and books answer loans with "does the book exist" | `nest-library/src/modules/book/api/book.api.ts` |
+| `*.api.ts` | `api` (module folder) | the interface and token of what the module gives to its neighbors, with its own types, imports only `shared/kernel`, and is imported only by harness files; one member: only a module that has a consumer has an API — the book module answers loans with "does the book exist" (`existsById`) and "is it available" (`existsAvailableById`) | `nest-library/src/modules/book/api/book.api.ts` |
 
 ### Assembly
 
@@ -295,22 +368,22 @@ Both modules have a read side and it has one shape: a read query and a query han
 |---|---|---|---|
 | `*.schema-config.ts` | `bootstrap` | the zod schema of the environment; one member, a single schema for the whole application | `nest-library/src/bootstrap/config/env.schema-config.ts` |
 | `*.module-config.ts` | `bootstrap` | assembling the config and providing it through a token; one member, there is one config | `nest-library/src/bootstrap/config/app-config.module-config.ts` |
-| `*.constant-token.ts` | `bootstrap` | tokens that have no port of their own; one member: tables are now taken from the storage by name, and neither books nor loans have a table token | `nest-library/src/bootstrap/config/app-config.constant-token.ts` |
-| `*.constant-tuning.ts` | `bootstrap` | assembly numbers: host, shutdown timeout; one member, modules have none of this kind: numbers that are the same for the whole application live in `shared` | `nest-library/src/bootstrap/config/server.constant-tuning.ts` |
+| `*.constant-token.ts` | `bootstrap` | tokens that have no port of their own; one member: tables are taken from the storage by name, and neither books nor loans have a table token | `nest-library/src/bootstrap/config/app-config.constant-token.ts` |
+| `*.constant-tuning.ts` | `bootstrap`, `application` | numbers: for the assembly — the host and the shutdown timeout, for a module — its own numbers in `application/constants/` (the loan period `LOAN_PERIOD`, 14 days); numbers that are the same across the whole application live in `shared` | `nest-library/src/modules/loan/application/constants/loan.constant-tuning.ts`, `nest-library/src/bootstrap/config/server.constant-tuning.ts` |
 
-Count by kind: `command` 2, `command-handler` 2, `outcome` 2, `repository` 4, `query` 4, `query-handler` 4, `context` 6, `view` 2, `queries` 5, `entity` 2, `normalizer` 2, `record` 2, `mapper-persistence` 2, `constant-sort-keys` 2, `constant-sort-columns` 2, `constant-error-codes` 2, `dto-request` 6, `dto-response` 2, `mapper-request` 2, `mapper-response` 2, `controller` 2, `constant-routes` 2, `api` 1, `schema-config` 1, `module-config` 1, `constant-token` 1, `constant-tuning` 1. Total: 66 kind files.
+Count by kind: `command` 5, `command-handler` 5, `outcome` 2, `repository` 8, `query` 6, `query-handler` 6, `view` 4, `queries` 9, `context` 11, `entity` 4, `normalizer` 2, `record` 4, `mapper-persistence` 4, `constant-sort-keys` 4, `constant-sort-columns` 4, `constant-error-codes` 2, `dto-request` 11, `dto-response` 4, `mapper-request` 2, `mapper-response` 2, `controller` 2, `constant-routes` 2, `api` 1, `schema-config` 1, `module-config` 1, `constant-token` 1, `constant-tuning` 2. Total: 109 files of these kinds.
 
 ## Files outside the kind catalog
 
-Twenty-six files in `src` belong to no kind: five modules and entry points and twenty-one files of shared machinery. Plus the run `nest-library/test/smoke.ts` and the import check `nest-library/test/check-imports.ts`.
+Twenty-eight `src` files belong to no kind: five modules and entry points and twenty-three files of shared machinery (`docs/wire-contract.md` §12). Plus three files in `test/`.
 
 Modules and entry points:
 
 - `nest-library/src/main.ts` — the process entry point: takes the config, starts the application, listens for `SIGTERM`
 - `nest-library/src/app.ts` — builds the Nest application instance: a global shape-validation pipe and `AppErrorFilter`; exposes the pipe and filter setup as a separate `configureApp` function so that the run can apply the same setup to a test module with a replaced provider
-- `nest-library/src/app.module.ts` — the root module and the only place where modules are wired together: assembles `AppConfigModule`, `BookModule` and `LoanModule.register(...)`, where the loans book port is bound by a factory to the public books API `BOOK_API`
-- `nest-library/src/modules/book/book.module.ts` — the book module: import of the storage technology, binding of ports to adapters, the replayer; binding of the public API `BOOK_API` to the book read port and its export, the only export of the module
-- `nest-library/src/modules/loan/loan.module.ts` — the loan module, dynamic: `register` accepts the source modules and the binding of the external book port from the assembly; imports the storage technology, binds its own ports to adapters, the replier
+- `nest-library/src/app.module.ts` — the root module and the only place for links between modules: assembles `AppConfigModule`, `BookModule` and `LoanModule.register(...)`, where the loans book port is bound by the factory `(bookApi: BookApi): LoanBookQueries => bookApi` to the public book API `BOOK_API`; the factory type annotations make the compiler check that the shapes match
+- `nest-library/src/modules/book/book.module.ts` — the book module: imports the storage technology, binds the book and book event log ports to adapters, the replier; binds the public API `BOOK_API` to the book read port and exports it, the only export of the module
+- `nest-library/src/modules/loan/loan.module.ts` — the loan module, dynamic: `register` accepts from the assembly the source modules and the binding of the external book port; imports the storage technology, binds the loan and loan event log ports to adapters, the replier
 
 The shared kernel, `shared/kernel/`:
 
@@ -318,7 +391,8 @@ The shared kernel, `shared/kernel/`:
 - `nest-library/src/shared/kernel/app-error.ts` — the error model: nine codes, reason, domain, per-field violations
 - `nest-library/src/shared/kernel/error-reasons.ts` — the domain and reasons of the machinery itself
 - `nest-library/src/shared/kernel/field-reasons.ts` — per-field failure reasons
-- `nest-library/src/shared/kernel/pipeline.ts` — the `normalize` → `validate` → `step` → `map` → `run` chain, roles by type
+- `nest-library/src/shared/kernel/pipeline.ts` — the chain of sections `accept` (`normalize`, `validate`) → `inspect` (`load`, `ensure`) → `transact` (`write`) → `after` (`effect`) → `map` → `run`; the type holds the order of sections and the set of words of each, the single entry is `Pipeline.start()`
+- `nest-library/src/shared/kernel/transaction.ts` — the transaction contract `Transaction { run(work) }` and the `TRANSACTION` token; the `transact` section gets it from the constructor of the command handler
 - `nest-library/src/shared/kernel/schema-check.ts` — `checkSchema`: checks the input against a schema, recording where the failure came from
 - `nest-library/src/shared/kernel/page.ts` — the page container `Page<T>` and the page request
 - `nest-library/src/shared/kernel/sort-direction.ts` — the closed set of sort directions
@@ -332,26 +406,39 @@ Shared infrastructure, `shared/infrastructure/`:
 - `nest-library/src/shared/infrastructure/http/problem-details.ts` — the code → status and title tables, building the RFC 9457 body for an application error and for a transport failure (the failure title is the status phrase from `STATUS_CODES`)
 - `nest-library/src/shared/infrastructure/http/app-error-filter.ts` — global filter: an application error or a transport rejection goes into the error body; an unknown exception becomes `500 INTERNAL` and is written to the log
 - `nest-library/src/shared/infrastructure/http/validation-exception-factory.ts` — factory of the edge rejection built from the first entry of the pipe
-- `nest-library/src/shared/infrastructure/http/canonical-integer.ts` — `toCanonicalInteger`: a request number only from the canonical integer notation, one function for both list request classes
+- `nest-library/src/shared/infrastructure/http/canonical-integer.ts` — `toCanonicalInteger`: a request number is accepted only from the canonical integer notation, one function for all list request classes
 - `nest-library/src/shared/infrastructure/pagination/page-token.ts` — page token `{ v, offset }` in `base64url`
 - `nest-library/src/shared/infrastructure/pagination/pagination-bounds.ts` — `PAGINATION`: the page size limit, one for the whole app
-- `nest-library/src/shared/infrastructure/persistence/memory/memory-store.ts` — in-memory storage: tables by name, the only place with `new Map`
-- `nest-library/src/shared/infrastructure/persistence/memory/memory-persistence.module.ts` — a Nest module that provides one store to all modules
+- `nest-library/src/shared/infrastructure/persistence/memory/memory-store.ts` — in-memory store, the only place with `new Map`: `MemoryStore` with tables by name, a snapshot and snapshot restore; `MemoryTable` with `get`, `values`, `insert` and `update`, which enforce the declared constraints and write conditions and reject by returning a value, throwing nothing
+- `nest-library/src/shared/infrastructure/persistence/memory/memory-transaction.ts` — `MemoryTransaction`, the adapter of the transaction contract: a snapshot before the block, snapshot restore on `err` and on an exception, blocks run one at a time, a nested block joins the open one via `AsyncLocalStorage`
+- `nest-library/src/shared/infrastructure/persistence/memory/memory-persistence.module.ts` — Nest module that gives every module the same store (`MEMORY_STORE`) and the transaction adapter (`TRANSACTION`)
 - `nest-library/src/shared/infrastructure/persistence/memory/memory-read.ts` — `readOffsetPage`: page slicing, size limit, token
 
-Total: 66 kind files + 26 outside the catalog = 92 in `src/`, plus the run `nest-library/test/smoke.ts` and the import check `nest-library/test/check-imports.ts` — 94 `.ts` files in the project.
+`test/` files:
+
+- `nest-library/test/check-imports.ts` — check of import direction across the whole `src`
+- `nest-library/test/check-machinery.ts` — the machinery test: table, transaction, pipeline sections and the declared guarantees of the adapters, twenty-two cases
+- `nest-library/test/smoke.ts` — the application run over eleven routes, one hundred twenty-two cases
+
+Total: 109 kind files + 28 outside the catalog = 137 in `src/`, plus three `test/` files — 140 `.ts` files in the project.
 
 ## What the project does not have and why
 
-Not unfinished work, but scope decisions by the human, recorded in [`06-CONTEXT.md`](../.planning/phases/06-privesti-etalon-k-kontraktu-provoda/06-CONTEXT.md):
+Not unfinished work but scope decisions by the human, recorded in [`06-CONTEXT.md`](../.planning/phases/06-privesti-etalon-k-kontraktu-provoda/06-CONTEXT.md) and [`07-CONTEXT.md`](../.planning/phases/07-tranzaktsii-idempotentnost-i-rasshirenie-etalona/07-CONTEXT.md) (deferred section), and in §8 of `docs/architecture.md`:
 
-- **DDD**: value objects, invariants, specifications, a separate type for the domain error, accumulation of failures; the meaning lives in the `validate` step by schema and in the use case steps;
+- **DDD**: value objects, invariants, specifications, a separate type for the domain error, accumulation of failures; the meaning lives in the `validate` role by schema and in the `inspect` section;
 - **cursor page**: the container and the versioned token are ready to accept it as a separate member, but only the offset page is built;
-- **a second storage adapter**: one adapter per side, in memory; no decision from the human about a second adapter has been received, and when it appears, one import line and the adapter class names change;
+- **a second storage adapter, including Postgres**: one adapter per side, in memory; the place for Postgres is ready — `pgRun` with a single `catch`, indexes named from the declarations of `*.record.ts`, `UPDATE … WHERE` built from the write conditions, a retry of the block on database failures, the connection from `AsyncLocalStorage`;
 - **AIP-160 filter language**: named filters only — `author` and `search` for books, `bookId` and `memberId` for loans;
 - **bookmark signature**: the page token is not signed, the client must not parse it, but it cannot tell a forgery from one issued by the service;
 - **request trace in `instance`**: it holds the request path, there is no request id;
 - **transports other than HTTP**: no gRPC, no queues, no their repliers;
-- **open findings of the phase 5 review** unrelated to the contract are resolved separately: WR-01 (the `SIGTERM` handler has no error branch on shutdown), IN-01 (the `author` filter compares exactly and case-sensitively, the `search` search is a case-insensitive substring match), IN-03 (`add()` of the write adapters returns the input entity without passing it through the persistence mapper);
-- **returning a book and the `member` module**: the reader stays a `memberId` string in the command, and a loan is not closed by a second route;
+- **request key table and `Idempotency-Key`**: a repeated create is protected by the client `id` and the `<table>_pkey` key; the table is needed only if "a repeat must return exactly the same response" becomes a requirement (`docs/wire-contract.md` §11);
+- **outbox**: the place exists — the event is written in `transact`, sending would go in `after`; it will be built when the first external recipient appears;
+- **loan cancellation**: it is a return under another name and gives no new shape;
+- **ban on writing off a loaned book**: requires feedback from books to loans, which is a cycle between modules; recorded as a constraint (`docs/architecture.md` §2), not worked around — writing off a loaned book goes through;
+- **a second transaction in one use case, an explicit `.commit()`, a locking read inside a transaction, an entity assembly section before the write**: they can be added without breaking anything when needed (D-04);
+- **multitenancy and roles**: the current constraints are recorded in §8 of `docs/architecture.md` — the scope binding is declared in `*.record.ts`, with no `if` on roles and tenants in the adapters;
+- **`member` module**: the reader stays a `memberId` string in the command;
+- **open remarks of the phase 5 review** unrelated to the contract are handled separately: WR-01 (the `SIGTERM` handler has no error branch on shutdown), IN-01 (the `author` filter compares exactly and case-sensitively, the `search` search is a case-insensitive substring match);
 - **file kind specs and a corpus of files with seeded violations**: the subject of the next phases.
