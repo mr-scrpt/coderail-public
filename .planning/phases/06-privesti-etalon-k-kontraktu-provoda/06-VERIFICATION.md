@@ -1,6 +1,6 @@
 ---
 phase: 06-privesti-etalon-k-kontraktu-provoda
-verified: 2026-10-12T22:45:00Z
+verified: 2026-10-14T19:00:00Z
 status: human_needed
 score: 10/10 must-haves verified
 covered_files:
@@ -24,32 +24,41 @@ covered_files:
   - "nest-library/src/shared/kernel/app-error.ts"
   - "nest-library/src/shared/kernel/pipeline.ts"
   - "nest-library/test/smoke.ts"
-covered_digest: "v3:sha256:42085afa1fc790265fcc8f23694f366a4c2c3c0230381b2daecafd56ba3eb076"
+covered_digest: "v3:sha256:3026d3f639f8085a7db02fd4cd94f024bc059a51458cab2215da892f0020633d"
 behavior_unverified: 0
 overrides_applied: 0
+re_verification:
+  previous_status: human_needed
+  previous_score: 10/10
+  gaps_closed: []
+  gaps_remaining: []
+  regressions: []
 human_verification:
+  - test: "Решить судьбу девяти открытых замечаний второго обзора (06-REVIEW-DISPOSITION.md: WR-01…WR-05, IN-01…IN-04, все open). Две находки подтверждены прогоном в этой проверке: WR-01 (normalize бросает исключение на нестроковом поле) и WR-02 (skip=-1 принимается сценарием; огромный pageSize отвечает BOOK_INVALID/LENGTH_OUT_OF_RANGE на поле page.pageSize вместо PAGE_REQUEST_INVALID/PAGE_SIZE_OUT_OF_BOUNDS на pageSize)"
+    expected: "Для каждой находки записано fixed, deferred или skipped; по правилу проекта фаза с open-находками в ведомости не закрывается"
+    why_human: "Приоритет доработок решает человек. Ни одна находка не опровергает критерий ROADMAP буквально (HTTP-край прикрывает оба случая), но WR-01 противоречит записанной в docs/architecture.md §6 и wire-contract §5 гарантии «normalize отказать не может»"
+  - test: "Подтвердить расхождение с текстом критерия 9 ROADMAP: «каталог видов — двадцать пять», а в дереве, README и docs/architecture.md — двадцать шесть (добавлен вид *.normalizer.ts)"
+    expected: "Решение владельца от 2026-10-14 (коммит a2f7159, IN-01: нормализация отдельным обязательным уровнем) принято; ROADMAP.md, критерий 9 и критерий 6 (роли шагов), обновлены до «двадцать шесть» и четырёх ролей, либо оформлен override"
+    why_human: "Текст ROADMAP не менялся после решения; принять отклонение от контракта критерия может только человек"
   - test: "Прочитать рядом create-book.mutation.ts и create-loan.mutation.ts, затем get-book.query.ts и list-books.query.ts"
-    expected: "Роли шагов (validate, step, map) читаются из самой цепочки без заглядывания в тела методов; оба сценария записи читаются как один вид (критерий 6)"
-    why_human: "Читаемость и «один вид» — суждение, grep его не проверит; типы фиксируют порядок ролей, но не понятность"
+    expected: "Роли шагов (normalize, validate, step, map) читаются из самой цепочки без заглядывания в тела методов; оба сценария записи читаются как один вид (критерий 6)"
+    why_human: "Читаемость и «один вид» — суждение; типы фиксируют порядок ролей, но не понятность"
   - test: "Прочитать nest-library/README.md рядом с docs/architecture.md и docs/wire-contract.md"
-    expected: "Три документа не расходятся по смыслу (критерий 9); механически сверены пути, счёт файлов (68), видов (25), общих файлов (18), случаев прогона (34)"
-    why_human: "Смысловое расхождение формулировок машина не видит; сверены только имена и числа"
+    expected: "Три документа не расходятся по смыслу (критерий 9). Механически сверено: 26 видов, 75 файлов в src/, 77 с прогоном и проверкой импортов, 52 случая прогона — числа совпадают в дереве и в README/architecture"
+    why_human: "Смысловое расхождение формулировок машина не видит"
   - test: "Подтвердить решение планировщика: поле domain есть в модели AppError, но не выводится в тело ответа"
-    expected: "Тело остаётся пятью полями RFC 9457 плюс errors[], причину видно в type. Если domain нужен на проводе — отдельное решение с правкой контракта §3 и критерия 3"
-    why_human: "Это решение по контракту, а не факт о коде"
-  - test: "Решить судьбу открытых замечаний обзора (06-REVIEW-DISPOSITION.md, все 11 в состоянии open), прежде всего CR-01 и WR-02"
-    expected: "Для каждого — fixed, deferred или skipped. Подробности в разделе «Замечания обзора, влияющие на критерии»"
-    why_human: "Приоритет доработок решает человек; ни одно замечание не опровергает критерий фазы буквально"
+    expected: "Тело остаётся пятью полями RFC 9457 плюс errors[], причина видна в type. Если domain нужен на проводе — отдельное решение с правкой wire-contract §3 и критерия 3"
+    why_human: "Решение по контракту, а не факт о коде"
 ---
 
 # Фаза 6: Привести эталон к контракту провода — отчёт о проверке
 
 **Цель фазы:** привести `nest-library/` ко второй половине контракта — `docs/wire-contract.md`: единственный `throw` в реплаере, ошибка приложения с кодами `google.rpc.Code`, тело ошибки по RFC 9457, форма на краю и смысл в сценарии, названные роли шагов пайплайна, запрос списка на токене со страницей и общим числом, предел страницы в общей машинерии, хранилище создаёт адаптер, а не модуль.
-**Проверено:** 2026-10-12
-**Статус:** human_needed (все десять критериев подтверждены кодом; остались суждения человека из плана 06-03 и открытые замечания обзора)
-**Повторная проверка:** нет, первичная
+**Проверено:** 2026-10-14 (по текущему состоянию master после квиков 1–6, квика симметрии и второго обзора кода)
+**Статус:** human_needed
+**Повторная проверка:** да, прошлый отчёт (2026-10-12, human_needed, 10/10) без `gaps:`; код с тех пор менялся (квики по CR-01, WR-02, WR-05, IN-01, IN-02, IN-04, нормализация), поэтому все критерии сверены заново, а не по прошлому отчёту.
 
-Исходная гипотеза была «задачи выполнены, цель не достигнута». Опровергнуть её не удалось: каждый критерий сверен с кодом, а не с SUMMARY.
+Начальная гипотеза: «задачи выполнены, цель не достигнута». Опровергнуть её по десяти критериям удалось: каждый подтверждён кодом и прогоном. Остаются суждения человека и девять открытых замечаний второго обзора.
 
 ## Достижение цели
 
@@ -57,125 +66,105 @@ human_verification:
 
 | # | Истина | Статус | Доказательства |
 |---|---|---|---|
-| 1 | `throw` ровно в одном файле, `unwrap()` убран, контроллер не кидает | ✓ VERIFIED | `grep -rn "\bthrow\b" src` даёт одну строку: `shared/infrastructure/http/http-replier.ts:17`. `unwrap` в `src` и `test` нет. Все четыре маршрута — одна строка `this.replier.reply(await ..., mapper)` |
-| 2 | Девять кодов `google.rpc.Code`, причина, домен, нарушения по полям; таблицы `Record<AppErrorCode, …>`; наборы причин `UPPER_SNAKE as const` | ✓ VERIFIED | `app-error.ts`: `APP_ERROR_CODES` из девяти, `AppError` с `reason`, `domain`, `fieldViolations`. `problem-details.ts`: `HTTP_STATUS_BY_CODE` и `TITLE_BY_CODE` типа `Record<AppErrorCode, …>`. Отрицательный тест: объект с двумя из девяти кодов даёт `TS2740 … missing the following properties`. Общие наборы в `shared/kernel/error-reasons.ts` и `field-reasons.ts`, причины модулей в `book.constant-error-codes.ts` и `loan.constant-error-codes.ts` |
-| 3 | Тело ошибки своим файлом, `application/problem+json`, пять полей RFC 9457 и `errors[]` только у отказов по полям | ✓ VERIFIED | `problem-details.ts` (`toProblemDetails`); фильтр ставит `Content-Type: application/problem+json`. `errors` добавляется только при непустых `fieldViolations`. У `INTERNAL` — `about:blank`, общий `detail`, без `errors`. `domain` в тело не выводится. Прогон: «не найдено» и `BOOK_ALREADY_LOANED` без ключа `errors`, все отказы по полям — массив из одной записи (`problemFaults` в smoke проверяет ключи, content-type, type, instance) |
-| 4 | Каждый `*.dto-request.ts` — класс с проверками типа и наличия, лишние поля отсекаются; `POST /books` и `POST /loans` на пустое и неверное тело дают 400 и ничего не создают | ✓ VERIFIED | Четыре класса запроса с `@IsString/@IsNotEmpty/@IsDefined/@IsInt`. В `app.ts` глобальный `ValidationPipe` с `whitelist` и `forbidNonWhitelisted`, `exceptionFactory: validationExceptionFactory`. Контроллеры импортируют классы запроса значением, не `import type` (проверено grep). Прогон 2, 3, 4, 31, 32 дают 400; случай 34 — после отказов та же книга выдаётся с 201, случай 1 после отказов видит ровно три книги. Закрывает CR-01 фазы 5 |
-| 5 | Смысловые проверки — шагом проверки в сценарии; маппер ничего не проверяет | ✓ VERIFIED | Длины, UUID, границы — в zod-схемах сущностей и критериев; `checkSchema` вызывается первым шагом (`validate`) в четырёх сценариях. Мапперы запроса — чистая перекладка, без `Result` и без проверок. `@IsUUID`, `@Length`, `@MaxLength` и т.п. в `src` отсутствуют. Примечание — в разделе «Расхождения формулировок» |
-| 6 | Названные роли `Pipeline`; сборка выхода не может отказать; оба сценария записи читаются как один вид | ✓ VERIFIED (читаемость — см. human_verification) | `pipeline.ts`: `PipelineStart.validate` → `PipelineSteps.step/map` → `PipelineEnd.run`. `map(fn: (ctx) => Out)` синхронна и возвращает `Out`, не `Result`. Отрицательный тест в scratchpad: цепочка без `validate`, с двумя `validate` и со `step` после `map` — `TS2339`. `create-book` и `create-loan` устроены одинаково: `validate` → `step`… → `map` |
-| 7 | Запрос списка: пять обязательных полей, фильтры необязательны; пустой токен — первая страница; `skip` складывается со смещением токена; токен версионированный `base64url`; ответ `{ items, nextPageToken, totalSize }`, на последней странице `""` | ✓ VERIFIED | `list-books.dto-request.ts`: `pageSize`, `pageToken`, `skip`, `sortKey`, `sortDir` с `@IsDefined/@IsNotEmpty`, `author`/`search` с `@IsOptional`. `page-token.ts`: `{ v: 1, offset }` в `base64url`, `""` → 0, мусор → `undefined`. `memory-read.ts`: `offset = base + page.skip`. Независимая проба: токен со смещением 1 и `skip=1` дал последний элемент `c`, `nextPageToken: ""`, `totalSize: 3`; первая страница вернула токен `eyJ2IjoxLCJvZmZzZXQiOjJ9`. Прикладной код токен не разбирает — только передаёт |
-| 8 | Предел страницы в общей машинерии, на краю «целое и не отрицательное»; `new Map()` только в `memory-store.ts`; в `*.module.ts` только импорт технологии и привязки | ✓ VERIFIED | `PAGINATION.maxPageSize = 100` в `pagination-bounds.ts`, предел чтения 50 в `list-books.constant-tuning.ts`, проверка `readOffsetPage` берёт меньший. Край: `@Min(0) @IsInt()`. `grep "new Map" src` — две строки, обе в `memory-store.ts`. `book.module.ts` и `loan.module.ts`: `imports: [MemoryPersistenceModule]` (у loan ещё `BookModule`), `provideHttpReplier()`, `{ provide: …_PORT_…, useClass: Memory…Repository… }`, сценарии, контроллер. `useFactory` нет. Прогон 24 и 25 — `PAGE_SIZE_OUT_OF_BOUNDS` и `PAGE_TOKEN_INVALID` |
-| 9 | Общие файлы без составной части имени, `app-error.filter.ts` переименован, 25 видов, у `*.constant-error-codes.ts` есть члены, три документа не расходятся | ✓ VERIFIED (смысл — см. human_verification) | 18 файлов в `shared/` без точки в имени, кроме `memory-persistence.module.ts` (единственное исключение по §12). `app-error-filter.ts` на месте, история сохранена отдельным коммитом `0949bb5` (`git log --follow`). В модулях 26 суффиксов, из них `.module.ts` не вид — остаётся 25. `constant-error-codes` — 2 члена. Сверка скриптом: все 68 файлов названы в README, все 18 общих файлов названы в §12 контракта, архитектура называет все общие имена; раздел 13 контракта байт в байт совпадает с версией до фазы (`c39f907`); статусы обоих документов говорят «с фазы 6» |
-| 10 | Строгий `tsc` чистый, `npm run smoke` с нулевым кодом, включая новые случаи отказа по форме | ✓ VERIFIED | Перезапущено: `npm --prefix nest-library run build` без вывода ошибок (`tsconfig`: `strict: true`); `npm --prefix nest-library run smoke` — `SMOKE PASSED 34/34`, включая 2–5, 31–33 |
+| 1 | `throw` ровно в одном файле, `unwrap()` убран, контроллер сам не кидает | ✓ VERIFIED | `grep -rnw throw nest-library/src nest-library/test` — одна строка: `shared/infrastructure/http/http-replier.ts:17`. `grep -rn unwrap src test` пусто. Четыре маршрута (`POST/GET /books`, `GET /books/:id`, `POST /loans`) — одна строка `this.replier.reply(await ..., mapper)`. `validationExceptionFactory` только возвращает `AppErrorException`, не бросает |
+| 2 | Ошибка приложения: девять кодов `google.rpc.Code`, причина, домен, нарушения по полям; `Record<AppErrorCode, number>`; наборы причин `UPPER_SNAKE as const` | ✓ VERIFIED | `shared/kernel/app-error.ts`: `APP_ERROR_CODES` — 9 имён, `AppError {code, message, reason, domain, fieldViolations?}`. `problem-details.ts`: `HTTP_STATUS_BY_CODE: Record<AppErrorCode, number>` и `TITLE_BY_CODE: Record<AppErrorCode, string>` — пропущенный код не компилируется (WR-02 фазы 5 закрыт). Общие наборы: `shared/kernel/error-reasons.ts`, `field-reasons.ts`; модульные: `book.constant-error-codes.ts`, `loan.constant-error-codes.ts` (у вида есть члены) |
+| 3 | Тело ошибки — свой файл в общем слое, `application/problem+json`, пять полей RFC 9457 + `errors[]` только у отказов по полям | ✓ VERIFIED | `shared/infrastructure/http/problem-details.ts` (`PROBLEM_CONTENT_TYPE`, `toProblemDetails`); фильтр ставит заголовок `Content-Type`; `errors` добавляется только при непустом `fieldViolations`, у NOT_FOUND его нет. Прогон проверяет в каждом отказе content-type, множество ключей, отсутствие `errors` у 404/500 и ровно одно нарушение у 400 (`problemFaults`, smoke.ts:100–170) |
+| 4 | Форма запроса проверяется на краю: `*.dto-request.ts` — классы; лишние поля отсекаются; пустое и неверное по типам тело → 400 без записи | ✓ VERIFIED | Четыре `*.dto-request.ts` — классы с `@IsString/@IsNotEmpty/@IsInt/@Min/@IsIn`. `app.ts`: `ValidationPipe({whitelist, forbidNonWhitelisted, transform, stopAtFirstError, exceptionFactory})`. Прогон: случаи 2–4 (пустое, неверные типы, лишнее поле) → 400; случай 15 после них видит `totalSize === 3`, то есть записи не созданы (CR-01 фазы 5 закрыт) |
+| 5 | Смысловые проверки — шагом проверки в сценарии; маппер запроса ничего не проверяет | ✓ VERIFIED | Длины и границы — в zod-схемах `*.command.ts`/`*.criteria.ts`/`*.entity.ts`, вызываются `checkSchema` в роли `.validate(...)` всех четырёх сценариев. `book.mapper-request.ts`, `loan.mapper-request.ts` — только `return { ... = dto.x }`. Допуск `@IsIn` для закрытых наборов на краю прямо записан в wire-contract §5 (строка 105) |
+| 6 | У `Pipeline` названы роли шагов, сборка выхода по типу не может отказать; оба сценария записи читаются как один вид | ✓ VERIFIED (читаемость — суждение человека, см. ниже) | `shared/kernel/pipeline.ts`: четыре состояния `PipelineStart → PipelineNormalized → PipelineSteps → PipelineEnd`, роли `normalize`, `validate`, `step`, `map`; `map(fn: (ctx) => Out)` возвращает не-`Result`, значит отказать не может. `create-book.mutation.ts` и `create-loan.mutation.ts` — одна цепочка `normalize → validate → step… → map → run`. Роль `normalize` добавлена решением владельца 2026-10-14 (сверх формулировки критерия) |
+| 7 | Список: `pageSize`, `pageToken`, `skip`, `sortKey`, `sortDir` обязательны, фильтры нет; пустой токен — первая страница; `skip` в записях и складывается со смещением; токен — структура с версией в `base64url`; ответ `{ items, nextPageToken, totalSize }`; на последней странице `nextPageToken === ""` | ✓ VERIFIED | `list-books.dto-request.ts` (пять `@IsNotEmpty/@IsDefined`, `author`/`search` `@IsOptional`). `page-token.ts`: `{v:1, offset}` в `base64url`, `""` → 0, каноничность проверяется перекодированием. `memory-read.ts`: `offset = base + page.skip`, `nextPageToken = next < length ? encode : ""`, `totalSize = sorted.length`. Прикладной код токен не разбирает (только `shared/infrastructure/pagination`). Прогон 15–41: первая/следующая/последняя страницы, `skip`, `skip` за концом, отсутствующие и пустые поля → 400 |
+| 8 | Предел страницы — в общей машинерии, на краю только «целое и не отрицательное»; технология хранения рождается в `shared/infrastructure/persistence/memory/`; `new Map()` в одном файле | ✓ VERIFIED | Предел: `pagination-bounds.ts` (`PAGINATION.maxPageSize = 100`) + `LIST_BOOKS.maxPageSize = 50` → `Math.min` в `readOffsetPage`; DTO — только `@IsInt @Min(0)`. `grep -rn "new Map" src` — только `memory-store.ts` (строки 7 и 14, оба внутри `MemoryStore`). `book.module.ts`/`loan.module.ts`: `imports: [MemoryPersistenceModule]` и `{ provide: PORT, useClass: Adapter }`, `useFactory` нет. Прогон 36–37: `pageSize=51` и `0` → 400 |
+| 9 | Общие файлы без составной части имени, `app-error.filter.ts` переименован, каталог видов, у `*.constant-error-codes.ts` есть члены, README/architecture/wire-contract не расходятся | ✓ VERIFIED с отклонением по числу | Все 19 файлов `shared/` без составной части, кроме разрешённого `memory-persistence.module.ts`. `app-error-filter.ts` — на месте, старого имени нет в `src`/`test`. Видов в дереве — **26**, в README и `architecture.md` — «двадцать шесть», 75 файлов `src/` (77 с `test/`) совпадает с `find`; 52 случая прогона в README совпадают с выводом. Текст критерия говорит «двадцать пять»: 26-й вид `normalizer` добавлен решением владельца 2026-10-14 (a2f7159), ROADMAP не обновлён — см. человеческий пункт 2 |
+| 10 | Строгий `tsc` чистый; `npm run smoke` нулевым кодом, включая новые случаи отказа по форме | ✓ VERIFIED | `npm run build` (strict: true) — без вывода, код 0. `npm run smoke` — `SMOKE PASSED 52/52`, код выхода 0; импортный контроль `check-imports` проходит первым. Случаи отказа по форме: 2–7, 25–35, 38–41, 45–47 |
 
-**Счёт:** 10/10 критериев подтверждены (поведенчески непроверенных — 0).
+**Счёт:** 10/10 истин подтверждены (0 с непроверенным поведением).
 
-### Истины из frontmatter планов
+### Отложенные пункты
 
-Все `must_haves.truths` планов 06-01, 06-02, 06-03 покрыты теми же доказательствами; отдельно проверено:
+Нет. Фазы 7+ в текущей вехе не заявляют ничего из перечисленного.
 
-- Две зависимости закреплены точно: `class-transformer 0.5.1`, `class-validator 0.15.1` в `package.json` и `package-lock.json`, без `^` и `~`; других новых зависимостей нет.
-- В `src` и `test` нет комментариев (регулярка по `//` и `/*` пуста для всех 68 файлов).
-- `shared/kernel` импортирует из пакетов только `zod`; слои `domain` и `application` не импортируют `infrastructure` и `bootstrap`; `process.env` читается только в `bootstrap/config/app-config.module-config.ts`.
-- Парковка (`nest-library/.parked`) удалена.
-- Запреты (нет DDD, нет второго адаптера, нет курсорной страницы, нет подписи токена, `instance` без строки запроса: `request.path`) соблюдены.
+### Требуемые артефакты
 
-### Обязательные артефакты
-
-| Артефакт | Ожидается | Статус | Детали |
+| Артефакт | Ожидание | Статус | Детали |
 |---|---|---|---|
-| `shared/infrastructure/http/http-replier.ts` | единственный `throw` | ✓ VERIFIED | `throw new AppErrorException(result.error)`, подключён через `provideHttpReplier()` в обоих модулях |
-| `shared/kernel/pipeline.ts` | три состояния | ✓ VERIFIED | `PipelineStart`, `PipelineSteps`, `PipelineEnd`, используется в четырёх сценариях |
-| `shared/kernel/schema-check.ts` | `checkSchema` | ✓ VERIFIED | первый шаг `validate` в четырёх сценариях |
-| `shared/infrastructure/http/problem-details.ts` | тело и две таблицы | ✓ VERIFIED | `Record<AppErrorCode, …>` дважды |
-| `shared/infrastructure/http/validation-exception-factory.ts` | отказ края в ошибку приложения | ✓ VERIFIED | возвращает, не бросает; подключена в `app.ts` |
-| `shared/infrastructure/pagination/page-token.ts` | токен | ✓ VERIFIED | используется `memory-read.ts` |
-| `shared/infrastructure/persistence/memory/memory-store.ts`, `memory-persistence.module.ts`, `memory-read.ts` | технология хранения | ✓ VERIFIED | адаптеры обоих модулей берут таблицы из `MEMORY_STORE` |
-| `list-books.dto-request.ts` | форма запроса списка | ✓ VERIFIED | |
-| `test/smoke.ts` | 34 случая | ✓ VERIFIED | проверяет тело ошибки, не только статус |
-| `README.md`, `docs/architecture.md`, `docs/wire-contract.md` | документы по готовому коду | ✓ VERIFIED | механическая сверка чистая |
+| `shared/kernel/app-error.ts` | модель ошибки, 9 кодов | ✓ VERIFIED | существует, содержателен, используется в 7+ файлах |
+| `shared/kernel/error-reasons.ts`, `field-reasons.ts` | общие наборы причин | ✓ VERIFIED | `UPPER_SNAKE`, `as const`; используются фильтром, `schema-check`, `memory-read`, фабрикой отказа края |
+| `shared/kernel/pipeline.ts` | роли шагов | ✓ VERIFIED | четыре состояния; все четыре сценария собраны через `Pipeline.start()` |
+| `shared/kernel/schema-check.ts` | помощник проверки по схеме | ✓ VERIFIED | вызывается ролью `validate` во всех сценариях |
+| `shared/infrastructure/http/http-replier.ts` | единственный `throw` | ✓ VERIFIED | внедряется в оба контроллера через `HTTP_REPLIER` |
+| `shared/infrastructure/http/problem-details.ts` | тело RFC 9457 | ✓ VERIFIED | используется фильтром |
+| `shared/infrastructure/http/app-error-filter.ts` | глобальный фильтр | ✓ VERIFIED | подключён в `app.ts` (`useGlobalFilters`); два семейства: ошибки приложения и отказы транспорта (413/415/404/400), неизвестное → логируется и `500 INTERNAL` без утечки |
+| `shared/infrastructure/http/validation-exception-factory.ts` | фабрика отказа края | ✓ VERIFIED | подключена в `ValidationPipe` |
+| `shared/infrastructure/pagination/page-token.ts`, `pagination-bounds.ts` | токен и предел | ✓ VERIFIED | используются только `memory-read.ts` |
+| `shared/infrastructure/persistence/memory/*` | `MemoryStore`, `readOffsetPage`, модуль | ✓ VERIFIED | адаптеры обоих модулей берут таблицу из `MEMORY_STORE` |
 
-### Проверка связей
+### Проверка ключевых связей
 
-| Откуда | Куда | Через | Статус |
-|---|---|---|---|
-| `problem-details.ts` | `app-error.ts` | `Record<AppErrorCode, …>` | WIRED |
-| `validation-exception-factory.ts` | `app-error-exception.ts` | `new AppErrorException(` | WIRED |
-| `app.ts` | фабрика и фильтр | `exceptionFactory: validationExceptionFactory`, `useGlobalFilters(new AppErrorFilter())` | WIRED |
-| контроллеры | реплаер | `this.replier.reply(` | WIRED |
-| сценарии | `checkSchema` | `.validate((ctx) => checkSchema(…))` | WIRED |
-| `memory-book.repository-query.ts` | `memory-read.ts` | `return readOffsetPage(` | WIRED |
-| `book.module.ts`, `loan.module.ts` | `MemoryPersistenceModule` | `imports` | WIRED |
-| `app.module.ts` | `LoanModule` | `imports` | WIRED |
-| `create-loan.mutation.ts` | `FAILED_PRECONDITION` | шаг `ensureBookFree` | WIRED |
+| От | К | Через | Статус | Детали |
+|---|---|---|---|---|
+| контроллеры | реплаер | `@Inject(HTTP_REPLIER)` + `reply(result, mapper)` | WIRED | `provideHttpReplier()` в обоих модулях |
+| реплаер | фильтр | `throw new AppErrorException` → `instanceof` в `AppErrorFilter.toProblem` | WIRED | прогон 12, 43, 44 проверяют статус и тело |
+| `ValidationPipe` | фабрика | `exceptionFactory: validationExceptionFactory` | WIRED | прогон 2–4, 45–46 |
+| сценарий списка | страница | `books.listBooks` → `readOffsetPage` | WIRED | предел и токен в общей машинерии |
+| адаптеры | хранилище | `@Inject(MEMORY_STORE)` | WIRED | обе стороны книги и займа делят таблицу `books` |
 
 ### Трассировка данных (уровень 4)
 
-| Артефакт | Переменная | Источник | Данные настоящие | Статус |
+| Артефакт | Переменная | Источник | Реальные данные | Статус |
 |---|---|---|---|---|
-| `GET /books` | `page.items`, `totalSize` | `MemoryStore.table("books")` → `readOffsetPage` | да, три созданные книги видны в пробе | ✓ FLOWING |
-| `POST /loans` | `issuedAt`, `id` | `randomUUID()`, `new Date()` в сценарии | да | ✓ FLOWING |
-| тело ошибки | `type`, `detail`, `errors` | `AppError` сценария или края | да, по пробам | ✓ FLOWING |
+| `BookController.list` | `items/nextPageToken/totalSize` | `MemoryStore` таблица `books` через `readOffsetPage` | да (прогон: 3 книги, `totalSize === 3`, фильтры меняют счёт) | ✓ FLOWING |
+| `BookController.get` | `BookView` | `table.get(id)` | да | ✓ FLOWING |
+| `LoanController.create` | `Loan` | `existsById` + `add` в общую таблицу | да (прогон 42–44, 48) | ✓ FLOWING |
 
 ### Поведенческие проверки
 
 | Поведение | Команда | Результат | Статус |
 |---|---|---|---|
-| Сборка | `npm --prefix nest-library run build` | чисто | ✓ PASS |
-| Прогон | `npm --prefix nest-library run smoke` | `SMOKE PASSED 34/34` | ✓ PASS |
-| Закрытая таблица кодов | `tsc` на объекте с двумя из девяти кодов | `TS2740` | ✓ PASS |
-| Порядок ролей пайплайна | `tsc` на трёх неверных цепочках | `TS2339` ×3 | ✓ PASS |
-| `skip` складывается со смещением токена | проба на живом приложении | последняя страница, `nextPageToken: ""`, `totalSize: 3` | ✓ PASS |
-| Отрицательный `skip` | проба | 400 `application/problem+json`, `errors[{field: skip}]` | ✓ PASS |
+| Сборка строгим tsc | `npm run build` | код 0, вывода нет | ✓ PASS |
+| Прогон и проверка импортов | `npm run smoke` | `SMOKE PASSED 52/52`, код 0 | ✓ PASS |
+| `normalize` на нестроковом поле (WR-01) | `node probe.js` против `dist` | `ListBooksQuery.execute({author: 5})` бросает `value.trim is not a function`; `CreateBookMutation.execute({author:"a"})` бросает `Cannot read properties of undefined (reading 'trim')` | ✗ подтверждено, предупреждение |
+| `skip` ниже нуля на сценарии (WR-02) | то же | `skip: -1` → `ok`, `items: []`, `nextPageToken` на смещение 1 | ✗ подтверждено, предупреждение |
+| Огромный `pageSize` (WR-02) | то же | `ok: false`, `BOOK_INVALID`, поле `page.pageSize`, причина `LENGTH_OUT_OF_RANGE` | ✗ подтверждено, предупреждение |
 
-Вне плана, но стоит знать: `skip=` с пустым значением принимается как 0; тело на 200 КБ отвечает 500 `INTERNAL` вместо 413 (оба случая — открытые замечания обзора).
+Оба дефекта HTTP-краем прикрыты (`@IsString` и `@Min(0)` срабатывают раньше), поэтому по HTTP не воспроизводятся и критериев 4, 5, 7, 8 не опровергают, но показывают, что слой сценариев сам по себе не держит заявленных гарантий.
 
-### Проверка зондов
+### Проверка проб
 
-Зондов (`probe-*.sh`) фаза не объявляет — шаг пропущен.
+Пробы по плану не объявлены (`scripts/*/tests/probe-*.sh` нет); их роль выполняет `npm run smoke`.
 
 ### Покрытие требований
 
 | Требование | План | Описание | Статус | Доказательства |
 |---|---|---|---|---|
-| NEXT-01 (вторая половина) | 06-01, 06-02, 06-03 | Эталон `nest-library` под обе половины контракта | ✓ SATISFIED | десять критериев выше; все три плана объявляют `requirements: [NEXT-01]`; в `REQUIREMENTS.md` других идентификаторов, привязанных к фазе 6, нет — осиротевших требований нет |
+| NEXT-01 (вторая половина) | 06-01, 06-02, 06-03 (во всех `requirements: [NEXT-01]`) | `nest-library` под обе половины контракта | ✓ SATISFIED | десять критериев выше. Замечание по учёту: NEXT-01 лежит в разделе v2 `REQUIREMENTS.md` и в таблице Traceability не значится вовсе (таблица охватывает только v1) — связи «NEXT-01 → Phase 6» в REQUIREMENTS нет, она живёт только в ROADMAP. Сирот (требований Фазы 6, не взятых ни одним планом) нет |
 
-### Анти-паттерны
+### Найденные антипаттерны
 
-| Файл | Строка | Паттерн | Серьёзность | Влияние |
+| Файл | Строка | Образец | Серьёзность | Влияние |
 |---|---|---|---|---|
-| `src`, `test` | — | `TBD`/`FIXME`/`XXX`/`TODO`/`HACK` | — | не найдены (комментариев нет вообще) |
-| `list-books.criteria.ts` | 14 | `skip: z.number().int()` без нижней границы | ℹ️ Info | схема сценария не повторяет край; отрицательный `skip` не дойдёт, пока край держит `@Min(0)` (замечание WR-03 обзора) |
+| `shared/kernel/text-normalization.ts` | 1–3 | `value.trim()` без проверки типа | ⚠️ Warning | WR-01: роль `normalize` бросает исключение, а контракт говорит «отказать не может»; на HTTP-пути прикрыто краем |
+| `modules/book/application/list-books.criteria.ts` + `shared/infrastructure/persistence/memory/memory-read.ts` | 12 / 29–36 | `skip` без нижней границы; два владельца проверки страницы | ⚠️ Warning | WR-02: на сценарии `skip=-1` молча пропускает запись; огромный `pageSize` отвечает не так, как описано в wire-contract §7 |
+| `modules/book/domain/book.normalizer.ts`, `modules/loan/domain/loan.normalizer.ts` | 4 | идентификаторы нормализуются только `trim` | ⚠️ Warning | WR-03: UUID в верхнем регистре даёт `404 BOOK_NOT_FOUND` на существующую книгу |
+| `test/smoke.ts` | 681–704 | нет случаев на пробелы в `id` книги, `bookId`, `memberId` | ⚠️ Warning | WR-04: удаление нормализации в трёх местах оставило бы `52/52` |
+| `TBD/FIXME/XXX/TODO/HACK` в `nest-library/src`, `test` | — | — | — | не найдено |
 
-Заглушек и пустых реализаций не найдено.
+Остальные пункты второго обзора (WR-05 и IN-01…IN-04) касаются корневого `CLAUDE.md`, дублированного литерала таблицы, публичных конструкторов `Pipeline`, check-then-act в займе и скила для нового правила; на критерии фазы не влияют.
 
-### Расхождения формулировок (не провалы)
+### Требуется проверка человеком
 
-- Критерий 5 в ROADMAP называет «допустимые значения» смысловой проверкой сценария. В коде они проверены в сценарии (`z.enum(BOOK_SORT_KEYS)`), но и на краю стоит `@IsIn(...)` для `sortKey`/`sortDir`. Это согласованное решение контракта §5 (набор — часть формы запроса, D-10), поэтому истина выполнена. Формулировка критериев 4 и 5 в ROADMAP уже, чем контракт; её стоит выровнять при закрытии фазы.
-- Критерий 4 говорит о «проверках типа и наличия», а в `list-books.dto-request.ts` есть ещё `@Min(0)` и `@IsIn` — критерий 8 прямо допускает первое, второе описано контрактом.
+Пять пунктов описаны во frontmatter (`human_verification`); кратко:
 
-### Замечания обзора, влияющие на критерии
+1. **Судьба девяти открытых замечаний второго обзора** (06-REVIEW-DISPOSITION.md, open 9 из 11). Правило проекта: фаза с open в ведомости не закрывается.
+2. **Расхождение с текстом критерия 9:** «двадцать пять» против 26 видов после решения владельца 2026-10-14; обновить ROADMAP или оформить override.
+3. **Читаемость ролей шагов** (критерий 6).
+4. **Смысловая согласованность README, architecture, wire-contract** (критерий 9).
+5. **Поле `domain` не выводится в тело ответа** — подтвердить решение.
 
-Все 11 замечаний `06-REVIEW-DISPOSITION.md` остаются `open`. Критерий не опровергает ни одно, но два касаются заявленного:
+### Итог
 
-- **CR-01 (критический):** клиентские ошибки вне 400/404 (проверено: тело 200 КБ) отвечают 500 `INTERNAL`, а не 413. Касается критерия 3 лишь косвенно: тело остаётся валидным RFC 9457, неверен только код. Не блокирует фазу, но неправдоподобный статус для клиента.
-- **WR-02 обзора:** `skip=` и `pageSize=` приводятся к 0; для `skip` это значит, что обязательное поле принимает пустое значение (критерий 7: «обязательно»). Подтверждено пробой.
-- WR-01 (INTERNAL проглатывается без следа), WR-03 (отрицательный `skip` в границе сценария), WR-04 (`AppError.reason` — обычная строка, наборы не закрыты типом — критерий 2 требует `as const`, а он есть; закрытие по типу в критерий не входило), WR-05 (loan импортирует домен и порт книги), WR-06 (прогон под-проверяет) — информационные для этой верификации.
-
-### Нужна проверка человеком
-
-1. **Читаемость пайплайна.** Тест: прочитать рядом `create-book.mutation.ts` и `create-loan.mutation.ts`, `get-book.query.ts` и `list-books.query.ts`. Ожидается: роли `validate`/`step`/`map` понятны из цепочки; оба сценария записи читаются как один вид. Почему человек: читаемость — суждение.
-2. **Согласованность трёх документов по смыслу.** Тест: прочитать README рядом с `docs/architecture.md` и `docs/wire-contract.md`. Ожидается: нет противоречий по смыслу. Почему человек: машина сверила имена и числа, не формулировки.
-3. **`domain` не на проводе.** Тест: подтвердить решение. Ожидается: тело остаётся пятью полями RFC 9457 плюс `errors[]`. Почему человек: решение по контракту.
-4. **Судьба замечаний обзора.** Тест: назначить для каждого из 11 статус. Ожидается: `fixed`, `deferred` или `skipped`, с причиной.
-
-### Итог по пробелам
-
-Пробелов, блокирующих цель, нет. Эталон приведён к обеим половинам контракта: единственный `throw` в реплаере, девять кодов с закрытыми таблицами, тело RFC 9457, край и схема разведены, пайплайн с ролями, список на токене со страницей и общим числом, предел страницы и хранилище в общей машинерии, 25 видов и 18 общих файлов без составной части имени. Сборка чистая, прогон 34/34 подтверждён повторным запуском. Статус `human_needed` вызван только суждениями из плана 06-03 и необходимостью разобрать открытые замечания обзора.
-
-Известный дефект плана 06-03 (шаблон `check\(` не учитывает `checkProblem(` и ожидает 34 при 15 найденных) считался дефектом текста плана, а не кода; при замене шаблона на `check(?:Problem)?\(` сверка даёт 34.
+Цель фазы достигнута в коде: все десять критериев подтверждены чтением исходников, поиском по `src/`, строгой сборкой и прогоном 52/52. Блокирующих расхождений нет. Статус `human_needed` — из-за нескольких категорий решений, которые за человека принять нельзя: открытая ведомость второго обзора (две находки воспроизведены), устаревший текст критерия 9, два суждения о читаемости и согласованности, и решение про `domain`.
 
 ---
 
-_Проверено: 2026-10-12_
+_Проверено: 2026-10-14_
 _Проверяющий: Claude (gsd-verifier)_

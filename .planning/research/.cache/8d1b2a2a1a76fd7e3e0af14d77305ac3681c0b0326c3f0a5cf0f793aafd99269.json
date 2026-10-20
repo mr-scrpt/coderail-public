@@ -1,0 +1,1 @@
+{"content":"AIP-154: if a user sends an etag that does not match current etag, service must send ABORTED (unless another error takes precedence).","source":"web","provider":"webfetch","confidence":"LOW","fetched_at":"2026-10-19T10:19:44.997Z","ttl":86400000,"kind":"docs"}
