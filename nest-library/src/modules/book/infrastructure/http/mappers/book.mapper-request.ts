@@ -6,6 +6,8 @@ import type { GetBookQuery } from "../../../application/queries/get-book.query";
 import type { GetBookDtoRequest } from "../dto/get-book.dto-request";
 import type { ListBooksQuery } from "../../../application/queries/list-books.query";
 import type { ListBooksDtoRequest } from "../dto/list-books.dto-request";
+import type { ListBookEventsQuery } from "../../../application/queries/list-book-events.query";
+import type { ListBookEventsDtoRequest, ListBookEventsPathDtoRequest } from "../dto/list-book-events.dto-request";
 
 export const bookMapperRequest = {
   toCreateBookCommand(dto: CreateBookDtoRequest): CreateBookCommand {
@@ -21,6 +23,13 @@ export const bookMapperRequest = {
     return {
       author: dto.author,
       search: dto.search,
+      sort: { key: dto.sortKey, direction: dto.sortDir },
+      page: { pageSize: dto.pageSize, pageToken: dto.pageToken, skip: dto.skip },
+    };
+  },
+  toListBookEventsQuery(path: ListBookEventsPathDtoRequest, dto: ListBookEventsDtoRequest): ListBookEventsQuery {
+    return {
+      bookId: path.id,
       sort: { key: dto.sortKey, direction: dto.sortDir },
       page: { pageSize: dto.pageSize, pageToken: dto.pageToken, skip: dto.skip },
     };
