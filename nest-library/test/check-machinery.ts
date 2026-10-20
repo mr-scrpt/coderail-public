@@ -8,9 +8,14 @@ import type { MemoryConstraints, MemoryGuard, MemoryTable } from "../src/shared/
 import { MemoryTransaction } from "../src/shared/infrastructure/persistence/memory/memory-transaction";
 import { MemoryBookRepository } from "../src/modules/book/infrastructure/persistence/repositories/memory-book.repository";
 import { MemoryLoanRepository } from "../src/modules/loan/infrastructure/persistence/repositories/memory-loan.repository";
+import { MemoryBookEventRepository } from "../src/modules/book/infrastructure/persistence/repositories/memory-book-event.repository";
+import { MemoryBookEventQueries } from "../src/modules/book/infrastructure/persistence/repositories/memory-book-event.queries";
+import { MemoryLoanEventRepository } from "../src/modules/loan/infrastructure/persistence/repositories/memory-loan-event.repository";
+import { MemoryLoanEventQueries } from "../src/modules/loan/infrastructure/persistence/repositories/memory-loan-event.queries";
+import type { SortDirection } from "../src/shared/kernel/sort-direction";
 import type { Loan } from "../src/modules/loan/domain/loan.entity";
 
-const TOTAL_CASES = 23;
+const TOTAL_CASES = 25;
 
 const MACHINERY_DOMAIN = "machinery";
 const ROWS_TABLE = "rows";
@@ -94,6 +99,14 @@ function loan(id: string, bookId: string): Loan {
     issuedAt: "2026-10-19T10:00:00.000Z",
     dueAt: "2026-11-02T10:00:00.000Z",
   };
+}
+
+function kindsOf(listed: Result<{ items: { kind: string }[] }>): string {
+  return listed.ok ? listed.value.items.map((item) => item.kind).join(",") : listed.error.reason;
+}
+
+function firstPage(direction: SortDirection) {
+  return { sort: { key: "occurredAt" as const, direction }, page: { pageSize: 10, pageToken: "", skip: 0 } };
 }
 
 function tableCases(): void {
@@ -428,6 +441,34 @@ async function adapterCases(): Promise<void> {
     "book withdraw of a withdrawn book refused by the guard",
     withdrawn.ok && withdrawn.value.status === "WITHDRAWN" && reasonOf(withdrawnAgain) === "BOOK_ALREADY_WITHDRAWN",
     `first=${JSON.stringify(withdrawn)} again=${JSON.stringify(withdrawnAgain)}`,
+  );
+
+  const bookEventStore = new MemoryStore();
+  const bookEventRepository = new MemoryBookEventRepository(bookEventStore);
+  const bookEventQueries = new MemoryBookEventQueries(bookEventStore);
+  const bookOccurredAt = "2026-10-20T10:00:00.000Z";
+  await bookEventRepository.add({ id: "1c2d3e4f-5a6b-4c7d-8e9f-0a1b2c3d4e01", bookId, kind: "CREATED", occurredAt: bookOccurredAt });
+  await bookEventRepository.add({ id: "1c2d3e4f-5a6b-4c7d-8e9f-0a1b2c3d4e02", bookId, kind: "WITHDRAWN", occurredAt: bookOccurredAt });
+  const bookDesc = kindsOf(await bookEventQueries.listBookEvents({ bookId, ...firstPage("desc") }));
+  const bookAsc = kindsOf(await bookEventQueries.listBookEvents({ bookId, ...firstPage("asc") }));
+  check(
+    "book events in one millisecond reversed by sortDir desc",
+    bookDesc === "WITHDRAWN,CREATED" && bookAsc === "CREATED,WITHDRAWN",
+    `expected desc=WITHDRAWN,CREATED asc=CREATED,WITHDRAWN got desc=${bookDesc} asc=${bookAsc}`,
+  );
+
+  const loanEventStore = new MemoryStore();
+  const loanEventRepository = new MemoryLoanEventRepository(loanEventStore);
+  const loanEventQueries = new MemoryLoanEventQueries(loanEventStore);
+  const loanOccurredAt = "2026-10-20T10:00:00.000Z";
+  await loanEventRepository.add({ id: "2d3e4f5a-6b7c-4d8e-9f0a-1b2c3d4e5f01", loanId, kind: "ISSUED", occurredAt: loanOccurredAt });
+  await loanEventRepository.add({ id: "2d3e4f5a-6b7c-4d8e-9f0a-1b2c3d4e5f02", loanId, kind: "RETURNED", occurredAt: loanOccurredAt });
+  const loanDesc = kindsOf(await loanEventQueries.listLoanEvents({ loanId, ...firstPage("desc") }));
+  const loanAsc = kindsOf(await loanEventQueries.listLoanEvents({ loanId, ...firstPage("asc") }));
+  check(
+    "loan events in one millisecond reversed by sortDir desc",
+    loanDesc === "RETURNED,ISSUED" && loanAsc === "ISSUED,RETURNED",
+    `expected desc=RETURNED,ISSUED asc=ISSUED,RETURNED got desc=${loanDesc} asc=${loanAsc}`,
   );
 }
 

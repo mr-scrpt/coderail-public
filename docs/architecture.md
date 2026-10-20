@@ -9,7 +9,7 @@ The contract consists of two documents, and they have equal standing:
 - **this one** — layers, port ownership, storage, reads and writes, terminology, the catalog of kinds, configuration;
 - **`docs/wire-contract.md`** — conversation across the process boundary: how data is requested, how successful responses are returned, how errors are returned, which check happens where. Agreed 2026-10-12, after phase 5.
 
-The `nest-library/` project **has conformed to sections 1–9 of this document and to the wire contract since phase 7**: twenty-seven kinds, 137 files in `src/` (140 with the three `test/` files), run `SMOKE PASSED 122/122`, machinery test `MACHINERY PASSED 23/23`, import check `IMPORTS PASSED 137 files`. The **phase 7 decisions** (`.planning/phases/07-tranzaktsii-idempotentnost-i-rasshirenie-etalona/07-CONTEXT.md`, D-01…D-22, 2026-10-19) — a pipeline in sections, the transaction contract in the core, guarantees in the record, a client-supplied `id`, return, renewal, withdrawal, and event logs — were written into the document before the code, as D-21 requires, and carried out by plans 07-02…07-04. Appendix B in `docs/tz.md` describes an earlier shape and still has to be rewritten.
+The `nest-library/` project **conforms to sections 1–9 of this document and to the wire contract as of phase 7**: twenty-seven kinds, 137 files in `src/` (140 together with the three `test/` files), run `SMOKE PASSED 122/122`, machinery test `MACHINERY PASSED 25/25`, import check `IMPORTS PASSED 137 files`. **Phase 7 decisions** (`.planning/phases/07-tranzaktsii-idempotentnost-i-rasshirenie-etalona/07-CONTEXT.md`, D-01…D-22, 2026-10-19): the pipeline in sections, the transaction contract in the core, guarantees in the write path, client-supplied `id`, return, renewal, write-off and event journals. They were written into the document before the code, as D-21 requires, and carried out by plans 07-02…07-04. Appendix B in `docs/tz.md` describes an earlier shape and still needs to be rewritten.
 
 Basis for the decisions: the canon (Evans, Vernon, Fowler, Young, Cockburn, Martin), positions on anti-patterns (Ayende, Ben Morris, Microsoft EF Core), the practice of industrial stacks (Spring Data, Ardalis.Specification, Prisma) and the code of the user's production project. The specs and the canon format of the production project are **not copied**: everything here is formulated from scratch.
 
@@ -202,6 +202,8 @@ Existence checks of phase 7 (decisions 1, 3 and 4 of plan 07-01). `existsById` f
 | mapping of a sort key to a column or a field | the adapter only |
 
 The application knows nothing about columns, and the adapter does not invent sort keys.
+
+**The event log is fully ordered** (finding WR-05 of the phase 7 review): by `occurredAt`, and a tie — events in the same millisecond — by insertion order in the requested direction, so `sortDir=desc` gives `WITHDRAWN` before `CREATED`. In memory the tie is resolved by the insertion index (`memory-book-event.queries.ts`, `memory-loan-event.queries.ts`, in one shape); in Postgres by `ORDER BY occurred_at, seq` with a monotonic `seq`, because a random UUID does not preserve insertion order.
 
 The page container lives in the shared layer and is not a kind. The page kind is chosen per query: offset allows jumping to any page but degrades with depth on Postgres; a cursor keeps speed at any depth but requires sorting by a unique field.
 

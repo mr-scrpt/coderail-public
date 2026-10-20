@@ -25,7 +25,10 @@ export class MemoryLoanEventQueries implements LoanEventQueries {
 
     const column = MEMORY_LOAN_EVENT_SORT_COLUMNS[query.sort.key];
     const direction = query.sort.direction === "asc" ? 1 : -1;
-    const sorted = [...records].sort((a, b) => direction * a[column].localeCompare(b[column]));
+    const sorted = records
+      .map((record, index) => ({ record, index }))
+      .sort((a, b) => direction * (a.record[column].localeCompare(b.record[column]) || a.index - b.index))
+      .map(({ record }) => record);
 
     return readOffsetPage(sorted, query.page, (record) => memoryLoanEventMapperPersistence.toLoanEventView(record));
   }
