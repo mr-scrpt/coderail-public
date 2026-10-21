@@ -4,7 +4,7 @@ What to do when the same operation arrives a second time. One place for every bo
 
 ## Status
 
-**The frame was agreed by the human on 2026-10-21** (discussion before the new milestone). This is a contract on a par with `docs/architecture.md` and `docs/wire-contract.md`. Sections 2 and the rows of the section 6 table with status "exists" describe the code of `nest-library/` phase 7; sections 3–5 and the "plan" rows are what is built next: the shape is decided, there is no code. Section 7 holds questions the human decides; until their word, they do not count as rules.
+**The frame was agreed by the human on 2026-10-21** (discussion before the new milestone). Sections 2 and the rows of the section 6 table with status "exists" describe the code of `nest-library/` phase 7 — this is a contract on a par with `docs/architecture.md` and `docs/wire-contract.md`. Sections 3–5, 7, 8 and the "plan" rows are **draft decisions**: the shape was chosen by the human, there is no code. This is input for the new milestone discussion: the milestone research checks them against references, the discussion confirms or changes them, and only after that do they become milestone decisions. Section 9 is a question that is not yet decided.
 
 This document overrides one part of D-12 of phase 7: the request key is no longer rejected and becomes the operation key (section 3). The rest of D-12, a client-supplied `id` in the create body and 409 on a repeat, stays in force.
 
@@ -87,13 +87,50 @@ Every boundary has three parts filled in: the key, the place where the fact is r
 | broker → consumer | broker, “at least once” delivery | message `id` as the operation key | receiver's processed-operations table, `claim` | the same result: an acknowledgment with no effect | planned |
 | consumer → external service | our send retry | event `id` as the key at the provider | at the provider | depends on the provider; without a key, a recorded caveat | planned |
 
-## 7. Open questions — the human decides
+## 7. Draft decisions on the operation key (2026-10-21)
 
-1. **Whether the operation key is required for HTTP commands.** In Stripe the header is optional; we have the rule "there are no optional values" (`docs/wire-contract.md` §11, D-11). A required key changes all command routes and the smoke test.
-2. **The response to the same key with a different body.** IETF `Idempotency-Key` answers 422, which is not among our nine codes. The candidate from ours is `VALIDATION_FAILED` (400; in gRPC it is `INVALID_ARGUMENT`). The comparison needs the command fingerprint next to the key in the processed-operations table.
+**The operation key is required for every command.** A command without a key is rejected at the edge like any missing field: 400 `VALIDATION_FAILED`, reason `FIELD_REQUIRED` on the key (`docs/wire-contract.md` §5). This gives one shape with no “no key” branch: `claim` always gets a key, and the “no optional values” rule (D-11) is preserved. Samples: eshop requires `x-requestid` on every order command and answers 400 without it (`src/Ordering.API/Apis/OrdersApi.cs:27-29`, `:132-135`); GitLab requires every worker to declare `idempotent!`, and without it the linter check fails (`doc/development/sidekiq/idempotent_jobs.md`, “Declaring a worker as idempotent”), so it cannot be forgotten. Diverging: Google AIP-155 (“Request IDs should be optional”), Azure (Repeatability headers are “should”, requiredness is not stated), Stripe and the production project (`ADR-idempotency-duplicate-handling.md`, D-04): the key is voluntary. IETF `Idempotency-Key` allows an operation to declare the key required and answer 400 without it. Cost: every client and smoke test generates a UUID for every command, and all command routes change.
 
-## 8. Sources
+**The same key with a different body is `FAILED_PRECONDITION` (400), reason `OPERATION_KEY_REUSED`.** Example: key `K1` arrived with the loan `{ id: L1, bookId: B1 }` and got 201; then a client bug sent the loan `{ id: L2, bookId: B2 }` under `K1`. This is not a retry but a different operation under a taken key: executing it makes the key meaningless, and returning the first response would make the client think it loaned out B2. Rejection. Why this code:
+
+- per `google/rpc/code.proto`: “the system is not in a state required for the operation; do not retry until the state is fixed”: the key is taken, and the fix is a new key;
+- `INVALID_ARGUMENT` is rejected: by definition “the argument is bad regardless of the system state”, but the body is correct and would pass with a new key;
+- `ALREADY_EXISTS` is rejected: “the entity being created already exists”: the client would do `GET /loans/L2` and get 404, and a return or a renewal creates nothing;
+- `ABORTED` is rejected: “retry the whole sequence”: the client would retry with the same `K1` and get the same rejection;
+- 422 (IETF, production project) is rejected: our HTTP status is derived from the `google.rpc.Status` code via the `code.proto` table, and none of the seventeen codes gives 422; a 422 response would fall outside the accepted error model and would not carry over gRPC or the broker;
+- by status it matches Stripe (400) and OASIS Repeatable Requests (400, `Repeatability-Result: rejected`); by shape it matches a repeated transition (`FAILED_PRECONDITION` `LOAN_ALREADY_RETURNED`): no new shape, only a reason.
+
+**The fingerprint** is a hash of the command after `normalize`, not of the raw body: `" B1 "` and `"B1"` are one operation. It is stored next to the key in the processed-operations table.
+
+**A retry while the first request is still running** needs no separate decision (IETF answers 409 to this): `claim` sits inside `transact`, so the second request waits for the first to commit and gets the stored result. A request that fails validation does not record the key and is retried with the same key: validation runs before `transact` (same at Stripe: “If incoming parameters fail validation … we don't save the idempotent result”).
+
+## 8. Operation key rules (draft)
+
+1. **Key scope** is the operation kind plus the key (`create-loan` + `K1`); once users appear, the owner is added. Without a scope, client B sending the key of client A would get someone else's stored response. Samples: at Stripe keys belong to one account, at OASIS the `Repeatability-Client-ID` header serves this purpose. The response to someone else's taken key without rights is `PERMISSION_DENIED`, recorded together with the roles (`docs/architecture.md` §8).
+2. **Format: UUID only**: the `z.uuid()` schema check, like the entity `id`. AIP-155 explicitly allows restricting the format to UUID and recommends a random UUID; Stripe recommends UUID v4. It protects against weak keys (a counter, a timestamp) and garbage in the logs.
+3. **The key goes into logs and span attributes, but not into metric labels.** It is a field in every log line of the use case and an OpenTelemetry span attribute; through the broker, a message header next to `traceparent`. Not in Prometheus labels: every label value is a separate time series, and there are millions of unique keys. The metric counts “retry rejected” without the key; the key itself is looked up in the logs.
+
+**A key is not a pass.** It permits nothing and does not replace the permission check; it only says “this is a retry”.
+
+**Three identifiers that must not be merged.** Each answers its own question.
+
+| Identifier | What it is | Who creates it | On a retry |
+|---|---|---|---|
+| operation key (`operationKey`) | one logical operation | client | the same |
+| trace identifier (`traceparent`, W3C Trace Context, OpenTelemetry) | one chain of calls across services | the first node of the chain | new |
+| request identifier (`Request-Id` at Stripe, `x-ms-request-id` at Azure) | one attempt on the server | server | new |
+
+Example: “loan a book”, the response is lost, the client retries. Both attempts share one key and have two traces: the key shows it is one operation and the second attempt received the stored result; the trace shows where the time went in each attempt. Merging them loses one of the two. Eshop writes `requestId` into the log of every command (`OrdersApi.cs`, `IdentifiedCommand`).
+
+## 9. Open question: the human decides
+
+**Key retention period.** Azure requires a window of at least 5 minutes, Stripe keeps keys for at least 24 hours, Google AIP-155 allows “any reasonable period”. After the period, the same key is a new operation. The answer depends on where the processed-operations table lives (Postgres) and is decided in the discussion of the new milestone together with it. The period is also protection against clogging the storage with unique keys, along with rate limiting.
+
+## 10. Sources
 
 - `docs/architecture.md` §3 (declarations in `*.record.ts`, the in-memory transaction adapter), §4 (the check in `inspect` is not a guarantee), §6 (the pipeline in sections, the transaction contract, the three zones of a use case, client-supplied `id`, transitions, renewal), §8 (deferred).
 - `docs/wire-contract.md` §2 (uses of `ALREADY_EXISTS`, `ABORTED`, `FAILED_PRECONDITION`, `INTERNAL`), §11 (request key, outbox).
-- Phase 7 decisions: D-05, D-07, D-08…D-13, D-15 (`07-CONTEXT.md`).
+- Phase 7 decisions: D-05, D-07, D-08…D-13, D-15 (`07-CONTEXT.md`); D081 (this framing), the 2026-10-21 decision on sections 7–8.
+- `google/rpc/code.proto`: definitions of `INVALID_ARGUMENT`, `FAILED_PRECONDITION`, `ALREADY_EXISTS`, `ABORTED` and the HTTP table; Google AIP-155 Request identification.
+- OASIS Repeatable Requests Version 1.0; Microsoft Azure REST API Guidelines, “Repeatability of requests”; IETF `draft-ietf-httpapi-idempotency-key-header-07` (expired 18.04.2026); Stripe, “Idempotent requests”.
+- eshop `src/Ordering.API/Apis/OrdersApi.cs:27-29,132-135`, `Application/Commands/IdentifiedCommandHandler.cs`; GitLab `doc/development/sidekiq/idempotent_jobs.md`; production project `.planning/adrs/ADR-idempotency-duplicate-handling.md`.
