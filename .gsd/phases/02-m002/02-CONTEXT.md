@@ -299,3 +299,4 @@ infrastructure            → @bookhub/core + @bookhub/transport-* / @bookhub/pe
 - Место `pagination-bounds` при переносе — сверить использования до переноса.
 - Правки, что `email-platform-services` назван образцом в `docs/idempotency.md` §7 и `docs/milestone-2-brief.md` — отдельная работа GSD (`/gsd quick`) по слову человека; к M002 не относится.
 - Создание милстоунов M003–M006 в GSD и обновление `docs/milestone-2-brief.md` под разрез на пять — после записи этого контекста.
+<!-- gsd:state-version=81:1 -->

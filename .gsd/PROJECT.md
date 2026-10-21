@@ -1,12 +1,41 @@
 # coderail
 
-## Состояние
+## What This Is
 
-M001 «Migration» (S01–S08) завершён: spike проверки правил через jev-1.13.0 (спеки controller/service/repository/entity/dto, корпус 231 файл, офлайн-вердикты) и эталонный проект `nest-library/` на согласованной архитектуре и контракте провода (docs/architecture.md, docs/wire-contract.md, D-01…D-22). Сборка tsc чистая, smoke 125/125.
+coderail — система контроля соответствия кода, который пишут AI-агенты (в первую очередь Claude Code), контрактам проекта. Контракт описывается спеками: одна спека на вид файла (controller, service, repository, entity, dto). Один и тот же текст спеки попадает агенту в контекст и становится да/нет-вопросами для классификатора Jev (TypeSafe, jev-1.13.0).
+
+В репозитории — spike проверки правил через Jev и эталонный проект `nest-library/` (NestJS, HTTP API) на согласованной архитектуре. Следующая работа развивает эталон: он должен стать проектом, который можно показать на собеседовании (замысел — `docs/milestone-2-brief.md`).
+
+## Core Value
+
+Независимость слоёв в эталоне `nest-library/` проверяема: одна и та же прикладная часть работает поверх разных технологий без переписывания (память и Postgres, RabbitMQ и Kafka), и один и тот же smoke-тест проходит на каждом сочетании. Если объём придётся резать, это должно остаться.
+
+## Project Shape
+
+- **Complexity:** complex
+- **Why:** существующий проект с записанной архитектурой (D-01…D-22, D081, D082), подключение Postgres, брокера и Redis, сага и идемпотентность.
+- **Web stack:** not a web UI — только HTTP API на NestJS; приёмка — сборка tsc и smoke-тесты, без браузерной проверки.
+
+## Current State
+
+M001 «Migration» (S01–S08) завершён: spike проверки правил через jev-1.13.0 (спеки controller/service/repository/entity/dto, корпус 231 файл, офлайн-вердикты) и эталонный проект `nest-library/` на согласованной архитектуре и контракте провода (`docs/architecture.md`, `docs/wire-contract.md`, D-01…D-22). Сборка tsc чистая, smoke 125/125.
 
 Дальше — замысел `docs/milestone-2-brief.md`, разрезанный человеком на пять милстоунов (M002–M006, `.gsd/phases/02-m002/02-CONTEXT.md`, раздел «Решения для следующих милстоунов»). Порядок задаёт то, что на чём строится; ни один файл не переезжает дважды.
 
-Сквозные правила — в CLAUDE.md; замысел — в docs/.
+Отложено в следующий милстоун «наблюдаемость и поставка»: OpenTelemetry, Prometheus, CI.
+
+Открыто (решается на ресерче и обсуждениях милстоунов): разделы 3–9 `docs/idempotency.md` черновые, в том числе срок хранения ключей операций (§9).
+
+## Architecture / Key Patterns
+
+- Сквозные правила — `CLAUDE.md` (симметрия решений, строго по GSD) и `.claude/skills/symmetry/SKILL.md`.
+- Архитектура — `docs/architecture.md`; контракт провода — `docs/wire-contract.md` (модель ошибок `google.rpc.Status`, AIP); идемпотентность — `docs/idempotency.md` (D081, D082).
+- Стек эталона: TypeScript, Node ≥ 22, NestJS; сборка tsc, smoke-тесты.
+- Выбор технологий и подходов — по референсам (GitLab, eshop, Nomulus, боевой проект) и уже принятым стандартам; довод «у нас этого нет» не считается.
+
+## Capability Contract
+
+See `.gsd/REQUIREMENTS.md` for the explicit capability contract, requirement status, and coverage mapping.
 
 ## Milestone Sequence
 
