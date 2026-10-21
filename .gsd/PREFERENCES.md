@@ -10,6 +10,7 @@ models:
   validation: claude-code/claude-sonnet-5-5
   subagent: claude-code/claude-sonnet-5-5
   uat: claude-code/claude-sonnet-5-5
+  executor_class: balanced
 thinking:
   research: high
   discuss: high
@@ -29,6 +30,10 @@ git:
 verification_commands:
   - npm --prefix nest-library run build
   - npm --prefix nest-library run smoke
+planning_depth: deep
+commit_policy: per-task
+branch_model: single
+uat_dispatch: true
 ---
 
 # coderail — gsd-pi test copy

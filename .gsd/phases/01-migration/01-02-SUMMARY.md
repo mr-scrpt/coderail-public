@@ -865,4 +865,4 @@ None — план выполнен как написан. Единственно
 - Re-ran corpus bijection + case-size/dedup/comment gate (with the known book/genre controller pair excluded, WINDOWS.md id 1): `corpus complete ok 231`
 - Re-ran rule-id leakage check (`grep -rE '(CTL|SVC|REP|ENT|DTO)-[0-9A-Z]' spike/files/`): 0 matches
 - `git status --short` before this commit: only `.planning/REQUIREMENTS.md` modified (FILE-01..04 marked complete) — working tree otherwise clean
-<!-- gsd:state-version=5:1 -->
+<!-- gsd:state-version=49:1 -->

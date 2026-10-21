@@ -1,7 +1,7 @@
 # Codebase Map
 
-Generated: 2026-10-20T07:48:56Z | Files: 469 | Described: 0/469
-<!-- gsd:codebase-meta {"generatedAt":"2026-10-20T07:48:56Z","fingerprint":"d40215b499e0f75aaef7b51b5a010893749db4a8","fileCount":469,"truncated":false} -->
+Generated: 2026-10-21T09:50:43Z | Files: 471 | Described: 0/471
+<!-- gsd:codebase-meta {"generatedAt":"2026-10-21T09:50:43Z","fingerprint":"cecb1a2704dcbca73add913eb34a214d10fcf305","fileCount":471,"truncated":false} -->
 
 ### (root)/
 - `.gitignore`
@@ -10,6 +10,8 @@ Generated: 2026-10-20T07:48:56Z | Files: 469 | Described: 0/469
 
 ### docs/
 - `docs/architecture.md`
+- `docs/idempotency.md`
+- `docs/milestone-2-brief.md`
 - `docs/research.md`
 - `docs/spec-format.md`
 - `docs/spec-template.md`
