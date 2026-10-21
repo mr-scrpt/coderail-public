@@ -1,4 +1,4 @@
-export const APP_ERROR_DOMAIN = "nest-library";
+export const APP_ERROR_DOMAIN = "bookhub";
 
 export const ERROR_REASONS = {
   REQUEST_VALIDATION_FAILED: "REQUEST_VALIDATION_FAILED",

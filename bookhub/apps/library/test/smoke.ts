@@ -15,7 +15,7 @@ const TOTAL_CASES = 125;
 const MISSING_BOOK_ID = "00000000-0000-0000-0000-000000000000";
 const MISSING_LOAN_ID = "00000000-0000-0000-0000-000000000000";
 
-const ERROR_TYPE_BASE = "urn:nest-library:error";
+const ERROR_TYPE_BASE = "urn:bookhub:error";
 const PROBLEM_CONTENT_TYPE = "application/problem+json";
 const PROBLEM_KEYS = ["type", "status", "title", "detail", "instance", "errors"];
 const PROBLEM_REQUIRED_KEYS = ["type", "status", "title", "detail", "instance"];

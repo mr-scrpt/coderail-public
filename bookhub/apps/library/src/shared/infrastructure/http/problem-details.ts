@@ -3,7 +3,7 @@ import type { AppError, AppErrorCode } from "../../kernel/app-error";
 
 export const PROBLEM_CONTENT_TYPE = "application/problem+json";
 
-export const ERROR_TYPE_BASE = "urn:nest-library:error";
+export const ERROR_TYPE_BASE = "urn:bookhub:error";
 
 export const HTTP_STATUS_BY_CODE: Record<AppErrorCode, number> = {
   VALIDATION_FAILED: 400,
