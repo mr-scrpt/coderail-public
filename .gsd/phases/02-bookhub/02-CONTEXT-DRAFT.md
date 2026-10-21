@@ -34,4 +34,4 @@
 
 ## Открыто
 - Ссылки на email-platform как образец в docs/idempotency.md §7 и docs/milestone-2-brief.md — поправить отдельной работой GSD по слову человека.
-<!-- gsd:state-version=81:1 -->
+<!-- gsd:state-version=111:1 -->

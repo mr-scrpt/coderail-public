@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "taskId": "T01",
+  "unitId": "M002/S01/T01",
+  "timestamp": 1792597688937,
+  "passed": true,
+  "discoverySource": "task-plan",
+  "checks": [
+    {
+      "command": "node .gsd/phases/02-bookhub/02-01-smoke-diff.mjs compare nest-library .gsd/phases/02-bookhub/02-01-smoke-before.log && grep -q \"SMOKE PASSED 125/125\" .gsd/phases/02-bookhub/02-01-smoke-before.log",
+      "exitCode": 0,
+      "durationMs": 573,
+      "verdict": "pass"
+    }
+  ]
+}
