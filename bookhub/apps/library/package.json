@@ -1,5 +1,5 @@
 {
-  "name": "nest-library",
+  "name": "@bookhub/library",
   "private": true,
   "scripts": {
     "build": "tsc",
