@@ -4,7 +4,7 @@ What to do when the same operation arrives a second time. One place for every bo
 
 ## Status
 
-**The frame was agreed by the human on 2026-10-21** (discussion before the new milestone). Sections 2 and the rows of the section 6 table with status "exists" describe the code of `nest-library/` phase 7 — this is a contract on a par with `docs/architecture.md` and `docs/wire-contract.md`. Sections 3–5, 7, 8 and the "plan" rows are **draft decisions**: the shape was chosen by the human, there is no code. This is input for the new milestone discussion: the milestone research checks them against references, the discussion confirms or changes them, and only after that do they become milestone decisions. Section 9 is a question that is not yet decided.
+**The framework was agreed by the human on 2026-10-21** (discussion before the new milestone). Section 2 and the rows of the section 6 table with the status "exists" describe the phase 7 code in `bookhub/apps/library/`; this is a contract on a par with `docs/architecture.md` and `docs/wire-contract.md`. Sections 3–5, 7, 8 and the rows marked "planned" are **draft decisions**: the human chose the shape, and there is no code. They are input for the discussion of the new milestone: the milestone research checks them against references, the discussion confirms or changes them, and only then do they become milestone decisions. Section 9 is a question that is not yet resolved.
 
 This document overrides one part of D-12 of phase 7: the request key is no longer rejected and becomes the operation key (section 3). The rest of D-12, a client-supplied `id` in the create body and 409 on a repeat, stays in force.
 

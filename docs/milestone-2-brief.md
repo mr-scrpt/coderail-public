@@ -8,7 +8,7 @@ What we build after the migration and why. Input for `/gsd new-milestone --deep`
 
 ## Goal
 
-The golden `nest-library/` becomes a project that can be shown at an interview. It shows two things: **layer independence**, where the same application part runs on top of different technologies without being rewritten, and **modern technologies** found in production applications: a relational database, a message broker, a cache, asynchronous use cases.
+The golden `bookhub/apps/library/` becomes a project that can be shown at an interview. It shows two things: **layer independence**, where the same application part runs on top of different technologies without being rewritten, and **modern technologies** found in production applications: a relational database, a message broker, a cache, asynchronous use cases.
 
 ## Members
 

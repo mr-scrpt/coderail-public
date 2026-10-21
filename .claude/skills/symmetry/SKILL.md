@@ -38,4 +38,4 @@ The same text is in the root `CLAUDE.md`. If the rule changes, both places chang
 
 ## Examples
 
-Three examples from `nest-library`, two about shape and one about what is not considered a violation: [examples.md](examples.md).
+Three examples from `bookhub`, two about shape and one about what is not considered a violation: [examples.md](examples.md).
