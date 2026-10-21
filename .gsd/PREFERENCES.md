@@ -19,6 +19,8 @@ thinking:
   validation: medium
   subagent: medium
   uat: medium
+phases:
+  require_slice_discussion: true
 git:
   isolation: none
   main_branch: gsd-pi
@@ -33,5 +35,6 @@ verification_commands:
 
 Models mirror the GSD Core `quality` profile used in ../coderail (planner/executor/code review on Opus 5.5,
 verifier on Sonnet 5.5), all through the local Claude Code CLI (subscription). Thinking (effort): high for
-Opus phases (xhigh clamps to high on gsd-pi 1.22.0, bug #2830), medium for Sonnet phases. Commits land
+Opus phases (xhigh clamps to high on gsd-pi 1.22.0, bug #2830), medium for Sonnet phases. Every slice
+stops for `/gsd discuss` before planning (`phases.require_slice_discussion`), as in GSD Core. Commits land
 on branch `gsd-pi`; push is manual (`auto_push: false`).
