@@ -10,6 +10,15 @@ models:
   validation: claude-code/claude-sonnet-5-5
   subagent: claude-code/claude-sonnet-5-5
   uat: claude-code/claude-sonnet-5-5
+thinking:
+  research: high
+  discuss: high
+  planning: high
+  execution: high
+  completion: medium
+  validation: medium
+  subagent: medium
+  uat: medium
 git:
   isolation: none
   main_branch: gsd-pi
@@ -23,5 +32,6 @@ verification_commands:
 # coderail — gsd-pi test copy
 
 Models mirror the GSD Core `quality` profile used in ../coderail (planner/executor/code review on Opus 5.5,
-verifier on Sonnet 5.5), all through the local Claude Code CLI (subscription). Commits land on branch
-`gsd-pi`; nothing is pushed.
+verifier on Sonnet 5.5), all through the local Claude Code CLI (subscription). Thinking (effort): high for
+Opus phases (xhigh clamps to high on gsd-pi 1.22.0, bug #2830), medium for Sonnet phases. Commits land
+on branch `gsd-pi`; push is manual (`auto_push: false`).
