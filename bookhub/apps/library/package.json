@@ -4,6 +4,7 @@
   "scripts": {
     "build": "tsc -b",
     "check:imports": "node dist/test/check-imports.js",
+    "check:imports:cases": "node dist/test/check-import-cases.js",
     "check:machinery": "node dist/test/check-machinery.js",
     "start": "node dist/src/main.js",
     "smoke": "node dist/test/check-imports.js && node dist/test/check-machinery.js && PORT=0 node dist/test/smoke.js"

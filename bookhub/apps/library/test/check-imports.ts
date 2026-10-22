@@ -15,6 +15,10 @@ const APPLICATION_FORBIDDEN_PACKAGES = [
   "class-transformer",
 ];
 
+const BOOKHUB_SCOPE = "@bookhub/";
+const BOOKHUB_CORE = "@bookhub/core";
+const BOOKHUB_ADAPTER_PREFIXES = ["@bookhub/transport-", "@bookhub/persistence-"];
+
 const IMPORT_PATTERNS = [
   /\bfrom\s*["']([^"']+)["']/g,
   /\bimport\s*["']([^"']+)["']/g,
@@ -32,14 +36,6 @@ function zoneOf(rel: string): Zone {
   }
   if (parts[0] === "bootstrap") {
     return zone("bootstrap");
-  }
-  if (parts[0] === "shared" && parts.length >= 3) {
-    if (parts[1] === "kernel") {
-      return zone("shared-kernel");
-    }
-    if (parts[1] === "infrastructure") {
-      return zone("shared-infrastructure");
-    }
   }
   if (parts[0] === "modules" && parts.length >= 3) {
     const module = parts[1];
@@ -96,7 +92,7 @@ function packageName(specifier: string): string {
 }
 
 function packageViolates(source: Zone, name: string): boolean {
-  if (source.kind === "domain" || source.kind === "shared-kernel") {
+  if (source.kind === "domain") {
     return name !== "zod";
   }
   if (source.kind === "application" || source.kind === "api") {
@@ -105,42 +101,53 @@ function packageViolates(source: Zone, name: string): boolean {
   return false;
 }
 
+function bookhubViolates(source: Zone, name: string): boolean {
+  if (name === BOOKHUB_CORE) {
+    return false;
+  }
+  if (source.kind === "infrastructure") {
+    return !BOOKHUB_ADAPTER_PREFIXES.some((prefix) => name.startsWith(prefix));
+  }
+  return true;
+}
+
+function packageRule(source: Zone, specifier: string, free: boolean): string {
+  const name = packageName(specifier);
+  if (name.startsWith(BOOKHUB_SCOPE)) {
+    if (specifier !== name) {
+      return "bookhub-entry";
+    }
+    return !free && bookhubViolates(source, name) ? "bookhub-package" : "";
+  }
+  return !free && packageViolates(source, name) ? "package" : "";
+}
+
 function relativeViolates(source: Zone, target: Zone): string {
   if (source.module !== "" && target.module !== "" && source.module !== target.module) {
     return "cross-module";
   }
   const sameModule = source.module === target.module;
-  const kernel = target.kind === "shared-kernel";
   if (source.kind === "api") {
-    return kernel ? "" : "api";
+    return "api";
   }
   const ownLayer = source.kind === "domain" || source.kind === "application" || source.kind === "infrastructure";
   if (sameModule && ownLayer && target.kind === "api") {
     return "api-only-from-module";
   }
   if (source.kind === "domain") {
-    return kernel || (sameModule && target.kind === "domain") ? "" : "domain";
+    return sameModule && target.kind === "domain" ? "" : "domain";
   }
   if (source.kind === "application") {
-    const allowed = kernel || (sameModule && (target.kind === "domain" || target.kind === "application"));
+    const allowed = sameModule && (target.kind === "domain" || target.kind === "application");
     return allowed ? "" : "application";
   }
-  if (source.kind === "infrastructure") {
-    if (target.kind === "shared-infrastructure" || kernel) {
-      return "";
-    }
-    if (sameModule && (target.kind === "application" || target.kind === "domain")) {
-      return "";
-    }
-    if (sameModule && target.kind === "infrastructure") {
-      return target.adapter === source.adapter ? "" : "adjacent-adapter";
-    }
-    return "infrastructure";
+  if (sameModule && (target.kind === "application" || target.kind === "domain")) {
+    return "";
   }
-  if (source.kind === "shared-kernel") {
-    return kernel ? "" : "shared-kernel";
+  if (sameModule && target.kind === "infrastructure") {
+    return target.adapter === source.adapter ? "" : "adjacent-adapter";
   }
-  return kernel || target.kind === "shared-infrastructure" ? "" : "shared-infrastructure";
+  return "infrastructure";
 }
 
 function main(): void {
@@ -168,15 +175,16 @@ function main(): void {
       lines.push(`IMPORT VIOLATION src/${rel} (outside-table)`);
       continue;
     }
-    if (free) {
-      continue;
-    }
     const text = fs.readFileSync(file, "utf8");
     for (const specifier of specifiersOf(text)) {
       if (!specifier.startsWith(".")) {
-        if (packageViolates(source, packageName(specifier))) {
-          lines.push(`IMPORT VIOLATION src/${rel} -> ${specifier} (package)`);
+        const rule = packageRule(source, specifier, free);
+        if (rule !== "") {
+          lines.push(`IMPORT VIOLATION src/${rel} -> ${specifier} (${rule})`);
         }
+        continue;
+      }
+      if (free) {
         continue;
       }
       const base = path.resolve(path.dirname(file), specifier);

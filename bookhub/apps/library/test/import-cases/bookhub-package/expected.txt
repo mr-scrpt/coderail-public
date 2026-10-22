@@ -1,0 +1,4 @@
+IMPORT VIOLATION src/modules/book/api/book.controller.ts -> @bookhub/transport-http (bookhub-package)
+IMPORT VIOLATION src/modules/book/application/create-book.command-handler.ts -> @bookhub/persistence-memory (bookhub-package)
+IMPORT VIOLATION src/modules/book/domain/book.entity.ts -> @bookhub/transport-http (bookhub-package)
+IMPORT VIOLATION src/modules/book/infrastructure/persistence/memory-book.repository.ts -> @bookhub/library (bookhub-package)

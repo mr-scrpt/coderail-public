@@ -1,0 +1,4 @@
+IMPORT VIOLATION src/app.ts -> @bookhub/core/src/result (bookhub-entry)
+IMPORT VIOLATION src/bootstrap/config/app-config.ts -> @bookhub/persistence-memory/dist/src/index (bookhub-entry)
+IMPORT VIOLATION src/modules/book/book.module.ts -> @bookhub/transport-http/src/app-error.filter (bookhub-entry)
+IMPORT VIOLATION src/modules/book/domain/book.entity.ts -> @bookhub/core/src/result (bookhub-entry)

@@ -1,0 +1,3 @@
+IMPORT VIOLATION src/modules/book/api/book.controller.ts -> @nestjs/core (package)
+IMPORT VIOLATION src/modules/book/application/create-book.command-handler.ts -> express (package)
+IMPORT VIOLATION src/modules/book/domain/book.entity.ts -> @nestjs/common (package)

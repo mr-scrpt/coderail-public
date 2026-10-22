@@ -1,0 +1,3 @@
+IMPORT VIOLATION src/modules/book/application/create-book.command-handler.ts -> ../api/book.dto (api-only-from-module)
+IMPORT VIOLATION src/modules/book/domain/book.entity.ts -> ../api/book.dto (api-only-from-module)
+IMPORT VIOLATION src/modules/book/infrastructure/persistence/memory-book.repository.ts -> ../../api/book.dto (api-only-from-module)
