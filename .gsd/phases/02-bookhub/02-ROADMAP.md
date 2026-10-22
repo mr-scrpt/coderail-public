@@ -13,7 +13,7 @@
 
 ## Slices
 
-- [ ] **S01: Рабочие области pnpm и имя bookhub** `risk:high` `depends:[]`
+- [x] **S01: Рабочие области pnpm и имя bookhub** `risk:high` `depends:[]`
   > After this: В корне bookhub/ выполняется pnpm install и pnpm -r build; apps/library поднимается и smoke даёт 125/125 с тем же набором случаев, что в логе до переезда; ответ с ошибкой несёт type urn:bookhub:error/... и domain bookhub; поиск nest-library по репозиторию вне .gsd/ и бэкапов пуст.
 
 - [ ] **S02: Общий код в пакеты @bookhub** `risk:high` `depends:[S01]`
@@ -35,4 +35,4 @@
 | packages/persistence/memory (@bookhub/persistence-memory) | scope:persistence | @bookhub/core | peer: @nestjs/common |
 
 Внутри apps/library (check-imports): domain, application, api → только @bookhub/core; infrastructure → @bookhub/core + @bookhub/transport-* / @bookhub/persistence-*; cross-module только через modules/<m>/api/.
-<!-- gsd:state-version=121:1 -->
+<!-- gsd:state-version=143:1 -->
