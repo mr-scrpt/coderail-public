@@ -5,7 +5,7 @@
     "outDir": "dist"
   },
   "include": ["src", "test"],
-  "exclude": ["test/import-cases"],
+  "exclude": ["test/import-cases", "test/boundary-cases"],
   "references": [
     { "path": "../../packages/core" },
     { "path": "../../packages/transport/http" },

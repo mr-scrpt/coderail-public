@@ -1,0 +1,1 @@
+BOUNDARY VIOLATION packages/transport/http/src/boundary-case.ts:1 -> @bookhub/persistence-memory (@nx/enforce-module-boundaries) A project tagged with "scope:transport" can only depend on libs tagged with "scope:core"

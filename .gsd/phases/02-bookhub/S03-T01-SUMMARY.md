@@ -72,4 +72,4 @@ bookhub/pnpm-workspace.yaml изменён, хотя его нет в списк
 - `bookhub/packages/core/package.json`
 - `bookhub/packages/transport/http/package.json`
 - `bookhub/packages/persistence/memory/package.json`
-<!-- gsd:state-version=214:1 -->
+<!-- gsd:state-version=221:1 -->

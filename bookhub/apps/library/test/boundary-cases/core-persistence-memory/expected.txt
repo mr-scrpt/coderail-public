@@ -1,0 +1,1 @@
+BOUNDARY VIOLATION packages/core/src/boundary-case.ts:1 -> @bookhub/persistence-memory (@nx/enforce-module-boundaries) Circular dependency between "@bookhub/core" and "@bookhub/persistence-memory" detected: @bookhub/core -> @bookhub/persistence-memory -> @bookhub/core

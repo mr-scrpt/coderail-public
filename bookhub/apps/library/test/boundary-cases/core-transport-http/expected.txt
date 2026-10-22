@@ -1,0 +1,1 @@
+BOUNDARY VIOLATION packages/core/src/boundary-case.ts:1 -> @bookhub/transport-http (@nx/enforce-module-boundaries) Circular dependency between "@bookhub/core" and "@bookhub/transport-http" detected: @bookhub/core -> @bookhub/transport-http -> @bookhub/core

@@ -1,7 +1,7 @@
 # Codebase Map
 
-Generated: 2026-10-22T07:03:40Z | Files: 500 | Described: 0/500
-<!-- gsd:codebase-meta {"generatedAt":"2026-10-22T07:03:40Z","fingerprint":"29510cf754771a3bf132eacf805605df086ac380","fileCount":500,"truncated":true} -->
+Generated: 2026-10-22T12:09:17Z | Files: 500 | Described: 0/500
+<!-- gsd:codebase-meta {"generatedAt":"2026-10-22T12:09:17Z","fingerprint":"f4af9576370fec7c93244179281edb6dcdaa0f57","fileCount":500,"truncated":true} -->
 Note: Truncated to first 500 files. Run with higher --max-files to include all.
 
 ### (root)/
@@ -10,6 +10,10 @@ Note: Truncated to first 500 files. Run with higher --max-files to include all.
 - `README.md`
 
 ### bookhub/
+- `bookhub/.gitignore`
+- `bookhub/.nxignore`
+- `bookhub/eslint.config.mjs`
+- `bookhub/nx.json`
 - `bookhub/package.json`
 - `bookhub/pnpm-lock.yaml`
 - `bookhub/pnpm-workspace.yaml`
@@ -429,7 +433,3 @@ Note: Truncated to first 500 files. Run with higher --max-files to include all.
 - `spike/results/2026-10-02T13-02-15-479Z-matrix-repository.md`
 - `spike/results/2026-10-02T13-02-15-479Z-matrix-service.md`
 - `spike/results/2026-10-02T13-02-15-479Z-verdicts.md`
-- `spike/results/2026-10-02T13-02-15-479Z.json`
-- `spike/results/2026-10-02T13-02-15-479Z.md`
-- `spike/results/2026-10-04T09-29-30-406Z-checkpoint.md`
-- `spike/results/2026-10-04T09-29-30-406Z-matrix-controller.md`
