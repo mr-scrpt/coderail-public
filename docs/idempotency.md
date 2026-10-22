@@ -54,7 +54,7 @@ Event log records (`*-event.record.ts`) are not in the table: their `id` is gene
 
 **An error rolls back the `claim`.** If the block returns `err`, the transaction is rolled back together with the key record, and a retry runs again from scratch. Only a successful result is stored.
 
-**Where it lives.** The processed-operations table is shared machinery of the storage technology (`shared/infrastructure/persistence/<tech>/`), next to the transaction adapter: in memory it is a `MemoryStore` table, on Postgres a table with a primary key on the operation key. This is the same shape as `*_pkey` from section 2, only the key differs. Redis is not needed for it: the fact must be recorded in the same transaction as the effect, and Redis is not part of our transaction.
+**Where it lives.** The processed-operations table is shared machinery of the storage technology, in the package `bookhub/packages/persistence/<tech>/` (today `@bookhub/persistence-memory`), next to the transaction adapter: in memory it is a `MemoryStore` table, on Postgres a table with a primary key on the operation key. This is the same shape as `*_pkey` from section 2, only the key differs. Redis is not needed for it: the fact must be recorded in the same transaction as the effect, and Redis is not part of our transaction.
 
 ## 4. A write without a shared transaction with the effect
 

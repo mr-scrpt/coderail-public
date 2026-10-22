@@ -9,7 +9,7 @@ The contract consists of two documents, and they have equal standing:
 - **this one** — layers, port ownership, storage, reads and writes, terminology, the catalog of kinds, configuration;
 - **`docs/wire-contract.md`** — conversation across the process boundary: how data is requested, how successful responses are returned, how errors are returned, which check happens where. Agreed 2026-10-12, after phase 5.
 
-The project `bookhub/apps/library/` **matches sections 1–9 of this document and the wire contract as of phase 7**: twenty-seven kinds, 137 files in `src/` (140 together with the three `test/` files), run `SMOKE PASSED 125/125`, machinery test `MACHINERY PASSED 25/25`, import check `IMPORTS PASSED 137 files`. **Phase 7 decisions** (`.planning/phases/07-tranzaktsii-idempotentnost-i-rasshirenie-etalona/07-CONTEXT.md`, D-01…D-22, 2026-10-19) — the pipeline in sections, the transaction contract in the core, guarantees in the write path, client-supplied `id`, return, renewal, write-off and event logs — were written into the document before the code, as D-21 requires, and carried out by plans 07-02…07-04. Appendix B in `docs/tz.md` describes an earlier shape and is still due for a rewrite.
+The project `bookhub/apps/library/` **conforms to sections 1–9 of this document and to the wire contract as of phase 7**; since milestone M002 it is an application of the `bookhub/` monorepo, and the shared machinery has been moved into the `@bookhub/*` packages (§1, "Layout of the `bookhub/` monorepo"). Live numbers — files, smoke run cases, machinery cases, import checks — are not recorded here: they are held by blocks generated from the live tree and the live log, in the application README `bookhub/apps/library/README.md` (D079, D090). **Phase 7 decisions** (in the planning archive `.gsd/migration/legacy/planning/` — `phases/07-tranzaktsii-idempotentnost-i-rasshirenie-etalona/07-CONTEXT.md`, D-01…D-22, 2026-10-19) — sectioned pipeline, transaction contract in the core, guarantees in writes, client-supplied `id`, return, renewal, write-off and event logs — were written into the document before the code, as D-21 requires, and carried out by plans 07-02…07-04. Appendix B in `docs/tz.md` describes an earlier shape and is still due for a rewrite.
 
 Basis for the decisions: the canon (Evans, Vernon, Fowler, Young, Cockburn, Martin), positions on anti-patterns (Ayende, Ben Morris, Microsoft EF Core), the practice of industrial stacks (Spring Data, Ardalis.Specification, Prisma) and the code of the user's production project. The specs and the canon format of the production project are **not copied**: everything here is formulated from scratch.
 
@@ -19,10 +19,44 @@ Dependencies go only from the outside in. The inner never knows about the outer.
 
 | Layer | What it contains | What it imports | What it never imports |
 |---|---|---|---|
-| `domain` | entities, their rules and field normalizers | the `zod` library; from the project, only `shared/kernel` | `application`, `infrastructure`, `bootstrap` |
-| `application` | use cases, inputs, outputs, **all ports** | `domain`, `shared/kernel` | `infrastructure`, `bootstrap`, transport |
-| `infrastructure` | adapters: controller, mappers, repositories | `application`, `domain`, `shared/kernel`, `shared/infrastructure` | `bootstrap`, a neighboring adapter |
+| `domain` | entities, their rules and field normalizers | the `zod` library; of the `@bookhub/*` packages — only `@bookhub/core` | `application`, `infrastructure`, `bootstrap` |
+| `application` | use cases, inputs, outputs, **all ports** | `domain`, `@bookhub/core` | `infrastructure`, `bootstrap`, transport |
+| `infrastructure` | adapters: controller, mappers, repositories | `application`, `domain`, `@bookhub/core`, `@bookhub/transport-*`, `@bookhub/persistence-*` | `bootstrap`, a neighboring adapter |
 | `bootstrap` | modules, config, server | all layers | no restrictions |
+
+### Layout of the `bookhub/` monorepo
+
+The code lives in the `bookhub/` monorepo on pnpm workspaces (`bookhub/pnpm-workspace.yaml`: `apps/*`, `packages/**`) with Nx on top (D088): Nx projects are derived from the `package.json` of the parts, the label and type of a part are in the `nx` field of the same file, the tasks are its `scripts`.
+
+```
+bookhub/                          nx.json  pnpm-workspace.yaml  eslint.config.mjs  tsconfig.base.json
+  apps/
+    library/                      @bookhub/library — books and loans; new scopes go here as modules
+  packages/
+    core/                         @bookhub/core
+    transport/
+      http/                       @bookhub/transport-http
+    persistence/
+      memory/                     @bookhub/persistence-memory
+```
+
+`apps/` — applications. `packages/` — shared code by responsibility: the core `core`, transport `transport/<technology>`, storage `persistence/<technology>`; within a responsibility, by technology. The package name is `@bookhub/<responsibility>-<technology>`; the core has no technology — `@bookhub/core`. The next parts take the same shape: a database adapter — `bookhub/packages/persistence/<tech>/` (package `@bookhub/persistence-postgres`), a broker — `messaging/<technology>/`, shared contracts — `contracts/`, a second application — `apps/notifications/`; the tags `scope:messaging` and `scope:contracts` are already in `depConstraints`.
+
+| Part | Path | Nx label | May depend on |
+|---|---|---|---|
+| `@bookhub/library` | `bookhub/apps/library/` | `type:app` | parts tagged `scope:core`, `scope:transport`, `scope:persistence`, `scope:messaging`, `scope:contracts`; not from an application (`type:app`) |
+| `@bookhub/core` | `bookhub/packages/core/` | `scope:core` | no part |
+| `@bookhub/transport-http` | `bookhub/packages/transport/http/` | `scope:transport` | `scope:core` |
+| `@bookhub/persistence-memory` | `bookhub/packages/persistence/memory/` | `scope:persistence` | `scope:core` |
+
+**A new scope is a module inside `library`** (the human's decision during the discussion of milestone M002). By default a new domain scope becomes a module `bookhub/apps/library/src/modules/<module>/` next to `book` and `loan`, of the same shape (below) — not a new package and not a new application. A package is shared machinery by responsibility, with no subject matter in it. A scope becomes a separate application only if it needs its own database and talks to the rest only through events, like the future notifications. This is how eshop does it: services are split by their own database and load, not by words. Otherwise the simple question "does the reader have debts" would become an event or a network call.
+
+**Two import checks**, both part of `npx nx run-many -t build lint test` from `bookhub/`:
+
+- **between parts** — the ESLint rule `@nx/enforce-module-boundaries` in `bookhub/eslint.config.mjs`, by the tags from the table above (`depConstraints`); run with `npx nx run-many -t lint` from `bookhub/` (outside that directory the rule cannot see the project graph and is silently skipped); permanent examples of violations — `bookhub/apps/library/test/boundary-cases/`, one directory per prohibition, runner `pnpm --filter @bookhub/library check:boundaries:cases` (D089);
+- **inside an application** — `check-imports` (`bookhub/apps/library/test/check-imports.ts`, `pnpm --filter @bookhub/library check:imports`): layers, modules, adapters, and which `@bookhub/*` package takes which layer — the table below; permanent examples — `bookhub/apps/library/test/import-cases/`, one directory per rule, runner `pnpm --filter @bookhub/library check:imports:cases` (D086).
+
+**A package is imported only through its entry point** `@bookhub/<name>`: the package `exports` field holds only `"."` (the package file `src/index.ts`), so a deep import `@bookhub/<name>/...` fails in both `tsc` and Node (D085), and `check-imports` flags it with the rule `bookhub-entry` in any file of the application, including assembly.
 
 ### Module `src/modules/<module>/` and the folders of kind families
 
@@ -50,37 +84,49 @@ src/modules/<module>/
       constants/       *.constant-sort-columns.ts
 ```
 
-### Shared layer `shared/` and the import rule
+### The `@bookhub/*` packages and the import rule
 
-Shared machinery lives in `src/shared/` and is split into layers, like the modules (phase 6, D-16):
+Shared machinery lives in packages by responsibility (M002; before that — the shared layer of the application, split by layers, phase 6, D-16). The entry point of each package is `src/index.ts`:
 
 ```
-src/shared/
-  kernel/                       # no Nest, no HTTP, no storage
-    app-result.ts  app-error.ts  error-reasons.ts  field-reasons.ts
-    pipeline.ts  transaction.ts  schema-check.ts  page.ts  sort-direction.ts  text-normalization.ts  filter-bounds.ts
-  infrastructure/
-    http/         http-replier.ts  app-error-exception.ts  problem-details.ts  app-error-filter.ts  validation-exception-factory.ts  canonical-integer.ts
-    pagination/   page-token.ts  pagination-bounds.ts
-    persistence/memory/   memory-store.ts  memory-transaction.ts  memory-persistence.module.ts  memory-read.ts
+bookhub/packages/core/src/                  @bookhub/core — no Nest, no HTTP, no storage; of the packages only zod
+  app-result.ts  app-error.ts  error-reasons.ts  field-reasons.ts
+  pipeline.ts  transaction.ts  schema-check.ts  page.ts  sort-direction.ts  text-normalization.ts  filter-bounds.ts
+bookhub/packages/transport/http/src/        @bookhub/transport-http — the HTTP edge
+  http-replier.ts  app-error-exception.ts  problem-details.ts  app-error-filter.ts  validation-exception-factory.ts  canonical-integer.ts
+bookhub/packages/persistence/memory/src/    @bookhub/persistence-memory — in-memory storage and the page machinery
+  memory-store.ts  memory-transaction.ts  memory-persistence.module.ts  memory-read.ts  page-token.ts  pagination-bounds.ts
 ```
 
-Numbers that are the same for the whole application live in `shared`: the page limit is in `bookhub/packages/persistence/memory/src/pagination-bounds.ts`, the filter length is in `bookhub/packages/core/src/filter-bounds.ts`; the schema (`*.query.ts`) and the number are kept apart (decision of 2026-10-15). A number of a single module lives in the module's own `*.constant-tuning.ts`, in its `application/constants/`: the first such one is the loan period `LOAN_PERIOD = { durationMs: 1209600000 }` (14 days) in `modules/loan/application/constants/loan.constant-tuning.ts` (D-17 of phase 7; before that the module held no numbers of its own). The unit is in the field name, as with `shutdownTimeoutMs`.
+Numbers that are the same across the whole application live in the packages: the page limit — `bookhub/packages/persistence/memory/src/pagination-bounds.ts`, the filter length — `bookhub/packages/core/src/filter-bounds.ts`; the schema (`*.query.ts`) and the number are kept apart (decision of 2026-10-15). A number belonging to one module lives in the `*.constant-tuning.ts` of that module, in its `application/constants/`: the first such is the loan period `LOAN_PERIOD = { durationMs: 1209600000 }` (14 days) in `modules/loan/application/constants/loan.constant-tuning.ts` (D-17 of phase 7; before that the module held no numbers of its own). The unit is in the field name, as with `shutdownTimeoutMs`.
 
-The import rule continues the phase 5 rule and is checked mechanically:
+The import rule continues the phase 5 rule and is checked mechanically: the first two lines are `@nx/enforce-module-boundaries` between parts, the rest are `check-imports` inside the application.
 
 | From | Where it may import |
 |---|---|
-| `shared/kernel` | nothing from the project; from packages only `zod`; no Nest, no HTTP, no storage |
-| `shared/infrastructure` | only `shared/kernel` |
-| `modules/*/application` | only `shared/kernel` (and its own `domain`) |
-| `modules/*/infrastructure` | `shared/kernel` and `shared/infrastructure` |
-| `modules/*/api` | only `shared/kernel` |
-| `bootstrap/`, `app.ts`, `main.ts`, `*.module.ts` | anything |
+| `@bookhub/core` | no `@bookhub/*` part; of the packages only `zod`; no Nest, no HTTP, no storage |
+| `@bookhub/transport-*`, `@bookhub/persistence-*` | of the parts only `@bookhub/core` |
+| `modules/*/domain` | its own `domain`; of the packages `zod` and `@bookhub/core` |
+| `modules/*/application` | only `@bookhub/core` (and its own `domain`) |
+| `modules/*/infrastructure` | `@bookhub/core`, `@bookhub/transport-*` and `@bookhub/persistence-*` (and its own `application`, `domain`, its own adapter) |
+| `modules/*/api` | only `@bookhub/core` |
+| `bootstrap/`, `app.ts`, `main.ts`, `*.module.ts` | anything; a `@bookhub/*` package only through its entry point |
 
-Only assembly files import the module `api/` folder: the `<module>.module.ts` of its own module and `app.module.ts`; an import of its own `api/` from `domain`, `application` or `infrastructure` of the same module is an `api-only-from-module` violation, and from another module it is `cross-module`, like any import from a foreign module; the `api/` file itself imports from the project only `shared/kernel` (violation `api`); details in §2, Links between modules.
+`check-imports` rules (D086); the rule name appears in the violation line `IMPORT VIOLATION src/<file> -> <import> (<rule>)`:
 
-The first layer is named `kernel` — the shared core, as in the production one: domain and application may import it, whereas the word `application` would forbid that by its meaning. Folder names are lowercase, hyphenated, singular (`memory`, not `inMemory`, under the adapter prefix `memory-book.*`), except for the folders of kind families, which are plural (`ports`, `commands`, `queries`, `constants`, `dto`, `mappers`, `repositories`, `records`). File names and paths are in `docs/wire-contract.md` §12.
+- `outside-table` — a file outside the known zones (the `src/` root, `bootstrap/`, the module layers) that is not a `*.module.ts`;
+- `unresolved` — a relative import does not find a file in `src/`;
+- `package` — a layer takes a forbidden third-party library: `domain` — anything except `zod`; `application` and `api` — `@nestjs/core`, `@nestjs/platform-express`, `express`, `class-validator`, `class-transformer`;
+- `bookhub-package` — a layer takes a `@bookhub/*` package it is not allowed to: `domain`, `application`, `api` — only `@bookhub/core`; `infrastructure` — `@bookhub/core`, `@bookhub/transport-*`, `@bookhub/persistence-*`;
+- `bookhub-entry` — an import of `@bookhub/<name>/...` bypassing the entry point; checked in all files, including `app.ts`, `bootstrap/` and `*.module.ts`;
+- `cross-module` — an import from another module;
+- `api`, `api-only-from-module` — rules for the public API of a module, see the paragraph below;
+- `domain`, `application`, `infrastructure` — a layer imports a layer it is not allowed to (table at the start of §1);
+- `adjacent-adapter` — an adapter imports a neighboring adapter of its own module (`http` ↔ `persistence`).
+
+The module `api/` folder is imported only by assembly files — the module own `<module>.module.ts` and `app.module.ts`; an import of its own `api/` from `domain`, `application` or `infrastructure` of the same module is an `api-only-from-module` violation, from another module — `cross-module`, like any import from a foreign module; the `api/` file itself imports only `@bookhub/core` from the project (violation `api`); details — §2, "Links between modules".
+
+The core is the package `@bookhub/core`, a shared core, like `packages/kernel` in the production one: the domain and the application may import it, whereas the word `application` would forbid that by its meaning. Folder names are lowercase, hyphenated, singular (`memory`, not `inMemory`, under the adapter prefix `memory-book.*`), except the folders of kind families — those are plural (`ports`, `commands`, `queries`, `constants`, `dto`, `mappers`, `repositories`, `records`). File names and paths — `docs/wire-contract.md` §12.
 
 ## 2. Port ownership
 
@@ -138,7 +184,7 @@ What follows from this:
 - **The shape of the record belongs to the adapter**, not to the entity. A common record shape per entity would force all adapters to agree on one shape, and the very first Postgres breaks it with its column names, date types and keys. The entity crosses the boundary; the storage record never does.
 - For an adapter on a `Map` the record will almost match the entity, and the mapper will be almost an identity. That is no reason to skip them: they are the boundary.
 
-The storage technology is born in the shared machinery (phase 6, D-15): `bookhub/packages/persistence/memory/src/memory-store.ts` — the class `MemoryStore` with named tables, the only place in the project where a `Map` is created. `memory-persistence.module.ts` creates it and provides it under the token `MEMORY_STORE`; an adapter takes a table by name, and the table name lives next to the record shape in `*.record.ts`. `MemoryStore` is a technology, like a database connection pool, and not a shared storage layer: it knows no entities, no selection conditions and no pages; the selection conditions and the record shape are still built by each adapter, so the ban on a shared storage layer stated above stays in force. A subject module is an import of the technology module plus port bindings; tomorrow `postgres/` and `disk/` will sit next to `memory/` with the same shape. Storage is shared only as a technology: a table is read only by the module that owns it, and nobody reads a foreign table (§2, "Links between modules").
+The storage technology is born in the shared machinery (phase 6, D-15), in the package of its own technology `@bookhub/persistence-memory`: `bookhub/packages/persistence/memory/src/memory-store.ts` — the class `MemoryStore` with named tables, the only place in the project where a `Map` is created. `memory-persistence.module.ts` creates it and provides it under the token `MEMORY_STORE`; the adapter takes a table by name, and the table name sits next to the record shape in `*.record.ts`. `MemoryStore` is a technology, like a database connection pool, not a shared storage layer: it knows no entities, no selection conditions, no pages; the selection conditions and the record shape are still built by each adapter, so the ban on a shared storage layer above still holds. A subject module is an import of the technology module plus port bindings; tomorrow the packages `bookhub/packages/persistence/<tech>/` (Postgres, disk) will sit next to `bookhub/packages/persistence/memory/` with the same shape. Storage is shared only as a technology: a table is read only by the module that owns it, nobody reads a foreign table (§2, "Links between modules").
 
 **Guarantees are declared in the record, and the technology enforces them** (D-08…D-11 of phase 7). The `*.record.ts` file is where an adapter declares things about its table: the table name, the record shape, the constraints and the write conditions.
 
@@ -158,7 +204,7 @@ export const MEMORY_LOAN_GUARDS = {
 } as const;
 ```
 
-**The technology executes declarations.** `MemoryStore.table(name, constraints)` returns a `MemoryTable` with the methods `get`, `values`, `insert(record) → Result` and `update(id, patch, guard) → Result`: `insert` fails with the declared `violation` of the violated constraint, `update` with the declared `otherwise` of the condition; nothing is thrown. The adapter checks nothing by hand and does not branch: it turns the entity into a record, calls `insert` or `update` and returns their `Result`. On Postgres the same declaration is a `CREATE UNIQUE INDEX` with the same name (a partial one is `CREATE UNIQUE INDEX loans_one_active_per_book … WHERE status = 'ACTIVE'`, the GitLab form `doc/development/database/migrations_for_multiple_databases.md:64`), the condition is `UPDATE … WHERE id = … AND <condition>`; a violation is recognized by the constraint name from the driver error and turned into the declared `violation`, an unknown name → `INTERNAL` (500), a dropped connection → `UNAVAILABLE` (503). The technology's only `catch` is in one file next to it: `pgRun(work, translate)` in `shared/infrastructure/persistence/postgres/`, once the database adapter appears (D-11; `docs/wire-contract.md` §9).
+**The technology executes the declarations.** `MemoryStore.table(name, constraints)` returns a `MemoryTable` with the methods `get`, `values`, `insert(record) → Result` and `update(id, patch, guard) → Result`: `insert` refuses with the declared `violation` of the violated constraint, `update` with the declared `otherwise` of the condition; nothing throws. The adapter checks nothing by hand and does not branch: it turns the entity into a record, calls `insert` or `update` and returns their `Result`. On Postgres the same declaration is a `CREATE UNIQUE INDEX` with the same name (a partial one — `CREATE UNIQUE INDEX loans_one_active_per_book … WHERE status = 'ACTIVE'`, the GitLab shape `doc/development/database/migrations_for_multiple_databases.md:64`), the condition is `UPDATE … WHERE id = … AND <condition>`; a violation is recognized by the constraint name from the driver error and turned into the declared `violation`, an unknown name → `INTERNAL` (500), a dropped connection → `UNAVAILABLE` (503). The technology only `catch` is in one file next to it: `pgRun(work, translate)` in the database technology package `bookhub/packages/persistence/<tech>/` (`@bookhub/persistence-postgres`), once the database adapter appears (D-11; `docs/wire-contract.md` §9).
 
 This is not a shared storage layer, and the ban above still stands: the technology enforces the key the way Postgres enforces an index, while the adapter declares the shape of the record, the constraints and the conditions; the selection conditions are still built by each adapter. Only the technology compares constraint names; neither the adapter nor the use case compares names. Samples: GitLab has 39 places with `rescue ActiveRecord::RecordNotUnique`, and none of them compares constraint names (the only comparison of error text, `lib/gitlab/ci/pipeline/chain/create.rb:68`, is an anti-example); Spring Data translates storage errors on the proxy of each repository (`PersistenceExceptionTranslationRepositoryProxyPostProcessor.java:25-31`), and the repository code has no translation; Kubernetes returns a closed set of reasons (`client-go/example_test.go:129-131`).
 
@@ -205,7 +251,7 @@ The application knows nothing about columns, and the adapter does not invent sor
 
 **The event log is fully ordered** (finding WR-05 of the phase 7 review): by `occurredAt`, and a tie — events in the same millisecond — by insertion order in the requested direction, so `sortDir=desc` gives `WITHDRAWN` before `CREATED`. In memory the tie is resolved by the insertion index (`memory-book-event.queries.ts`, `memory-loan-event.queries.ts`, in one shape); in Postgres by `ORDER BY occurred_at, seq` with a monotonic `seq`, because a random UUID does not preserve insertion order.
 
-The page container lives in the shared layer and is not a kind. The page kind is chosen per query: offset allows jumping to any page but degrades with depth on Postgres; a cursor keeps speed at any depth but requires sorting by a unique field.
+The page container lives in the core `@bookhub/core` (`bookhub/packages/core/src/page.ts`) and is not a kind of file. The page kind is chosen per request: an offset allows jumping to any page but degrades with depth on Postgres; a cursor keeps its speed at any depth but requires sorting by a unique field.
 
 ## 5. Terminology: what is a dto and what is not
 
@@ -279,7 +325,7 @@ Twenty-seven kinds. **A kind is the part of the file name after the dot, and thi
 
 | Kind | What it holds |
 |---|---|
-| `*.api.ts` | interface and token of what the module exposes to its neighbours; lives in `modules/<module>/api/`; the types are its own, imports only `shared/kernel`; it is imported only by assembly files (§1, §2) |
+| `*.api.ts` | the interface and token of what the module gives to its neighbors; lives in `modules/<module>/api/`; its own types, imports only `@bookhub/core`; imported only by assembly files (§1, §2) |
 
 ### Assembly
 
@@ -341,7 +387,7 @@ Twenty-seven kinds. **A kind is the part of the file name after the dot, and thi
   | write port `*.repository.ts` | narrow contract, returns `Result` | does not know the storage |
   | record `*.record.ts` | table, record shape, declarations of constraints and conditions | — |
   | adapter `memory-*.repository.ts` | entity ↔ record, calls the technology | does not check by hand, does not branch |
-  | technology `shared/infrastructure/persistence/<tech>/` | executes declarations, the only `catch`, transaction, retry, `UNAVAILABLE`/`INTERNAL`/`ABORTED` | knows no entities and no module reasons |
+  | technology `bookhub/packages/persistence/<tech>/` | executes the declarations, the only `catch`, transaction, retry, `UNAVAILABLE`/`INTERNAL`/`ABORTED` | does not know entities and module reasons |
 - **Status is an enumeration, the source of truth** (D-14 of phase 7): `LoanSchema.status: z.enum(["ACTIVE", "RETURNED"])`, `BookSchema.status: z.enum(["AVAILABLE", "WITHDRAWN"])`. Constraints and conditions are read from the status (`key: status === "ACTIVE" ? bookId : null`, `when: status === "ACTIVE"`). There are no empty strings and no placeholders: `returnedAt: ""` is a substitution of the concept, the Nomulus named placeholder `END_INSTANT` (`model/EppResource.java:118,333`) is the same trick, only named; we have no optional values. The moment of transition is the `occurredAt` of the log record, not an entity field (D-19). Samples: eshop `OrderStatus` (`src/Ordering.Domain/AggregatesModel/OrderAggregate/Order.cs:18`), GitLab `state_machine :state_id` (`app/models/issue.rb:346`), AIP-216.
 - **The `id` of a new entity is sent by the client** (D-12 of phase 7): one `randomUUID()` per new entity on the client, a repeat of the same creation goes with the same `id`. `create-*.dto-request.ts` starts with the `id` field (`@IsString() @IsNotEmpty()` — the edge checks only the shape); the command stays a `.pick` from the entity with `id` (`LoanSchema.pick({ id: true, bookId: true, memberId: true })`); the request mapper passes it through; `normalize` is `normalizeUuid`, `validate` is `z.uuid()`. A repeat runs into the declared constraint `<table>_pkey` → `ALREADY_EXISTS` (409), reasons `LOAN_ALREADY_EXISTS` and `BOOK_ALREADY_EXISTS`; the client does `GET /loans/{id}`. Log records are internal entities, their `id` is generated by the server: `randomUUID()` in `src` remains only there. Samples: Nomulus (domain name from the client, repeat → `OBJECT_EXISTS`, `flows/ResourceFlowUtils.java:129-132`), Kubernetes (creation by name → 409 `AlreadyExists`), Google AIP-133 (`{resource}_id` on creation); the operation key for a repeat of the same delivery — `docs/idempotency.md`.
 - **A repeated transition is an error, not a silent success** (D-13 of phase 7): return — `markReturned(id)`, condition `active`; a repeat → `FAILED_PRECONDITION` (400) `LOAN_ALREADY_RETURNED`; withdrawal — `markWithdrawn(id)`, condition `available`, a repeat → `BOOK_ALREADY_WITHDRAWN`. This follows Google AIP-216 (an invalid transition → `FAILED_PRECONDITION`) and Nomulus (`flows/domain/DomainDeleteFlow.java:308`); a silent success would require a "skip the write" branch, which the sections cannot do.
