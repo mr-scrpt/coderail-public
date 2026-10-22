@@ -11,7 +11,8 @@
     }
   },
   "scripts": {
-    "build": "tsc -b"
+    "build": "tsc -b",
+    "check:machinery": "node dist/test/check-machinery.js"
   },
   "dependencies": {
     "@bookhub/core": "workspace:*"
