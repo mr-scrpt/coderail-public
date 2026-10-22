@@ -16,10 +16,13 @@
     "check:machinery": "node dist/test/check-machinery.js",
     "check:docs:paths": "node dist/test/check-doc-paths.js",
     "check:docs:paths:cases": "node dist/test/check-doc-path-cases.js",
+    "readme:generate": "node dist/test/readme-blocks.js --write",
+    "check:readme": "node dist/test/readme-blocks.js",
+    "check:readme:cases": "node dist/test/check-readme-cases.js",
     "start": "node dist/src/main.js",
     "smoke": "node dist/test/check-imports.js && node dist/test/check-machinery.js && PORT=0 node dist/test/smoke.js",
     "lint": "eslint .",
-    "test": "pnpm run check:imports:cases && pnpm run check:boundaries:cases && pnpm run check:workspace && pnpm run check:docs:paths:cases && pnpm run check:docs:paths && pnpm run smoke"
+    "test": "pnpm run check:imports:cases && pnpm run check:boundaries:cases && pnpm run check:workspace && pnpm run check:docs:paths:cases && pnpm run check:docs:paths && pnpm run check:readme:cases && pnpm run check:readme && pnpm run smoke"
   },
   "dependencies": {
     "@bookhub/core": "workspace:*",
