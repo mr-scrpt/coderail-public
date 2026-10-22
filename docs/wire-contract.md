@@ -150,8 +150,8 @@ Everywhere `UPPER_SNAKE` in `as const`, three levels:
 
 | Level | File in the production project | Examples |
 |---|---|---|
-| shared field reasons | `kernel/field-reasons.ts` | `VALUE_EMPTY`, `INVALID_EMAIL`, `LENGTH_OUT_OF_RANGE`, `SORT_KEY_UNSUPPORTED`, `PAGE_TOKEN_INVALID` |
-| shared system-level reasons | `kernel/error-reasons.ts` | `DB_WRITE_FAILED`, `DB_TIMEOUT`, `NOT_FOUND`, `UPSTREAM_DOWN`, `RATE_LIMITED`, `CONCURRENT_MODIFICATION` |
+| field reasons, shared | `kernel/field-reasons` | `VALUE_EMPTY`, `INVALID_EMAIL`, `LENGTH_OUT_OF_RANGE`, `SORT_KEY_UNSUPPORTED`, `PAGE_TOKEN_INVALID` |
+| system-level reasons, shared | `kernel/error-reasons` | `DB_WRITE_FAILED`, `DB_TIMEOUT`, `NOT_FOUND`, `UPSTREAM_DOWN`, `RATE_LIMITED`, `CONCURRENT_MODIFICATION` |
 | reasons of its own subject and its own service | `*.constant-error-codes.ts` | `GROUP_INVALID`, `SUPPRESSION_INVALID`; `GROUP_NAME_TAKEN`, `GROUP_NOT_EMPTY` |
 
 In addition to the reason, an error carries `domain` — the name of the module that produced the error (this is a `google.rpc.ErrorInfo` field; D-02). The pair "reason + domain" is what identifies an error for machines.
@@ -160,14 +160,14 @@ In addition to the reason, an error carries `domain` — the name of the module 
 
 **Ours:**
 
-- shared field reasons — `shared/kernel/field-reasons.ts`, eight reasons: `FIELD_REQUIRED`, `WRONG_TYPE`, `VALUE_NOT_ALLOWED`, `LENGTH_OUT_OF_RANGE`, `INVALID_UUID`, `INVALID_FORMAT`, `PAGE_SIZE_OUT_OF_BOUNDS`, `PAGE_TOKEN_INVALID`;
-- system-level reasons — `shared/kernel/error-reasons.ts`, seven reasons: `REQUEST_VALIDATION_FAILED`, `PAGE_REQUEST_INVALID`, `MALFORMED_REQUEST`, `ROUTE_NOT_FOUND`, `PAYLOAD_TOO_LARGE`, `UNSUPPORTED_MEDIA_TYPE`, `INTERNAL_ERROR`; next to them the application domain `APP_ERROR_DOMAIN = "bookhub"` for failures with no module (the edge, the page machinery, the filter);
+- shared field reasons — `bookhub/packages/core/src/field-reasons.ts`, eight reasons: `FIELD_REQUIRED`, `WRONG_TYPE`, `VALUE_NOT_ALLOWED`, `LENGTH_OUT_OF_RANGE`, `INVALID_UUID`, `INVALID_FORMAT`, `PAGE_SIZE_OUT_OF_BOUNDS`, `PAGE_TOKEN_INVALID`;
+- system-level reasons — `bookhub/packages/core/src/error-reasons.ts`, seven reasons: `REQUEST_VALIDATION_FAILED`, `PAGE_REQUEST_INVALID`, `MALFORMED_REQUEST`, `ROUTE_NOT_FOUND`, `PAYLOAD_TOO_LARGE`, `UNSUPPORTED_MEDIA_TYPE`, `INTERNAL_ERROR`; next to it is the application domain `APP_ERROR_DOMAIN = "bookhub"` for rejections without a module (edge, page machinery, filter);
 - module reasons — `*.constant-error-codes.ts` with a domain constant `<MODULE>_ERROR_DOMAIN` (`BOOK_ERROR_DOMAIN = "book"`, `LOAN_ERROR_DOMAIN = "loan"`) and the origin of schema rejections (`BOOK_INVALID_INPUT`, a "domain + reason" pair);
 - reasons of the phase 7 modules: for books `BOOK_ALREADY_EXISTS`, `BOOK_ALREADY_WITHDRAWN`; for loans `LOAN_ALREADY_EXISTS`, `LOAN_ALREADY_RETURNED`, `LOAN_DUE_DATE_MISMATCH`, `LOAN_CHANGED_CONCURRENTLY`, `BOOK_WITHDRAWN` (rejection of a loan of a withdrawn book — a reason of the `loan` set, like `BOOK_NOT_FOUND` and `BOOK_ALREADY_LOANED`). The constraint and condition declarations in `*.record.ts` take reasons from the `*.constant-error-codes.ts` of their own module; there is no reason literal there.
 
 Each reason's value equals its key.
 
-An application error is built only by the `AppErrors` factory from `shared/kernel/app-error.ts`, one factory per code (`AppErrors.notFound(message, { reason, domain })` and so on); the factory sets the code itself, while the reason and domain are passed only as constants from the sets `ERROR_REASONS`, `FIELD_REASONS`, `APP_ERROR_DOMAIN`, `*_ERROR_REASONS`, `*_ERROR_DOMAIN` — there is no string literal of a reason or domain outside the set files. The type of the reason and domain stays `string`: closing it with a union would mean importing module files into `shared/kernel`, against `docs/architecture.md` §1.
+Application errors are built only by the `AppErrors` factory from `bookhub/packages/core/src/app-error.ts`, with one factory per code (`AppErrors.notFound(message, { reason, domain })` and so on); the factory sets the code itself, and the reason and domain are passed only as constants from the `ERROR_REASONS`, `FIELD_REASONS`, `APP_ERROR_DOMAIN`, `*_ERROR_REASONS`, `*_ERROR_DOMAIN` sets — there is no string literal for a reason or domain outside the set files. The type of reason and domain stays `string`: narrowing it to a union would mean importing module files into `shared/kernel`, against `docs/architecture.md` §1.
 
 ## 7. How data is requested
 
@@ -221,14 +221,14 @@ Filter rules:
 It is neither at the edge nor in business logic. In the production project it is part of the read machinery:
 
 - the common ceiling is `PAGINATION.MAX_PAGE_SIZE = 100` in the shared package;
-- each read spec declares its own `MAX_PAGE_SIZE` (`read-spec.ts`);
-- the check is done by the shared read machinery in the adapter: `scoped-read.ts` → `pageSize < 1 || pageSize > bounds.MAX_PAGE_SIZE` → rejection `pageSizeOutOfBounds`;
+- each read description declares its own `MAX_PAGE_SIZE` (`read-spec`);
+- the shared read machinery in the adapter checks it: `scoped-read` → `pageSize < 1 || pageSize > bounds.MAX_PAGE_SIZE` → rejection `pageSizeOutOfBounds`;
 - only `@IsInt() @Min(0)` remains at the edge — that is the shape;
 - a separate test checks that no configured page size exceeds the common ceiling.
 
 That is exactly what the human said: the limit is protection, and it lives in the machinery configuration, not in application code.
 
-**For us:** there is one limit for the whole application — `PAGINATION.maxPageSize = 100` in `shared/infrastructure/pagination/pagination-bounds.ts`, and a list has no limit of its own. It is checked by `readOffsetPage` from `shared/infrastructure/persistence/memory/memory-read.ts`, which the read adapter calls: a size outside `1..100` → rejection `PAGE_SIZE_OUT_OF_BOUNDS` on the field `pageSize`. At the edge only "an integer and not less than zero". The separate production test "no limit is above the ceiling" is not needed: there is one limit.
+**In our project:** there is one limit for the whole application — `PAGINATION.maxPageSize = 100` in `bookhub/packages/persistence/memory/src/pagination-bounds.ts`, and a list has no limit of its own. It is checked by `readOffsetPage` from `bookhub/packages/persistence/memory/src/memory-read.ts`, which the read adapter calls: a size outside `1..100` → rejection `PAGE_SIZE_OUT_OF_BOUNDS` on the `pageSize` field. At the edge there is only "an integer and not less than zero". The production test "no limit is above the ceiling" is not needed: there is one limit.
 
 ## 8. Page in the response
 
@@ -282,7 +282,7 @@ error body — the five RFC 9457 fields plus errors[]
 
 The filter distinguishes two families (decisions on CR-01 and WR-01 of the phase 6 review, 2026-10-13). **Application error** (`AppErrorException`): nine codes, with `status` and `title` strictly from `HTTP_STATUS_BY_CODE` and `TITLE_BY_CODE`, and `type` from the reason. **Transport rejection** — an exception thrown before the use case or bypassing it: Nest `HttpException` (route not found; 400, into which Nest turns broken JSON in the body or a broken `%` sequence in the path) and a body-parser error with a numeric `statusCode` or `status` (413 — body larger than the limit, 415 — unsupported body encoding). The rejection has its own status, taken from the exception: it is not derived from the code table, and there is no "reason → status" table. The body follows RFC 9457: `type` is `urn:bookhub:error/<reason>` from a closed status table in the filter (`400 MALFORMED_REQUEST`, `404 ROUTE_NOT_FOUND`, `413 PAYLOAD_TOO_LARGE`, `415 UNSUPPORTED_MEDIA_TYPE`), `title` is the standard status phrase from `STATUS_CODES` of the `node:http` module, `detail` is generic (for 400 — `Request is malformed`, the same for body and path), and there is no `errors[]`. Any other 4xx: its own status, `about:blank`, the status phrase, a generic `detail`. Any 5xx and any exception without a status: `500 INTERNAL`, `about:blank`, as in §3, plus `Logger.error` of the original exception (`stack ?? message`). The exception text goes to the log, not to the body. These are two behaviors of Nest `BaseExceptionFilter` that our `@Catch()` replaced.
 
-In the production project there is no `throw` at all in the domain, use cases, or adapters. It appears in two places, both because what runs next is a Nest mechanism that only understands exceptions: inside the replier, one file per transport (`http-replier.ts`, `grpc-replier.ts`, `queued-replier.ts`), and in the body shape check at the edge in `app.ts` — the pipe can only reject with an exception (array body, §5; decision of the human 2026-10-20, D080). The samples have no separate component for this: GitLab writes if/else in every route (`lib/api/bulk_imports.rb:117-121`: `present` on success, `render_api_error!` on failure), eshop uses `TypedResults.Ok()` / `TypedResults.Problem(...)` right in the route (`src/Ordering.API/Apis/OrdersApi.cs:45-48`); in our project this is pulled out into one component for the sake of the single `throw`, and the word `HttpReplier` is our own (decision 2026-10-18).
+In the production project there is no `throw` at all in the domain, use cases and adapters. It stands in two places, both because the Nest machinery that works next understands only exceptions: inside the replier, one file per transport (`http-replier`, `grpc-replier`, `queued-replier`), and in the body shape check at the edge in `app.ts` — the pipe rejects only by exception (array body, §5; decision of the human 2026-10-20, D080). The samples have no separate component for this: GitLab writes if/else in each route (`lib/api/bulk_imports.rb:117-121`: `present` on success, `render_api_error!` on failure), eshop writes `TypedResults.Ok()` / `TypedResults.Problem(...)` right in the route (`src/Ordering.API/Apis/OrdersApi.cs:45-48`); in our project this is extracted into one component for the sake of the single `throw`, and the word `HttpReplier` is our own (decision 2026-10-18).
 
 **`throw` lives in one file per application, `catch` in one file per technology** (D-11 of phase 7); the second allowed place for `throw` is the body check at the edge in `app.ts` (D080). The rule is mirrored: the replier turns a value into an exception on the way out to HTTP, and the technology turns a foreign-code exception into a value on the way in. Use cases and adapters know neither `try/catch` nor `throw`. Memory does not throw: `MemoryTable.insert` and `update` fail with a value (`docs/architecture.md` §3). The first `catch` of the storage is `pgRun(work, translate)` in `shared/infrastructure/persistence/postgres/`, which will appear together with the database adapter: a constraint violation by name → the declared `violation`, an unknown name → `INTERNAL`, a dropped connection → `UNAVAILABLE`. Samples: GitLab `rescue ActiveRecord::RecordNotUnique → ServiceResponse.error` (`app/services/ci/job_token_scope/add_project_service.rb:19-20`); Spring — translation on the repository proxy.
 
@@ -304,8 +304,8 @@ Hence the split: shared things are files in the shared layer, **not kinds**; app
 
 | Name | Shared or kind | What is in it |
 |---|---|---|
-| error model and per-code factories | shared layer, `shared/kernel/app-error.ts` | nine codes, reason, domain, per-field violations; `AppErrors` — one factory per code |
-| page container | shared layer, `shared/kernel/page.ts` | `{ items, nextPageToken, totalSize }` for any kind of page |
+| error model and per-code factories | shared layer, `bookhub/packages/core/src/app-error.ts` | nine codes, reason, domain, per-field violations; `AppErrors` — one factory per code |
+| page container | shared layer, `bookhub/packages/core/src/page.ts` | `{ items, nextPageToken, totalSize }` for any kind of page |
 | page token | shared layer, `page-token.ts` | encoding, version, bookmark parsing |
 | read limit and machinery | shared layer, `pagination-bounds.ts` and `memory-read.ts` | page ceiling, size check, slice and bookmark |
 | replier | shared layer, `http-replier.ts` | the place of `throw` on output; the second is the body check at the edge in `app.ts` |
@@ -316,7 +316,7 @@ Hence the split: shared things are files in the shared layer, **not kinds**; app
 | sort directions | shared layer, `sort-direction.ts` | `asc`, `desc` |
 | edge rejection factory | shared layer, `validation-exception-factory.ts` | pipe rejection into an application error |
 | wrapper exception | shared layer, `app-error-exception.ts` | carries an application error through the Nest machinery |
-| transaction contract | shared layer, `shared/kernel/transaction.ts` | `Transaction` and the `TRANSACTION` token |
+| transaction contract | shared layer, `bookhub/packages/core/src/transaction.ts` | `Transaction` and the `TRANSACTION` token |
 | in-memory storage | shared layer, `memory-store.ts` and `memory-persistence.module.ts` | named tables, the `MEMORY_STORE` token; `MemoryStore` and `MemoryTable` enforce the constraint and condition declarations from `*.record.ts`, `insert`/`update` → `Result`; the `TRANSACTION` binding |
 | in-memory transaction adapter | shared layer, `memory-transaction.ts` | snapshot, queue, joining a nested block |
 | `*.constant-error-codes.ts` | **kind** | reasons of its own module |
@@ -327,7 +327,7 @@ Hence the split: shared things are files in the shared layer, **not kinds**; app
 | `*.mapper-persistence-error.ts` | **kind** | storage error to application error; not needed by us yet: translating the storage error is done by declarations in `*.record.ts`, executed by the technology (§11) |
 | `*.mapper-client-error.ts` | **kind** | external service error; not needed by us yet |
 
-Hence the answer about `app-error.filter.ts`: the role is real, and production has such files — but there they are **shared files, not kinds**: `http-replier.ts`, `problem-details.ts`, `offset-page.ts` have no dotted name part at all. Our `app-error.filter.ts` has one, and by the rule "a kind is a name part" it reads as a twenty-fifth kind that is not in the catalog. Rename it so that no name part reads as a kind: hence it was renamed to `app-error-filter.ts`.
+From this comes the answer about `app-error.filter`: the role is real, and such files exist in the production codebase — but there they are **shared files, not kinds**: `http-replier`, `problem-details`, `offset-page` have no name part at all. Our `app-error.filter` has one, and by the rule "the kind is a part of the name" it reads as a twenty-fifth kind that is not in the catalog. Rename it so that the name part does not read as a kind: that is why it was renamed to `bookhub/packages/transport/http/src/app-error-filter.ts`.
 
 ## 11. What we take now, what we defer
 
@@ -373,41 +373,41 @@ The deferred items are not discarded: each one fits into a ready place without r
 
 ## 12. File names of shared machinery
 
-Six questions were closed by the standard and the production code — there was nothing to choose, and that is the right outcome. The last question — the name `app-error.filter.ts` (now `app-error-filter.ts`) — is closed by a rule, not by a list of exceptions:
+Six questions were closed by the standard and the code of the production project — there was nothing to choose, and that is the right outcome. The last question — the name `app-error.filter` (now `bookhub/packages/transport/http/src/app-error-filter.ts`) — is closed by a rule, not by a list of exceptions:
 
 > **A shared machinery file has no member part in its name at all.** The kind is the part of the name after the dot, and this rule is now true without caveats. The only exception is `*.module.ts`.
 
-In the production project the analogue is called `grpc-to-http.filter.ts`, so it does have a name part there — but there the catalog of kinds is built by a separate taxonomy (`platform/conformance/taxonomy.json`), not by a single rule. We have one rule, and it is cheaper to keep it exact than to maintain a list of exceptions: a list has to be checked against every new shared file, while a name without a dot needs no checking at all.
+In the production project the counterpart is called `grpc-to-http.filter`, so it does have a member part there — but there the catalog of kinds is built by a separate taxonomy (`platform/conformance/taxonomy.json`), not by a single rule. We have one rule, and it is cheaper to keep it exact than to maintain a list of exceptions: the list would have to be re-checked with every new shared file, while a name without a dot needs no checking at all.
 
 The shared layer is split into layers, like the modules (D-16). Full paths of all twenty-three files:
 
 | Layer | Path |
 |---|---|
-| `kernel` | `shared/kernel/app-result.ts` |
-| `kernel` | `shared/kernel/app-error.ts` |
-| `kernel` | `shared/kernel/error-reasons.ts` |
-| `kernel` | `shared/kernel/field-reasons.ts` |
-| `kernel` | `shared/kernel/pipeline.ts` |
-| `kernel` | `shared/kernel/transaction.ts` |
-| `kernel` | `shared/kernel/schema-check.ts` |
-| `kernel` | `shared/kernel/page.ts` |
-| `kernel` | `shared/kernel/sort-direction.ts` |
-| `kernel` | `shared/kernel/text-normalization.ts` |
-| `kernel` | `shared/kernel/filter-bounds.ts` |
-| `infrastructure/http` | `shared/infrastructure/http/http-replier.ts` |
-| `infrastructure/http` | `shared/infrastructure/http/app-error-exception.ts` |
-| `infrastructure/http` | `shared/infrastructure/http/problem-details.ts` |
-| `infrastructure/http` | `shared/infrastructure/http/app-error-filter.ts` |
-| `infrastructure/http` | `shared/infrastructure/http/validation-exception-factory.ts` |
-| `infrastructure/http` | `shared/infrastructure/http/canonical-integer.ts` |
-| `infrastructure/pagination` | `shared/infrastructure/pagination/page-token.ts` |
-| `infrastructure/pagination` | `shared/infrastructure/pagination/pagination-bounds.ts` |
-| `infrastructure/persistence/memory` | `shared/infrastructure/persistence/memory/memory-store.ts` |
-| `infrastructure/persistence/memory` | `shared/infrastructure/persistence/memory/memory-transaction.ts` |
-| `infrastructure/persistence/memory` | `shared/infrastructure/persistence/memory/memory-persistence.module.ts` |
-| `infrastructure/persistence/memory` | `shared/infrastructure/persistence/memory/memory-read.ts` |
+| `kernel` | `bookhub/packages/core/src/app-result.ts` |
+| `kernel` | `bookhub/packages/core/src/app-error.ts` |
+| `kernel` | `bookhub/packages/core/src/error-reasons.ts` |
+| `kernel` | `bookhub/packages/core/src/field-reasons.ts` |
+| `kernel` | `bookhub/packages/core/src/pipeline.ts` |
+| `kernel` | `bookhub/packages/core/src/transaction.ts` |
+| `kernel` | `bookhub/packages/core/src/schema-check.ts` |
+| `kernel` | `bookhub/packages/core/src/page.ts` |
+| `kernel` | `bookhub/packages/core/src/sort-direction.ts` |
+| `kernel` | `bookhub/packages/core/src/text-normalization.ts` |
+| `kernel` | `bookhub/packages/core/src/filter-bounds.ts` |
+| `infrastructure/http` | `bookhub/packages/transport/http/src/http-replier.ts` |
+| `infrastructure/http` | `bookhub/packages/transport/http/src/app-error-exception.ts` |
+| `infrastructure/http` | `bookhub/packages/transport/http/src/problem-details.ts` |
+| `infrastructure/http` | `bookhub/packages/transport/http/src/app-error-filter.ts` |
+| `infrastructure/http` | `bookhub/packages/transport/http/src/validation-exception-factory.ts` |
+| `infrastructure/http` | `bookhub/packages/transport/http/src/canonical-integer.ts` |
+| `infrastructure/pagination` | `bookhub/packages/persistence/memory/src/page-token.ts` |
+| `infrastructure/pagination` | `bookhub/packages/persistence/memory/src/pagination-bounds.ts` |
+| `infrastructure/persistence/memory` | `bookhub/packages/persistence/memory/src/memory-store.ts` |
+| `infrastructure/persistence/memory` | `bookhub/packages/persistence/memory/src/memory-transaction.ts` |
+| `infrastructure/persistence/memory` | `bookhub/packages/persistence/memory/src/memory-persistence.module.ts` |
+| `infrastructure/persistence/memory` | `bookhub/packages/persistence/memory/src/memory-read.ts` |
 
-Rename: `shared/app-error.filter.ts` → `shared/infrastructure/http/app-error-filter.ts`. The existing `app-result.ts`, `pipeline.ts`, `page.ts` already follow this rule and are not renamed, only their paths move. `page.ts` stays: the container is shared by any kind of page (D-16).
+Rename: `app-error.filter` → `bookhub/packages/transport/http/src/app-error-filter.ts`. The already existing `app-result.ts`, `pipeline.ts`, `page.ts` comply with this rule and are not renamed, only the paths move. `page.ts` stays: the container is shared by any kind of page (D-16).
 
 Folder names are lowercase, hyphen-separated and singular (`memory`, not `inMemory`, to match the adapter prefix `memory-book.*`), except folders of the kind families, which are plural (`ports`, `commands`, `queries`, `constants`, `dto`, `mappers`, `repositories`, `records`). `*.module.ts` is the only exception to the rule «a shared file has no compound part in its name».
 
@@ -418,9 +418,9 @@ What has to be done in the code so the project matches the contract. This is the
 | What | Where it is now |
 |---|---|
 | remove `throw` from controllers, introduce a replier | `unwrap()` in `book.controller.ts:23,29,30,36`, `loan.controller.ts:15` |
-| nine error codes instead of three kinds | `shared/app-result.ts` |
+| nine error codes instead of three kinds | `app-result` (now `bookhub/packages/core/src/app-result.ts`) |
 | reason, domain and per-field violations in the error | absent entirely |
-| close the "code → status" table with a type | `shared/app-error.filter.ts`, finding WR-02 |
+| close the «code → status» table with a type | `app-error.filter` (now `bookhub/packages/transport/http/src/app-error-filter.ts`), finding WR-02 |
 | RFC 9457 error body in a separate file | a literal inside the filter |
 | `UPPER_SNAKE` reason sets | absent entirely |
 | `*.dto-request.ts` as a class with shape checks | interfaces, nothing to validate with; finding CR-01 |
@@ -428,9 +428,9 @@ What has to be done in the code so the project matches the contract. This is the
 | remove shape checks from the request mapper | `toListBooksCriteria` checks both shape and meaning |
 | roles of the pipeline steps | the single word `step` for four different roles |
 | list request shape: token instead of offset, required fields | `list-books.dto-request.ts` uses `offset`/`size`, fields are optional |
-| a page with `totalSize` instead of the current container | `shared/page.ts` |
-| the page size limit goes into the shared read machinery | `list-books.constant-tuning.ts` plus a check in the mapper |
-| rename shared files per section 12 | `shared/app-error.filter.ts` |
+| page with `totalSize` instead of the current container | `page` (now `bookhub/packages/core/src/page.ts`) |
+| page size limit goes into the shared read machinery | `list-books.constant-tuning` plus a check in the mapper |
+| rename shared files per section 12 | `app-error.filter` |
 
 ## 14. Sources
 

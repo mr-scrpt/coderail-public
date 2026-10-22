@@ -37,7 +37,7 @@ The case numbers are assigned by the run itself, and the expected number of case
 
 Modules live in `bookhub/apps/library/src/modules/<module>/`: `domain/` (the entity, the log entity and the normalizer); `application/` is split into folders by kind family: `ports/` (write and read ports), `commands/` (the command, the command handler, the contexts of its sections and the write output), `queries/` (the read query, the handler, the contexts of its sections and the projection), `constants/` (failure reasons, sort keys, module numbers in `*.constant-tuning.ts`, today the loan period for loans); `infrastructure/http/` holds the controller at the root, `dto/` (request classes and responses), `mappers/` (wire mappers), `constants/` (route paths); `infrastructure/persistence/` holds `repositories/` (storage adapters), `mappers/` (persistence mappers), `records/` (record shapes with table declarations), `constants/` (sort columns); `<module>.module.ts` and the `api/` folder (the public API of the module: the interface and token of what the module exposes to its neighbors; it exists only in a module that has a consumer, today the book module) sit at the module root. A kind family folder is named in the plural and appears together with the first file of its kind. The module tree is in `docs/architecture.md` §1.
 
-Shared machinery lives in `bookhub/apps/library/src/shared/` and is split by layers the same way as the modules (rule D-16 of phase 6):
+The shared machinery lives in the packages `bookhub/packages/core/`, `bookhub/packages/transport/http/` and `bookhub/packages/persistence/memory/` and is split into layers the same way as the modules (rule D-16 of phase 6):
 
 | Directory | What it contains | What it imports |
 |---|---|---|
@@ -88,7 +88,7 @@ All four lists, `GET /books`, `GET /loans`, `GET /books/:id/events` and `GET /lo
 
 Logs have no filters in the query string: the parent is set by the path (`bookId` or `loanId` in the read query), and a nonexistent parent gives 404.
 
-An empty value of a required field is the same as a missing field: rejection `FIELD_REQUIRED`; the exception is `pageToken`, where an empty string means the first page. The numbers `pageSize` and `skip` are accepted only in canonical integer notation, that is `0` or digits without a leading zero: `1e1`, `0x10`, `007`, `-0` and a number with a space give `WRONG_TYPE`, a negative number gives `VALUE_NOT_ALLOWED`. The conversion is done by one function for all list request classes: `toCanonicalInteger` from `bookhub/apps/library/src/shared/infrastructure/http/canonical-integer.ts`.
+An empty value of a required field is the same as a missing field: a `FIELD_REQUIRED` finding; the exception is `pageToken`, where an empty string means the first page. The numbers `pageSize` and `skip` are accepted only in canonical integer notation, `0` or digits without a leading zero: `1e1`, `0x10`, `007`, `-0` and a number with whitespace give `WRONG_TYPE`, and a negative number gives `VALUE_NOT_ALLOWED`. The conversion is done by one function for all list request classes, `toCanonicalInteger` from `bookhub/packages/transport/http/src/canonical-integer.ts`.
 
 Example URLs:
 
@@ -96,7 +96,7 @@ Example URLs:
 - `GET /loans?pageSize=20&pageToken=&skip=0&sortKey=issuedAt&sortDir=desc&memberId=member-1`
 - `GET /loans/{id}/events?pageSize=20&pageToken=&skip=0&sortKey=occurredAt&sortDir=asc`
 
-Response: `{ items, nextPageToken, totalSize }`. On the last page `nextPageToken` is an empty string, not `null`. The token is opaque: the client does not parse it, and when following it sends `skip=0`. The page size limit is one for the whole application, 100 (`PAGINATION.maxPageSize` in `bookhub/apps/library/src/shared/infrastructure/pagination/pagination-bounds.ts`), and a list has no limit of its own; a size outside `1..100` is rejected with `PAGE_SIZE_OUT_OF_BOUNDS`.
+Response: `{ items, nextPageToken, totalSize }`. On the last page `nextPageToken` is an empty string, not `null`. The token is opaque: the client does not parse it, and when following it sends `skip=0`. The page size limit is one for the whole application — 100 (`PAGINATION.maxPageSize` in `bookhub/packages/persistence/memory/src/pagination-bounds.ts`); the list has no limit of its own; a size outside `1..100` is rejected with `PAGE_SIZE_OUT_OF_BOUNDS`.
 
 ## Errors
 
@@ -130,7 +130,7 @@ Where each check lives:
 | page machinery | page size, token and offset | `PAGE_SIZE_OUT_OF_BOUNDS`, `PAGE_TOKEN_INVALID`, `VALUE_NOT_ALLOWED` (field `skip`) |
 | `inspect` and `transact` sections | state: the precondition in `inspect`, the write guarantee in `transact` | `NOT_FOUND`, `ALREADY_EXISTS`, `FAILED_PRECONDITION`, `ABORTED` |
 
-The first three stages and the page machinery produce `VALIDATION_FAILED` and status 400. `throw` appears in two places in the project, because the Nest mechanism understands only exceptions: in `bookhub/apps/library/src/shared/infrastructure/http/http-replier.ts`, where the controller hands the use case result to the replier in one line and the replier returns the projection or throws an `AppErrorException`, which `AppErrorFilter` turns into the body; and in the body shape check at the edge in `bookhub/apps/library/src/app.ts`, where an array body is rejected with `BadRequestException` before `ValidationPipe`, as a transport rejection `400 MALFORMED_REQUEST` (D080). `catch` stands only at three boundaries: `main.ts`, `app-error-filter.ts` and `page-token.ts`; `try` without `catch` (`try/finally`) is in `memory-transaction.ts`, to restore the snapshot on any outcome. There is no accumulation of rejections: the response carries the first rejection, but `errors[]` stays an array.
+The first three steps and the page machinery produce `VALIDATION_FAILED` and status 400. `throw` appears in the project in two places, because the Nest mechanism understands only exceptions: in `bookhub/packages/transport/http/src/http-replier.ts` — the controller hands the use case result to the replier in one line, and the replier returns the projection or throws an `AppErrorException`, which `AppErrorFilter` turns into the body; and in the body shape check at the edge in `bookhub/apps/library/src/app.ts` — an array body is rejected with `BadRequestException` before `ValidationPipe`, as a transport rejection `400 MALFORMED_REQUEST` (D080). `catch` appears only at three boundaries — `main.ts`, `app-error-filter.ts` and `page-token.ts`; `try` without `catch` (`try/finally`) is in `memory-transaction.ts`, to restore the snapshot on any outcome. There is no accumulation of failures: the response carries the first failure, but `errors[]` remains an array.
 
 Rejection reasons of a module's own live in `*.constant-error-codes.ts`: for books `BOOK_INVALID`, `BOOK_NOT_FOUND`, `BOOK_ALREADY_EXISTS`, `BOOK_ALREADY_WITHDRAWN`; for loans `LOAN_INVALID`, `LOAN_NOT_FOUND`, `BOOK_NOT_FOUND`, `BOOK_WITHDRAWN`, `BOOK_ALREADY_LOANED`, `LOAN_ALREADY_EXISTS`, `LOAN_ALREADY_RETURNED`, `LOAN_DUE_DATE_MISMATCH`, `LOAN_CHANGED_CONCURRENTLY` (all in the `loan` domain). A collision of a log entry `id` is `INTERNAL`: that `id` is generated by the server.
 
@@ -392,32 +392,32 @@ Modules and entry points:
 
 The shared kernel, `shared/kernel/`:
 
-- `bookhub/apps/library/src/shared/kernel/app-result.ts` — the `Result` result, `AppResult`, `ok` and `err`
-- `bookhub/apps/library/src/shared/kernel/app-error.ts` — the error model: nine codes, a reason, a domain, per-field violations
-- `bookhub/apps/library/src/shared/kernel/error-reasons.ts` — the domain and reasons of the machinery itself
-- `bookhub/apps/library/src/shared/kernel/field-reasons.ts` — per-field failure reasons
-- `bookhub/apps/library/src/shared/kernel/pipeline.ts` — a chain of sections `accept` (`normalize`, `validate`) → `inspect` (`load`, `ensure`) → `transact` (`write`) → `after` (`effect`) → `map` → `run`; the type holds the order of sections and the set of words of each, there is one entry — `Pipeline.start()`
-- `bookhub/apps/library/src/shared/kernel/transaction.ts` — the transaction contract `Transaction { run(work) }` and the `TRANSACTION` token; the `transact` section gets it from the constructor of the command handler
-- `bookhub/apps/library/src/shared/kernel/schema-check.ts` — `checkSchema`: checking the input against a schema with the origin of the failure
-- `bookhub/apps/library/src/shared/kernel/page.ts` — the page container `Page<T>` and the page request
-- `bookhub/apps/library/src/shared/kernel/sort-direction.ts` — the closed set of sort directions
-- `bookhub/apps/library/src/shared/kernel/text-normalization.ts` — `normalizeText`: the text normalization primitive, trims whitespace at the edges; the domain normalizers and the `search` field in the list use case point to it; and `normalizeUuid`: trims with the same `normalizeText` plus lowercases identifiers (the book `id`, the loan `id` and `bookId`)
-- `bookhub/apps/library/src/shared/kernel/filter-bounds.ts` — `FILTER`: the length limit of filter text in the list read-request schemas, one for the whole app
+- `bookhub/packages/core/src/app-result.ts` — the `Result` type, `AppResult`, `ok` and `err`
+- `bookhub/packages/core/src/app-error.ts` — the error model: nine codes, reason, domain, per-field violations
+- `bookhub/packages/core/src/error-reasons.ts` — the domain and reasons of the machinery itself
+- `bookhub/packages/core/src/field-reasons.ts` — per-field rejection reasons
+- `bookhub/packages/core/src/pipeline.ts` — the chain of sections `accept` (`normalize`, `validate`) → `inspect` (`load`, `ensure`) → `transact` (`write`) → `after` (`effect`) → `map` → `run`; the type enforces the order of sections and the set of words in each, and there is a single entry point — `Pipeline.start()`
+- `bookhub/packages/core/src/transaction.ts` — the transaction contract `Transaction { run(work) }` and the `TRANSACTION` token; the `transact` section receives it from the command handler constructor
+- `bookhub/packages/core/src/schema-check.ts` — `checkSchema`: validates input against a schema and records the origin of the failure
+- `bookhub/packages/core/src/page.ts` — the page container `Page<T>` and the page request
+- `bookhub/packages/core/src/sort-direction.ts` — the closed set of sort directions
+- `bookhub/packages/core/src/text-normalization.ts` — `normalizeText`: the text normalization primitive, trims whitespace at the edges; domain normalizers and the `search` field in the list use case point to it; and `normalizeUuid`: trimming via the same `normalizeText` plus lowercase for identifiers (the book `id`, the loan `id` and `bookId`)
+- `bookhub/packages/core/src/filter-bounds.ts` — `FILTER`: the limit on filter text length in the list read query schemas, one for the whole application
 
 Shared infrastructure, `shared/infrastructure/`:
 
-- `bookhub/apps/library/src/shared/infrastructure/http/http-replier.ts` — the replier: `throw` on output; the second place with `throw` is the body check at the edge in `app.ts`
-- `bookhub/apps/library/src/shared/infrastructure/http/app-error-exception.ts` — the exception that carries an application error
-- `bookhub/apps/library/src/shared/infrastructure/http/problem-details.ts` — code → status and title tables, building the RFC 9457 body for an application error and for a transport rejection (the rejection title is the status phrase from `STATUS_CODES`)
-- `bookhub/apps/library/src/shared/infrastructure/http/app-error-filter.ts` — the global filter: an application error and a transport rejection become an error body, an unknown exception becomes `500 INTERNAL` and is written to the log
-- `bookhub/apps/library/src/shared/infrastructure/http/validation-exception-factory.ts` — the edge rejection factory built from the first pipe entry
-- `bookhub/apps/library/src/shared/infrastructure/http/canonical-integer.ts` — `toCanonicalInteger`: a request number only from the canonical integer notation, one function for all list request classes
-- `bookhub/apps/library/src/shared/infrastructure/pagination/page-token.ts` — the page token `{ v, offset }` in `base64url`
-- `bookhub/apps/library/src/shared/infrastructure/pagination/pagination-bounds.ts` — `PAGINATION`: the page size limit, one for the whole app
-- `bookhub/apps/library/src/shared/infrastructure/persistence/memory/memory-store.ts` — the in-memory store, the only place with `new Map`: `MemoryStore` with tables by name, a snapshot and snapshot restore; `MemoryTable` with `get`, `values`, `insert` and `update`, which enforce the declared constraints and write conditions and reject with a value, throwing nothing
-- `bookhub/apps/library/src/shared/infrastructure/persistence/memory/memory-transaction.ts` — `MemoryTransaction`, the adapter of the transaction contract: a snapshot before the block, snapshot restore on `err` and on an exception, blocks run one at a time, a nested block joins the open one through `AsyncLocalStorage`
-- `bookhub/apps/library/src/shared/infrastructure/persistence/memory/memory-persistence.module.ts` — the Nest module that provides all modules with one store (`MEMORY_STORE`) and the transaction adapter (`TRANSACTION`)
-- `bookhub/apps/library/src/shared/infrastructure/persistence/memory/memory-read.ts` — `readOffsetPage`: slicing the page, the size limit, the token
+- `bookhub/packages/transport/http/src/http-replier.ts` — the replier: `throw` on output; the second place for `throw` is the body check at the edge in `app.ts`
+- `bookhub/packages/transport/http/src/app-error-exception.ts` — the exception that carries an application error
+- `bookhub/packages/transport/http/src/problem-details.ts` — code → status and title tables, building the RFC 9457 body for an application error and for a transport rejection (the title of a rejection is the status phrase from `STATUS_CODES`)
+- `bookhub/packages/transport/http/src/app-error-filter.ts` — the global filter: turns an application error and a transport rejection into an error body, and an unknown exception into `500 INTERNAL` plus a log entry
+- `bookhub/packages/transport/http/src/validation-exception-factory.ts` — the factory of the edge rejection from the first pipe entry
+- `bookhub/packages/transport/http/src/canonical-integer.ts` — `toCanonicalInteger`: a request number only from the canonical integer notation, one function for all list request classes
+- `bookhub/packages/persistence/memory/src/page-token.ts` — the page token `{ v, offset }` in `base64url`
+- `bookhub/packages/persistence/memory/src/pagination-bounds.ts` — `PAGINATION`: the page size limit, one for the whole application
+- `bookhub/packages/persistence/memory/src/memory-store.ts` — the in-memory store, the only place for `new Map`: `MemoryStore` with tables by name, a snapshot and snapshot restore; `MemoryTable` with `get`, `values`, `insert` and `update`, which enforce the declared constraints and write conditions and reject by value, throwing nothing
+- `bookhub/packages/persistence/memory/src/memory-transaction.ts` — `MemoryTransaction`, the adapter of the transaction contract: a snapshot before the block, snapshot restore on `err` and on an exception, blocks one at a time, a nested block joins the open one via `AsyncLocalStorage`
+- `bookhub/packages/persistence/memory/src/memory-persistence.module.ts` — the Nest module that provides all modules with the single store (`MEMORY_STORE`) and the transaction adapter (`TRANSACTION`)
+- `bookhub/packages/persistence/memory/src/memory-read.ts` — `readOffsetPage`: page slicing, size limit, token
 
 `test/` files:
 
@@ -425,11 +425,11 @@ Shared infrastructure, `shared/infrastructure/`:
 - `bookhub/apps/library/test/check-machinery.ts` — machinery test: table, transaction, pipeline sections and the declared adapter guarantees, log order on a tie, twenty-five cases
 - `bookhub/apps/library/test/smoke.ts` — a run of the app over eleven routes, one hundred twenty-five cases
 
-Total: 109 kind files + 28 outside the catalog = 137 in `src/`, plus three `test/` files — 140 `.ts` files in the project.
+Total: 109 kind files + 28 outside the catalog = 137 in `src/`, plus three `test/` files — 140 `*.ts` files in the project.
 
 ## What the project does not have and why
 
-Not unfinished work, but scope decisions by the human, recorded in [`06-CONTEXT.md`](../../../.planning/phases/06-privesti-etalon-k-kontraktu-provoda/06-CONTEXT.md) and [`07-CONTEXT.md`](../../../.planning/phases/07-tranzaktsii-idempotentnost-i-rasshirenie-etalona/07-CONTEXT.md) (the deferred section), and in §8 of `docs/architecture.md`:
+Not unfinished work but scope decisions made by the human, recorded in `.gsd/migration/legacy/planning/phases/06-privesti-etalon-k-kontraktu-provoda/06-CONTEXT.md` and `.gsd/migration/legacy/planning/phases/07-tranzaktsii-idempotentnost-i-rasshirenie-etalona/07-CONTEXT.md` (deferred section), and in §8 of `docs/architecture.md`:
 
 - **DDD**: value objects, invariants, specifications, a separate type for the domain error, accumulation of failures; the meaning lives in the `validate` role by schema and in the `inspect` section;
 - **cursor page**: the container and the versioned token are ready to accept it as a separate member, but only the offset page is built;
