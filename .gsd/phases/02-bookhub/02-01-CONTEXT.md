@@ -65,4 +65,4 @@ status: ready
 - Где лежат команды запуска (`build`, `smoke`, `check:*`): только в `apps/library/package.json` или также в корне через `pnpm -r` / `pnpm --filter` — решает планирование; критерий шага требует `pnpm install` и `pnpm -r build` в корне.
 - Где в итоге живут `test/`-скрипты (в `apps/library` или в корне) — в S01 остаются в `apps/library/test/`; окончательно решают S02/S03.
 - Место сверочного скрипта лога smoke — одноразовый инструмент шага в материалах `.gsd/`, форму выбирает планирование.
-<!-- gsd:state-version=149:1 -->
+<!-- gsd:state-version=271:1 -->

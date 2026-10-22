@@ -16,4 +16,4 @@ status: draft
 ## Заметка для записи
 
 gsd-pi 1.22.0: для S02 в фазе 02 `resolveSliceFile` находит файл милстоуна `02-<SUFFIX>.md`; перед `gsd_summary_save` для S02 канонический файл `02-02-<SUFFIX>.md` должен уже существовать.
-<!-- gsd:state-version=181:1 -->
+<!-- gsd:state-version=271:1 -->

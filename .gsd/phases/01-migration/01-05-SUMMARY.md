@@ -328,4 +328,4 @@ None - no external service configuration required.
 ---
 *Phase: 05-perestroyka-etalona-pod-soglasovannuyu-arhitekturu*
 *Completed: 2026-10-12*
-<!-- gsd:state-version=149:1 -->
+<!-- gsd:state-version=271:1 -->

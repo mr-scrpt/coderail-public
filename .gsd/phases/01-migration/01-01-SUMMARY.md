@@ -385,4 +385,4 @@ None — `TYPESAFE_API_KEY` уже настроен и подтверждён п
 - FOUND: commit 7d0fde4 (Task 3) in git log --oneline --all
 - Plan-level `<verification>` 1–6 re-run live in this session: all pass (≥14 unique question keys with both CTL-FM forms and full criteria; two `--dry-run --variant all` runs byte-identical; all three variants build and are dry-run-checkable; no non-node:/SDK imports and no AST parsing; full run printed `total cost: $…`/`total time: … ms` and wrote both result files; saved table covers all 15 probes and all 7 rule ids, saved JSON pins jev-1.13.0, carries full question text, and contains neither the key value nor apiKey/Authorization/headers/env)
 - Item 7 (human-check) addressed above under "Наблюдения для человека" — raw material for the phase-3 human decision, not a verdict
-<!-- gsd:state-version=149:1 -->
+<!-- gsd:state-version=271:1 -->

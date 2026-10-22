@@ -98,4 +98,4 @@ One or more checks are marked `NEEDS-HUMAN` and require a person to validate:
 
 - Validate the work here: /home/mr/Hellkitchen/selfspace/coderail-pi
 - Follow the UAT checklist at: .gsd/phases/02-bookhub/02-01-UAT.md
-<!-- gsd:state-version=149:1 -->
+<!-- gsd:state-version=271:1 -->

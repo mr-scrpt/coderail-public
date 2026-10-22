@@ -446,4 +446,4 @@ DOCUMENT = "\n".join(f"{line_id(i)}| {line}" for i, line in enumerate(LINES))
 
 **Research date:** 2026-10-01
 **Valid until:** ~2026-10-15 (SDK и модель моложе месяца, версии и поведение могут измениться быстрее, чем у устоявшихся библиотек; при явном расхождении с найденным здесь — перепроверить `npm view @typesafe-ai/sdk version` и `docs.typesafe.ai/models.md` заново)
-<!-- gsd:state-version=149:1 -->
+<!-- gsd:state-version=271:1 -->

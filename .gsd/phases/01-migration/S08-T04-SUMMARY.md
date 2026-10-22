@@ -69,4 +69,4 @@ None. WR-02, WR-03 and IN-01..IN-04 were not touched, as the plan says.
 - `docs/wire-contract.md`
 - `nest-library/README.md`
 - `docs/architecture.md`
-<!-- gsd:state-version=149:1 -->
+<!-- gsd:state-version=271:1 -->

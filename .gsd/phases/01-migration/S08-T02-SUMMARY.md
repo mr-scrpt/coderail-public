@@ -56,4 +56,4 @@ none
 - `nest-library/test/check-machinery.ts`
 - `nest-library/README.md`
 - `docs/architecture.md`
-<!-- gsd:state-version=149:1 -->
+<!-- gsd:state-version=271:1 -->
