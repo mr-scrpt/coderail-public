@@ -28,8 +28,8 @@ git:
   auto_push: false
   auto_pr: false
 verification_commands:
-  - npm --prefix nest-library run build
-  - npm --prefix nest-library run smoke
+  - pnpm -C bookhub -r build
+  - pnpm -C bookhub/apps/library run smoke
 planning_depth: deep
 commit_policy: per-task
 branch_model: single
