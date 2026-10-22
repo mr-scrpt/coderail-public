@@ -74,4 +74,4 @@ docs/idempotency.md: место таблицы операций → bookhub/pack
 - `docs/idempotency.md`
 - `.claude/skills/symmetry/SKILL.md`
 - `.claude/skills/symmetry/examples.md`
-<!-- gsd:state-version=250:1 -->
+<!-- gsd:state-version=271:1 -->

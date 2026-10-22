@@ -18,4 +18,4 @@ status: draft
 - Генератора списков README в репозитории нет (в M001 списки сгенерированы один раз).
 - README приложения устарел после S02: `src/shared/` (36 вхождений), `MACHINERY PASSED 25/25` (теперь 16 + 9).
 - Старые пути `shared/...` в `docs/wire-contract.md` (32), `docs/architecture.md` (18), `.claude/skills/symmetry/examples.md` (2), `docs/idempotency.md` (1).
-<!-- gsd:state-version=236:1 -->
+<!-- gsd:state-version=271:1 -->

@@ -159,4 +159,4 @@ console.log('SMOKE-DIFF SAME');` | 0 | pass | 655ms |
 - `bookhub/packages/transport/http/package.json`
 - `bookhub/packages/persistence/memory/package.json`
 - `bookhub/apps/library/package.json`
-<!-- gsd:state-version=241:1 -->
+<!-- gsd:state-version=271:1 -->

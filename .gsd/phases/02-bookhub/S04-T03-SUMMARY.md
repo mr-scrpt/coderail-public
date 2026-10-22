@@ -75,4 +75,4 @@ README приложения переписан. Команды — из bookhub/
 - `bookhub/apps/library/test/readme-cases/kind-missing/README.md`
 - `bookhub/apps/library/package.json`
 - `bookhub/apps/library/README.md`
-<!-- gsd:state-version=254:1 -->
+<!-- gsd:state-version=271:1 -->

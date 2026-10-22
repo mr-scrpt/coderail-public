@@ -78,4 +78,4 @@ blocker_discovered: false
 - `bookhub/packages/core/package.json`
 - `bookhub/packages/transport/http/package.json`
 - `bookhub/packages/persistence/memory/package.json`
-<!-- gsd:state-version=258:1 -->
+<!-- gsd:state-version=271:1 -->

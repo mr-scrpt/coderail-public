@@ -78,4 +78,4 @@ blocker_discovered: false
 - `bookhub/apps/library/test/readme-cases/stale/expected.txt`
 - `bookhub/apps/library/test/readme-cases/unclosed/expected.txt`
 - `bookhub/apps/library/test/readme-cases/unknown/expected.txt`
-<!-- gsd:state-version=263:1 -->
+<!-- gsd:state-version=271:1 -->

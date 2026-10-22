@@ -69,4 +69,4 @@ pnpm --dir bookhub -r build — exit 0 (собраны 4 проекта, check-i
 - `bookhub/apps/library/test/import-cases`
 - `bookhub/apps/library/tsconfig.json`
 - `bookhub/apps/library/package.json`
-<!-- gsd:state-version=241:1 -->
+<!-- gsd:state-version=271:1 -->

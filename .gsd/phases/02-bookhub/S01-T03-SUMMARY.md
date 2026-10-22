@@ -69,4 +69,4 @@ None.
 - `bookhub/apps/library/test/smoke.ts`
 - `bookhub/apps/library/src/shared/kernel/error-reasons.ts`
 - `bookhub/apps/library/README.md`
-<!-- gsd:state-version=241:1 -->
+<!-- gsd:state-version=271:1 -->

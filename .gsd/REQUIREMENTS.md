@@ -4,39 +4,6 @@ This file is the explicit capability and coverage contract for the project.
 
 ## Active
 
-### R001 — Эталон переехал в монорепозиторий bookhub (рабочие области pnpm, Nx поверх, пакеты @bookhub/*), поведение не изменилось: сборка всех частей одной командой чистая, smoke 125/125, check-imports и check-machinery проходят
-- Class: continuity
-- Status: active
-- Description: Эталон переехал в монорепозиторий bookhub (рабочие области pnpm, Nx поверх, пакеты @bookhub/*), поведение не изменилось: сборка всех частей одной командой чистая, smoke 125/125, check-imports и check-machinery проходят
-- Why it matters: Все следующие милстоуны встают в окончательные места; файлы не должны переезжать дважды, а переезд не должен ничего сломать
-- Source: user
-- Primary owning slice: M002/none yet
-- Supporting slices: none
-- Validation: unmapped
-- Notes: Приёмка: сравнение лога smoke до и после переезда (тот же набор случаев). Источник — .gsd/phases/02-m002/02-CONTEXT.md
-
-### R002 — Запрещённая связь отклоняется автоматически: между пакетами и приложениями — правилом Nx @nx/enforce-module-boundaries по меткам, между слоями и модулями внутри приложения — check-imports
-- Class: constraint
-- Status: active
-- Description: Запрещённая связь отклоняется автоматически: между пакетами и приложениями — правилом Nx @nx/enforce-module-boundaries по меткам, между слоями и модулями внутри приложения — check-imports
-- Why it matters: Независимость слоёв (Core Value) держится проверкой, а не договорённостью; ядро не должно знать Nest и технологии
-- Source: user
-- Primary owning slice: M002/none yet
-- Supporting slices: none
-- Validation: unmapped
-- Notes: На каждое правило — намеренное нарушение даёт ошибку (core → transport-http, persistence-memory → transport-http, cross-module, api-only-from-module, api, слои, правило по @bookhub/*)
-
-### R003 — У системы одно имя bookhub везде: папка, пакеты, адрес ошибок urn:bookhub:error/..., документы docs/, скил symmetry, README, smoke
-- Class: constraint
-- Status: active
-- Description: У системы одно имя bookhub везде: папка, пакеты, адрес ошибок urn:bookhub:error/..., документы docs/, скил symmetry, README, smoke
-- Why it matters: У одной системы не может быть двух имён (правило одной формы); имя не привязано к фреймворку, как и вся идея независимости от технологии
-- Source: user
-- Primary owning slice: M002/none yet
-- Supporting slices: none
-- Validation: unmapped
-- Notes: Приёмка: поиск nest-library по репозиторию (кроме истории .gsd/ и бэкапов) пуст. Смена адреса ошибок — изменение контракта провода, проводится через docs/wire-contract.md
-
 ### R004 — Хранилище (память или Postgres) выбирается настройкой, прикладная часть не меняется, и один и тот же smoke проходит на обоих хранилищах
 - Class: core-capability
 - Status: active
@@ -179,6 +146,39 @@ This file is the explicit capability and coverage contract for the project.
 - Class: core-capability
 - Status: validated
 - Source: inferred
+
+### R001 — Эталон переехал в монорепозиторий bookhub (рабочие области pnpm, Nx поверх, пакеты @bookhub/*), поведение не изменилось: сборка всех частей одной командой чистая, smoke 125/125, check-imports и check-machinery проходят
+- Class: continuity
+- Status: validated
+- Description: Эталон переехал в монорепозиторий bookhub (рабочие области pnpm, Nx поверх, пакеты @bookhub/*), поведение не изменилось: сборка всех частей одной командой чистая, smoke 125/125, check-imports и check-machinery проходят
+- Why it matters: Все следующие милстоуны встают в окончательные места; файлы не должны переезжать дважды, а переезд не должен ничего сломать
+- Source: user
+- Primary owning slice: M002/none yet
+- Supporting slices: none
+- Validation: nx run-many -t build lint smoke — 9/9; SMOKE PASSED 125/125; check-imports (114 файлов) и check-machinery 9/9 зелёные (02-VALIDATION.md).
+- Notes: Приёмка: сравнение лога smoke до и после переезда (тот же набор случаев). Источник — .gsd/phases/02-m002/02-CONTEXT.md
+
+### R002 — Запрещённая связь отклоняется автоматически: между пакетами и приложениями — правилом Nx @nx/enforce-module-boundaries по меткам, между слоями и модулями внутри приложения — check-imports
+- Class: constraint
+- Status: validated
+- Description: Запрещённая связь отклоняется автоматически: между пакетами и приложениями — правилом Nx @nx/enforce-module-boundaries по меткам, между слоями и модулями внутри приложения — check-imports
+- Why it matters: Независимость слоёв (Core Value) держится проверкой, а не договорённостью; ядро не должно знать Nest и технологии
+- Source: user
+- Primary owning slice: M002/none yet
+- Supporting slices: none
+- Validation: BOUNDARY CASES 5/5 (@nx/enforce-module-boundaries отклоняет core→transport-http и persistence-memory→transport-http); IMPORT CASES 12/12 (check-imports).
+- Notes: На каждое правило — намеренное нарушение даёт ошибку (core → transport-http, persistence-memory → transport-http, cross-module, api-only-from-module, api, слои, правило по @bookhub/*)
+
+### R003 — У системы одно имя bookhub везде: папка, пакеты, адрес ошибок urn:bookhub:error/..., документы docs/, скил symmetry, README, smoke
+- Class: constraint
+- Status: validated
+- Description: У системы одно имя bookhub везде: папка, пакеты, адрес ошибок urn:bookhub:error/..., документы docs/, скил symmetry, README, smoke
+- Why it matters: У одной системы не может быть двух имён (правило одной формы); имя не привязано к фреймворку, как и вся идея независимости от технологии
+- Source: user
+- Primary owning slice: M002/none yet
+- Supporting slices: none
+- Validation: urn:bookhub:error в packages/transport/http/src/problem-details.ts; поиск nest-library вне .gsd/ и бэкапов пуст; DOC PATHS 512 путей в 7 документах.
+- Notes: Приёмка: поиск nest-library по репозиторию (кроме истории .gsd/ и бэкапов) пуст. Смена адреса ошибок — изменение контракта провода, проводится через docs/wire-contract.md
 
 ### RESULT-01 — Untitled
 - Class: core-capability
@@ -357,9 +357,9 @@ This file is the explicit capability and coverage contract for the project.
 | FILE-02 | core-capability | validated | none | none | unmapped |
 | FILE-03 | core-capability | validated | none | none | unmapped |
 | FILE-04 | core-capability | validated | none | none | unmapped |
-| R001 | continuity | active | M002/none yet | none | unmapped |
-| R002 | constraint | active | M002/none yet | none | unmapped |
-| R003 | constraint | active | M002/none yet | none | unmapped |
+| R001 | continuity | validated | M002/none yet | none | nx run-many -t build lint smoke — 9/9; SMOKE PASSED 125/125; check-imports (114 файлов) и check-machinery 9/9 зелёные (02-VALIDATION.md). |
+| R002 | constraint | validated | M002/none yet | none | BOUNDARY CASES 5/5 (@nx/enforce-module-boundaries отклоняет core→transport-http и persistence-memory→transport-http); IMPORT CASES 12/12 (check-imports). |
+| R003 | constraint | validated | M002/none yet | none | urn:bookhub:error в packages/transport/http/src/problem-details.ts; поиск nest-library вне .gsd/ и бэкапов пуст; DOC PATHS 512 путей в 7 документах. |
 | R004 | core-capability | active | M003/none yet | none | unmapped |
 | R005 | core-capability | active | M003/none yet | M004/none yet | unmapped |
 | R006 | launchability | active | M003/none yet | M004/none yet, M005/none yet, M006/none yet | unmapped |
@@ -396,7 +396,7 @@ This file is the explicit capability and coverage contract for the project.
 
 ## Coverage Summary
 
-- Active requirements: 14
+- Active requirements: 11
 - Mapped to slices: 0
-- Validated: 16 (FILE-01, FILE-02, FILE-03, FILE-04, RESULT-01, RESULT-02, RESULT-03, RUN-01, RUN-02, RUN-03, RUN-04, RUN-05, SPEC-01, SPEC-02, SPEC-03, SPEC-04)
+- Validated: 19 (FILE-01, FILE-02, FILE-03, FILE-04, R001, R002, R003, RESULT-01, RESULT-02, RESULT-03, RUN-01, RUN-02, RUN-03, RUN-04, RUN-05, SPEC-01, SPEC-02, SPEC-03, SPEC-04)
 - Unmapped active requirements: 0

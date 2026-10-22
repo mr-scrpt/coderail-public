@@ -68,4 +68,4 @@ blocker_discovered: false
 - `docs/wire-contract.md`
 - `.claude/skills/symmetry/SKILL.md`
 - `.claude/skills/symmetry/examples.md`
-<!-- gsd:state-version=241:1 -->
+<!-- gsd:state-version=271:1 -->

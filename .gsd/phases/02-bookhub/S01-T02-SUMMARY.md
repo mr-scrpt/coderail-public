@@ -71,4 +71,4 @@ blocker_discovered: false
 - `bookhub/package.json`
 - `bookhub/pnpm-workspace.yaml`
 - `bookhub/pnpm-lock.yaml`
-<!-- gsd:state-version=241:1 -->
+<!-- gsd:state-version=271:1 -->

@@ -69,4 +69,4 @@ blocker_discovered: false
 - `docs/wire-contract.md`
 - `bookhub/apps/library/README.md`
 - `.claude/skills/symmetry/examples.md`
-<!-- gsd:state-version=246:1 -->
+<!-- gsd:state-version=271:1 -->

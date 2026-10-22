@@ -35,4 +35,4 @@
 | packages/persistence/memory (@bookhub/persistence-memory) | scope:persistence | @bookhub/core | peer: @nestjs/common |
 
 Внутри apps/library (check-imports): domain, application, api → только @bookhub/core; infrastructure → @bookhub/core + @bookhub/transport-* / @bookhub/persistence-*; cross-module только через modules/<m>/api/.
-<!-- gsd:state-version=264:1 -->
+<!-- gsd:state-version=271:1 -->

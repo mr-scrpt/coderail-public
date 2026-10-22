@@ -107,4 +107,4 @@ check-imports (node dist/test/check-imports.js) ещё старый и не зн
 - `bookhub/apps/library/src/app.ts`
 - `bookhub/apps/library/src/modules`
 - `bookhub/apps/library/test/check-machinery.ts`
-<!-- gsd:state-version=241:1 -->
+<!-- gsd:state-version=271:1 -->

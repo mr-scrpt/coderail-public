@@ -58,4 +58,4 @@ None.
 
 - `bookhub/apps/library/test/check-workspace.ts`
 - `bookhub/apps/library/package.json`
-<!-- gsd:state-version=241:1 -->
+<!-- gsd:state-version=271:1 -->

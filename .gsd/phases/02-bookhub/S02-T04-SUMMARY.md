@@ -64,4 +64,4 @@ pnpm --dir bookhub -r build — exit 0; check:machinery пакета — MACHINE
 - `bookhub/packages/persistence/memory/tsconfig.json`
 - `bookhub/packages/persistence/memory/package.json`
 - `bookhub/apps/library/test/check-machinery.ts`
-<!-- gsd:state-version=241:1 -->
+<!-- gsd:state-version=271:1 -->
