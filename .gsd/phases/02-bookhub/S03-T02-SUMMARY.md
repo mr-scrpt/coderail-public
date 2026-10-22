@@ -62,4 +62,4 @@ test "$CODE" -ne 0` | 0 | ✅ pass (бегун вышел с кодом 1, FAILE
 - `bookhub/apps/library/test/boundary-cases/`
 - `bookhub/apps/library/package.json`
 - `bookhub/apps/library/tsconfig.json`
-<!-- gsd:state-version=228:1 -->
+<!-- gsd:state-version=241:1 -->

@@ -19,10 +19,10 @@
 - [x] **S02: Общий код в пакеты @bookhub** `risk:high` `depends:[S01]`
   > After this: apps/library импортирует @bookhub/core, @bookhub/transport-http, @bookhub/persistence-memory из рабочей области (workspace:*), сборка tsc -b по ссылкам проектов чистая, приложение поднимается с DI Nest через границу пакетов и smoke даёт 125/125; check-machinery проходит на машинерии в пакетах; check-imports проходит, а намеренное нарушение каждого правила (слои, cross-module, api-only-from-module, api, правило по @bookhub/*) даёт ошибку с файлом и правилом.
 
-- [ ] **S03: Nx и границы пакетов** `risk:medium` `depends:[S02]`
+- [x] **S03: Nx и границы пакетов** `risk:medium` `depends:[S02]`
   > After this: nx run-many -t build lint smoke собирает и проверяет все части; nx graph показывает library → core, transport-http, persistence-memory и transport-http/persistence-memory → core; намеренный импорт @bookhub/transport-http из @bookhub/core и из @bookhub/persistence-memory отклоняется правилом @nx/enforce-module-boundaries; Nx Cloud не подключён.
 
-- [ ] **S04: Документы описывают живое дерево** `risk:low` `depends:[S03]`
+- [x] **S04: Документы описывают живое дерево** `risk:low` `depends:[S03]`
   > After this: docs/architecture.md описывает раскладку bookhub (apps/, packages/ по ответственности), правило «новая область — модуль внутри library», две проверки импортов и пути @bookhub/*; README монорепозитория и apps/library содержат списки и счёт случаев, сгенерированные из живого дерева и живого лога smoke (D079); финальный приёмочный прогон милстоуна зелёный.
 
 ## Boundary Map
@@ -35,4 +35,4 @@
 | packages/persistence/memory (@bookhub/persistence-memory) | scope:persistence | @bookhub/core | peer: @nestjs/common |
 
 Внутри apps/library (check-imports): domain, application, api → только @bookhub/core; infrastructure → @bookhub/core + @bookhub/transport-* / @bookhub/persistence-*; cross-module только через modules/<m>/api/.
-<!-- gsd:state-version=221:1 -->
+<!-- gsd:state-version=264:1 -->

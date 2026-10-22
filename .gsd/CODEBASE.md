@@ -1,7 +1,7 @@
 # Codebase Map
 
-Generated: 2026-10-22T12:09:17Z | Files: 500 | Described: 0/500
-<!-- gsd:codebase-meta {"generatedAt":"2026-10-22T12:09:17Z","fingerprint":"f4af9576370fec7c93244179281edb6dcdaa0f57","fileCount":500,"truncated":true} -->
+Generated: 2026-10-22T13:31:15Z | Files: 500 | Described: 0/500
+<!-- gsd:codebase-meta {"generatedAt":"2026-10-22T13:31:15Z","fingerprint":"59cf96774b7be2d462eca3929d9a19f01e4f35b6","fileCount":500,"truncated":true} -->
 Note: Truncated to first 500 files. Run with higher --max-files to include all.
 
 ### (root)/
@@ -17,6 +17,7 @@ Note: Truncated to first 500 files. Run with higher --max-files to include all.
 - `bookhub/package.json`
 - `bookhub/pnpm-lock.yaml`
 - `bookhub/pnpm-workspace.yaml`
+- `bookhub/README.md`
 - `bookhub/tsconfig.base.json`
 
 ### bookhub/apps/library/
@@ -202,10 +203,64 @@ Note: Truncated to first 500 files. Run with higher --max-files to include all.
 - `bookhub/apps/library/src/modules/loan/infrastructure/persistence/repositories/memory-loan.repository.ts`
 
 ### bookhub/apps/library/test/
+- `bookhub/apps/library/test/check-boundary-cases.ts`
+- `bookhub/apps/library/test/check-doc-path-cases.ts`
+- `bookhub/apps/library/test/check-doc-paths.ts`
 - `bookhub/apps/library/test/check-import-cases.ts`
 - `bookhub/apps/library/test/check-imports.ts`
 - `bookhub/apps/library/test/check-machinery.ts`
+- `bookhub/apps/library/test/check-readme-cases.ts`
+- `bookhub/apps/library/test/check-workspace.ts`
+- `bookhub/apps/library/test/readme-blocks.ts`
 - `bookhub/apps/library/test/smoke.ts`
+
+### bookhub/apps/library/test/boundary-cases/core-persistence-memory/
+- `bookhub/apps/library/test/boundary-cases/core-persistence-memory/expected.txt`
+
+### bookhub/apps/library/test/boundary-cases/core-persistence-memory/packages/core/src/
+- `bookhub/apps/library/test/boundary-cases/core-persistence-memory/packages/core/src/boundary-case.ts`
+
+### bookhub/apps/library/test/boundary-cases/core-transport-http/
+- `bookhub/apps/library/test/boundary-cases/core-transport-http/expected.txt`
+
+### bookhub/apps/library/test/boundary-cases/core-transport-http/packages/core/src/
+- `bookhub/apps/library/test/boundary-cases/core-transport-http/packages/core/src/boundary-case.ts`
+
+### bookhub/apps/library/test/boundary-cases/package-library/
+- `bookhub/apps/library/test/boundary-cases/package-library/expected.txt`
+
+### bookhub/apps/library/test/boundary-cases/package-library/packages/core/src/
+- `bookhub/apps/library/test/boundary-cases/package-library/packages/core/src/boundary-case.ts`
+
+### bookhub/apps/library/test/boundary-cases/package-library/packages/persistence/memory/src/
+- `bookhub/apps/library/test/boundary-cases/package-library/packages/persistence/memory/src/boundary-case.ts`
+
+### bookhub/apps/library/test/boundary-cases/package-library/packages/transport/http/src/
+- `bookhub/apps/library/test/boundary-cases/package-library/packages/transport/http/src/boundary-case.ts`
+
+### bookhub/apps/library/test/boundary-cases/persistence-memory-transport-http/
+- `bookhub/apps/library/test/boundary-cases/persistence-memory-transport-http/expected.txt`
+
+### bookhub/apps/library/test/boundary-cases/persistence-memory-transport-http/packages/persistence/memory/src/
+- `bookhub/apps/library/test/boundary-cases/persistence-memory-transport-http/packages/persistence/memory/src/boundary-case.ts`
+
+### bookhub/apps/library/test/boundary-cases/transport-http-persistence-memory/
+- `bookhub/apps/library/test/boundary-cases/transport-http-persistence-memory/expected.txt`
+
+### bookhub/apps/library/test/boundary-cases/transport-http-persistence-memory/packages/transport/http/src/
+- `bookhub/apps/library/test/boundary-cases/transport-http-persistence-memory/packages/transport/http/src/boundary-case.ts`
+
+### bookhub/apps/library/test/doc-path-cases/anchored/
+- `bookhub/apps/library/test/doc-path-cases/anchored/doc.md`
+- `bookhub/apps/library/test/doc-path-cases/anchored/expected.txt`
+
+### bookhub/apps/library/test/doc-path-cases/link/
+- `bookhub/apps/library/test/doc-path-cases/link/doc.md`
+- `bookhub/apps/library/test/doc-path-cases/link/expected.txt`
+
+### bookhub/apps/library/test/doc-path-cases/ts-suffix/
+- `bookhub/apps/library/test/doc-path-cases/ts-suffix/doc.md`
+- `bookhub/apps/library/test/doc-path-cases/ts-suffix/expected.txt`
 
 ### bookhub/apps/library/test/import-cases/adjacent-adapter/
 - `bookhub/apps/library/test/import-cases/adjacent-adapter/expected.txt`
@@ -348,6 +403,22 @@ Note: Truncated to first 500 files. Run with higher --max-files to include all.
 ### bookhub/apps/library/test/import-cases/unresolved/modules/book/domain/
 - `bookhub/apps/library/test/import-cases/unresolved/modules/book/domain/book.entity.ts`
 
+### bookhub/apps/library/test/readme-cases/kind-missing/
+- `bookhub/apps/library/test/readme-cases/kind-missing/expected.txt`
+- `bookhub/apps/library/test/readme-cases/kind-missing/README.md`
+
+### bookhub/apps/library/test/readme-cases/stale/
+- `bookhub/apps/library/test/readme-cases/stale/expected.txt`
+- `bookhub/apps/library/test/readme-cases/stale/README.md`
+
+### bookhub/apps/library/test/readme-cases/unclosed/
+- `bookhub/apps/library/test/readme-cases/unclosed/expected.txt`
+- `bookhub/apps/library/test/readme-cases/unclosed/README.md`
+
+### bookhub/apps/library/test/readme-cases/unknown/
+- `bookhub/apps/library/test/readme-cases/unknown/expected.txt`
+- `bookhub/apps/library/test/readme-cases/unknown/README.md`
+
 ### bookhub/packages/core/
 - `bookhub/packages/core/package.json`
 - `bookhub/packages/core/tsconfig.json`
@@ -411,25 +482,6 @@ Note: Truncated to first 500 files. Run with higher --max-files to include all.
 - `spike/dto.md`
 - `spike/entity.md`
 - `spike/expected.json`
-- `spike/package-lock.json`
-- `spike/package.json`
-- `spike/repository.md`
 
 ### spike/files/
-- *(255 files: 255 .ts)*
-
-### spike/results/
-- `spike/results/2026-10-01T15-20-59-241Z.json`
-- `spike/results/2026-10-01T15-20-59-241Z.md`
-- `spike/results/2026-10-02T10-35-21-238Z-checkpoint.md`
-- `spike/results/2026-10-02T10-35-21-238Z-matrix-controller.md`
-- `spike/results/2026-10-02T10-35-21-238Z-verdicts.md`
-- `spike/results/2026-10-02T10-35-21-238Z.json`
-- `spike/results/2026-10-02T10-35-21-238Z.md`
-- `spike/results/2026-10-02T13-02-15-479Z-checkpoint.md`
-- `spike/results/2026-10-02T13-02-15-479Z-matrix-controller.md`
-- `spike/results/2026-10-02T13-02-15-479Z-matrix-dto.md`
-- `spike/results/2026-10-02T13-02-15-479Z-matrix-entity.md`
-- `spike/results/2026-10-02T13-02-15-479Z-matrix-repository.md`
-- `spike/results/2026-10-02T13-02-15-479Z-matrix-service.md`
-- `spike/results/2026-10-02T13-02-15-479Z-verdicts.md`
+- *(239 files: 239 .ts)*

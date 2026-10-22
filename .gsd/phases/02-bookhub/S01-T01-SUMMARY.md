@@ -53,4 +53,4 @@ Verify из плана разбит на две отдельные команд�
 - `.gsd/phases/02-bookhub/02-01-smoke-diff.mjs`
 - `.gsd/phases/02-bookhub/02-01-smoke-before.log`
 - `.gsd/phases/02-bookhub/02-01-smoke-after.log`
-<!-- gsd:state-version=210:1 -->
+<!-- gsd:state-version=241:1 -->

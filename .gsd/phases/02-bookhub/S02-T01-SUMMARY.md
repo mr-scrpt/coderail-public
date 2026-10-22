@@ -98,4 +98,4 @@ check-imports (node dist/test/check-imports.js) падает с 2 нарушен
 - `bookhub/apps/library/src/modules`
 - `bookhub/apps/library/src/shared/infrastructure`
 - `bookhub/apps/library/test/check-machinery.ts`
-<!-- gsd:state-version=210:1 -->
+<!-- gsd:state-version=241:1 -->

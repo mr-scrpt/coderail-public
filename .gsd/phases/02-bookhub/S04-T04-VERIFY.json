@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "taskId": "T04",
+  "unitId": "M002/S04/T04",
+  "timestamp": 1792675672767,
+  "passed": true,
+  "discoverySource": "task-plan",
+  "checks": [
+    {
+      "command": "pnpm -C bookhub --filter @bookhub/library build && pnpm -C bookhub --filter @bookhub/library run check:readme && pnpm -C bookhub --filter @bookhub/library run check:docs:paths && test -s bookhub/README.md && grep -q 'generated:parts' bookhub/README.md && grep -q 'nx run-many -t build lint test' bookhub/README.md && grep -q 'bookhub/README.md' bookhub/apps/library/test/check-doc-paths.ts && grep -q '\"description\"' bookhub/packages/core/package.json && ! grep -q 'shared/' bookhub/README.md && ! grep -q '\"scripts\"' bookhub/package.json && pnpm -C bookhub exec nx run-many -t build lint test --skip-nx-cache",
+      "exitCode": 0,
+      "durationMs": 5270,
+      "verdict": "pass"
+    }
+  ]
+}

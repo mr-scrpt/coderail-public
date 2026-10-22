@@ -18,4 +18,4 @@ gsd_exec c3ecd66f-645b-49a1-b23b-a790b01ffd39: pnpm --dir bookhub --filter @book
 ## Next Action
 
 Повторить проверки задачи через gsd_exec (check:boundaries:cases, run-many build lint test, негативная проба с переименованным каталогом) и сдать T02 через gsd_task_complete без блокера. В Deviations записать два отступления: поле exports у library (по слову человека «Делай», вариант A) и process.chdir в бегуне.
-<!-- gsd:state-version=221:1 -->
+<!-- gsd:state-version=236:1 -->

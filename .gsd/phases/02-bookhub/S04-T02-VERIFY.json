@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "taskId": "T02",
+  "unitId": "M002/S04/T02",
+  "timestamp": 1792674921429,
+  "passed": true,
+  "discoverySource": "task-plan",
+  "checks": [
+    {
+      "command": "pnpm -C bookhub --filter @bookhub/library build && pnpm -C bookhub --filter @bookhub/library run check:docs:paths && ! grep -q 'shared/' docs/architecture.md && ! grep -q 'shared/' docs/wire-contract.md && ! grep -q 'shared/' docs/idempotency.md && ! grep -q 'shared/' .claude/skills/symmetry/SKILL.md && ! grep -q 'shared/' .claude/skills/symmetry/examples.md && ! grep -q '.planning/phases' docs/architecture.md && ! grep -q '.planning/phases' .claude/skills/symmetry/examples.md && grep -q '@nx/enforce-module-boundaries' docs/architecture.md && grep -q 'check-imports' docs/architecture.md && grep -q '@bookhub/persistence-memory' docs/architecture.md && grep -q 'bookhub/apps/library/src/modules/' docs/architecture.md",
+      "exitCode": 0,
+      "durationMs": 132,
+      "verdict": "pass"
+    }
+  ]
+}
