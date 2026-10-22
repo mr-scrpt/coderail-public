@@ -1,0 +1,1 @@
+DOC PATH MISSING bookhub/apps/library/test/doc-path-cases/ts-suffix/doc.md:5 -> book.vanished-handler.ts
