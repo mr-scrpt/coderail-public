@@ -12,7 +12,9 @@
   },
   "scripts": {
     "build": "tsc -b",
-    "check:machinery": "node dist/test/check-machinery.js"
+    "check:machinery": "node dist/test/check-machinery.js",
+    "lint": "eslint .",
+    "test": "pnpm run check:machinery"
   },
   "dependencies": {
     "@bookhub/core": "workspace:*"
@@ -25,8 +27,14 @@
     "@types/node": "22.20.5",
     "class-transformer": "0.5.1",
     "class-validator": "0.15.1",
+    "eslint": "10.13.0",
     "reflect-metadata": "0.2.2",
     "rxjs": "7.8.2",
     "typescript": "5.9.3"
+  },
+  "nx": {
+    "tags": [
+      "scope:persistence"
+    ]
   }
 }

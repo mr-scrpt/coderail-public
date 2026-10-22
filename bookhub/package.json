@@ -1,5 +1,12 @@
 {
   "name": "bookhub",
   "private": true,
-  "packageManager": "pnpm@12.14.0"
+  "packageManager": "pnpm@12.14.0",
+  "devDependencies": {
+    "@nx/eslint-plugin": "24.0.0",
+    "@typescript-eslint/parser": "8.72.0",
+    "eslint": "10.13.0",
+    "nx": "24.0.0",
+    "typescript": "5.9.3"
+  }
 }

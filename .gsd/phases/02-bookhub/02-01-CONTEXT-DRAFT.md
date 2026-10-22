@@ -12,4 +12,4 @@ status: draft
 - Старое имя `nest-library` заменяется везде, включая `docs/tz.md` (Приложение B, `examples/nest-library/`) и `docs/milestone-2-brief.md`; без пометки «раньше назывался»; поиск вне `.gsd/` и бэкапов пуст без исключений.
 - pnpm ставится через mise; точная версия закрепляется в поле `packageManager` корневого `package.json` (corepack в Node 26 нет).
 - «Тот же набор случаев» доказывается так: лог smoke снимается до переезда в материалы шага (`.gsd/`), после переезда — сравнение программой, где разрешена только замена `urn:nest-library:error` → `urn:bookhub:error` (и domain); любая другая разница — провал.
-<!-- gsd:state-version=117:1 -->
+<!-- gsd:state-version=149:1 -->

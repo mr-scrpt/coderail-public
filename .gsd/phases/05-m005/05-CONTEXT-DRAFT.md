@@ -9,4 +9,4 @@
 - Kafka (`@bookhub/messaging-kafka`) для отправки и приёма, Debezium → Kafka, очередь отказов в Kafka (темы повтора и отказов).
 - Тест цепочки проходит на четырёх сочетаниях: память+RabbitMQ, память+Kafka, Postgres+Debezium→RabbitMQ, Postgres+Debezium→Kafka.
 - Идёт перед M006, чтобы общий договор брокера проверился до бронирований (порядок событий по книге).
-<!-- gsd:state-version=81:1 -->
+<!-- gsd:state-version=149:1 -->

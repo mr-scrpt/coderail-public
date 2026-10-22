@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "taskId": "T01",
+  "unitId": "M002/S02/T01",
+  "timestamp": 1792652105919,
+  "passed": true,
+  "discoverySource": "task-plan",
+  "checks": [
+    {
+      "command": "pnpm --dir bookhub install --frozen-lockfile && pnpm --dir bookhub -r build && test ! -e bookhub/apps/library/src/shared/kernel && ! grep -rq \"shared/kernel\" bookhub/apps/library/src bookhub/apps/library/test && pnpm --dir bookhub/apps/library run check:machinery && pnpm --dir bookhub/apps/library exec env PORT=0 node dist/test/smoke.js",
+      "exitCode": 0,
+      "durationMs": 687,
+      "verdict": "pass"
+    }
+  ],
+  "postExecutionChecks": [
+    {
+      "category": "pattern",
+      "target": "bookhub/apps/library/test/check-machinery.ts",
+      "passed": true,
+      "message": "File bookhub/apps/library/test/check-machinery.ts mixes async/await with .then() promise chaining — consider using consistent async style",
+      "blocking": false
+    }
+  ]
+}

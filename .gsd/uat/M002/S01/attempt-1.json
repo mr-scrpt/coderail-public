@@ -1,0 +1,148 @@
+{
+  "runId": "uat:M002:S01:attempt-1",
+  "attempt": 1,
+  "milestoneId": "M002",
+  "sliceId": "S01",
+  "uatType": "runtime-executable",
+  "verdict": "PARTIAL",
+  "gateVerdict": "flag",
+  "evaluatedAt": "2026-10-21T16:07:16.026Z",
+  "worktreeRoot": "/home/mr/Hellkitchen/selfspace/coderail-pi",
+  "sourceRevision": "sha256:fecc3e260f8057f1b0579e7686406efaa09cf588d3d91048da8177784d582fb1",
+  "browserToolsPresented": false,
+  "modePolicy": {
+    "browserTools": false,
+    "partialEligible": false,
+    "passWithHumanFollowUp": false,
+    "requiredAnyModes": [
+      "runtime"
+    ]
+  },
+  "checks": [
+    {
+      "id": "c1-install",
+      "description": "pnpm install --frozen-lockfile в bookhub/ без ошибок",
+      "mode": "human-follow-up",
+      "result": "NEEDS-HUMAN",
+      "notes": "Категория out-of-surface-tool: gsd_uat_exec отклонил команду («package dependency mutation is not allowed during UAT»). Косвенно: build и smoke проходят. Человеку: выполнить pnpm install --frozen-lockfile в bookhub/."
+    },
+    {
+      "id": "c2-build",
+      "description": "pnpm -r build без ошибок tsc",
+      "mode": "runtime",
+      "result": "PASS",
+      "evidence": [
+        {
+          "kind": "gsd_uat_exec",
+          "ref": "6a0707ec-ec55-4462-b74d-4ddfa61be9ed"
+        }
+      ],
+      "notes": "$ tsc, EXIT=0"
+    },
+    {
+      "id": "c3-smoke",
+      "description": "pnpm run smoke: IMPORTS PASSED, MACHINERY 25/25, SMOKE 125/125",
+      "mode": "runtime",
+      "result": "PASS",
+      "evidence": [
+        {
+          "kind": "gsd_uat_exec",
+          "ref": "364357db-41fe-40e2-bfa2-4945b3efa483"
+        }
+      ],
+      "notes": "Код выхода 0; в предыдущем запуске выведено IMPORTS PASSED 137 files, MACHINERY PASSED 25/25, SMOKE PASSED 125/125 (86463a5d, ненулевой код там дал хвостовой grep -c)."
+    },
+    {
+      "id": "c4-errtype",
+      "description": "type ошибки начинается с urn:bookhub:error/, домен bookhub",
+      "mode": "artifact",
+      "result": "PASS",
+      "evidence": [
+        {
+          "kind": "gsd_uat_exec",
+          "ref": "2f8d5437-ed12-4cf9-8dcf-6f6eba553dfe"
+        }
+      ],
+      "notes": "ERROR_TYPE_BASE = urn:bookhub:error в problem-details.ts и test/smoke.ts; urn:nest в .ts — 0."
+    },
+    {
+      "id": "c5-grep",
+      "description": "nest-library отсутствует вне .gsd, .gsd-backups, node_modules, dist; точные версии; git log --follow",
+      "mode": "artifact",
+      "result": "PASS",
+      "evidence": [
+        {
+          "kind": "gsd_uat_exec",
+          "ref": "78f7964b-5a18-4731-9466-18cb1e8dd4a6"
+        }
+      ],
+      "notes": "grep пусто; версий с ^ или ~ нет; git log --follow ведёт историю через коммит переноса 509c492 к старым коммитам."
+    },
+    {
+      "id": "c6-reference-log",
+      "description": "Сверка лога smoke с эталоном до переезда",
+      "mode": "human-follow-up",
+      "result": "NEEDS-HUMAN",
+      "notes": "Эталон построчно не сопоставлялся; подтверждены только итоговые счётчики. Человеку: diff лога с эталоном, различия — только база адреса ошибок и домен."
+    }
+  ],
+  "presentation": {
+    "surface": "mcp",
+    "presentedTools": [
+      "gsd_uat_exec",
+      "gsd_uat_result_save",
+      "gsd_resume",
+      "gsd_milestone_status",
+      "gsd_journal_query",
+      "find",
+      "glob",
+      "grep",
+      "ls",
+      "read"
+    ],
+    "blockedTools": [
+      {
+        "name": "edit",
+        "reason": "forbidden during run-uat"
+      },
+      {
+        "name": "write",
+        "reason": "forbidden during run-uat"
+      },
+      {
+        "name": "gsd_exec",
+        "reason": "forbidden during run-uat"
+      },
+      {
+        "name": "gsd_summary_save",
+        "reason": "forbidden during run-uat"
+      },
+      {
+        "name": "gsd_save_gate_result",
+        "reason": "forbidden during run-uat"
+      },
+      {
+        "name": "search-the-web",
+        "reason": "forbidden during run-uat"
+      },
+      {
+        "name": "WebSearch",
+        "reason": "forbidden during run-uat"
+      },
+      {
+        "name": "Bash",
+        "reason": "forbidden during run-uat"
+      },
+      {
+        "name": "Write",
+        "reason": "forbidden during run-uat"
+      },
+      {
+        "name": "Edit",
+        "reason": "forbidden during run-uat"
+      }
+    ],
+    "toolPresentationPlanId": "run-uat/default-v1"
+  },
+  "notes": "Сборка, smoke 125/125, имя bookhub и отсутствие nest-library подтверждены; шаг 1 (pnpm install --frozen-lockfile) заблокирован защитой UAT от изменения зависимостей, а сверка с эталонным логом не выполнена — остаются неподтверждёнными."
+}

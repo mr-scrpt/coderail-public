@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "taskId": "T03",
+  "unitId": "M002/S01/T03",
+  "timestamp": 1792598661563,
+  "passed": true,
+  "discoverySource": "task-plan",
+  "checks": [
+    {
+      "command": "pnpm -C bookhub -r build && pnpm -C bookhub --filter @bookhub/library smoke && node .gsd/phases/02-bookhub/02-01-smoke-diff.mjs compare bookhub/apps/library .gsd/phases/02-bookhub/02-01-smoke-before.log && grep -q 'urn:bookhub:error' bookhub/apps/library/src/shared/infrastructure/http/problem-details.ts && grep -q 'urn:bookhub:error' bookhub/apps/library/test/smoke.ts && grep -q '\"bookhub\"' bookhub/apps/library/src/shared/kernel/error-reasons.ts && grep -q '](../../../docs/architecture.md)' bookhub/apps/library/README.md && test -f docs/architecture.md && ! rg -q -i 'nest-library' bookhub",
+      "exitCode": 0,
+      "durationMs": 2014,
+      "verdict": "pass"
+    }
+  ]
+}

@@ -898,4 +898,4 @@ console.log("throw only in the replier, new Map only in memory-store, no unwrap,
 
 **Research date:** 2026-10-12
 **Valid until:** 2026-11-11 (30 дней; версии зависимостей закреплены точно, Nest 11.2.7 и zod 4.6.6 зафиксированы в lock)
-<!-- gsd:state-version=49:1 -->
+<!-- gsd:state-version=149:1 -->

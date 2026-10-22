@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "taskId": "T05",
+  "unitId": "M002/S02/T05",
+  "timestamp": 1792652858402,
+  "passed": true,
+  "discoverySource": "task-plan",
+  "checks": [
+    {
+      "command": "pnpm --dir bookhub install --frozen-lockfile && pnpm --dir bookhub -r build && pnpm --dir bookhub -r run check:machinery && pnpm --dir bookhub/apps/library run smoke && pnpm --dir bookhub/apps/library run check:imports:cases && test ! -e bookhub/apps/library/src/shared",
+      "exitCode": 0,
+      "durationMs": 1080,
+      "verdict": "pass"
+    }
+  ]
+}

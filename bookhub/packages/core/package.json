@@ -11,12 +11,19 @@
     }
   },
   "scripts": {
-    "build": "tsc -b"
+    "build": "tsc -b",
+    "lint": "eslint ."
   },
   "dependencies": {
     "zod": "4.6.6"
   },
   "devDependencies": {
+    "eslint": "10.13.0",
     "typescript": "5.9.3"
+  },
+  "nx": {
+    "tags": [
+      "scope:core"
+    ]
   }
 }

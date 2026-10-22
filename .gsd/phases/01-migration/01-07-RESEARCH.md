@@ -704,4 +704,4 @@ export const LOAN_PERIOD = { durationMs: 1_209_600_000 } as const;   // 14 су�
 
 **Research date:** 2026-10-19
 **Valid until:** 2026-11-18 (стек закреплён точными версиями; меняется только при правке lock-файла)
-<!-- gsd:state-version=49:1 -->
+<!-- gsd:state-version=149:1 -->

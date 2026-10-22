@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "taskId": "T02",
+  "unitId": "M002/S02/T02",
+  "timestamp": 1792652290173,
+  "passed": true,
+  "discoverySource": "task-plan",
+  "checks": [
+    {
+      "command": "pnpm --dir bookhub install --frozen-lockfile && pnpm --dir bookhub -r build && test ! -e bookhub/apps/library/src/shared && ! grep -rq \"shared/\" bookhub/apps/library/src bookhub/apps/library/test && ! grep -q \"page-token\" bookhub/packages/persistence/memory/src/index.ts && ! grep -q \"pagination-bounds\" bookhub/packages/persistence/memory/src/index.ts && pnpm --dir bookhub/apps/library run check:machinery && pnpm --dir bookhub/apps/library exec env PORT=0 node dist/test/smoke.js",
+      "exitCode": 0,
+      "durationMs": 783,
+      "verdict": "pass"
+    }
+  ],
+  "postExecutionChecks": [
+    {
+      "category": "pattern",
+      "target": "bookhub/packages/persistence/memory/src/memory-transaction.ts",
+      "passed": true,
+      "message": "File bookhub/packages/persistence/memory/src/memory-transaction.ts mixes async/await with .then() promise chaining — consider using consistent async style",
+      "blocking": false
+    },
+    {
+      "category": "pattern",
+      "target": "bookhub/apps/library/test/check-machinery.ts",
+      "passed": true,
+      "message": "File bookhub/apps/library/test/check-machinery.ts mixes async/await with .then() promise chaining — consider using consistent async style",
+      "blocking": false
+    }
+  ]
+}

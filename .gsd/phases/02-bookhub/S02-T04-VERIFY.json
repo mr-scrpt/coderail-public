@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "taskId": "T04",
+  "unitId": "M002/S02/T04",
+  "timestamp": 1792652619437,
+  "passed": true,
+  "discoverySource": "task-plan",
+  "checks": [
+    {
+      "command": "pnpm --dir bookhub -r build && pnpm --dir bookhub/packages/persistence/memory run check:machinery && pnpm --dir bookhub/apps/library run check:machinery && pnpm --dir bookhub/apps/library run smoke && grep -q \"TOTAL_CASES = 16\" bookhub/packages/persistence/memory/test/check-machinery.ts && grep -q \"TOTAL_CASES = 9\" bookhub/apps/library/test/check-machinery.ts",
+      "exitCode": 0,
+      "durationMs": 822,
+      "verdict": "pass"
+    }
+  ],
+  "postExecutionChecks": [
+    {
+      "category": "pattern",
+      "target": "bookhub/packages/persistence/memory/test/check-machinery.ts",
+      "passed": true,
+      "message": "File bookhub/packages/persistence/memory/test/check-machinery.ts mixes async/await with .then() promise chaining — consider using consistent async style",
+      "blocking": false
+    }
+  ]
+}
