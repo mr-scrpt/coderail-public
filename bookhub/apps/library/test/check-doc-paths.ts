@@ -8,6 +8,7 @@ const DOCS = [
   "docs/wire-contract.md",
   "docs/idempotency.md",
   "bookhub/apps/library/README.md",
+  "bookhub/README.md",
   ".claude/skills/symmetry/SKILL.md",
   ".claude/skills/symmetry/examples.md",
 ];

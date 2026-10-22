@@ -1,6 +1,7 @@
 {
   "name": "@bookhub/transport-http",
   "version": "0.0.0",
+  "description": "HTTP edge: replayer, error filter, RFC 9457 error body, conversion of the request number to an integer",
   "private": true,
   "main": "./dist/src/index.js",
   "types": "./dist/src/index.d.ts",

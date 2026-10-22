@@ -1,5 +1,6 @@
 {
   "name": "@bookhub/library",
+  "description": "NestJS app: domain modules (books and loans) split into domain, application and infrastructure layers, the assembly, and eleven HTTP routes",
   "private": true,
   "exports": {
     ".": {

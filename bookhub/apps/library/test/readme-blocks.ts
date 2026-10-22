@@ -1,6 +1,7 @@
 import { spawnSync } from "node:child_process";
 import * as fs from "node:fs";
 import * as path from "node:path";
+import { pathToFileURL } from "node:url";
 
 interface Runner {
   part: string;
@@ -28,10 +29,23 @@ interface Smoke {
   cases: string[];
 }
 
+interface Part {
+  name: string;
+  dir: string;
+  tags: string[];
+  description: string;
+}
+
+interface DepConstraint {
+  sourceTag: string;
+  onlyDependOnLibsWithTags?: string[];
+  notDependOnLibsWithTags?: string[];
+}
+
 const REPO_ROOT = path.resolve(__dirname, "../../../../..");
 const SRC_ROOT = "bookhub/apps/library/src";
 const TEST_ROOT = "bookhub/apps/library/test";
-const DEFAULT_FILES = ["bookhub/apps/library/README.md"];
+const DEFAULT_FILES = ["bookhub/README.md", "bookhub/apps/library/README.md"];
 const WRITE_FLAG = "--write";
 
 const RUNNERS: Record<string, Runner> = {
@@ -54,6 +68,14 @@ const SMOKE_BLOCKS = ["smoke-total"];
 const KIND_MEMBERS = "kind-members:";
 const PASSED = "passed:";
 const SMOKE_CASES = "smoke-cases:";
+const PARTS = "parts";
+const APPS_ROOT = "bookhub/apps";
+const PACKAGES_ROOT = "bookhub/packages";
+const PARTS_SKIPPED = ["node_modules", "dist"];
+const MANIFEST = "package.json";
+const ESLINT_CONFIG = "bookhub/eslint.config.mjs";
+const BOUNDARY_RULE = "@nx/enforce-module-boundaries";
+const ANY_TAG = "*";
 const MARKER = /<!-- (\/?)generated:(\S+) -->/g;
 const PASSED_LINE = /^[A-Z][A-Z ]* PASSED \S/;
 const SMOKE_CASE_LINE = /^SMOKE (\d+) (.+) OK$/;
@@ -113,6 +135,19 @@ class Tree {
 class Sources {
   private tree: Tree | undefined;
   private readonly runs = new Map<string, string[] | string>();
+  private table: string | string[] | undefined;
+
+  // Table of parts or failure lines; the ESLint config is an ESM module, so it is loaded in advance and once.
+  async loadParts(): Promise<void> {
+    this.table ??= await partsTable();
+  }
+
+  parts(): string {
+    if (this.table === undefined || typeof this.table !== "string") {
+      throw new SourceFailure(this.table ?? `README SOURCE FAILED ${PARTS} not-loaded`);
+    }
+    return this.table;
+  }
 
   liveTree(): Tree {
     this.tree ??= new Tree();
@@ -173,7 +208,125 @@ class Sources {
   }
 }
 
-class SourceFailure extends Error {}
+class SourceFailure extends Error {
+  readonly problems: string[];
+
+  constructor(problems: string | string[]) {
+    const list = typeof problems === "string" ? [problems] : problems;
+    super(list.join("\n"));
+    this.problems = list;
+  }
+}
+
+// Parts directories: direct children of apps/ and any directory under packages/ with a package.json, as in pnpm-workspace.yaml.
+function partDirs(dir: string, deep: boolean): string[] {
+  const found: string[] = [];
+  for (const entry of fs.readdirSync(path.join(REPO_ROOT, dir), { withFileTypes: true })) {
+    if (!entry.isDirectory() || PARTS_SKIPPED.includes(entry.name)) {
+      continue;
+    }
+    const relative = `${dir}/${entry.name}`;
+    if (fs.existsSync(path.join(REPO_ROOT, relative, MANIFEST))) {
+      found.push(relative);
+    }
+    if (deep) {
+      found.push(...partDirs(relative, deep));
+    }
+  }
+  return found.sort();
+}
+
+function strings(value: unknown): string[] | null {
+  return Array.isArray(value) && value.every((item) => typeof item === "string") ? value : null;
+}
+
+function readPart(dir: string, problems: string[]): Part | null {
+  let manifest: Record<string, unknown>;
+  try {
+    manifest = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, dir, MANIFEST), "utf8")) as Record<string, unknown>;
+  } catch {
+    problems.push(`README SOURCE FAILED ${PARTS} ${dir}/${MANIFEST}`);
+    return null;
+  }
+  const nx = (manifest.nx ?? {}) as Record<string, unknown>;
+  const tags = strings(nx.tags) ?? [];
+  const fields: [string, boolean][] = [
+    ["name", typeof manifest.name === "string" && manifest.name !== ""],
+    ["description", typeof manifest.description === "string" && manifest.description.trim() !== ""],
+    ["nx.tags", tags.length > 0],
+  ];
+  const incomplete = fields.filter(([, present]) => !present).map(([field]) => field);
+  problems.push(...incomplete.map((field) => `README PART INCOMPLETE ${dir} ${field}`));
+  if (incomplete.length > 0) {
+    return null;
+  }
+  return { name: String(manifest.name), dir, tags, description: String(manifest.description).trim() };
+}
+
+async function depConstraints(): Promise<DepConstraint[] | string> {
+  let config: unknown;
+  try {
+    config = ((await import(pathToFileURL(path.join(REPO_ROOT, ESLINT_CONFIG)).href)) as { default: unknown }).default;
+  } catch {
+    return `README SOURCE FAILED ${PARTS} ${ESLINT_CONFIG} import`;
+  }
+  const entries = Array.isArray(config) ? (config as { rules?: Record<string, unknown> }[]) : [];
+  const rule = entries.map((entry) => entry.rules?.[BOUNDARY_RULE]).find((value) => value !== undefined);
+  const options = Array.isArray(rule) ? (rule[1] as { depConstraints?: unknown } | undefined) : undefined;
+  const constraints = options?.depConstraints;
+  if (!Array.isArray(constraints)) {
+    return `README SOURCE FAILED ${PARTS} ${ESLINT_CONFIG} ${BOUNDARY_RULE}`;
+  }
+  return constraints as DepConstraint[];
+}
+
+function hasAny(tags: string[], wanted: string[]): boolean {
+  return wanted.includes(ANY_TAG) || tags.some((tag) => wanted.includes(tag));
+}
+
+// A part may depend on another one if that one passes every rule labeled with the part; if there is no rule, on none.
+function allowedTargets(part: Part, parts: Part[], constraints: DepConstraint[]): Part[] {
+  const applicable = constraints.filter(
+    (constraint) => constraint.sourceTag === ANY_TAG || part.tags.includes(constraint.sourceTag),
+  );
+  if (applicable.length === 0) {
+    return [];
+  }
+  return parts.filter(
+    (target) =>
+      target !== part &&
+      applicable.every(
+        (constraint) =>
+          hasAny(target.tags, constraint.onlyDependOnLibsWithTags ?? [ANY_TAG]) &&
+          !target.tags.some((tag) => (constraint.notDependOnLibsWithTags ?? []).includes(tag)),
+      ),
+  );
+}
+
+async function partsTable(): Promise<string | string[]> {
+  const problems: string[] = [];
+  const dirs = [...partDirs(APPS_ROOT, false), ...partDirs(PACKAGES_ROOT, true)];
+  const parts = dirs.map((dir) => readPart(dir, problems)).filter((part): part is Part => part !== null);
+  const constraints = await depConstraints();
+  if (typeof constraints === "string") {
+    problems.push(constraints);
+  }
+  if (problems.length > 0 || typeof constraints === "string") {
+    return problems;
+  }
+  const rows = parts.map((part) => {
+    const targets = allowedTargets(part, parts, constraints).map((target) => code(target.name));
+    const cells = [
+      code(part.name),
+      code(`${part.dir}/`),
+      part.tags.map(code).join(", "),
+      targets.length > 0 ? targets.join(", ") : "—",
+      part.description.replace(/\|/g, "\\|"),
+    ];
+    return `| ${cells.join(" | ")} |`;
+  });
+  return ["| Part | Path | Tag | Can depend on | What is inside |", "|---|---|---|---|---|", ...rows].join("\n");
+}
 
 function smokeRange(name: string): [number, number] | null {
   const match = /^(\d+)-(\d+)$/.exec(name.slice(SMOKE_CASES.length));
@@ -186,7 +339,7 @@ function smokeRange(name: string): [number, number] | null {
 }
 
 function known(name: string): boolean {
-  if (TREE_BLOCKS.includes(name) || SMOKE_BLOCKS.includes(name)) {
+  if (TREE_BLOCKS.includes(name) || SMOKE_BLOCKS.includes(name) || name === PARTS) {
     return true;
   }
   if (name.startsWith(KIND_MEMBERS)) {
@@ -302,6 +455,9 @@ function render(block: Block, blocks: Block[], sources: Sources): string {
   if (name.startsWith(PASSED)) {
     return code(sources.passed(name.slice(PASSED.length)));
   }
+  if (name === PARTS) {
+    return sources.parts();
+  }
   const smoke = sources.smoke();
   if (name === "smoke-total") {
     return String(smoke.total);
@@ -364,7 +520,7 @@ function rewritten(parsed: Parsed, rendered: Map<Block, string>): string {
   return lines.join("\n");
 }
 
-function main(): void {
+async function main(): Promise<void> {
   const args = process.argv.slice(2);
   const write = args.includes(WRITE_FLAG);
   const named = args.filter((arg) => arg !== WRITE_FLAG);
@@ -387,28 +543,38 @@ function main(): void {
       problems.push(...kindProblems(shown, parsed.blocks, sources.liveTree()));
     }
     const rendered = new Map<Block, string>();
-    try {
-      if (parsed.blocks.some((block) => block.name.startsWith(SMOKE_CASES))) {
-        problems.push(...rangeProblems(shown, parsed.blocks, sources.smoke().total));
-      }
-      for (const block of parsed.blocks) {
-        rendered.set(block, render(block, parsed.blocks, sources));
-      }
-    } catch (error) {
-      if (!(error instanceof SourceFailure)) {
-        throw error;
-      }
-      if (!problems.includes(error.message)) {
-        problems.push(error.message);
-      }
-      continue;
+    if (parsed.blocks.some((block) => block.name === PARTS)) {
+      await sources.loadParts();
     }
-    blockCount += parsed.blocks.length;
+    // A source failure lifts only its own blocks: the remaining blocks of the file are checked, a stale block does not hide.
+    const attempt = (step: () => void): boolean => {
+      try {
+        step();
+        return true;
+      } catch (error) {
+        if (!(error instanceof SourceFailure)) {
+          throw error;
+        }
+        problems.push(...error.problems.filter((problem) => !problems.includes(problem)));
+        return false;
+      }
+    };
+    let complete = true;
+    if (parsed.blocks.some((block) => block.name.startsWith(SMOKE_CASES))) {
+      complete = attempt(() => problems.push(...rangeProblems(shown, parsed.blocks, sources.smoke().total))) && complete;
+    }
     for (const block of parsed.blocks) {
-      if (!write && rendered.get(block) !== block.content) {
+      complete = attempt(() => rendered.set(block, render(block, parsed.blocks, sources))) && complete;
+    }
+    for (const block of parsed.blocks) {
+      if (!write && rendered.has(block) && rendered.get(block) !== block.content) {
         problems.push(`README BLOCK STALE ${shown} ${block.name}`);
       }
     }
+    if (!complete) {
+      continue;
+    }
+    blockCount += parsed.blocks.length;
     const next = rewritten(parsed, rendered);
     if (next !== text) {
       updates.push({ absolute, text: next });
@@ -432,4 +598,4 @@ function main(): void {
   console.log(`README BLOCKS PASSED ${blockCount} blocks in ${files.length} files`);
 }
 
-main();
+void main();
