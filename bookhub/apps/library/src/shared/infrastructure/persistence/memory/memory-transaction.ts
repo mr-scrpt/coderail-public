@@ -1,7 +1,6 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { Inject, Injectable } from "@nestjs/common";
-import type { AppResult } from "../../../kernel/app-result";
-import type { Transaction } from "../../../kernel/transaction";
+import type { AppResult, Transaction } from "@bookhub/core";
 import { MEMORY_STORE } from "./memory-store";
 import type { MemoryStore } from "./memory-store";
 

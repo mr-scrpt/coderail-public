@@ -1,5 +1,4 @@
-import { AppErrors } from "../../../../../shared/kernel/app-error";
-import { APP_ERROR_DOMAIN, ERROR_REASONS } from "../../../../../shared/kernel/error-reasons";
+import { AppErrors, APP_ERROR_DOMAIN, ERROR_REASONS } from "@bookhub/core";
 import type { MemoryConstraints } from "../../../../../shared/infrastructure/persistence/memory/memory-store";
 import type { LoanEvent } from "../../../domain/loan-event.entity";
 

@@ -1,6 +1,5 @@
 import { Inject, Injectable } from "@nestjs/common";
-import type { Result } from "../../../../../shared/kernel/app-result";
-import type { Page } from "../../../../../shared/kernel/page";
+import type { Result, Page } from "@bookhub/core";
 import { MEMORY_STORE } from "../../../../../shared/infrastructure/persistence/memory/memory-store";
 import type { MemoryStore, MemoryTable } from "../../../../../shared/infrastructure/persistence/memory/memory-store";
 import { readOffsetPage } from "../../../../../shared/infrastructure/persistence/memory/memory-read";

@@ -1,4 +1,4 @@
-import type { AppErrorOrigin } from "../../../../shared/kernel/app-error";
+import type { AppErrorOrigin } from "@bookhub/core";
 
 export const LOAN_ERROR_DOMAIN = "loan";
 

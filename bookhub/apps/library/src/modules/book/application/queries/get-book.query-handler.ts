@@ -1,9 +1,6 @@
 import { Inject, Injectable } from "@nestjs/common";
-import { AppErrors } from "../../../../shared/kernel/app-error";
-import type { AppResult } from "../../../../shared/kernel/app-result";
-import { err, ok } from "../../../../shared/kernel/app-result";
-import { Pipeline } from "../../../../shared/kernel/pipeline";
-import { checkSchema } from "../../../../shared/kernel/schema-check";
+import { AppErrors, err, ok, Pipeline, checkSchema } from "@bookhub/core";
+import type { AppResult } from "@bookhub/core";
 import { bookNormalizer } from "../../domain/book.normalizer";
 import { BOOK_ERROR_DOMAIN, BOOK_ERROR_REASONS, BOOK_INVALID_INPUT } from "../constants/book.constant-error-codes";
 import type { BookView } from "./book.view";

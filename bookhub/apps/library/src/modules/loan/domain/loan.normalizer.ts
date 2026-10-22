@@ -1,4 +1,4 @@
-import { normalizeText, normalizeUuid } from "../../../shared/kernel/text-normalization";
+import { normalizeText, normalizeUuid } from "@bookhub/core";
 
 export const loanNormalizer = {
   id: normalizeUuid,

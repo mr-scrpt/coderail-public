@@ -1,4 +1,4 @@
-import type { Page } from "../../../../shared/kernel/page";
+import type { Page } from "@bookhub/core";
 import type { LoanView } from "./loan.view";
 import type { ListLoansQuery } from "./list-loans.query";
 

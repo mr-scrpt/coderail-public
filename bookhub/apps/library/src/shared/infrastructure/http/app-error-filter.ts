@@ -1,8 +1,7 @@
 import { ArgumentsHost, Catch, ExceptionFilter, HttpException, HttpStatus, Logger } from "@nestjs/common";
 import type { Request, Response } from "express";
-import { AppErrors } from "../../kernel/app-error";
-import type { AppError } from "../../kernel/app-error";
-import { APP_ERROR_DOMAIN, ERROR_REASONS } from "../../kernel/error-reasons";
+import { AppErrors, APP_ERROR_DOMAIN, ERROR_REASONS } from "@bookhub/core";
+import type { AppError } from "@bookhub/core";
 import { AppErrorException } from "./app-error-exception";
 import { PROBLEM_CONTENT_TYPE, toProblemDetails, toTransportProblemDetails } from "./problem-details";
 import type { ProblemDetails, TransportRejection } from "./problem-details";

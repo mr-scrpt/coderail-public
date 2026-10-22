@@ -1,4 +1,4 @@
-import type { Result } from "../../../../shared/kernel/app-result";
+import type { Result } from "@bookhub/core";
 import type { Book } from "../../domain/book.entity";
 
 export interface BookRepository {

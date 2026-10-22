@@ -1,4 +1,4 @@
-import type { Page } from "../../../../shared/kernel/page";
+import type { Page } from "@bookhub/core";
 import type { BookEventView } from "./book-event.view";
 import type { ListBookEventsQuery } from "./list-book-events.query";
 

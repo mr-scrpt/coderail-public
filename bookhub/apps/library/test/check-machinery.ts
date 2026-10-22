@@ -1,8 +1,6 @@
 import "reflect-metadata";
-import { AppErrors } from "../src/shared/kernel/app-error";
-import { err, ok } from "../src/shared/kernel/app-result";
-import type { AppResult, Result } from "../src/shared/kernel/app-result";
-import { Pipeline } from "../src/shared/kernel/pipeline";
+import { AppErrors, err, ok, Pipeline } from "@bookhub/core";
+import type { AppResult, Result, SortDirection } from "@bookhub/core";
 import { MemoryStore } from "../src/shared/infrastructure/persistence/memory/memory-store";
 import type { MemoryConstraints, MemoryGuard, MemoryTable } from "../src/shared/infrastructure/persistence/memory/memory-store";
 import { MemoryTransaction } from "../src/shared/infrastructure/persistence/memory/memory-transaction";
@@ -12,7 +10,6 @@ import { MemoryBookEventRepository } from "../src/modules/book/infrastructure/pe
 import { MemoryBookEventQueries } from "../src/modules/book/infrastructure/persistence/repositories/memory-book-event.queries";
 import { MemoryLoanEventRepository } from "../src/modules/loan/infrastructure/persistence/repositories/memory-loan-event.repository";
 import { MemoryLoanEventQueries } from "../src/modules/loan/infrastructure/persistence/repositories/memory-loan-event.queries";
-import type { SortDirection } from "../src/shared/kernel/sort-direction";
 import type { Loan } from "../src/modules/loan/domain/loan.entity";
 
 const TOTAL_CASES = 25;

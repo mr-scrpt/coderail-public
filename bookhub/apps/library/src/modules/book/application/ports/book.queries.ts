@@ -1,5 +1,4 @@
-import type { Result } from "../../../../shared/kernel/app-result";
-import type { Page } from "../../../../shared/kernel/page";
+import type { Result, Page } from "@bookhub/core";
 import type { BookView } from "../queries/book.view";
 import type { GetBookQuery } from "../queries/get-book.query";
 import type { ListBooksQuery } from "../queries/list-books.query";

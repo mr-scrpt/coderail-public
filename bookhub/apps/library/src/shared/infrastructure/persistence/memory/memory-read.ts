@@ -1,10 +1,5 @@
-import { AppErrors } from "../../../kernel/app-error";
-import { err, ok } from "../../../kernel/app-result";
-import type { Err, Result } from "../../../kernel/app-result";
-import { APP_ERROR_DOMAIN, ERROR_REASONS } from "../../../kernel/error-reasons";
-import { FIELD_REASONS } from "../../../kernel/field-reasons";
-import type { FieldReason } from "../../../kernel/field-reasons";
-import type { Page, PageRequest } from "../../../kernel/page";
+import { AppErrors, err, ok, APP_ERROR_DOMAIN, ERROR_REASONS, FIELD_REASONS } from "@bookhub/core";
+import type { Err, Result, FieldReason, Page, PageRequest } from "@bookhub/core";
 import { decodeOffsetToken, encodeOffsetToken } from "../../pagination/page-token";
 import { PAGINATION } from "../../pagination/pagination-bounds";
 

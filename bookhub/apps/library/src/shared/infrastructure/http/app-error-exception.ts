@@ -1,4 +1,4 @@
-import type { AppError } from "../../kernel/app-error";
+import type { AppError } from "@bookhub/core";
 
 export class AppErrorException extends Error {
   constructor(readonly appError: AppError) {

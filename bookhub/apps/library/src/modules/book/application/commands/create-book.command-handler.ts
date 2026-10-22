@@ -1,11 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { Inject, Injectable } from "@nestjs/common";
-import type { AppResult } from "../../../../shared/kernel/app-result";
-import { ok } from "../../../../shared/kernel/app-result";
-import { Pipeline } from "../../../../shared/kernel/pipeline";
-import { checkSchema } from "../../../../shared/kernel/schema-check";
-import { TRANSACTION } from "../../../../shared/kernel/transaction";
-import type { Transaction } from "../../../../shared/kernel/transaction";
+import { ok, Pipeline, checkSchema, TRANSACTION } from "@bookhub/core";
+import type { AppResult, Transaction } from "@bookhub/core";
 import { bookNormalizer } from "../../domain/book.normalizer";
 import { BOOK_INVALID_INPUT } from "../constants/book.constant-error-codes";
 import { CreateBookCommandSchema } from "./create-book.command";

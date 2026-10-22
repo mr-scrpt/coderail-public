@@ -2,13 +2,14 @@
   "name": "@bookhub/library",
   "private": true,
   "scripts": {
-    "build": "tsc",
+    "build": "tsc -b",
     "check:imports": "node dist/test/check-imports.js",
     "check:machinery": "node dist/test/check-machinery.js",
     "start": "node dist/src/main.js",
     "smoke": "node dist/test/check-imports.js && node dist/test/check-machinery.js && PORT=0 node dist/test/smoke.js"
   },
   "dependencies": {
+    "@bookhub/core": "workspace:*",
     "@nestjs/common": "11.2.7",
     "@nestjs/core": "11.2.7",
     "@nestjs/platform-express": "11.2.7",

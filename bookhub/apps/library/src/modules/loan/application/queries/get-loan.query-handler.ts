@@ -1,9 +1,6 @@
 import { Inject, Injectable } from "@nestjs/common";
-import { AppErrors } from "../../../../shared/kernel/app-error";
-import type { AppResult } from "../../../../shared/kernel/app-result";
-import { err, ok } from "../../../../shared/kernel/app-result";
-import { Pipeline } from "../../../../shared/kernel/pipeline";
-import { checkSchema } from "../../../../shared/kernel/schema-check";
+import { AppErrors, err, ok, Pipeline, checkSchema } from "@bookhub/core";
+import type { AppResult } from "@bookhub/core";
 import { loanNormalizer } from "../../domain/loan.normalizer";
 import { LOAN_ERROR_DOMAIN, LOAN_ERROR_REASONS, LOAN_INVALID_INPUT } from "../constants/loan.constant-error-codes";
 import type { LoanView } from "./loan.view";

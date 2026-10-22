@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { SORT_DIRECTIONS } from "../../../../shared/kernel/sort-direction";
+import { SORT_DIRECTIONS } from "@bookhub/core";
 import { BookSchema } from "../../domain/book.entity";
 import { BOOK_EVENT_SORT_KEYS } from "../constants/book-event.constant-sort-keys";
 

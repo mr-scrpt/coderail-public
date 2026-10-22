@@ -1,4 +1,4 @@
-import { AppErrors } from "../../../../../shared/kernel/app-error";
+import { AppErrors } from "@bookhub/core";
 import type { MemoryConstraints, MemoryGuard } from "../../../../../shared/infrastructure/persistence/memory/memory-store";
 import type { Loan } from "../../../domain/loan.entity";
 import { LOAN_ERROR_DOMAIN, LOAN_ERROR_REASONS } from "../../../application/constants/loan.constant-error-codes";
