@@ -1,9 +1,8 @@
 import "reflect-metadata";
 import { AppErrors, err, ok, Pipeline } from "@bookhub/core";
 import type { AppResult, Result, SortDirection } from "@bookhub/core";
-import { MemoryStore } from "../src/shared/infrastructure/persistence/memory/memory-store";
-import type { MemoryConstraints, MemoryGuard, MemoryTable } from "../src/shared/infrastructure/persistence/memory/memory-store";
-import { MemoryTransaction } from "../src/shared/infrastructure/persistence/memory/memory-transaction";
+import { MemoryStore, MemoryTransaction } from "@bookhub/persistence-memory";
+import type { MemoryConstraints, MemoryGuard, MemoryTable } from "@bookhub/persistence-memory";
 import { MemoryBookRepository } from "../src/modules/book/infrastructure/persistence/repositories/memory-book.repository";
 import { MemoryLoanRepository } from "../src/modules/loan/infrastructure/persistence/repositories/memory-loan.repository";
 import { MemoryBookEventRepository } from "../src/modules/book/infrastructure/persistence/repositories/memory-book-event.repository";

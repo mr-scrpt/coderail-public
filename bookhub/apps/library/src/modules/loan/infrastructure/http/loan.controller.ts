@@ -1,6 +1,6 @@
 import { Body, Controller, Get, HttpCode, HttpStatus, Inject, Param, Post, Query } from "@nestjs/common";
-import { HTTP_REPLIER } from "../../../../shared/infrastructure/http/http-replier";
-import type { HttpReplier } from "../../../../shared/infrastructure/http/http-replier";
+import { HTTP_REPLIER } from "@bookhub/transport-http";
+import type { HttpReplier } from "@bookhub/transport-http";
 import { CreateLoanCommandHandler } from "../../application/commands/create-loan.command-handler";
 import { ReturnLoanCommandHandler } from "../../application/commands/return-loan.command-handler";
 import { RenewLoanCommandHandler } from "../../application/commands/renew-loan.command-handler";

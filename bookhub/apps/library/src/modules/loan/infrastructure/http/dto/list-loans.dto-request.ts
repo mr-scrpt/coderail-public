@@ -1,6 +1,6 @@
 import { Transform } from "class-transformer";
 import { IsDefined, IsIn, IsInt, IsNotEmpty, IsOptional, IsString, Min } from "class-validator";
-import { toCanonicalInteger } from "../../../../../shared/infrastructure/http/canonical-integer";
+import { toCanonicalInteger } from "@bookhub/transport-http";
 import { SORT_DIRECTIONS } from "@bookhub/core";
 import type { SortDirection } from "@bookhub/core";
 import { LOAN_SORT_KEYS } from "../../../application/constants/loan.constant-sort-keys";

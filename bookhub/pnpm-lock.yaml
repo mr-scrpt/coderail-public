@@ -171,6 +171,12 @@ importers:
       '@bookhub/core':
         specifier: workspace:*
         version: link:../../packages/core
+      '@bookhub/persistence-memory':
+        specifier: workspace:*
+        version: link:../../packages/persistence/memory
+      '@bookhub/transport-http':
+        specifier: workspace:*
+        version: link:../../packages/transport/http
       '@nestjs/common':
         specifier: 11.2.7
         version: 11.2.7(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)
@@ -186,6 +192,9 @@ importers:
       class-validator:
         specifier: 0.15.1
         version: 0.15.1
+      express:
+        specifier: 5.2.1
+        version: 5.2.1
       reflect-metadata:
         specifier: 0.2.2
         version: 0.2.2
@@ -215,6 +224,68 @@ importers:
         specifier: 4.6.6
         version: 4.6.6
     devDependencies:
+      typescript:
+        specifier: 5.9.3
+        version: 5.9.3
+
+  packages/persistence/memory:
+    dependencies:
+      '@bookhub/core':
+        specifier: workspace:*
+        version: link:../../core
+    devDependencies:
+      '@nestjs/common':
+        specifier: 11.2.7
+        version: 11.2.7(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)
+      '@types/node':
+        specifier: 22.20.5
+        version: 22.20.5
+      class-transformer:
+        specifier: 0.5.1
+        version: 0.5.1
+      class-validator:
+        specifier: 0.15.1
+        version: 0.15.1
+      reflect-metadata:
+        specifier: 0.2.2
+        version: 0.2.2
+      rxjs:
+        specifier: 7.8.2
+        version: 7.8.2
+      typescript:
+        specifier: 5.9.3
+        version: 5.9.3
+
+  packages/transport/http:
+    dependencies:
+      '@bookhub/core':
+        specifier: workspace:*
+        version: link:../../core
+    devDependencies:
+      '@nestjs/common':
+        specifier: 11.2.7
+        version: 11.2.7(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)
+      '@types/express':
+        specifier: 5.0.6
+        version: 5.0.6
+      '@types/node':
+        specifier: 22.20.5
+        version: 22.20.5
+      class-transformer:
+        specifier: 0.5.1
+        version: 0.5.1
+      class-validator:
+        specifier: 0.15.1
+        version: 0.15.1
+      express:
+        specifier: 5.2.1
+        version: 5.2.1
+      reflect-metadata:
+        specifier: 0.2.2
+        version: 0.2.2
+      rxjs:
+        specifier: 7.8.2
+        version: 7.8.2
       typescript:
         specifier: 5.9.3
         version: 5.9.3

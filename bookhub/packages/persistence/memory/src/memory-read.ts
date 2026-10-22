@@ -1,7 +1,7 @@
 import { AppErrors, err, ok, APP_ERROR_DOMAIN, ERROR_REASONS, FIELD_REASONS } from "@bookhub/core";
 import type { Err, Result, FieldReason, Page, PageRequest } from "@bookhub/core";
-import { decodeOffsetToken, encodeOffsetToken } from "../../pagination/page-token";
-import { PAGINATION } from "../../pagination/pagination-bounds";
+import { decodeOffsetToken, encodeOffsetToken } from "./page-token";
+import { PAGINATION } from "./pagination-bounds";
 
 function refusePage(field: string, reason: FieldReason, message: string): Err {
   return err(

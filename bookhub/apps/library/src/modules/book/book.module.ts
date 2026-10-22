@@ -1,6 +1,6 @@
 import { Module } from "@nestjs/common";
-import { provideHttpReplier } from "../../shared/infrastructure/http/http-replier";
-import { MemoryPersistenceModule } from "../../shared/infrastructure/persistence/memory/memory-persistence.module";
+import { provideHttpReplier } from "@bookhub/transport-http";
+import { MemoryPersistenceModule } from "@bookhub/persistence-memory";
 import { BOOK_API } from "./api/book.api";
 import type { BookApi } from "./api/book.api";
 import { BOOK_REPOSITORY } from "./application/ports/book.repository";

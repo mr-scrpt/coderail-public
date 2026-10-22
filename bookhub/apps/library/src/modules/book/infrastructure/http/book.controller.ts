@@ -1,6 +1,6 @@
 import { Body, Controller, Get, HttpCode, HttpStatus, Inject, Param, Post, Query } from "@nestjs/common";
-import { HTTP_REPLIER } from "../../../../shared/infrastructure/http/http-replier";
-import type { HttpReplier } from "../../../../shared/infrastructure/http/http-replier";
+import { HTTP_REPLIER } from "@bookhub/transport-http";
+import type { HttpReplier } from "@bookhub/transport-http";
 import { CreateBookCommandHandler } from "../../application/commands/create-book.command-handler";
 import { WithdrawBookCommandHandler } from "../../application/commands/withdraw-book.command-handler";
 import { GetBookQueryHandler } from "../../application/queries/get-book.query-handler";

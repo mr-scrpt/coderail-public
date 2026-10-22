@@ -1,8 +1,8 @@
 import { Inject, Injectable } from "@nestjs/common";
 import { ok } from "@bookhub/core";
 import type { Result } from "@bookhub/core";
-import { MEMORY_STORE } from "../../../../../shared/infrastructure/persistence/memory/memory-store";
-import type { MemoryStore, MemoryTable } from "../../../../../shared/infrastructure/persistence/memory/memory-store";
+import { MEMORY_STORE } from "@bookhub/persistence-memory";
+import type { MemoryStore, MemoryTable } from "@bookhub/persistence-memory";
 import type { Book } from "../../../domain/book.entity";
 import type { BookRepository } from "../../../application/ports/book.repository";
 import { MEMORY_BOOK_CONSTRAINTS, MEMORY_BOOK_GUARDS, MEMORY_BOOK_TABLE } from "../records/memory-book.record";

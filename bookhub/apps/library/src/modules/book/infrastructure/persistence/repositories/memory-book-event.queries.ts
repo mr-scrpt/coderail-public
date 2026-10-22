@@ -1,8 +1,7 @@
 import { Inject, Injectable } from "@nestjs/common";
 import type { Result, Page } from "@bookhub/core";
-import { MEMORY_STORE } from "../../../../../shared/infrastructure/persistence/memory/memory-store";
-import type { MemoryStore, MemoryTable } from "../../../../../shared/infrastructure/persistence/memory/memory-store";
-import { readOffsetPage } from "../../../../../shared/infrastructure/persistence/memory/memory-read";
+import { MEMORY_STORE, readOffsetPage } from "@bookhub/persistence-memory";
+import type { MemoryStore, MemoryTable } from "@bookhub/persistence-memory";
 import type { BookEventView } from "../../../application/queries/book-event.view";
 import type { ListBookEventsQuery } from "../../../application/queries/list-book-events.query";
 import type { BookEventQueries } from "../../../application/ports/book-event.queries";
