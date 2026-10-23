@@ -18,6 +18,18 @@
     "test": {
       "dependsOn": ["build"],
       "cache": false
+    },
+    "test:unit": {
+      "dependsOn": ["^build"],
+      "cache": false
+    },
+    "test:architecture": {
+      "dependsOn": ["^build"],
+      "cache": false
+    },
+    "test:memory": {
+      "dependsOn": ["^build"],
+      "cache": false
     }
   },
   "neverConnectToCloud": true,

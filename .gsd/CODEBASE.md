@@ -1,7 +1,7 @@
 # Codebase Map
 
-Generated: 2026-10-22T13:31:15Z | Files: 500 | Described: 0/500
-<!-- gsd:codebase-meta {"generatedAt":"2026-10-22T13:31:15Z","fingerprint":"59cf96774b7be2d462eca3929d9a19f01e4f35b6","fileCount":500,"truncated":true} -->
+Generated: 2026-10-23T15:41:45Z | Files: 500 | Described: 0/500
+<!-- gsd:codebase-meta {"generatedAt":"2026-10-23T15:41:45Z","fingerprint":"6148cab08ea2627f58077612c9e44d090aebf448","fileCount":500,"truncated":true} -->
 Note: Truncated to first 500 files. Run with higher --max-files to include all.
 
 ### (root)/
@@ -21,6 +21,7 @@ Note: Truncated to first 500 files. Run with higher --max-files to include all.
 - `bookhub/tsconfig.base.json`
 
 ### bookhub/apps/library/
+- `bookhub/apps/library/.env.example`
 - `bookhub/apps/library/.gitignore`
 - `bookhub/apps/library/package.json`
 - `bookhub/apps/library/README.md`
@@ -34,6 +35,7 @@ Note: Truncated to first 500 files. Run with higher --max-files to include all.
 ### bookhub/apps/library/src/bootstrap/config/
 - `bookhub/apps/library/src/bootstrap/config/app-config.constant-token.ts`
 - `bookhub/apps/library/src/bootstrap/config/app-config.module-config.ts`
+- `bookhub/apps/library/src/bootstrap/config/app-identity.constant-tuning.ts`
 - `bookhub/apps/library/src/bootstrap/config/env.schema-config.ts`
 - `bookhub/apps/library/src/bootstrap/config/server.constant-tuning.ts`
 
@@ -226,6 +228,18 @@ Note: Truncated to first 500 files. Run with higher --max-files to include all.
 ### bookhub/apps/library/test/boundary-cases/core-transport-http/packages/core/src/
 - `bookhub/apps/library/test/boundary-cases/core-transport-http/packages/core/src/boundary-case.ts`
 
+### bookhub/apps/library/test/boundary-cases/package-identity/
+- `bookhub/apps/library/test/boundary-cases/package-identity/expected.txt`
+
+### bookhub/apps/library/test/boundary-cases/package-identity/packages/core/src/
+- `bookhub/apps/library/test/boundary-cases/package-identity/packages/core/src/boundary-case.ts`
+
+### bookhub/apps/library/test/boundary-cases/package-identity/packages/persistence/memory/src/
+- `bookhub/apps/library/test/boundary-cases/package-identity/packages/persistence/memory/src/boundary-case.ts`
+
+### bookhub/apps/library/test/boundary-cases/package-identity/packages/transport/http/src/
+- `bookhub/apps/library/test/boundary-cases/package-identity/packages/transport/http/src/boundary-case.ts`
+
 ### bookhub/apps/library/test/boundary-cases/package-library/
 - `bookhub/apps/library/test/boundary-cases/package-library/expected.txt`
 
@@ -308,34 +322,6 @@ Note: Truncated to first 500 files. Run with higher --max-files to include all.
 ### bookhub/apps/library/test/import-cases/application/modules/book/infrastructure/persistence/
 - `bookhub/apps/library/test/import-cases/application/modules/book/infrastructure/persistence/memory-book.repository.ts`
 
-### bookhub/apps/library/test/import-cases/bookhub-entry/
-- `bookhub/apps/library/test/import-cases/bookhub-entry/app.ts`
-- `bookhub/apps/library/test/import-cases/bookhub-entry/expected.txt`
-
-### bookhub/apps/library/test/import-cases/bookhub-entry/bootstrap/config/
-- `bookhub/apps/library/test/import-cases/bookhub-entry/bootstrap/config/app-config.ts`
-
-### bookhub/apps/library/test/import-cases/bookhub-entry/modules/book/
-- `bookhub/apps/library/test/import-cases/bookhub-entry/modules/book/book.module.ts`
-
-### bookhub/apps/library/test/import-cases/bookhub-entry/modules/book/domain/
-- `bookhub/apps/library/test/import-cases/bookhub-entry/modules/book/domain/book.entity.ts`
-
-### bookhub/apps/library/test/import-cases/bookhub-package/
-- `bookhub/apps/library/test/import-cases/bookhub-package/expected.txt`
-
-### bookhub/apps/library/test/import-cases/bookhub-package/modules/book/api/
-- `bookhub/apps/library/test/import-cases/bookhub-package/modules/book/api/book.controller.ts`
-
-### bookhub/apps/library/test/import-cases/bookhub-package/modules/book/application/
-- `bookhub/apps/library/test/import-cases/bookhub-package/modules/book/application/create-book.command-handler.ts`
-
-### bookhub/apps/library/test/import-cases/bookhub-package/modules/book/domain/
-- `bookhub/apps/library/test/import-cases/bookhub-package/modules/book/domain/book.entity.ts`
-
-### bookhub/apps/library/test/import-cases/bookhub-package/modules/book/infrastructure/persistence/
-- `bookhub/apps/library/test/import-cases/bookhub-package/modules/book/infrastructure/persistence/memory-book.repository.ts`
-
 ### bookhub/apps/library/test/import-cases/cross-module/
 - `bookhub/apps/library/test/import-cases/cross-module/expected.txt`
 
@@ -394,6 +380,34 @@ Note: Truncated to first 500 files. Run with higher --max-files to include all.
 ### bookhub/apps/library/test/import-cases/package/modules/book/domain/
 - `bookhub/apps/library/test/import-cases/package/modules/book/domain/book.entity.ts`
 
+### bookhub/apps/library/test/import-cases/project-entry/
+- `bookhub/apps/library/test/import-cases/project-entry/app.ts`
+- `bookhub/apps/library/test/import-cases/project-entry/expected.txt`
+
+### bookhub/apps/library/test/import-cases/project-entry/bootstrap/config/
+- `bookhub/apps/library/test/import-cases/project-entry/bootstrap/config/app-config.ts`
+
+### bookhub/apps/library/test/import-cases/project-entry/modules/book/
+- `bookhub/apps/library/test/import-cases/project-entry/modules/book/book.module.ts`
+
+### bookhub/apps/library/test/import-cases/project-entry/modules/book/domain/
+- `bookhub/apps/library/test/import-cases/project-entry/modules/book/domain/book.entity.ts`
+
+### bookhub/apps/library/test/import-cases/project-package/
+- `bookhub/apps/library/test/import-cases/project-package/expected.txt`
+
+### bookhub/apps/library/test/import-cases/project-package/modules/book/api/
+- `bookhub/apps/library/test/import-cases/project-package/modules/book/api/book.controller.ts`
+
+### bookhub/apps/library/test/import-cases/project-package/modules/book/application/
+- `bookhub/apps/library/test/import-cases/project-package/modules/book/application/create-book.command-handler.ts`
+
+### bookhub/apps/library/test/import-cases/project-package/modules/book/domain/
+- `bookhub/apps/library/test/import-cases/project-package/modules/book/domain/book.entity.ts`
+
+### bookhub/apps/library/test/import-cases/project-package/modules/book/infrastructure/persistence/
+- `bookhub/apps/library/test/import-cases/project-package/modules/book/infrastructure/persistence/memory-book.repository.ts`
+
 ### bookhub/apps/library/test/import-cases/unresolved/
 - `bookhub/apps/library/test/import-cases/unresolved/expected.txt`
 
@@ -430,12 +444,25 @@ Note: Truncated to first 500 files. Run with higher --max-files to include all.
 - `bookhub/packages/core/src/field-reasons.ts`
 - `bookhub/packages/core/src/filter-bounds.ts`
 - `bookhub/packages/core/src/index.ts`
+- `bookhub/packages/core/src/page-request-check.ts`
 - `bookhub/packages/core/src/page.ts`
+- `bookhub/packages/core/src/pagination-bounds.ts`
 - `bookhub/packages/core/src/pipeline.ts`
 - `bookhub/packages/core/src/schema-check.ts`
 - `bookhub/packages/core/src/sort-direction.ts`
 - `bookhub/packages/core/src/text-normalization.ts`
 - `bookhub/packages/core/src/transaction.ts`
+
+### bookhub/packages/core/test/
+- `bookhub/packages/core/test/check-pipeline.ts`
+
+### bookhub/packages/identity/
+- `bookhub/packages/identity/package.json`
+- `bookhub/packages/identity/tsconfig.json`
+
+### bookhub/packages/identity/src/
+- `bookhub/packages/identity/src/index.ts`
+- `bookhub/packages/identity/src/project-identity.ts`
 
 ### bookhub/packages/persistence/memory/
 - `bookhub/packages/persistence/memory/package.json`
@@ -444,11 +471,9 @@ Note: Truncated to first 500 files. Run with higher --max-files to include all.
 ### bookhub/packages/persistence/memory/src/
 - `bookhub/packages/persistence/memory/src/index.ts`
 - `bookhub/packages/persistence/memory/src/memory-persistence.module.ts`
-- `bookhub/packages/persistence/memory/src/memory-read.ts`
 - `bookhub/packages/persistence/memory/src/memory-store.ts`
 - `bookhub/packages/persistence/memory/src/memory-transaction.ts`
 - `bookhub/packages/persistence/memory/src/page-token.ts`
-- `bookhub/packages/persistence/memory/src/pagination-bounds.ts`
 
 ### bookhub/packages/persistence/memory/test/
 - `bookhub/packages/persistence/memory/test/check-machinery.ts`
@@ -460,8 +485,11 @@ Note: Truncated to first 500 files. Run with higher --max-files to include all.
 ### bookhub/packages/transport/http/src/
 - `bookhub/packages/transport/http/src/app-error-exception.ts`
 - `bookhub/packages/transport/http/src/app-error-filter.ts`
+- `bookhub/packages/transport/http/src/array-body-pipe.ts`
 - `bookhub/packages/transport/http/src/canonical-integer.ts`
+- `bookhub/packages/transport/http/src/http-reasons.ts`
 - `bookhub/packages/transport/http/src/http-replier.ts`
+- `bookhub/packages/transport/http/src/http-transport.module.ts`
 - `bookhub/packages/transport/http/src/index.ts`
 - `bookhub/packages/transport/http/src/problem-details.ts`
 - `bookhub/packages/transport/http/src/validation-exception-factory.ts`
@@ -484,4 +512,4 @@ Note: Truncated to first 500 files. Run with higher --max-files to include all.
 - `spike/expected.json`
 
 ### spike/files/
-- *(239 files: 239 .ts)*
+- *(225 files: 225 .ts)*

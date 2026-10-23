@@ -83,4 +83,4 @@ status: ready
 - Форма подключения `transport-http`: функция настройки приложения (`configureHttp(app, { errorDomain, errorTypeBase })`) или модуль с `register`, как у `MemoryPersistenceModule` — решает план по правилу симметрии.
 - Новые имена правил check-imports вместо `bookhub-package`/`bookhub-entry` и имя метки Nx для паспорта проекта — план.
 - Как передать `errorDomain` в функции без DI (`readOffsetPage`, `MemoryStore`) — параметром при создании или через токен пакета — план, в одной форме для обоих.
-<!-- gsd:state-version=288:1 -->
+<!-- gsd:state-version=316:1 -->

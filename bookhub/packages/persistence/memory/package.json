@@ -13,9 +13,8 @@
   },
   "scripts": {
     "build": "tsc -b",
-    "check:machinery": "node dist/test/check-machinery.js",
     "lint": "eslint .",
-    "test": "pnpm run check:machinery"
+    "test:unit": "vitest run --project unit"
   },
   "dependencies": {
     "@project/core": "workspace:*"
@@ -25,17 +24,29 @@
   },
   "devDependencies": {
     "@nestjs/common": "11.2.7",
+    "@swc/core": "1.16.18",
     "@types/node": "22.20.5",
     "class-transformer": "0.5.1",
     "class-validator": "0.15.1",
     "eslint": "10.13.0",
     "reflect-metadata": "0.2.2",
     "rxjs": "7.8.2",
-    "typescript": "5.9.3"
+    "typescript": "5.9.3",
+    "unplugin-swc": "2.0.0",
+    "vite": "8.3.4",
+    "vitest": "5.0.5"
   },
   "nx": {
     "tags": [
       "scope:persistence"
-    ]
+    ],
+    "targets": {
+      "test": {
+        "executor": "nx:noop",
+        "dependsOn": [
+          "test:unit"
+        ]
+      }
+    }
   }
 }

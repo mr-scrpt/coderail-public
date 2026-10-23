@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "taskId": "T03",
+  "unitId": "M003/S01/T03",
+  "timestamp": 1792770100903,
+  "passed": true,
+  "discoverySource": "task-plan",
+  "checks": [
+    {
+      "command": "pnpm -C bookhub install --frozen-lockfile --offline && pnpm -C bookhub exec nx run-many -t build lint test --skip-nx-cache && ! rg -q -i 'bookhub' bookhub/packages/core bookhub/packages/transport bookhub/packages/persistence && ! rg -q 'MALFORMED_REQUEST' bookhub/packages/core && ! rg -q 'ROUTE_NOT_FOUND' bookhub/packages/core && ! rg -q 'REQUEST_VALIDATION_FAILED' bookhub/packages/core && ! rg -q 'Pipeline' bookhub/packages/persistence/memory/test && test -f bookhub/packages/core/test/check-pipeline.ts && test -f bookhub/packages/core/src/pagination-bounds.ts && ! test -e bookhub/packages/persistence/memory/src/pagination-bounds.ts && ! rg -q 'ArrayBodyPipe' bookhub/apps/library/src && ! rg -q 'configureApp' bookhub/apps/library && grep -q 'MemoryPersistenceModule.register' bookhub/apps/library/src/app.module.ts && grep -q 'HttpTransportModule.register' bookhub/apps/library/src/app.module.ts",
+      "exitCode": 0,
+      "durationMs": 3961,
+      "verdict": "pass"
+    }
+  ],
+  "postExecutionChecks": [
+    {
+      "category": "pattern",
+      "target": "bookhub/packages/persistence/memory/test/check-machinery.ts",
+      "passed": true,
+      "message": "File bookhub/packages/persistence/memory/test/check-machinery.ts mixes async/await with .then() promise chaining — consider using consistent async style",
+      "blocking": false
+    }
+  ]
+}

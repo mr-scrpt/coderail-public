@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "taskId": "T02",
+  "unitId": "M003/S01/T02",
+  "timestamp": 1792769641027,
+  "passed": true,
+  "discoverySource": "task-plan",
+  "checks": [
+    {
+      "command": "pnpm -C bookhub install --frozen-lockfile --offline && pnpm -C bookhub exec nx run-many -t build lint test --skip-nx-cache && grep -q 'urn:bookhub:error' bookhub/packages/identity/src/project-identity.ts && grep -q 'scope:identity' bookhub/eslint.config.mjs && test -f bookhub/apps/library/test/boundary-cases/package-identity/expected.txt && grep -q 'name: \"library\"' bookhub/apps/library/src/bootstrap/config/app-identity.constant-tuning.ts && grep -q '^PORT=' bookhub/apps/library/.env.example && grep -q 'env-file-if-exists=.env' bookhub/apps/library/package.json && git check-ignore -q bookhub/apps/library/.env && ! git check-ignore -q bookhub/apps/library/.env.example",
+      "exitCode": 0,
+      "durationMs": 3980,
+      "verdict": "pass"
+    }
+  ]
+}

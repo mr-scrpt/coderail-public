@@ -1,1 +1,0 @@
-README BLOCK STALE bookhub/apps/library/test/readme-cases/stale/README.md src-count

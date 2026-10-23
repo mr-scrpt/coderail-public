@@ -22,23 +22,18 @@ PORT=3000 pnpm --filter @project/library start
 
 The `test` task is a chain of scripts in `bookhub/apps/library/package.json`; it stops at the first script that fails, with a non-zero exit code. Each script also runs separately: `pnpm --filter @project/library <script>`.
 
-1. `check:imports:cases` — permanent samples of import check violations, one directory per rule in `bookhub/apps/library/test/import-cases/` (D086): <!-- generated:passed:library/check-import-cases -->`IMPORT CASES PASSED 12/12`<!-- /generated:passed:library/check-import-cases -->;
-2. `check:boundaries:cases` — permanent examples of part boundary violations for `@nx/enforce-module-boundaries`, one directory per prohibition in `bookhub/apps/library/test/boundary-cases/` (D089): <!-- generated:passed:library/check-boundary-cases -->`BOUNDARY CASES PASSED 6/6`<!-- /generated:passed:library/check-boundary-cases -->;
-3. `check:workspace` — the Nx part graph, its tags, the task cache and the settings of `bookhub/nx.json` match what is declared in `bookhub/apps/library/test/check-workspace.ts`: <!-- generated:passed:library/check-workspace -->`WORKSPACE PASSED 5 projects 6 edges`<!-- /generated:passed:library/check-workspace -->;
+1. `check:imports:cases` — permanent violation samples of the import check, one directory per rule in `bookhub/apps/library/test/import-cases/` (D086);
+2. `check:boundaries:cases` — permanent violation samples of the part boundaries for `@nx/enforce-module-boundaries`, one directory per prohibition in `bookhub/apps/library/test/boundary-cases/` (D089);
+3. `check:workspace` — the Nx graph of parts, their tags, the task cache and the settings of `bookhub/nx.json` match those declared in `bookhub/apps/library/test/check-workspace.ts`;
 4. `check:docs:paths:cases` and `check:docs:paths` — paths in the project documents are alive (D090), the permanent violation samples are in `bookhub/apps/library/test/doc-path-cases/`;
-5. `check:readme:cases` and `check:readme` — the blocks of this README and of the monorepo README `bookhub/README.md` match the generator output (section «README blocks»), permanent examples of violations are in `bookhub/apps/library/test/readme-cases/`;
-6. `smoke` — last (D088), in three steps:
-   1. import check `check:imports` (`bookhub/apps/library/test/check-imports.ts`, section «Layers and import direction»): <!-- generated:passed:library/check-imports -->`IMPORTS PASSED 115 files`<!-- /generated:passed:library/check-imports -->;
-   2. the application machinery test `check:machinery` (`bookhub/apps/library/test/check-machinery.ts`) — the declared guarantees of the book and loan adapters (keys, partial key, write conditions) and the order of the book and loan logs on a tie in `occurredAt` (events of the same millisecond go in insertion order in the requested direction): <!-- generated:passed:library/check-machinery -->`MACHINERY PASSED 9/9`<!-- /generated:passed:library/check-machinery -->;
-   3. the run of `bookhub/apps/library/test/smoke.ts`: it starts the application inside the process (no separate port and no network except local HTTP) and goes through <!-- generated:smoke-total -->125<!-- /generated:smoke-total --> cases in a row across eleven routes; the last case runs on a second instance of the application, built through the Nest testing module (`@nestjs/testing`) with a replaced book read port — this checks the `INTERNAL` failure path without test routes in the application itself: <!-- generated:passed:library/smoke -->`SMOKE PASSED 125/125`<!-- /generated:passed:library/smoke -->.
+5. `smoke` — last (D088), in three steps:
+   1. the import check `check:imports` (`bookhub/apps/library/test/check-imports.ts`, section «Layers and import direction»);
+   2. the application machinery test `check:machinery` (`bookhub/apps/library/test/check-machinery.ts`) — the declared guarantees of the book and loan adapters (keys, partial key, write conditions) and the order of the book and loan journals on a tie in `occurredAt` (events of the same millisecond go in insertion order in the requested direction);
+   3. Run `bookhub/apps/library/test/smoke.ts`: it starts the app in-process (no separate port and no network except local HTTP) and goes through its cases one after another over the eleven routes; the last case runs on a second app instance built through the Nest testing module (`@nestjs/testing`) with the book read port replaced, which is how the `INTERNAL` failure path is checked without any test routes in the app itself.
 
-The machinery of the packages themselves is checked by the package `test` task. The in-memory table (`insert`, `update`, declared keys and conditions) and the in-memory transaction (snapshot and restore, queue, nested block; a run deferred from a closed block joins the queue) belong to the memory package, `npx nx run @project/persistence-memory:test`: <!-- generated:passed:persistence-memory/check-machinery -->`MACHINERY PASSED 13/13`<!-- /generated:passed:persistence-memory/check-machinery -->. The pipeline sections (`inspect` rejected, so `transact` does not run; `transact` rejected, so rollback happens and `after` does not run; `after` runs after commit) belong to the core, on a test transaction without the memory package, `npx nx run @project/core:test`: <!-- generated:passed:core/check-pipeline -->`PIPELINE PASSED 3/3`<!-- /generated:passed:core/check-pipeline -->.
+The machinery of the packages themselves is checked by the package `test` task: it is composed from the `test:unit` task, the Vitest tests in the package `test/unit/`. The in-memory table (`insert`, `update`, declared keys and conditions) and the in-memory transaction (snapshot and rollback, queue, nested block; a run deferred from a closed block is queued) belong to the memory package, `npx nx run @project/persistence-memory:test`, tests in `bookhub/packages/persistence/memory/test/unit/`. The pipeline sections (`inspect` fails, so `transact` does not run; `transact` fails, so rollback happens and `after` does not run; `after` runs after commit) belong to the core, on a test transaction without the memory package, `npx nx run @project/core:test`, tests in `bookhub/packages/core/test/unit/`.
 
-Case numbers are assigned by the run and the machinery test themselves, and the expected number of cases is written into them and checked at the end. Any mismatch, a shortfall or excess of cases, and an exception inside the run give a non-zero exit code and the last line `SMOKE FAILED <passed>/<total>` (for the machinery test `MACHINERY FAILED <passed>/<total>`, for the pipeline test `PIPELINE FAILED <passed>/<total>`); the app is closed whatever the outcome.
-
-## README blocks
-
-Numbers, lists and case rows in this README are not written by hand: they are held by blocks between two HTML comment markers — an opening `generated:<name>` and a closing `/generated:<name>`; the markers sit on one line (an inline block) or each on its own line (a multiline block), and the content of the block is produced by the generator `bookhub/apps/library/test/readme-blocks.ts` from the live tree `bookhub/apps/library/src` and the live output of the runners (D079, D090). `pnpm --filter @project/library check:readme` compares the blocks with the generator output and writes nothing: a block that has diverged gives the line `README BLOCK STALE <file> <block>` and a non-zero exit code, and the result is `README BLOCKS PASSED <n> blocks in <m> files`. `pnpm --filter @project/library readme:generate` rewrites the content of the blocks. The generator starts the runners itself, each at most once, so the check does not go green on stale output. Without arguments the generator takes two files — this README and `bookhub/README.md`. The tree blocks are `src-count`, `kind-count`, `kind-file-count`, `outside-count`, `test-count`, `kind-members:<kind>`, `kind-tally`; the parts block is `parts`, the table of monorepo parts from the `package.json` of each part (name, tags of the `nx` field, `description`) and the `depConstraints` of the `@nx/enforce-module-boundaries` rule in `bookhub/eslint.config.mjs`; the output blocks are `passed:<runner>`, `smoke-total`, `smoke-cases:<a>-<b>`; markup errors (`UNKNOWN`, `UNCLOSED`, `RANGE`, `KIND MISSING`, `KIND UNKNOWN`), a part without a description or tags (`README PART INCOMPLETE <path> <field>`) and a failed source (`README SOURCE FAILED`) also give a non-zero code.
+The case numbers are assigned by the run and the machinery test themselves, and the expected number of cases is written into them and checked at the end. Any mismatch, a shortfall or excess of cases, and an exception inside the run result in a non-zero exit code and the last line `SMOKE FAILED <passed>/<total>` (for the app machinery test, `MACHINERY FAILED <passed>/<total>`); the app is closed in every outcome.
 
 ## Layers and import direction
 
@@ -145,281 +140,79 @@ Rejection reasons of a module's own live in `*.constant-error-codes.ts`: for boo
 
 ## Run cases
 
-<!-- generated:smoke-total -->125<!-- /generated:smoke-total --> cases of `pnpm --filter @project/library smoke`, in output order, by route.
-
-`POST /books`:
-
-<!-- generated:smoke-cases:1-10 -->
-1. `POST /books x3 201`
-2. `POST /books empty body 400`
-3. `POST /books wrong types 400`
-4. `POST /books extra field 400`
-5. `POST /books long title 400`
-6. `POST /books blank title 400`
-7. `POST /books malformed json 400`
-8. `POST /books array body 400`
-9. `POST /books body over 100kb 413`
-10. `POST /books charset=iso-8859-1 415`
-<!-- /generated:smoke-cases:1-10 -->
-
-A route that does not exist:
-
-<!-- generated:smoke-cases:11-11 -->
-11. `GET /nope 404`
-<!-- /generated:smoke-cases:11-11 -->
-
-`GET /books/:id`:
-
-<!-- generated:smoke-cases:12-15 -->
-12. `GET /books/:id 200`
-13. `GET /books/:id missing 404`
-14. `GET /books/unknown 400`
-15. `GET /books/%FF 400`
-<!-- /generated:smoke-cases:12-15 -->
-
-`GET /books`:
-
-<!-- generated:smoke-cases:16-42 -->
-16. `GET /books 200`
-17. `GET /books no match 200`
-18. `GET /books?author 200`
-19. `GET /books?search 200`
-20. `GET /books?sortDir=desc 200`
-21. `GET /books first page 200`
-22. `GET /books next page 200`
-23. `GET /books last page 200`
-24. `GET /books?skip 200`
-25. `GET /books skip past end 200`
-26. `GET /books without pageSize 400`
-27. `GET /books?pageSize=empty 400`
-28. `GET /books without pageToken 400`
-29. `GET /books without skip 400`
-30. `GET /books?skip=empty 400`
-31. `GET /books without sortKey 400`
-32. `GET /books without sortDir 400`
-33. `GET /books?pageSize=1e1 400`
-34. `GET /books?skip=-1 400`
-35. `GET /books?sortKey=unknown 400`
-36. `GET /books extra param 400`
-37. `GET /books?pageSize=101 400`
-38. `GET /books?pageSize=0 400`
-39. `GET /books?pageToken=bad 400`
-40. `GET /books?pageToken=padded 400`
-41. `GET /books?search=long 400`
-42. `GET /books?author=empty 400`
-<!-- /generated:smoke-cases:16-42 -->
-
-`POST /loans`:
-
-<!-- generated:smoke-cases:43-50 -->
-43. `POST /loans 201`
-44. `POST /loans again 400`
-45. `POST /loans missing book 404`
-46. `POST /loans empty body 400`
-47. `POST /loans wrong types 400`
-48. `POST /loans unknown book id 400`
-49. `POST /loans after refusals 201`
-50. `POST /loans padded ids 201`
-<!-- /generated:smoke-cases:43-50 -->
-
-`GET /loans/:id`:
-
-<!-- generated:smoke-cases:51-53 -->
-51. `GET /loans/:id 200`
-52. `GET /loans/:id missing 404`
-53. `GET /loans/unknown 400`
-<!-- /generated:smoke-cases:51-53 -->
-
-`GET /loans`:
-
-<!-- generated:smoke-cases:54-78 -->
-54. `GET /loans 200`
-55. `GET /loans no match 200`
-56. `GET /loans?bookId 200`
-57. `GET /loans?memberId 200`
-58. `GET /loans?sortDir=desc 200`
-59. `GET /loans first page 200`
-60. `GET /loans next page 200`
-61. `GET /loans last page 200`
-62. `GET /loans?skip 200`
-63. `GET /loans skip past end 200`
-64. `GET /loans without pageSize 400`
-65. `GET /loans?pageSize=empty 400`
-66. `GET /loans without pageToken 400`
-67. `GET /loans without skip 400`
-68. `GET /loans?skip=empty 400`
-69. `GET /loans without sortKey 400`
-70. `GET /loans without sortDir 400`
-71. `GET /loans?skip=-1 400`
-72. `GET /loans?sortKey=unknown 400`
-73. `GET /loans extra param 400`
-74. `GET /loans?pageSize=101 400`
-75. `GET /loans?pageSize=0 400`
-76. `GET /loans?pageToken=bad 400`
-77. `GET /loans?memberId=long 400`
-78. `GET /loans?bookId=empty 400`
-<!-- /generated:smoke-cases:54-78 -->
-
-Normalization on input (a book with surrounding whitespace is created after the loans are read, so the case count of the book list does not change; a loan with surrounding whitespace is created before the loans are read and becomes the third entry of the loan list; an identifier with surrounding whitespace and an uppercase identifier in the path get one case per module):
-
-<!-- generated:smoke-cases:79-85 -->
-79. `POST /books padded title 201`
-80. `GET /books/:id padded title 200`
-81. `GET /books?author padded 200`
-82. `GET /books/:id padded id 200`
-83. `GET /loans/:id padded id 200`
-84. `GET /books/:id upper-case id 200`
-85. `GET /loans/:id upper-case id 200`
-<!-- /generated:smoke-cases:79-85 -->
-
-`id` from the client on create (no `id`, not a UUID, a repeat of the same `id` gives 409 and the first record after the repeat is untouched), four cases per module:
-
-<!-- generated:smoke-cases:86-94 -->
-86. `POST /books without id 400`
-87. `POST /books bad id 400`
-88. `POST /books same id 409`
-89. `GET /books/:id after same id 200`
-90. `POST /loans without id 400`
-91. `POST /loans bad id 400`
-92. `POST /loans same id 409`
-93. `GET /loans/:id after same id 200`
-94. `POST /loans/:id:return array body 400`
-<!-- /generated:smoke-cases:86-94 -->
-
-`POST /loans/:id:return` (the last case: the same book is loaned out again after the return):
-
-<!-- generated:smoke-cases:95-100 -->
-95. `POST /loans/:id:return 200`
-96. `POST /loans/:id:return again 400`
-97. `POST /loans/:id:return missing 404`
-98. `POST /loans/:id:return extra field 400`
-99. `POST /loans/:id:bogus 404`
-100. `POST /loans after return 201`
-<!-- /generated:smoke-cases:95-100 -->
-
-`POST /loans/:id:renew`:
-
-<!-- generated:smoke-cases:101-105 -->
-101. `POST /loans/:id:renew 200`
-102. `POST /loans/:id:renew stale 400`
-103. `POST /loans/:id:renew returned 400`
-104. `POST /loans/:id:renew without currentDueAt 400`
-105. `POST /loans/:id:renew bad currentDueAt 400`
-<!-- /generated:smoke-cases:101-105 -->
-
-`GET /loans/:id/events`:
-
-<!-- generated:smoke-cases:106-112 -->
-106. `GET /loans/:id/events 200`
-107. `GET /loans/:id/events renewed 200`
-108. `GET /loans/:id/events first page 200`
-109. `GET /loans/:id/events missing 404`
-110. `GET /loans/unknown/events 400`
-111. `GET /loans/:id/events without pageSize 400`
-112. `POST /books/:id:withdraw array body 400`
-<!-- /generated:smoke-cases:106-112 -->
-
-`POST /books/:id:withdraw` (`Solaris` is withdrawn, it has no loans; the extra field and the unknown action are on `Neuromancer`; the last two cases are the book after withdrawal and the rejection to loan out a withdrawn book):
-
-<!-- generated:smoke-cases:113-119 -->
-113. `POST /books/:id:withdraw 200`
-114. `POST /books/:id:withdraw again 400`
-115. `POST /books/:id:withdraw missing 404`
-116. `POST /books/:id:withdraw extra field 400`
-117. `POST /books/:id:bogus 404`
-118. `GET /books/:id withdrawn 200`
-119. `POST /loans withdrawn book 400`
-<!-- /generated:smoke-cases:113-119 -->
-
-`GET /books/:id/events`:
-
-<!-- generated:smoke-cases:120-124 -->
-120. `GET /books/:id/events 200`
-121. `GET /books/:id/events first page 200`
-122. `GET /books/:id/events missing 404`
-123. `GET /books/unknown/events 400`
-124. `GET /books/:id/events without pageSize 400`
-<!-- /generated:smoke-cases:120-124 -->
-
-Storage failure (a second instance of the application, the book read port is replaced in the run):
-
-<!-- generated:smoke-cases:125-125 -->
-125. `GET /books/:id storage failure 500`
-<!-- /generated:smoke-cases:125-125 -->
+The list of cases is the case names in `bookhub/apps/library/test/smoke.ts`, in the output order of the `pnpm --filter @project/library smoke` run, grouped by route.
 
 ## Catalog of file kinds
 
-The kind is determined by the second-to-last dot-separated element of the file name: `<name>.<kind>.ts`. The only exception is the module file (`*.module.ts`). Files without a compound part in the name (`main.ts`, `app.ts`) are not kinds by the rule itself, not by a list of exceptions (`docs/wire-contract.md` §12). The catalog counts the files of `bookhub/apps/library/src`; the files of the `@project/*` packages are not included: kinds — <!-- generated:kind-count -->27<!-- /generated:kind-count -->, kind files — <!-- generated:kind-file-count -->110<!-- /generated:kind-file-count -->. Phase 7 added no new kinds: journals, transitions and actions fit into the existing kinds.
+The kind is determined by the second-to-last dot-separated element of the file name: `<name>.<kind>.ts`. The only exception is the module file (`*.module.ts`). Files without a compound name part (`main.ts`, `app.ts`) are not a kind by the rule itself, not through an exception list (`docs/wire-contract.md` §12). The catalog covers the files of `bookhub/apps/library/src`; files of the `@project/*` packages are not included. Phase 7 added no new kinds: logs, transitions and actions fit the existing kinds.
 
 ### Write side
 
-| Kind | Layer | What it contains | Members |
-|---|---|---|---|
-| `*.command.ts` | `application` | command — the input of a write use case: a schema built from entity fields (`.pick`) and the type derived from it; for renewal — `.pick` and `.extend` with the field `currentDueAt` carrying the rule of the field `dueAt` | <!-- generated:kind-members:command -->`bookhub/apps/library/src/modules/book/application/commands/create-book.command.ts`, `bookhub/apps/library/src/modules/book/application/commands/withdraw-book.command.ts`, `bookhub/apps/library/src/modules/loan/application/commands/create-loan.command.ts`, `bookhub/apps/library/src/modules/loan/application/commands/renew-loan.command.ts`, `bookhub/apps/library/src/modules/loan/application/commands/return-loan.command.ts`<!-- /generated:kind-members:command --> |
-| `*.command-handler.ts` | `application` | command handler: a write use case on `Pipeline` with sections `accept` → `inspect` → `transact` → `map`; a command always has `transact`; constructor dependencies are in section order: read ports, `transaction: Transaction`, write ports; nothing in the header, contexts live in a neighboring `*.context.ts` | <!-- generated:kind-members:command-handler -->`bookhub/apps/library/src/modules/book/application/commands/create-book.command-handler.ts`, `bookhub/apps/library/src/modules/book/application/commands/withdraw-book.command-handler.ts`, `bookhub/apps/library/src/modules/loan/application/commands/create-loan.command-handler.ts`, `bookhub/apps/library/src/modules/loan/application/commands/renew-loan.command-handler.ts`, `bookhub/apps/library/src/modules/loan/application/commands/return-loan.command-handler.ts`<!-- /generated:kind-members:command-handler --> |
-| `*.outcome.ts` | `application` | output of a command handler, one type per subject — the state of the subject after the write; the file is named after the subject | <!-- generated:kind-members:outcome -->`bookhub/apps/library/src/modules/book/application/commands/book.outcome.ts`, `bookhub/apps/library/src/modules/loan/application/commands/loan.outcome.ts`<!-- /generated:kind-members:outcome --> |
-| `*.repository.ts` | `application`, `infrastructure` | two roles by layer: in `application/ports/` — a write port, an interface and its token, methods return `Promise<Result<…>>` (`add`, transitions `markReturned`, `renew`, `markWithdrawn`; log ports have only `add`); in `infrastructure/persistence/repositories/` — an adapter, a class with the technology at the start of the file name, which calls `insert` or `update` of a table with a declared condition and returns their `Result` | <!-- generated:kind-members:repository -->`bookhub/apps/library/src/modules/book/application/ports/book-event.repository.ts`, `bookhub/apps/library/src/modules/book/application/ports/book.repository.ts`, `bookhub/apps/library/src/modules/book/infrastructure/persistence/repositories/memory-book-event.repository.ts`, `bookhub/apps/library/src/modules/book/infrastructure/persistence/repositories/memory-book.repository.ts`, `bookhub/apps/library/src/modules/loan/application/ports/loan-event.repository.ts`, `bookhub/apps/library/src/modules/loan/application/ports/loan.repository.ts`, `bookhub/apps/library/src/modules/loan/infrastructure/persistence/repositories/memory-loan-event.repository.ts`, `bookhub/apps/library/src/modules/loan/infrastructure/persistence/repositories/memory-loan.repository.ts`<!-- /generated:kind-members:repository --> |
+| Kind | Layer | What it holds |
+|---|---|---|
+| `*.command.ts` | `application` | the command is the input of a write use case: a schema built from entity fields (`.pick`) and the type derived from it; for renewal, `.pick` and `.extend` with a `currentDueAt` field carrying the `dueAt` field rule |
+| `*.command-handler.ts` | `application` | the command handler: a write use case on `Pipeline` with the sections `accept` → `inspect` → `transact` → `map`; a command always has `transact`; constructor dependencies are in section order: read ports, `transaction: Transaction`, write ports; nothing in the header, the contexts are in the neighboring `*.context.ts` |
+| `*.outcome.ts` | `application` | the output of a command handler, one type per subject: the state of the subject after the write; the file is named after the subject |
+| `*.repository.ts` | `application`, `infrastructure` | two roles by layer: in `application/ports/` the write port, an interface and its token, with methods returning `Promise<Result<…>>` (`add`, the transitions `markReturned`, `renew`, `markWithdrawn`; log ports have only `add`); in `infrastructure/persistence/repositories/` the adapter, a class with the technology at the start of the file name, which calls `insert` or `update` on the table with the declared condition and returns their `Result` |
 
 ### Read side
 
 Both modules have a read side, and it has the same shape: a read query and a query handler for the questions "get one", "get a list" and "get a log", with a projection per subject and per log event. In addition, the loan command handler asks about the book through its own narrow read port `loan-book.queries.ts`, so the loans have one more port of the `queries` kind; this port has no adapter in the loan module: the implementation is supplied by the assembly from the public API of books.
 
-| Kind | Layer | What it contains | Members |
-|---|---|---|---|
-| `*.query.ts` | `application` | read query: a schema with read rules and the type derived from it | <!-- generated:kind-members:query -->`bookhub/apps/library/src/modules/book/application/queries/get-book.query.ts`, `bookhub/apps/library/src/modules/book/application/queries/list-book-events.query.ts`, `bookhub/apps/library/src/modules/book/application/queries/list-books.query.ts`, `bookhub/apps/library/src/modules/loan/application/queries/get-loan.query.ts`, `bookhub/apps/library/src/modules/loan/application/queries/list-loan-events.query.ts`, `bookhub/apps/library/src/modules/loan/application/queries/list-loans.query.ts`<!-- /generated:kind-members:query --> |
-| `*.query-handler.ts` | `application` | read query handler: a read use case on `Pipeline` with sections `accept` → `inspect` → `map`, without `transact`; for a log, `inspect` first runs `ensure` that the parent exists, then `load` of the page; nothing in the header, contexts live in a neighboring `*.context.ts` | <!-- generated:kind-members:query-handler -->`bookhub/apps/library/src/modules/book/application/queries/get-book.query-handler.ts`, `bookhub/apps/library/src/modules/book/application/queries/list-book-events.query-handler.ts`, `bookhub/apps/library/src/modules/book/application/queries/list-books.query-handler.ts`, `bookhub/apps/library/src/modules/loan/application/queries/get-loan.query-handler.ts`, `bookhub/apps/library/src/modules/loan/application/queries/list-loan-events.query-handler.ts`, `bookhub/apps/library/src/modules/loan/application/queries/list-loans.query-handler.ts`<!-- /generated:kind-members:query-handler --> |
-| `*.view.ts` | `application` | read projection | <!-- generated:kind-members:view -->`bookhub/apps/library/src/modules/book/application/queries/book-event.view.ts`, `bookhub/apps/library/src/modules/book/application/queries/book.view.ts`, `bookhub/apps/library/src/modules/loan/application/queries/loan-event.view.ts`, `bookhub/apps/library/src/modules/loan/application/queries/loan.view.ts`<!-- /generated:kind-members:view --> |
-| `*.queries.ts` | `application`, `infrastructure` | two roles by layer: in `application/ports/` — a read port, an interface and its token; methods are get one, get a list, and an existence check `exists…By<Field>`; in `infrastructure/persistence/repositories/` — an adapter, a class with the technology at the start of the file name | <!-- generated:kind-members:queries -->`bookhub/apps/library/src/modules/book/application/ports/book-event.queries.ts`, `bookhub/apps/library/src/modules/book/application/ports/book.queries.ts`, `bookhub/apps/library/src/modules/book/infrastructure/persistence/repositories/memory-book-event.queries.ts`, `bookhub/apps/library/src/modules/book/infrastructure/persistence/repositories/memory-book.queries.ts`, `bookhub/apps/library/src/modules/loan/application/ports/loan-book.queries.ts`, `bookhub/apps/library/src/modules/loan/application/ports/loan-event.queries.ts`, `bookhub/apps/library/src/modules/loan/application/ports/loan.queries.ts`, `bookhub/apps/library/src/modules/loan/infrastructure/persistence/repositories/memory-loan-event.queries.ts`, `bookhub/apps/library/src/modules/loan/infrastructure/persistence/repositories/memory-loan.queries.ts`<!-- /generated:kind-members:queries --> |
+| Kind | Layer | What it holds |
+|---|---|---|
+| `*.query.ts` | `application` | the read query: a schema with read rules and the type derived from it |
+| `*.query-handler.ts` | `application` | the read query handler: a read use case on `Pipeline` with the sections `accept` → `inspect` → `map`, without `transact`; for a log, `inspect` first has `ensure` "the parent exists", then `load` of the page; nothing in the header, the contexts are in the neighboring `*.context.ts` |
+| `*.view.ts` | `application` | the read projection |
+| `*.queries.ts` | `application`, `infrastructure` | two roles by layer: in `application/ports/` the read port, an interface and its token; its methods are "get one", "get a list" and the existence check `exists…By<Field>`; in `infrastructure/persistence/repositories/` the adapter, a class with the technology at the start of the file name |
 
 ### Both sides
 
-| Kind | Layer | What it contains | Members |
-|---|---|---|---|
-| `*.context.ts` | `application` | contexts of the sections of one use case, the file is named after the use case and sits next to it; the first context is the input under its key, the following ones are intersections, each adding what the `load` or `write` role produced | <!-- generated:kind-members:context -->`bookhub/apps/library/src/modules/book/application/commands/create-book.context.ts`, `bookhub/apps/library/src/modules/book/application/commands/withdraw-book.context.ts`, `bookhub/apps/library/src/modules/book/application/queries/get-book.context.ts`, `bookhub/apps/library/src/modules/book/application/queries/list-book-events.context.ts`, `bookhub/apps/library/src/modules/book/application/queries/list-books.context.ts`, `bookhub/apps/library/src/modules/loan/application/commands/create-loan.context.ts`, `bookhub/apps/library/src/modules/loan/application/commands/renew-loan.context.ts`, `bookhub/apps/library/src/modules/loan/application/commands/return-loan.context.ts`, `bookhub/apps/library/src/modules/loan/application/queries/get-loan.context.ts`, `bookhub/apps/library/src/modules/loan/application/queries/list-loan-events.context.ts`, `bookhub/apps/library/src/modules/loan/application/queries/list-loans.context.ts`<!-- /generated:kind-members:context --> |
+| Kind | Layer | What it holds |
+|---|---|---|
+| `*.context.ts` | `application` | the section contexts of one use case, the file is named after the use case and sits next to it; the first context is the input under its key, the following ones are intersections, each adding what the `load` or `write` role produced |
 
 ### Domain, storage, dictionaries
 
-| Kind | Layer | What it contains | Members |
-|---|---|---|---|
-| `*.entity.ts` | `domain` | zod schema of the entity and the `z.infer` type derived from it, the single source of rules; status is an enum (`ACTIVE`, `RETURNED` for a loan; `AVAILABLE`, `WITHDRAWN` for a book); log entities are the same kind | <!-- generated:kind-members:entity -->`bookhub/apps/library/src/modules/book/domain/book-event.entity.ts`, `bookhub/apps/library/src/modules/book/domain/book.entity.ts`, `bookhub/apps/library/src/modules/loan/domain/loan-event.entity.ts`, `bookhub/apps/library/src/modules/loan/domain/loan.entity.ts`<!-- /generated:kind-members:entity --> |
-| `*.normalizer.ts` | `domain` | normalization of entity fields: a field → core primitive table — trimming, and for identifiers also lowercasing; pure functions that never fail | <!-- generated:kind-members:normalizer -->`bookhub/apps/library/src/modules/book/domain/book.normalizer.ts`, `bookhub/apps/library/src/modules/loan/domain/loan.normalizer.ts`<!-- /generated:kind-members:normalizer --> |
-| `*.record.ts` | `infrastructure` | the record shape of one adapter, the name of its table and declarations: constraints `MEMORY_*_CONSTRAINTS` (primary key `<table>_pkey`, partial `loans_one_active_per_book`) and write conditions `MEMORY_*_GUARDS` (`active`, `activeWithDueAt`, `available`), each with an error of its own module | <!-- generated:kind-members:record -->`bookhub/apps/library/src/modules/book/infrastructure/persistence/records/memory-book-event.record.ts`, `bookhub/apps/library/src/modules/book/infrastructure/persistence/records/memory-book.record.ts`, `bookhub/apps/library/src/modules/loan/infrastructure/persistence/records/memory-loan-event.record.ts`, `bookhub/apps/library/src/modules/loan/infrastructure/persistence/records/memory-loan.record.ts`<!-- /generated:kind-members:record --> |
-| `*.mapper-persistence.ts` | `infrastructure` | entity to storage record and record to what the adapter returns; only the directions the adapter calls; paired with the adapter | <!-- generated:kind-members:mapper-persistence -->`bookhub/apps/library/src/modules/book/infrastructure/persistence/mappers/memory-book-event.mapper-persistence.ts`, `bookhub/apps/library/src/modules/book/infrastructure/persistence/mappers/memory-book.mapper-persistence.ts`, `bookhub/apps/library/src/modules/loan/infrastructure/persistence/mappers/memory-loan-event.mapper-persistence.ts`, `bookhub/apps/library/src/modules/loan/infrastructure/persistence/mappers/memory-loan.mapper-persistence.ts`<!-- /generated:kind-members:mapper-persistence --> |
-| `*.constant-sort-keys.ts` | `application` | closed set of sort keys for its projection | <!-- generated:kind-members:constant-sort-keys -->`bookhub/apps/library/src/modules/book/application/constants/book-event.constant-sort-keys.ts`, `bookhub/apps/library/src/modules/book/application/constants/book.constant-sort-keys.ts`, `bookhub/apps/library/src/modules/loan/application/constants/loan-event.constant-sort-keys.ts`, `bookhub/apps/library/src/modules/loan/application/constants/loan.constant-sort-keys.ts`<!-- /generated:kind-members:constant-sort-keys --> |
-| `*.constant-sort-columns.ts` | `infrastructure` | mapping of a sort key to a field | <!-- generated:kind-members:constant-sort-columns -->`bookhub/apps/library/src/modules/book/infrastructure/persistence/constants/memory-book-event.constant-sort-columns.ts`, `bookhub/apps/library/src/modules/book/infrastructure/persistence/constants/memory-book.constant-sort-columns.ts`, `bookhub/apps/library/src/modules/loan/infrastructure/persistence/constants/memory-loan-event.constant-sort-columns.ts`, `bookhub/apps/library/src/modules/loan/infrastructure/persistence/constants/memory-loan.constant-sort-columns.ts`<!-- /generated:kind-members:constant-sort-columns --> |
-| `*.constant-error-codes.ts` | `application` | closed set of failure reasons of its own module and the domain of the module | <!-- generated:kind-members:constant-error-codes -->`bookhub/apps/library/src/modules/book/application/constants/book.constant-error-codes.ts`, `bookhub/apps/library/src/modules/loan/application/constants/loan.constant-error-codes.ts`<!-- /generated:kind-members:constant-error-codes --> |
+| Kind | Layer | What it holds |
+|---|---|---|
+| `*.entity.ts` | `domain` | the zod schema of the entity and the `z.infer` type derived from it, the single source of rules; status is an enum (`ACTIVE`, `RETURNED` for a loan; `AVAILABLE`, `WITHDRAWN` for a book); log entities are the same kind |
+| `*.normalizer.ts` | `domain` | normalization of entity fields: a field → core primitive table (trimming, plus lowercase for identifiers); pure functions that never reject |
+| `*.record.ts` | `infrastructure` | the record shape of one adapter, the name of its table and declarations: the constraints `MEMORY_*_CONSTRAINTS` (primary key `<table>_pkey`, partial `loans_one_active_per_book`) and the write conditions `MEMORY_*_GUARDS` (`active`, `activeWithDueAt`, `available`), each with an error of its own module |
+| `*.mapper-persistence.ts` | `infrastructure` | entity to storage record and record to what the adapter returns; only the directions the adapter calls; paired with the adapter |
+| `*.constant-sort-keys.ts` | `application` | the closed set of sort keys of its projection |
+| `*.constant-sort-columns.ts` | `infrastructure` | the mapping of a sort key to a field |
+| `*.constant-error-codes.ts` | `application` | the closed set of rejection reasons of its module and the domain of the module |
 
 ### HTTP
 
-| Kind | Layer | What it contains | Members |
-|---|---|---|---|
-| `*.dto-request.ts` | `infrastructure` | class of the request body, path parameters or query string with shape checks; one file per question; a route with two sources gets a pair of classes `<Question>PathDtoRequest` and `<Question>DtoRequest` (actions and logs); a create body starts with the `id` field | <!-- generated:kind-members:dto-request -->`bookhub/apps/library/src/modules/book/infrastructure/http/dto/create-book.dto-request.ts`, `bookhub/apps/library/src/modules/book/infrastructure/http/dto/get-book.dto-request.ts`, `bookhub/apps/library/src/modules/book/infrastructure/http/dto/list-book-events.dto-request.ts`, `bookhub/apps/library/src/modules/book/infrastructure/http/dto/list-books.dto-request.ts`, `bookhub/apps/library/src/modules/book/infrastructure/http/dto/withdraw-book.dto-request.ts`, `bookhub/apps/library/src/modules/loan/infrastructure/http/dto/create-loan.dto-request.ts`, `bookhub/apps/library/src/modules/loan/infrastructure/http/dto/get-loan.dto-request.ts`, `bookhub/apps/library/src/modules/loan/infrastructure/http/dto/list-loan-events.dto-request.ts`, `bookhub/apps/library/src/modules/loan/infrastructure/http/dto/list-loans.dto-request.ts`, `bookhub/apps/library/src/modules/loan/infrastructure/http/dto/renew-loan.dto-request.ts`, `bookhub/apps/library/src/modules/loan/infrastructure/http/dto/return-loan.dto-request.ts`<!-- /generated:kind-members:dto-request --> |
-| `*.dto-response.ts` | `infrastructure` | shape of the response body and page | <!-- generated:kind-members:dto-response -->`bookhub/apps/library/src/modules/book/infrastructure/http/dto/book-event.dto-response.ts`, `bookhub/apps/library/src/modules/book/infrastructure/http/dto/book.dto-response.ts`, `bookhub/apps/library/src/modules/loan/infrastructure/http/dto/loan-event.dto-response.ts`, `bookhub/apps/library/src/modules/loan/infrastructure/http/dto/loan.dto-response.ts`<!-- /generated:kind-members:dto-response --> |
-| `*.mapper-request.ts` | `infrastructure` | wire request to a command or a read query, only copies fields over | <!-- generated:kind-members:mapper-request -->`bookhub/apps/library/src/modules/book/infrastructure/http/mappers/book.mapper-request.ts`, `bookhub/apps/library/src/modules/loan/infrastructure/http/mappers/loan.mapper-request.ts`<!-- /generated:kind-members:mapper-request --> |
-| `*.mapper-response.ts` | `infrastructure` | use case output to a response | <!-- generated:kind-members:mapper-response -->`bookhub/apps/library/src/modules/book/infrastructure/http/mappers/book.mapper-response.ts`, `bookhub/apps/library/src/modules/loan/infrastructure/http/mappers/loan.mapper-response.ts`<!-- /generated:kind-members:mapper-response --> |
-| `*.controller.ts` | `infrastructure` | imports and one class; route body is a single line through the replier | <!-- generated:kind-members:controller -->`bookhub/apps/library/src/modules/book/infrastructure/http/book.controller.ts`, `bookhub/apps/library/src/modules/loan/infrastructure/http/loan.controller.ts`<!-- /generated:kind-members:controller --> |
-| `*.constant-routes.ts` | `infrastructure` | route paths of the module: collection root, item template, child collection `:id/events` and actions `:id\\:<verb>`, `as const`; the controller takes paths only from here | <!-- generated:kind-members:constant-routes -->`bookhub/apps/library/src/modules/book/infrastructure/http/constants/book.constant-routes.ts`, `bookhub/apps/library/src/modules/loan/infrastructure/http/constants/loan.constant-routes.ts`<!-- /generated:kind-members:constant-routes --> |
+| Kind | Layer | What it holds |
+|---|---|---|
+| `*.dto-request.ts` | `infrastructure` | the class of a request body, path parameters or query string with shape checks; one file per question; for a route with two sources, a pair of classes `<Question>PathDtoRequest` and `<Question>DtoRequest` (actions and logs); a create body starts with the `id` field |
+| `*.dto-response.ts` | `infrastructure` | the shape of the response body and of a page |
+| `*.mapper-request.ts` | `infrastructure` | wire request to command or read query, only copies fields over |
+| `*.mapper-response.ts` | `infrastructure` | use case output to response |
+| `*.controller.ts` | `infrastructure` | imports and one class; the route body is one line through the replier |
+| `*.constant-routes.ts` | `infrastructure` | the route paths of the module: the collection root, the item template, the child collection `:id/events` and the actions `:id\\:<verb>`, `as const`; the controller takes paths only from here |
 
 ### Public API of a module
 
-| Kind | Layer | What it contains | Members |
-|---|---|---|---|
-| `*.api.ts` | `api` (module folder) | the interface and token of what the module exposes to its neighbors, own types, the only project import is `@project/core`, imported only by the assembly files; one member: only a module that has a consumer has an API — books answer loans «does the book exist» (`existsById`) and «is it available» (`existsAvailableById`) | <!-- generated:kind-members:api -->`bookhub/apps/library/src/modules/book/api/book.api.ts`<!-- /generated:kind-members:api --> |
+| Kind | Layer | What it holds |
+|---|---|---|
+| `*.api.ts` | `api` (module folder) | the interface and token of what the module offers its neighbors, with types of its own, importing from the project only `@project/core`, and imported only by assembly files; one member: only a module that has a consumer has an API — books answer loans "does the book exist" (`existsById`) and "is it available" (`existsAvailableById`) |
 
 ### Assembly
 
-| Kind | Layer | What it contains | Members |
-|---|---|---|---|
-| `*.schema-config.ts` | `bootstrap` | zod schema of the environment; one member, a single schema for the whole application | <!-- generated:kind-members:schema-config -->`bookhub/apps/library/src/bootstrap/config/env.schema-config.ts`<!-- /generated:kind-members:schema-config --> |
-| `*.module-config.ts` | `bootstrap` | builds the config and provides it through a token; one member, there is a single config | <!-- generated:kind-members:module-config -->`bookhub/apps/library/src/bootstrap/config/app-config.module-config.ts`<!-- /generated:kind-members:module-config --> |
-| `*.constant-token.ts` | `bootstrap` | tokens that have no port of their own; one member: tables are taken from the storage by name, and neither books nor loans have a table token | <!-- generated:kind-members:constant-token -->`bookhub/apps/library/src/bootstrap/config/app-config.constant-token.ts`<!-- /generated:kind-members:constant-token --> |
-| `*.constant-tuning.ts` | `bootstrap`, `application` | constants in code: for the assembly — the host, the shutdown timeout and the application passport `APP` (the application name), for a module — its own numbers in `application/constants/` (the loan period `LOAN_PERIOD`, 14 days); numbers that are the same for the whole application live in the `@project/*` packages | <!-- generated:kind-members:constant-tuning -->`bookhub/apps/library/src/bootstrap/config/app-identity.constant-tuning.ts`, `bookhub/apps/library/src/bootstrap/config/server.constant-tuning.ts`, `bookhub/apps/library/src/modules/loan/application/constants/loan.constant-tuning.ts`<!-- /generated:kind-members:constant-tuning --> |
-
-Tally by kind: <!-- generated:kind-tally -->`command` 5, `command-handler` 5, `outcome` 2, `repository` 8, `query` 6, `query-handler` 6, `view` 4, `queries` 9, `context` 11, `entity` 4, `normalizer` 2, `record` 4, `mapper-persistence` 4, `constant-sort-keys` 4, `constant-sort-columns` 4, `constant-error-codes` 2, `dto-request` 11, `dto-response` 4, `mapper-request` 2, `mapper-response` 2, `controller` 2, `constant-routes` 2, `api` 1, `schema-config` 1, `module-config` 1, `constant-token` 1, `constant-tuning` 3. Total 110 kind files.<!-- /generated:kind-tally -->
+| Kind | Layer | What it holds |
+|---|---|---|
+| `*.schema-config.ts` | `bootstrap` | the zod schema of the environment; one member, one schema for the whole application |
+| `*.module-config.ts` | `bootstrap` | building the config and providing it through a token; one member, one config |
+| `*.constant-token.ts` | `bootstrap` | tokens that have no port of their own; one member: tables are taken from the storage by name, and neither books nor loans have a table token |
+| `*.constant-tuning.ts` | `bootstrap`, `application` | constants in code: for the assembly, the host, the shutdown timeout and the application passport `APP` (the application name); for a module, its own numbers in `application/constants/` (the loan period `LOAN_PERIOD`, 14 days); numbers common to the whole application live in the `@project/*` packages |
 
 ## Files outside the kind catalog
 
-<!-- generated:outside-count -->5<!-- /generated:outside-count --> files of `src` belong to no kind — modules and entry points. Plus <!-- generated:test-count -->10<!-- /generated:test-count --> `*.ts` files directly in `test/`: the check runners and the README block generator. Total: <!-- generated:kind-file-count -->110<!-- /generated:kind-file-count --> kind files + <!-- generated:outside-count -->5<!-- /generated:outside-count --> outside the catalog = <!-- generated:src-count -->115<!-- /generated:src-count --> in `src/`.
+`src` files that belong to no kind are modules and entry points; `*.ts` files directly in `test/` are check runners.
 
 Modules and entry points:
 
@@ -439,8 +232,6 @@ Modules and entry points:
 - `bookhub/apps/library/test/smoke.ts` — run of the application over eleven routes (section "Run cases")
 - `bookhub/apps/library/test/check-doc-paths.ts` — checks that the paths in the project documents are alive (D090)
 - `bookhub/apps/library/test/check-doc-path-cases.ts` — runner for the permanent violation samples of the path check: one directory per rule in `bookhub/apps/library/test/doc-path-cases/`
-- `bookhub/apps/library/test/readme-blocks.ts` — README block generator and drift check for them (section “README blocks”)
-- `bookhub/apps/library/test/check-readme-cases.ts` — runner of the permanent samples of block markup violations: one directory per rule in `bookhub/apps/library/test/readme-cases/`
 
 ## What the project does not have and why
 
