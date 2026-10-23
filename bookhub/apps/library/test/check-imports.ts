@@ -17,6 +17,7 @@ const APPLICATION_FORBIDDEN_PACKAGES = [
 
 const PROJECT_SCOPE = "@project/";
 const PROJECT_CORE = "@project/core";
+const PROJECT_IDENTITY = "@project/identity";
 const PROJECT_ADAPTER_PREFIXES = ["@project/transport-", "@project/persistence-"];
 
 const IMPORT_PATTERNS = [
@@ -106,7 +107,7 @@ function projectViolates(source: Zone, name: string): boolean {
     return false;
   }
   if (source.kind === "infrastructure") {
-    return !PROJECT_ADAPTER_PREFIXES.some((prefix) => name.startsWith(prefix));
+    return name !== PROJECT_IDENTITY && !PROJECT_ADAPTER_PREFIXES.some((prefix) => name.startsWith(prefix));
   }
   return true;
 }

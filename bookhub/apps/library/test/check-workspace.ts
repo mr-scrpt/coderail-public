@@ -9,8 +9,14 @@ const NX_JSON = path.join(WORKSPACE_ROOT, "nx.json");
 const NPM_PREFIX = "npm:";
 
 const EDGES: Record<string, string[]> = {
-  "@project/library": ["@project/core", "@project/persistence-memory", "@project/transport-http"],
+  "@project/library": [
+    "@project/core",
+    "@project/identity",
+    "@project/persistence-memory",
+    "@project/transport-http",
+  ],
   "@project/core": [],
+  "@project/identity": [],
   "@project/transport-http": ["@project/core"],
   "@project/persistence-memory": ["@project/core"],
 };
@@ -18,6 +24,7 @@ const EDGES: Record<string, string[]> = {
 const TAGS: Record<string, string[]> = {
   "@project/library": ["type:app"],
   "@project/core": ["scope:core"],
+  "@project/identity": ["scope:identity"],
   "@project/transport-http": ["scope:transport"],
   "@project/persistence-memory": ["scope:persistence"],
 };
@@ -25,6 +32,7 @@ const TAGS: Record<string, string[]> = {
 const CACHE: Record<string, Record<string, boolean>> = {
   "@project/library": { build: true, lint: true, test: false },
   "@project/core": { build: true, lint: true },
+  "@project/identity": { build: true, lint: true },
   "@project/transport-http": { build: true, lint: true },
   "@project/persistence-memory": { build: true, lint: true, test: false },
 };

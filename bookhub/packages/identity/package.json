@@ -1,0 +1,27 @@
+{
+  "name": "@project/identity",
+  "version": "0.0.0",
+  "description": "Project passport: the name and the error URL base shared by all applications of the project; only applications take it",
+  "private": true,
+  "main": "./dist/src/index.js",
+  "types": "./dist/src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/src/index.d.ts",
+      "default": "./dist/src/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -b",
+    "lint": "eslint ."
+  },
+  "devDependencies": {
+    "eslint": "10.13.0",
+    "typescript": "5.9.3"
+  },
+  "nx": {
+    "tags": [
+      "scope:identity"
+    ]
+  }
+}

@@ -21,7 +21,7 @@ Dependencies go only from the outside in. The inner never knows about the outer.
 |---|---|---|---|
 | `domain` | entities, their rules and field normalizers | the `zod` library; of the `@project/*` packages only `@project/core` | `application`, `infrastructure`, `bootstrap` |
 | `application` | use cases, inputs, outputs, **all ports** | `domain`, `@project/core` | `infrastructure`, `bootstrap`, transport |
-| `infrastructure` | adapters: controller, mappers, repositories | `application`, `domain`, `@project/core`, `@project/transport-*`, `@project/persistence-*` | `bootstrap`, a neighboring adapter |
+| `infrastructure` | adapters: controller, mappers, repositories | `application`, `domain`, `@project/core`, `@project/transport-*`, `@project/persistence-*`, `@project/identity` | `bootstrap`, a neighboring adapter |
 | `bootstrap` | modules, config, server | all layers | no restrictions |
 
 ### Layout of the `bookhub/` monorepo
@@ -33,6 +33,7 @@ bookhub/                          nx.json  pnpm-workspace.yaml  eslint.config.mj
   apps/
     library/                      @project/library — books and loans; new scopes go here as modules
   packages/
+    identity/                     @project/identity — the project passport; only apps take it
     core/                         @project/core
     transport/
       http/                       @project/transport-http
@@ -40,11 +41,12 @@ bookhub/                          nx.json  pnpm-workspace.yaml  eslint.config.mj
       memory/                     @project/persistence-memory
 ```
 
-`apps/` — applications. `packages/` — shared code by responsibility: the core `core`, transport `transport/<technology>`, storage `persistence/<technology>`; within a responsibility, by technology. The package name is `@project/<responsibility>-<technology>`; the core has no technology — `@project/core`. The next parts take the same shape: a database adapter — `bookhub/packages/persistence/<tech>/` (package `@project/persistence-postgres`), a broker — `messaging/<technology>/`, shared contracts — `contracts/`, a second app — `apps/notifications/`; the tags `scope:messaging` and `scope:contracts` are already in `depConstraints`.
+`apps/` — applications. `packages/identity/` — the project passport `PROJECT` (the project name and the error URI base `urn:<project>:error`), shared by all applications of the project; only applications take it, the foundation does not know the passport (forbidden by the `scope:identity` tag in `depConstraints`). An application has its own passport `APP` in code (`bootstrap/config/app-identity.constant-tuning.ts`) and its own `.env`. `packages/` — shared code by responsibility: the core `core`, transport `transport/<technology>`, storage `persistence/<technology>`; within a responsibility — by technology. The package name is `@project/<responsibility>-<technology>`; the core has no technology — `@project/core`. Further parts follow the same shape: the database adapter — `bookhub/packages/persistence/<tech>/` (package `@project/persistence-postgres`), the broker — `messaging/<technology>/`, shared contracts — `contracts/`, the second application — `apps/notifications/`; the tags `scope:messaging` and `scope:contracts` are already in `depConstraints`.
 
 | Part | Path | Nx label | May depend on |
 |---|---|---|---|
-| `@project/library` | `bookhub/apps/library/` | `type:app` | parts tagged `scope:core`, `scope:transport`, `scope:persistence`, `scope:messaging`, `scope:contracts`; not from an app (`type:app`) |
+| `@project/library` | `bookhub/apps/library/` | `type:app` | parts labeled `scope:core`, `scope:transport`, `scope:persistence`, `scope:messaging`, `scope:contracts`, `scope:identity`; not on an application (`type:app`) |
+| `@project/identity` | `bookhub/packages/identity/` | `scope:identity` | no part |
 | `@project/core` | `bookhub/packages/core/` | `scope:core` | no part |
 | `@project/transport-http` | `bookhub/packages/transport/http/` | `scope:transport` | `scope:core` |
 | `@project/persistence-memory` | `bookhub/packages/persistence/memory/` | `scope:persistence` | `scope:core` |
@@ -100,15 +102,16 @@ bookhub/packages/persistence/memory/src/    @project/persistence-memory — in-m
 
 Numbers that are the same across the whole application live in the packages: the page limit — `bookhub/packages/persistence/memory/src/pagination-bounds.ts`, the filter length — `bookhub/packages/core/src/filter-bounds.ts`; the schema (`*.query.ts`) and the number are kept apart (decision of 2026-10-15). A number belonging to one module lives in the `*.constant-tuning.ts` of that module, in its `application/constants/`: the first such is the loan period `LOAN_PERIOD = { durationMs: 1209600000 }` (14 days) in `modules/loan/application/constants/loan.constant-tuning.ts` (D-17 of phase 7; before that the module held no numbers of its own). The unit is in the field name, as with `shutdownTimeoutMs`.
 
-The import rule continues the phase 5 rule and is checked mechanically: the first two lines are `@nx/enforce-module-boundaries` between parts, the rest are `check-imports` inside the application.
+The import rule continues the phase 5 rule and is checked mechanically: the first three rows are `@nx/enforce-module-boundaries` between parts, the rest are `check-imports` inside the application.
 
 | From | Where it may import |
 |---|---|
-| `@project/core` | no `@project/*` parts; among packages only `zod`; no Nest, no HTTP, no storages |
-| `@project/transport-*`, `@project/persistence-*` | among parts only `@project/core` |
+| `@project/identity` | no `@project/*` part |
+| `@project/core` | no `@project/*` part, and not the `@project/identity` passport either; of the packages only `zod`; no Nest, no HTTP, no storage |
+| `@project/transport-*`, `@project/persistence-*` | of the parts only `@project/core`; the `@project/identity` passport — no |
 | `modules/*/domain` | its own `domain`; of the packages `zod` and `@project/core` |
 | `modules/*/application` | only `@project/core` (and its own `domain`) |
-| `modules/*/infrastructure` | `@project/core`, `@project/transport-*` and `@project/persistence-*` (and its own `application`, `domain`, its own adapter) |
+| `modules/*/infrastructure` | `@project/core`, `@project/transport-*`, `@project/persistence-*` and `@project/identity` (and its own `application`, `domain`, its own adapter) |
 | `modules/*/api` | only `@project/core` |
 | `bootstrap/`, `app.ts`, `main.ts`, `*.module.ts` | anything; `@project/*` packages only through the entry point |
 
@@ -117,7 +120,7 @@ The import rule continues the phase 5 rule and is checked mechanically: the firs
 - `outside-table` — a file outside the known zones (the `src/` root, `bootstrap/`, the module layers) that is not a `*.module.ts`;
 - `unresolved` — a relative import does not find a file in `src/`;
 - `package` — a layer takes a forbidden third-party library: `domain` — anything except `zod`; `application` and `api` — `@nestjs/core`, `@nestjs/platform-express`, `express`, `class-validator`, `class-transformer`;
-- `project-package` — a layer takes a disallowed `@project/*` package: `domain`, `application`, `api` — only `@project/core`; `infrastructure` — `@project/core`, `@project/transport-*`, `@project/persistence-*`;
+- `project-package` — a layer takes a `@project/*` package it is not allowed: `domain`, `application`, `api` — only `@project/core`; `infrastructure` — `@project/core`, `@project/transport-*`, `@project/persistence-*`, `@project/identity`;
 - `project-entry` — an import of `@project/<name>/...` bypassing the entry point; checked in all files, including `app.ts`, `bootstrap/` and `*.module.ts`;
 - `cross-module` — an import from another module;
 - `api`, `api-only-from-module` — rules for the public API of a module, see the paragraph below;
@@ -334,7 +337,7 @@ Twenty-seven kinds. **A kind is the part of the file name after the dot, and thi
 | `*.schema-config.ts` | zod schema of the environment |
 | `*.module-config.ts` | assembly of the config and its delivery through a token |
 | `*.constant-token.ts` | tokens that have no port of their own |
-| `*.constant-tuning.ts` | assembly numbers — host, shutdown timeout — and the numbers of a single module in its `application/constants/`: the loan period `LOAN_PERIOD` (D-17 of phase 7, §1) |
+| `*.constant-tuning.ts` | assembly constants — host, shutdown timeout, the application passport `APP` (application name, in code, not in the environment) — and the numbers of a single module in its `application/constants/`: the loan period `LOAN_PERIOD` (D-17 of phase 7, §1) |
 
 ### Rules shared by several kinds
 

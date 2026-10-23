@@ -1,0 +1,3 @@
+BOUNDARY VIOLATION packages/core/src/boundary-case.ts:1 -> @project/identity (@nx/enforce-module-boundaries) A project tagged with "scope:core" cannot depend on any libs with tags
+BOUNDARY VIOLATION packages/persistence/memory/src/boundary-case.ts:1 -> @project/identity (@nx/enforce-module-boundaries) A project tagged with "scope:persistence" can only depend on libs tagged with "scope:core"
+BOUNDARY VIOLATION packages/transport/http/src/boundary-case.ts:1 -> @project/identity (@nx/enforce-module-boundaries) A project tagged with "scope:transport" can only depend on libs tagged with "scope:core"

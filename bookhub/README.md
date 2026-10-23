@@ -4,7 +4,7 @@ Monorepo of the golden mini-project of the architecture: the library application
 
 ## Layout
 
-`apps/` — applications. `packages/` — shared code by responsibility: the core `core`, transport `transport/<technology>`, storage `persistence/<technology>`; within a responsibility, by technology. The package name is `@project/<responsibility>-<technology>`; the core has no technology — `@project/core`. There is no domain in a package: **a new scope is a module inside `library`** (`bookhub/apps/library/src/modules/<module>/`, next to `book` and `loan`), not a new package and not a new application; a scope becomes a separate application only if it needs its own database and talks to the rest only through events. The rules for layout and boundaries are in `docs/architecture.md` §1, subsection «Layout of the `bookhub/` monorepo».
+`apps/` — applications. `packages/identity/` — the project passport `@project/identity` (the project name and the base of the error URLs), which only applications use. `packages/` — shared code by responsibility: the core `core`, transport `transport/<technology>`, storage `persistence/<technology>`; within a responsibility, by technology. The package name is `@project/<responsibility>-<technology>`; the core has no technology — `@project/core`. A package has no subject matter: **a new area is a module inside `library`** (`bookhub/apps/library/src/modules/<module>/`, next to `book` and `loan`), not a new package and not a new application; an area becomes a separate application only if it needs its own database and talks to the others only through events. The layout and boundary rules are in `docs/architecture.md` §1, subsection "Layout of the `bookhub/` monorepo".
 
 Each part is a directory with its own `package.json`: the name, the `description`, the Nx tags in the `nx` field and the tasks in `scripts`. The root `bookhub/package.json` has no tasks (D084): a command lives in one place — in the part it belongs to — and Nx or `pnpm --filter` runs it from the root.
 
@@ -15,8 +15,9 @@ The table is built by the generator `bookhub/apps/library/test/readme-blocks.ts`
 <!-- generated:parts -->
 | Part | Path | Tag | Can depend on | What is inside |
 |---|---|---|---|---|
-| `@project/library` | `bookhub/apps/library/` | `type:app` | `@project/core`, `@project/persistence-memory`, `@project/transport-http` | NestJS application: modules of the subjects (books and loans) by the layers domain, application, infrastructure, assembly and eleven HTTP routes |
+| `@project/library` | `bookhub/apps/library/` | `type:app` | `@project/core`, `@project/identity`, `@project/persistence-memory`, `@project/transport-http` | NestJS app: subject modules (books and loans) by layers domain, application, infrastructure, the assembly, and eleven HTTP routes |
 | `@project/core` | `bookhub/packages/core/` | `scope:core` | — | Core: result, error, pipeline in sections, transaction contract, schema helper, text normalization, page, reason sets |
+| `@project/identity` | `bookhub/packages/identity/` | `scope:identity` | — | Project passport: the name and the base of the error URL, shared by all apps of the project; only apps depend on it |
 | `@project/persistence-memory` | `bookhub/packages/persistence/memory/` | `scope:persistence` | `@project/core` | In-memory storage: tables with declared keys and write conditions, in-memory transaction, page machinery |
 | `@project/transport-http` | `bookhub/packages/transport/http/` | `scope:transport` | `@project/core` | HTTP edge: replayer, error filter, RFC 9457 error body, conversion of a request number to an integer |
 <!-- /generated:parts -->
@@ -47,8 +48,8 @@ Nx works only locally: in `bookhub/nx.json` Nx Cloud (`neverConnectToCloud`), th
 
 The lines below are the latest lines of the live output of the checks; the generator maintains them too:
 
-- the import check inside the application `check:imports`: <!-- generated:passed:library/check-imports -->`IMPORTS PASSED 114 files`<!-- /generated:passed:library/check-imports -->;
-- the permanent cases of part boundary violations `check:boundaries:cases`: <!-- generated:passed:library/check-boundary-cases -->`BOUNDARY CASES PASSED 5/5`<!-- /generated:passed:library/check-boundary-cases -->;
-- the Nx graph of parts, tags and settings `check:workspace`: <!-- generated:passed:library/check-workspace -->`WORKSPACE PASSED 4 projects 5 edges`<!-- /generated:passed:library/check-workspace -->;
+- check of imports inside the app `check:imports`: <!-- generated:passed:library/check-imports -->`IMPORTS PASSED 115 files`<!-- /generated:passed:library/check-imports -->;
+- permanent samples of part boundary violations `check:boundaries:cases`: <!-- generated:passed:library/check-boundary-cases -->`BOUNDARY CASES PASSED 6/6`<!-- /generated:passed:library/check-boundary-cases -->;
+- the Nx graph of parts, tags and settings `check:workspace`: <!-- generated:passed:library/check-workspace -->`WORKSPACE PASSED 5 projects 6 edges`<!-- /generated:passed:library/check-workspace -->;
 - the application run `smoke`: <!-- generated:passed:library/smoke -->`SMOKE PASSED 125/125`<!-- /generated:passed:library/smoke -->;
 - test of the in-memory storage machinery, the `test` task of the `@project/persistence-memory` package: <!-- generated:passed:persistence-memory/check-machinery -->`MACHINERY PASSED 16/16`<!-- /generated:passed:persistence-memory/check-machinery -->.

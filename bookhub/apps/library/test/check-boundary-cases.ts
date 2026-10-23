@@ -8,6 +8,7 @@ const RULES = [
   "persistence-memory-transport-http",
   "transport-http-persistence-memory",
   "package-library",
+  "package-identity",
 ];
 
 const WORKSPACE_ROOT = path.resolve(__dirname, "../../../..");

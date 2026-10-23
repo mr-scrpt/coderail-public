@@ -8,6 +8,7 @@
   "exclude": ["test/import-cases", "test/boundary-cases"],
   "references": [
     { "path": "../../packages/core" },
+    { "path": "../../packages/identity" },
     { "path": "../../packages/transport/http" },
     { "path": "../../packages/persistence/memory" }
   ]

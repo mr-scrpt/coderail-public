@@ -30,6 +30,7 @@ export default [
             { sourceTag: "scope:persistence", onlyDependOnLibsWithTags: ["scope:core"] },
             { sourceTag: "scope:messaging", onlyDependOnLibsWithTags: ["scope:core"] },
             { sourceTag: "scope:contracts", onlyDependOnLibsWithTags: ["scope:core"] },
+            { sourceTag: "scope:identity", onlyDependOnLibsWithTags: [] },
             {
               sourceTag: "type:app",
               onlyDependOnLibsWithTags: [
@@ -38,6 +39,7 @@ export default [
                 "scope:persistence",
                 "scope:messaging",
                 "scope:contracts",
+                "scope:identity",
               ],
               notDependOnLibsWithTags: ["type:app"],
             },
