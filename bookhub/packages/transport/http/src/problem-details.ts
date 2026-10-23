@@ -1,5 +1,5 @@
 import { STATUS_CODES } from "node:http";
-import type { AppError, AppErrorCode } from "@bookhub/core";
+import type { AppError, AppErrorCode } from "@project/core";
 
 export const PROBLEM_CONTENT_TYPE = "application/problem+json";
 

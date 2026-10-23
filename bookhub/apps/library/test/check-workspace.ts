@@ -9,24 +9,24 @@ const NX_JSON = path.join(WORKSPACE_ROOT, "nx.json");
 const NPM_PREFIX = "npm:";
 
 const EDGES: Record<string, string[]> = {
-  "@bookhub/library": ["@bookhub/core", "@bookhub/persistence-memory", "@bookhub/transport-http"],
-  "@bookhub/core": [],
-  "@bookhub/transport-http": ["@bookhub/core"],
-  "@bookhub/persistence-memory": ["@bookhub/core"],
+  "@project/library": ["@project/core", "@project/persistence-memory", "@project/transport-http"],
+  "@project/core": [],
+  "@project/transport-http": ["@project/core"],
+  "@project/persistence-memory": ["@project/core"],
 };
 
 const TAGS: Record<string, string[]> = {
-  "@bookhub/library": ["type:app"],
-  "@bookhub/core": ["scope:core"],
-  "@bookhub/transport-http": ["scope:transport"],
-  "@bookhub/persistence-memory": ["scope:persistence"],
+  "@project/library": ["type:app"],
+  "@project/core": ["scope:core"],
+  "@project/transport-http": ["scope:transport"],
+  "@project/persistence-memory": ["scope:persistence"],
 };
 
 const CACHE: Record<string, Record<string, boolean>> = {
-  "@bookhub/library": { build: true, lint: true, test: false },
-  "@bookhub/core": { build: true, lint: true },
-  "@bookhub/transport-http": { build: true, lint: true },
-  "@bookhub/persistence-memory": { build: true, lint: true, test: false },
+  "@project/library": { build: true, lint: true, test: false },
+  "@project/core": { build: true, lint: true },
+  "@project/transport-http": { build: true, lint: true },
+  "@project/persistence-memory": { build: true, lint: true, test: false },
 };
 
 const NX_SETTINGS: Record<string, boolean> = {

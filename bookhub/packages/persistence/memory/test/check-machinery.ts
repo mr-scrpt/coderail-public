@@ -1,6 +1,6 @@
 import "reflect-metadata";
-import { AppErrors, err, ok, Pipeline } from "@bookhub/core";
-import type { AppResult, Result } from "@bookhub/core";
+import { AppErrors, err, ok, Pipeline } from "@project/core";
+import type { AppResult, Result } from "@project/core";
 import { MemoryStore, MemoryTransaction } from "../src/index";
 import type { MemoryConstraints, MemoryGuard, MemoryTable } from "../src/index";
 

@@ -1,5 +1,5 @@
 {
-  "name": "@bookhub/core",
+  "name": "@project/core",
   "version": "0.0.0",
   "description": "Core: result, error, sectioned pipeline, transaction contract, schema helper, text normalization, page, reason sets",
   "private": true,

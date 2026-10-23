@@ -1,5 +1,5 @@
 {
-  "name": "@bookhub/transport-http",
+  "name": "@project/transport-http",
   "version": "0.0.0",
   "description": "HTTP edge: replayer, error filter, RFC 9457 error body, conversion of the request number to an integer",
   "private": true,
@@ -16,7 +16,7 @@
     "lint": "eslint ."
   },
   "dependencies": {
-    "@bookhub/core": "workspace:*"
+    "@project/core": "workspace:*"
   },
   "peerDependencies": {
     "@nestjs/common": "11.2.7",

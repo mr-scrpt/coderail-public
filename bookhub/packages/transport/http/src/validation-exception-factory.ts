@@ -1,6 +1,6 @@
 import type { ValidationError } from "@nestjs/common";
-import { AppErrors, APP_ERROR_DOMAIN, ERROR_REASONS, FIELD_REASONS } from "@bookhub/core";
-import type { FieldReason } from "@bookhub/core";
+import { AppErrors, APP_ERROR_DOMAIN, ERROR_REASONS, FIELD_REASONS } from "@project/core";
+import type { FieldReason } from "@project/core";
 import { AppErrorException } from "./app-error-exception";
 
 export const CONSTRAINT_REASONS: Readonly<Record<string, FieldReason>> = {

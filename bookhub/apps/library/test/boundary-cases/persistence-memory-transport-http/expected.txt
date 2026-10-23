@@ -1,1 +1,1 @@
-BOUNDARY VIOLATION packages/persistence/memory/src/boundary-case.ts:1 -> @bookhub/transport-http (@nx/enforce-module-boundaries) A project tagged with "scope:persistence" can only depend on libs tagged with "scope:core"
+BOUNDARY VIOLATION packages/persistence/memory/src/boundary-case.ts:1 -> @project/transport-http (@nx/enforce-module-boundaries) A project tagged with "scope:persistence" can only depend on libs tagged with "scope:core"

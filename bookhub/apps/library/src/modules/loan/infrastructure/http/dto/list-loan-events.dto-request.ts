@@ -1,8 +1,8 @@
 import { Transform } from "class-transformer";
 import { IsDefined, IsIn, IsInt, IsNotEmpty, IsString, Min } from "class-validator";
-import { toCanonicalInteger } from "@bookhub/transport-http";
-import { SORT_DIRECTIONS } from "@bookhub/core";
-import type { SortDirection } from "@bookhub/core";
+import { toCanonicalInteger } from "@project/transport-http";
+import { SORT_DIRECTIONS } from "@project/core";
+import type { SortDirection } from "@project/core";
 import { LOAN_EVENT_SORT_KEYS } from "../../../application/constants/loan-event.constant-sort-keys";
 import type { LoanEventSortKey } from "../../../application/constants/loan-event.constant-sort-keys";
 

@@ -1,3 +1,3 @@
-import { AppModule } from "@bookhub/library";
+import { AppModule } from "@project/library";
 
 export const memoryBookRepository = AppModule;

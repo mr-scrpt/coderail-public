@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
-import { AppErrors, err, ok, APP_ERROR_DOMAIN, ERROR_REASONS } from "@bookhub/core";
-import type { AppError, Result } from "@bookhub/core";
+import { AppErrors, err, ok, APP_ERROR_DOMAIN, ERROR_REASONS } from "@project/core";
+import type { AppError, Result } from "@project/core";
 
 export const MEMORY_STORE = Symbol("MemoryStore");
 

@@ -1,5 +1,5 @@
-import { AppErrors, APP_ERROR_DOMAIN, ERROR_REASONS } from "@bookhub/core";
-import type { MemoryConstraints } from "@bookhub/persistence-memory";
+import { AppErrors, APP_ERROR_DOMAIN, ERROR_REASONS } from "@project/core";
+import type { MemoryConstraints } from "@project/persistence-memory";
 import type { BookEvent } from "../../../domain/book-event.entity";
 
 export const MEMORY_BOOK_EVENT_TABLE = "book_events";

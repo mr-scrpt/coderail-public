@@ -1,4 +1,4 @@
-import type { Result } from "@bookhub/core";
+import type { Result } from "@project/core";
 import type { LoanEvent } from "../../domain/loan-event.entity";
 
 export interface LoanEventRepository {

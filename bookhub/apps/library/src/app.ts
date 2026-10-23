@@ -2,7 +2,7 @@ import "reflect-metadata";
 import { ArgumentMetadata, BadRequestException, INestApplication, PipeTransform, ValidationPipe } from "@nestjs/common";
 import { NestFactory } from "@nestjs/core";
 import { AppModule } from "./app.module";
-import { AppErrorFilter, validationExceptionFactory } from "@bookhub/transport-http";
+import { AppErrorFilter, validationExceptionFactory } from "@project/transport-http";
 
 // A top-level array is a wrong body shape for every @Body: refused at the edge as 400 MALFORMED_REQUEST,
 // like broken JSON (docs/wire-contract.md §5, §9; WR-04, D080).

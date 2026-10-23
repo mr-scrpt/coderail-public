@@ -15,9 +15,9 @@ const APPLICATION_FORBIDDEN_PACKAGES = [
   "class-transformer",
 ];
 
-const BOOKHUB_SCOPE = "@bookhub/";
-const BOOKHUB_CORE = "@bookhub/core";
-const BOOKHUB_ADAPTER_PREFIXES = ["@bookhub/transport-", "@bookhub/persistence-"];
+const PROJECT_SCOPE = "@project/";
+const PROJECT_CORE = "@project/core";
+const PROJECT_ADAPTER_PREFIXES = ["@project/transport-", "@project/persistence-"];
 
 const IMPORT_PATTERNS = [
   /\bfrom\s*["']([^"']+)["']/g,
@@ -101,23 +101,23 @@ function packageViolates(source: Zone, name: string): boolean {
   return false;
 }
 
-function bookhubViolates(source: Zone, name: string): boolean {
-  if (name === BOOKHUB_CORE) {
+function projectViolates(source: Zone, name: string): boolean {
+  if (name === PROJECT_CORE) {
     return false;
   }
   if (source.kind === "infrastructure") {
-    return !BOOKHUB_ADAPTER_PREFIXES.some((prefix) => name.startsWith(prefix));
+    return !PROJECT_ADAPTER_PREFIXES.some((prefix) => name.startsWith(prefix));
   }
   return true;
 }
 
 function packageRule(source: Zone, specifier: string, free: boolean): string {
   const name = packageName(specifier);
-  if (name.startsWith(BOOKHUB_SCOPE)) {
+  if (name.startsWith(PROJECT_SCOPE)) {
     if (specifier !== name) {
-      return "bookhub-entry";
+      return "project-entry";
     }
-    return !free && bookhubViolates(source, name) ? "bookhub-package" : "";
+    return !free && projectViolates(source, name) ? "project-package" : "";
   }
   return !free && packageViolates(source, name) ? "package" : "";
 }

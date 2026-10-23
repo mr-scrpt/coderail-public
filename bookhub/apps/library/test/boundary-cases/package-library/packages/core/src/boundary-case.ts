@@ -1,1 +1,1 @@
-import "@bookhub/library";
+import "@project/library";

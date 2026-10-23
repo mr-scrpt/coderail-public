@@ -1,5 +1,5 @@
-import { AppErrors } from "@bookhub/core";
-import type { MemoryConstraints, MemoryGuard } from "@bookhub/persistence-memory";
+import { AppErrors } from "@project/core";
+import type { MemoryConstraints, MemoryGuard } from "@project/persistence-memory";
 import type { Book } from "../../../domain/book.entity";
 import { BOOK_ERROR_DOMAIN, BOOK_ERROR_REASONS } from "../../../application/constants/book.constant-error-codes";
 

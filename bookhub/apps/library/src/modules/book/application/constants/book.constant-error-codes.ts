@@ -1,4 +1,4 @@
-import type { AppErrorOrigin } from "@bookhub/core";
+import type { AppErrorOrigin } from "@project/core";
 
 export const BOOK_ERROR_DOMAIN = "book";
 

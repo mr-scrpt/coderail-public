@@ -1,5 +1,5 @@
-import { AppErrors } from "@bookhub/core";
-import type { MemoryConstraints, MemoryGuard } from "@bookhub/persistence-memory";
+import { AppErrors } from "@project/core";
+import type { MemoryConstraints, MemoryGuard } from "@project/persistence-memory";
 import type { Loan } from "../../../domain/loan.entity";
 import { LOAN_ERROR_DOMAIN, LOAN_ERROR_REASONS } from "../../../application/constants/loan.constant-error-codes";
 

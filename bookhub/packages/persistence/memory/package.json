@@ -1,5 +1,5 @@
 {
-  "name": "@bookhub/persistence-memory",
+  "name": "@project/persistence-memory",
   "version": "0.0.0",
   "description": "In-memory storage: tables with declared keys and write conditions, in-memory transaction, page machinery",
   "private": true,
@@ -18,7 +18,7 @@
     "test": "pnpm run check:machinery"
   },
   "dependencies": {
-    "@bookhub/core": "workspace:*"
+    "@project/core": "workspace:*"
   },
   "peerDependencies": {
     "@nestjs/common": "11.2.7"

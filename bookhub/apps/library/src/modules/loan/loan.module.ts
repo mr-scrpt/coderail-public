@@ -1,7 +1,7 @@
 import { Module } from "@nestjs/common";
 import type { DynamicModule, Provider } from "@nestjs/common";
-import { provideHttpReplier } from "@bookhub/transport-http";
-import { MemoryPersistenceModule } from "@bookhub/persistence-memory";
+import { provideHttpReplier } from "@project/transport-http";
+import { MemoryPersistenceModule } from "@project/persistence-memory";
 import { LOAN_REPOSITORY } from "./application/ports/loan.repository";
 import { LOAN_QUERIES } from "./application/ports/loan.queries";
 import { LOAN_EVENT_REPOSITORY } from "./application/ports/loan-event.repository";

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { FILTER, SORT_DIRECTIONS } from "@bookhub/core";
+import { FILTER, SORT_DIRECTIONS } from "@project/core";
 import { LOAN_SORT_KEYS } from "../constants/loan.constant-sort-keys";
 
 const FILTER_TEXT = z.string().min(1).max(FILTER.maxTextLength).optional();

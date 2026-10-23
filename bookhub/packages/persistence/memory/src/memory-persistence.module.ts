@@ -1,5 +1,5 @@
 import { Module } from "@nestjs/common";
-import { TRANSACTION } from "@bookhub/core";
+import { TRANSACTION } from "@project/core";
 import { MEMORY_STORE, MemoryStore } from "./memory-store";
 import { MemoryTransaction } from "./memory-transaction";
 

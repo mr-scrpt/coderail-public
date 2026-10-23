@@ -40,4 +40,4 @@
 | S04 | @bookhub/persistence-postgres (POSTGRES_DB, транзакция с повтором 40001/40P01), compose.yaml, Testcontainers, наборы postgres-*, test:postgres | S02, S03 (форма пакета Drizzle) |
 | S05 | Договор OperationKeys, OPERATION_KEYS и срок 24 часа в ядре; три реализации; заголовок Idempotency-Key → operationKey; роль claim; OPERATION_KEY_REUSED; уборка по @Interval | S03, S04 |
 | S06 | Документы, README, общая приёмка | S01–S05 |
-<!-- gsd:state-version=273:1 -->
+<!-- gsd:state-version=292:1 -->

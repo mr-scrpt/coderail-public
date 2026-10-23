@@ -1,6 +1,6 @@
 import "reflect-metadata";
-import type { Result, SortDirection } from "@bookhub/core";
-import { MemoryStore } from "@bookhub/persistence-memory";
+import type { Result, SortDirection } from "@project/core";
+import { MemoryStore } from "@project/persistence-memory";
 import { MemoryBookRepository } from "../src/modules/book/infrastructure/persistence/repositories/memory-book.repository";
 import { MemoryLoanRepository } from "../src/modules/loan/infrastructure/persistence/repositories/memory-loan.repository";
 import { MemoryBookEventRepository } from "../src/modules/book/infrastructure/persistence/repositories/memory-book-event.repository";

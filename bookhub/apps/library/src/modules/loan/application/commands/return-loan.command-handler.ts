@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { Inject, Injectable } from "@nestjs/common";
-import { AppErrors, err, ok, Pipeline, checkSchema, TRANSACTION } from "@bookhub/core";
-import type { AppResult, Transaction } from "@bookhub/core";
+import { AppErrors, err, ok, Pipeline, checkSchema, TRANSACTION } from "@project/core";
+import type { AppResult, Transaction } from "@project/core";
 import { loanNormalizer } from "../../domain/loan.normalizer";
 import { ReturnLoanCommandSchema } from "./return-loan.command";
 import type { ReturnLoanCommand } from "./return-loan.command";

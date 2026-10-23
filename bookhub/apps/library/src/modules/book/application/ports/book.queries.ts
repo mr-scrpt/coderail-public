@@ -1,4 +1,4 @@
-import type { Result, Page } from "@bookhub/core";
+import type { Result, Page } from "@project/core";
 import type { BookView } from "../queries/book.view";
 import type { GetBookQuery } from "../queries/get-book.query";
 import type { ListBooksQuery } from "../queries/list-books.query";

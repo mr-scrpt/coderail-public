@@ -1,4 +1,4 @@
-import { normalizeText, normalizeUuid } from "@bookhub/core";
+import { normalizeText, normalizeUuid } from "@project/core";
 
 export const loanNormalizer = {
   id: normalizeUuid,

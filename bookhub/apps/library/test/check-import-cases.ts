@@ -13,8 +13,8 @@ const RULES = [
   "application",
   "infrastructure",
   "adjacent-adapter",
-  "bookhub-package",
-  "bookhub-entry",
+  "project-package",
+  "project-entry",
 ];
 
 const CASES_ROOT = path.resolve(__dirname, "../../test/import-cases");

@@ -1,7 +1,7 @@
 import type { LoanOutcome } from "../../../application/commands/loan.outcome";
 import type { LoanView } from "../../../application/queries/loan.view";
 import type { LoanEventView } from "../../../application/queries/loan-event.view";
-import type { Page } from "@bookhub/core";
+import type { Page } from "@project/core";
 import type { LoanDtoResponse, LoanPageDtoResponse } from "../dto/loan.dto-response";
 import type { LoanEventPageDtoResponse } from "../dto/loan-event.dto-response";
 

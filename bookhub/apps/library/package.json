@@ -1,5 +1,5 @@
 {
-  "name": "@bookhub/library",
+  "name": "@project/library",
   "description": "NestJS app: domain modules (books and loans) split into domain, application and infrastructure layers, the assembly, and eleven HTTP routes",
   "private": true,
   "exports": {
@@ -26,9 +26,9 @@
     "test": "pnpm run check:imports:cases && pnpm run check:boundaries:cases && pnpm run check:workspace && pnpm run check:docs:paths:cases && pnpm run check:docs:paths && pnpm run check:readme:cases && pnpm run check:readme && pnpm run smoke"
   },
   "dependencies": {
-    "@bookhub/core": "workspace:*",
-    "@bookhub/persistence-memory": "workspace:*",
-    "@bookhub/transport-http": "workspace:*",
+    "@project/core": "workspace:*",
+    "@project/persistence-memory": "workspace:*",
+    "@project/transport-http": "workspace:*",
     "@nestjs/common": "11.2.7",
     "@nestjs/core": "11.2.7",
     "@nestjs/platform-express": "11.2.7",

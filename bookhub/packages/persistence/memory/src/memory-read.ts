@@ -1,5 +1,5 @@
-import { AppErrors, err, ok, APP_ERROR_DOMAIN, ERROR_REASONS, FIELD_REASONS } from "@bookhub/core";
-import type { Err, Result, FieldReason, Page, PageRequest } from "@bookhub/core";
+import { AppErrors, err, ok, APP_ERROR_DOMAIN, ERROR_REASONS, FIELD_REASONS } from "@project/core";
+import type { Err, Result, FieldReason, Page, PageRequest } from "@project/core";
 import { decodeOffsetToken, encodeOffsetToken } from "./page-token";
 import { PAGINATION } from "./pagination-bounds";
 

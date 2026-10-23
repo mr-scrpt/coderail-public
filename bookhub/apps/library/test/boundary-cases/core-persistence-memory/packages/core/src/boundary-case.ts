@@ -1,3 +1,3 @@
-import { MemoryTransaction } from "@bookhub/persistence-memory";
+import { MemoryTransaction } from "@project/persistence-memory";
 
 export const boundaryCase = MemoryTransaction;

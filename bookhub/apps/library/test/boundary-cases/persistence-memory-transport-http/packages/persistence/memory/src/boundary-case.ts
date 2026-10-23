@@ -1,3 +1,3 @@
-import { AppErrorFilter } from "@bookhub/transport-http";
+import { AppErrorFilter } from "@project/transport-http";
 
 export const boundaryCase = AppErrorFilter;

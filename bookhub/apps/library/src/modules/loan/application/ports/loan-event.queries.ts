@@ -1,4 +1,4 @@
-import type { Result, Page } from "@bookhub/core";
+import type { Result, Page } from "@project/core";
 import type { LoanEventView } from "../queries/loan-event.view";
 import type { ListLoanEventsQuery } from "../queries/list-loan-events.query";
 

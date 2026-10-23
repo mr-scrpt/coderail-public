@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "taskId": "T01",
+  "unitId": "M003/S01/T01",
+  "timestamp": 1792769239571,
+  "passed": true,
+  "discoverySource": "task-plan",
+  "checks": [
+    {
+      "command": "pnpm -C bookhub install --frozen-lockfile --offline && pnpm -C bookhub exec nx run-many -t build lint test --skip-nx-cache && ! rg -q '@bookhub/' bookhub docs .claude && test -f bookhub/apps/library/test/import-cases/project-package/expected.txt && test -f bookhub/apps/library/test/import-cases/project-entry/expected.txt && ! test -e bookhub/apps/library/test/import-cases/bookhub-package && ! test -e bookhub/apps/library/test/import-cases/bookhub-entry && grep -q '\"name\": \"@project/core\"' bookhub/packages/core/package.json",
+      "exitCode": 0,
+      "durationMs": 3731,
+      "verdict": "pass"
+    }
+  ],
+  "postExecutionChecks": [
+    {
+      "category": "pattern",
+      "target": "bookhub/packages/persistence/memory/src/memory-transaction.ts",
+      "passed": true,
+      "message": "File bookhub/packages/persistence/memory/src/memory-transaction.ts mixes async/await with .then() promise chaining — consider using consistent async style",
+      "blocking": false
+    },
+    {
+      "category": "pattern",
+      "target": "bookhub/packages/persistence/memory/test/check-machinery.ts",
+      "passed": true,
+      "message": "File bookhub/packages/persistence/memory/test/check-machinery.ts mixes async/await with .then() promise chaining — consider using consistent async style",
+      "blocking": false
+    }
+  ]
+}
