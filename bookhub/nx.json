@@ -16,7 +16,6 @@
       "inputs": ["default", "^default", "{workspaceRoot}/eslint.config.mjs", "{workspaceRoot}/nx.json"]
     },
     "test": {
-      "dependsOn": ["build"],
       "cache": false
     },
     "test:unit": {

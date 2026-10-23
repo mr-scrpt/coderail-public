@@ -1,2 +1,0 @@
-IMPORT VIOLATION src/modules/book/api/book.controller.ts -> ../application/create-book.command-handler (api)
-IMPORT VIOLATION src/modules/book/api/book.controller.ts -> ./book.dto (api)

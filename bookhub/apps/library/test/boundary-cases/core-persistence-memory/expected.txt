@@ -1,1 +1,0 @@
-BOUNDARY VIOLATION packages/core/src/boundary-case.ts:1 -> @project/persistence-memory (@nx/enforce-module-boundaries) Circular dependency between "@project/core" and "@project/persistence-memory" detected: @project/core -> @project/persistence-memory -> @project/core

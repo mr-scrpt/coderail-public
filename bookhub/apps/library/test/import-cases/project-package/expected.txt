@@ -1,5 +1,0 @@
-IMPORT VIOLATION src/modules/book/api/book.controller.ts -> @project/transport-http (project-package)
-IMPORT VIOLATION src/modules/book/application/create-book.command-handler.ts -> @project/identity (project-package)
-IMPORT VIOLATION src/modules/book/application/create-book.command-handler.ts -> @project/persistence-memory (project-package)
-IMPORT VIOLATION src/modules/book/domain/book.entity.ts -> @project/transport-http (project-package)
-IMPORT VIOLATION src/modules/book/infrastructure/persistence/memory-book.repository.ts -> @project/library (project-package)

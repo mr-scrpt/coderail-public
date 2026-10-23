@@ -1,4 +1,0 @@
-IMPORT VIOLATION src/app.ts -> @project/core/src/result (project-entry)
-IMPORT VIOLATION src/bootstrap/config/app-config.ts -> @project/persistence-memory/dist/src/index (project-entry)
-IMPORT VIOLATION src/modules/book/book.module.ts -> @project/transport-http/src/app-error.filter (project-entry)
-IMPORT VIOLATION src/modules/book/domain/book.entity.ts -> @project/core/src/result (project-entry)

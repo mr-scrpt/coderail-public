@@ -1,2 +1,0 @@
-IMPORT VIOLATION src/modules/book/domain/book.entity.ts -> ../application/create-book.command-handler (domain)
-IMPORT VIOLATION src/modules/book/domain/book.entity.ts -> ../infrastructure/persistence/memory-book.repository (domain)

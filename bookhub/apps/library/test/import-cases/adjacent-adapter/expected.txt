@@ -1,1 +1,0 @@
-IMPORT VIOLATION src/modules/book/infrastructure/persistence/memory-book.repository.ts -> ../messaging/book.publisher (adjacent-adapter)

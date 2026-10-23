@@ -6,6 +6,8 @@
     "@nx/eslint-plugin": "24.0.0",
     "@typescript-eslint/parser": "8.72.0",
     "eslint": "10.13.0",
+    "eslint-import-resolver-typescript": "4.4.5",
+    "eslint-plugin-boundaries": "7.2.1",
     "nx": "24.0.0",
     "typescript": "5.9.3"
   }

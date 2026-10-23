@@ -1,2 +1,0 @@
-IMPORT VIOLATION src/modules/loan/api/loan.controller.ts -> ../../book/api/book.controller (cross-module)
-IMPORT VIOLATION src/modules/loan/application/create-loan.command-handler.ts -> ../../book/domain/book.entity (cross-module)

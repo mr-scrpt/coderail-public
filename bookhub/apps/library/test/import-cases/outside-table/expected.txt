@@ -1,2 +1,0 @@
-IMPORT VIOLATION src/modules/book/book.helper.ts (outside-table)
-IMPORT VIOLATION src/shared/kernel/result.ts (outside-table)

@@ -1,2 +1,0 @@
-IMPORT VIOLATION src/modules/book/application/create-book.command-handler.ts -> ../../../bootstrap/config/app-config (application)
-IMPORT VIOLATION src/modules/book/application/create-book.command-handler.ts -> ../infrastructure/persistence/memory-book.repository (application)

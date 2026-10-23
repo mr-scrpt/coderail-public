@@ -1,2 +1,0 @@
-IMPORT VIOLATION src/modules/book/infrastructure/persistence/memory-book.repository.ts -> ../../../../app.module (infrastructure)
-IMPORT VIOLATION src/modules/book/infrastructure/persistence/memory-book.repository.ts -> ../../../../bootstrap/config/app-config (infrastructure)

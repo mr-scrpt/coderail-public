@@ -1,2 +1,0 @@
-IMPORT VIOLATION src/modules/book/domain/book.entity.ts -> ./book.title (unresolved)
-IMPORT VIOLATION src/modules/book/application/create-book.command-handler.ts -> ../domain/book.policy (unresolved)

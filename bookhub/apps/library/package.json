@@ -10,17 +10,14 @@
   },
   "scripts": {
     "build": "tsc -b",
-    "check:imports": "node dist/test/check-imports.js",
-    "check:imports:cases": "node dist/test/check-import-cases.js",
-    "check:boundaries:cases": "node dist/test/check-boundary-cases.js",
-    "check:workspace": "node dist/test/check-workspace.js",
     "check:docs:paths": "node dist/test/check-doc-paths.js",
     "check:docs:paths:cases": "node dist/test/check-doc-path-cases.js",
     "start": "node --env-file-if-exists=.env dist/src/main.js",
     "lint": "eslint .",
     "test:unit": "vitest run --project unit",
     "test:memory": "PERSISTENCE=memory vitest run --project contract --project e2e",
-    "test:legacy": "pnpm run check:imports:cases && pnpm run check:boundaries:cases && pnpm run check:workspace && pnpm run check:docs:paths:cases && pnpm run check:docs:paths && node dist/test/check-imports.js"
+    "test:architecture": "vitest run --project architecture",
+    "test:legacy": "pnpm run check:docs:paths:cases && pnpm run check:docs:paths"
   },
   "dependencies": {
     "@nestjs/common": "11.2.7",
@@ -39,6 +36,7 @@
   },
   "devDependencies": {
     "@nestjs/testing": "11.2.7",
+    "@nx/devkit": "24.0.0",
     "@swc/core": "1.16.18",
     "@types/express": "5.0.6",
     "@types/node": "22.20.5",
@@ -66,6 +64,7 @@
         "executor": "nx:noop",
         "dependsOn": [
           "test:unit",
+          "test:architecture",
           "test:memory",
           "test:legacy"
         ]
