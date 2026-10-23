@@ -9,7 +9,7 @@ The contract consists of two documents, and they have equal standing:
 - **this one** — layers, port ownership, storage, reads and writes, terminology, the catalog of kinds, configuration;
 - **`docs/wire-contract.md`** — conversation across the process boundary: how data is requested, how successful responses are returned, how errors are returned, which check happens where. Agreed 2026-10-12, after phase 5.
 
-The project `bookhub/apps/library/` **complies with sections 1–9 of this document and with the wire contract since phase 7**; since milestone M002 it is an application of the `bookhub/` monorepo, and the shared machinery has moved into the `@project/*` packages (§1, "Layout of the `bookhub/` monorepo"). Live numbers — files, smoke run cases, machinery cases, import checks — are not recorded here: they come from the output of the checks themselves, `npx nx run-many -t test` from `bookhub/` (D096). **Phase 7 decisions** (in the planning archive `.gsd/migration/legacy/planning/` — `phases/07-tranzaktsii-idempotentnost-i-rasshirenie-etalona/07-CONTEXT.md`, D-01…D-22, 2026-10-19) — a pipeline in sections, the transaction contract in the core, guarantees in writes, a client-supplied `id`, return, renewal, write-off and event logs — were written into the document before the code, as D-21 requires, and carried out by plans 07-02…07-04. Appendix B in `docs/tz.md` describes an earlier form and still has to be rewritten.
+The `bookhub/apps/library/` project **conforms to sections 1–9 of this document and to the wire contract from phase 7**; since milestone M002 it is an app of the `bookhub/` monorepo, and the shared machinery has moved into the `@project/*` packages (§1, "Layout of the `bookhub/` monorepo"). Live numbers — files, end-to-end cases, contract and unit test cases, import rules — are not recorded here: the list of cases is the `describe` and `it` names in the tests themselves, and the count comes from the test output, `npx nx run-many -t test` from `bookhub/` (§1, "Test layout"; D096). **Phase 7 decisions** (in the planning archive `.gsd/migration/legacy/planning/` — `phases/07-tranzaktsii-idempotentnost-i-rasshirenie-etalona/07-CONTEXT.md`, D-01…D-22, 2026-10-19) — pipeline in sections, transaction contract in the core, guarantees in the write path, client-supplied `id`, return, renewal, write-off and event logs — were written into the document before the code, as D-21 requires, and carried out by plans 07-02…07-04. Appendix B in `docs/tz.md` describes an earlier shape and still has to be rewritten.
 
 Basis for the decisions: the canon (Evans, Vernon, Fowler, Young, Cockburn, Martin), positions on anti-patterns (Ayende, Ben Morris, Microsoft EF Core), the practice of industrial stacks (Spring Data, Ardalis.Specification, Prisma) and the code of the user's production project. The specs and the canon format of the production project are **not copied**: everything here is formulated from scratch.
 
@@ -58,11 +58,11 @@ bookhub/                          nx.json  pnpm-workspace.yaml  eslint.config.mj
 - **between parts** is the ESLint rule `@nx/enforce-module-boundaries` in `bookhub/eslint.config.mjs`, by the tags from the table above (`depConstraints`); run with `npx nx run-many -t lint` from `bookhub/` (outside this directory the rule cannot see the project graph and is silently skipped); permanent examples of violations are in `bookhub/apps/library/test/architecture/cases/workspace/`, one directory per prohibition, the test is `bookhub/apps/library/test/architecture/workspace.test.ts` (D089, D095);
 - **inside an application** are the eslint-plugin-boundaries and `no-restricted-imports` rules in `bookhub/eslint.config.mjs` (D095), rule names unchanged: layers, modules, adapters and which `@project/*` package takes which layer are in the table below; permanent examples are in `bookhub/apps/library/test/architecture/cases/layers/`, one directory per rule, the test is `bookhub/apps/library/test/architecture/layers.test.ts` (D086, D095).
 
-**A package is imported only through its entry point** `@project/<name>`: the `exports` field of the package holds only `"."` (the package file `src/index.ts`), so a deep import `@project/<name>/...` fails both in `tsc` and in Node (D085), and `check-imports` flags it with the rule `project-entry` in any application file, the build included.
+**A package is imported only through its entry point** `@project/<name>`: the package `exports` field holds only `"."` (the package file `src/index.ts`), so a deep import `@project/<name>/...` fails in both `tsc` and Node (D085), and ESLint flags it with the `project-entry` rule (the built-in `no-restricted-imports` in `bookhub/eslint.config.mjs`) in any file of the app, including the assembly.
 
 ### Module `src/modules/<module>/` and the folders of kind families
 
-A subject module lives in `src/modules/<module>/`: a layer is a folder, `<module>.module.ts` sits at the module root, and inside a layer the files are arranged in folders of kind families (decision of 2026-10-14). A family folder appears together with the first file of its kind, there are no empty folders. A family folder does not change the import zone: the import rule below looks only at the layer, at the public API folder `api/` and at the adapter (`http`, `persistence`), and `pnpm --filter @project/library check:imports` takes them from the path just as it did before family folders.
+A subject module lives in `src/modules/<module>/`: a layer is a folder, `<module>.module.ts` sits at the module root, and inside a layer the files are arranged in folders of kind families (decision of 2026-10-14). A family folder appears together with the first file of its kind; there are no empty folders. A family folder does not change the import zone: the import rule below looks only at the layer, at the public API folder `api/` and at the adapter (`http`, `persistence`), and the eslint-plugin-boundaries elements in `bookhub/eslint.config.mjs` take them from the path just as they did before family folders.
 
 ```
 src/modules/<module>/
@@ -104,7 +104,7 @@ bookhub/packages/persistence/memory/src/    @project/persistence-memory — in-m
 
 Numbers that are the same for the whole application live in the core: the page limit — `bookhub/packages/core/src/pagination-bounds.ts`, the filter length — `bookhub/packages/core/src/filter-bounds.ts`; the check of a page request (size, token, offset) is done by the core — `checkPageRequest` in `bookhub/packages/core/src/page-request-check.ts`, while the token structure (`page-token.ts`) and the slice stay in the storage package; the schema (`*.query.ts`) and the number are kept apart (decision of 2026-10-15). A number of a single module lives in the `*.constant-tuning.ts` of that module, in its `application/constants/`: the first such number is the loan period `LOAN_PERIOD = { durationMs: 1209600000 }` (14 days) in `modules/loan/application/constants/loan.constant-tuning.ts` (D-17 of phase 7; before that the module held no numbers of its own). The unit is in the field name, like `shutdownTimeoutMs`. Where each setting lives and how a value reaches a package — §7.
 
-The import rule continues the phase 5 rule and is checked mechanically: the first three rows are `@nx/enforce-module-boundaries` between parts, the rest are `check-imports` inside the application.
+The import rule continues the phase 5 rule and is checked mechanically: the first three lines are `@nx/enforce-module-boundaries` between parts, the rest are ESLint rules inside the app: eslint-plugin-boundaries and `no-restricted-imports` (D095).
 
 | From | Where it may import |
 |---|---|
@@ -117,21 +117,57 @@ The import rule continues the phase 5 rule and is checked mechanically: the firs
 | `modules/*/api` | only `@project/core` |
 | `bootstrap/`, `app.ts`, `main.ts`, `*.module.ts` | anything; `@project/*` packages only through the entry point |
 
-`check-imports` rules (D086); the rule name appears in the violation line `IMPORT VIOLATION src/<file> -> <import> (<rule>)`:
+The rules inside the app (D086, D095) are defined in `bookhub/eslint.config.mjs`. A rule name is the name of its meaning: it stands at the start of the ESLint message (`cross-module: import from another module`), and for the default layer denial it is the layer name. The permanent example of each rule is the directory with the same name in `bookhub/apps/library/test/architecture/cases/layers/`, tested by `bookhub/apps/library/test/architecture/layers.test.ts`. Allowances in `boundaries/dependencies` come first, prohibitions with a message follow in ascending priority: the last matching policy wins.
 
-- `outside-table` — a file outside the known zones (the `src/` root, `bootstrap/`, the module layers) that is not a `*.module.ts`;
-- `unresolved` — a relative import does not find a file in `src/`;
-- `package` — a layer takes a forbidden third-party library: `domain` — anything except `zod`; `application` and `api` — `@nestjs/core`, `@nestjs/platform-express`, `express`, `class-validator`, `class-transformer`;
-- `project-package` — a layer takes a `@project/*` package it is not allowed: `domain`, `application`, `api` — only `@project/core`; `infrastructure` — `@project/core`, `@project/transport-*`, `@project/persistence-*`, `@project/identity`;
-- `project-entry` — an import of `@project/<name>/...` bypassing the entry point; checked in all files, including `app.ts`, `bootstrap/` and `*.module.ts`;
-- `cross-module` — an import from another module;
-- `api`, `api-only-from-module` — rules for the public API of a module, see the paragraph below;
-- `domain`, `application`, `infrastructure` — a layer imports a layer it is not allowed to (table at the start of §1);
-- `adjacent-adapter` — an adapter imports a neighboring adapter of its own module (`http` ↔ `persistence`).
+| Rule | What it forbids | ESLint rule |
+|---|---|---|
+| `outside-table` | a file outside the known zones (the `src/` root, `bootstrap/`, module layers) that is not a `*.module.ts` | `boundaries/no-unknown-files` |
+| `unresolved` | a relative import that does not resolve to a file in `src/` | `boundaries/no-unknown-dependencies` |
+| `package` | a layer pulls in a forbidden third-party library: `domain` — anything except `zod`; `application` and `api` — `@nestjs/core`, `@nestjs/platform-express`, `express`, `class-validator`, `class-transformer` | `boundaries/dependencies`, denial with the message `package:` |
+| `project-package` | a layer takes a disallowed `@project/*` package: `domain`, `application`, `api` — only `@project/core`; `infrastructure` — `@project/core`, `@project/transport-*`, `@project/persistence-*`, `@project/identity` | `boundaries/dependencies`, the `project-package:` prohibition and the allowances on top of it |
+| `project-entry` | an import `@project/<name>/...` bypassing the entry point; in all files, including `app.ts`, `bootstrap/` and `*.module.ts` | `no-restricted-imports`, pattern `@project/*/**` |
+| `cross-module` | an import from another module | `boundaries/dependencies`, denial `cross-module:` |
+| `api`, `api-only-from-module` | rules for the public API of a module, see the paragraph below | `boundaries/dependencies`, denials `api:` and `api-only-from-module:` |
+| `domain`, `application`, `infrastructure` | a layer imports a layer it is not allowed to (table at the start of §1) | `boundaries/dependencies`, default denial |
+| `adjacent-adapter` | an adapter imports a neighboring adapter of its module (`http` ↔ `persistence`) | `boundaries/dependencies`, denial `adjacent-adapter:` |
 
 Only the assembly files import the `api/` folder of a module — the module's own `<module>.module.ts` and `app.module.ts`; importing its own `api/` from `domain`, `application` or `infrastructure` of the same module is an `api-only-from-module` violation, from another module it is `cross-module`, like any import from another module; the `api/` file itself imports only `@project/core` from the project (violation `api`); details in §2, "Links between modules".
 
 The core is the `@project/core` package, a shared core like `packages/kernel` in the production project: domain and application may import it; the word `application` would rule that out by its meaning. Folder names are lowercase, hyphenated and singular (`memory`, not `inMemory`, to fit the adapter prefix `memory-book.*`), except the folders of file-kind families, which are plural (`ports`, `commands`, `queries`, `constants`, `dto`, `mappers`, `repositories`, `records`). File names and paths — `docs/wire-contract.md` §12.
+
+### Test layout
+
+M003 decisions: layout and tasks — D094, ESLint import rules — D095, paths in docs and retiring the README generator — D096. All apps and packages repeat the shape below.
+
+**Where the tests live.** Each part has its own `test/` tree next to `src/`; the catalog of kinds in §6 describes only `src/`, tests are not part of it. Samples: in Nomulus the test tree `core/src/test/java/google/registry` mirrors the code tree `core/src/main/java/google/registry`; in eshop the unit tests of an order are laid out by code layer (`Ordering.UnitTests/Domain`, `Ordering.UnitTests/Application`), while `Ordering.UnitTests` and `Ordering.FunctionalTests` are separate projects, one level per project.
+
+**Levels and their folders.** A test file ends with `*.test.ts`, and the shared code of a level lives in its `support/`.
+
+| Level | Folder | Layout | What it tests |
+|---|---|---|---|
+| unit | `test/unit/` | mirrors `src/` | domain and use cases without Nest and without storage; ports are replaced with mocks |
+| contract | `test/contract/` | mirrors `src/` | the storage port: one port test runs on every storage variant, the variant comes via the `PERSISTENCE` variable |
+| e2e | `test/e2e/` | one file per module, shared code in `support/` | the whole app through supertest, without a port |
+| architecture | `test/architecture/` | one test per rule set, samples in `cases/` | ESLint rules and links in documents, on permanent samples of violations in `test/architecture/cases/` |
+
+For `@project/library` the levels are located as follows: unit — `bookhub/apps/library/test/unit/`, contract — `bookhub/apps/library/test/contract/` (the storage variant is chosen by `bookhub/apps/library/test/contract/support/persistence-variant.ts`), end-to-end — `bookhub/apps/library/test/e2e/book.test.ts` and `bookhub/apps/library/test/e2e/loan.test.ts`, rules — `bookhub/apps/library/test/architecture/layers.test.ts` (samples in `bookhub/apps/library/test/architecture/cases/layers/`) and `bookhub/apps/library/test/architecture/workspace.test.ts` (samples in `bookhub/apps/library/test/architecture/cases/workspace/`). The packages have only unit tests so far: `bookhub/packages/core/test/unit/`, `bookhub/packages/persistence/memory/test/unit/`.
+
+**Tools.**
+
+- Vitest 5 with one Vitest project per level (`test.projects` in the part's `vitest.config.mts`, the project name is the level name) and type checking of tests; Nest decorator metadata is provided by unplugin-swc.
+- vitest-mock-extended for port mocks: a use case is built via `new` with `mock<LoanRepository>()`, like `Substitute.For<IOrderRepository>()` in eshop (`eshop/tests/Ordering.UnitTests/Application/NewOrderCommandHandlerTest.cs:17`).
+- eslint-plugin-boundaries — the layer rules inside an app, `@nx/enforce-module-boundaries` — the boundaries between parts (both in `bookhub/eslint.config.mjs`, the rule table is in the subsection above).
+- remark-validate-links — links in documents.
+
+**Nx tasks.** Tasks are the part's `scripts`, and task assembly is the `nx.targets` field of its `package.json`:
+
+- `test:unit` and `test:architecture` — run once, independent of the storage variant;
+- `test:memory` — the contract and e2e projects with `PERSISTENCE=memory`;
+- `test` — `nx:noop` with `dependsOn` on the parts; for a package without other levels, only `test:unit`;
+- `test:pglite` and `test:postgres` will arrive in S04 and S05 in the same shape as `test:memory`, with a different value of `PERSISTENCE`;
+- `lint:docs` — links in documents; the app's `lint` task depends on it.
+
+The list of cases is not duplicated in documents: these are the `describe` and `it` names, listed by the part's `npx vitest list`; the table of parts and tasks is shown by `npx nx show projects` and `npx nx graph`.
 
 ## 2. Port ownership
 
@@ -159,7 +195,7 @@ How this works in Nest:
 - **Assembly.** `app.module.ts` calls `LoanModule.register({ imports: [BookModule], providers: [binding of LOAN_BOOK_QUERIES by a factory from BOOK_API] })`. The type annotations of the factory (`(bookApi: BookApi): LoanBookQueries => bookApi`) make the compiler check that the shape of the owner's API fits the consumer's port.
 - **Who needs an API.** Only a module that has a consumer has an API. Today there is one link, and it carries two questions: loans ask books "is there such a book" (`existsById`) and "is it available" (`existsAvailableById`), while a loan stores only `bookId`. `BookApi` and the consumer port `LoanBookQueries` hold both methods (D-16 of phase 7, decision 2 of plan 07-01). There are two questions, not one, because a missing book is a 404 `BOOK_NOT_FOUND`, while a withdrawn one is a 400 `BOOK_WITHDRAWN` (`FAILED_PRECONDITION`, a reason of the `loan` set): a single yes/no would merge both cases into one response. The vocabulary of book statuses does not leak into loans: a name like `existsByIdAndStatus(id, "AVAILABLE")` would force loans to know book statuses, against "the types are its own". The binding in `app.module.ts` stays the same. Loans have no API, since no neighbor asks them anything, and this difference comes from the question, not from a violation of symmetry.
 - **Known limitations: books have no back link to loans.** The link goes one way, from loans to books; a back link would make a cycle, and many links across modules mean the modules should be merged. Hence two limitations of the same nature — they are recorded and not worked around (D-16 of phase 7): (a) forbidding the withdrawal of a loaned book is impossible without a back link from books to loans — books know nothing about loans, so withdrawing a loaned book goes through; (b) a loan asks "is it available" in `inspect`, before the transaction, and a withdrawal committed between that check and the write of the loan is not caught; a key in the record cannot close this — the books table belongs to another module, and a loans constraint cannot be placed on it (Pitfall 9 of the phase 7 research).
-- **Check.** Compliance is checked by `pnpm --filter @project/library check:imports`: `cross-module`, `api-only-from-module` and `api` (§1).
+- **Check.** Compliance is checked by ESLint, the app `lint` task: the rules `cross-module`, `api-only-from-module` and `api` (§1), permanent examples in `bookhub/apps/library/test/architecture/cases/layers/`.
 
 Samples:
 
@@ -417,7 +453,7 @@ Configuration lies at the layer it belongs to: project, application, foundation 
 
 ### Levels
 
-- **Project.** The only thing shared by all applications of the project is the `@project/identity` passport: `bookhub/packages/identity/src/project-identity.ts`, `PROJECT = { name, errorTypeBase }`, the project name and the base of the error address `urn:<project>:error`. Only applications may take the passport. This is an Nx boundary rule: the tag `scope:identity` in `depConstraints` (`bookhub/eslint.config.mjs`), a permanent example of a violation is `bookhub/apps/library/test/architecture/cases/workspace/package-identity/`. Inside an application it is taken by the assembly and the `infrastructure` layer (`check-imports`, rule `project-package`); `domain`, `application` and `api` do not take it. There is no shared project `.env` and no shared settings package; this is a rejected option: a shared file would tie applications together with variables needed by only one of them, and a settings package would know the variable names of all applications.
+- **Project.** The only thing shared by all apps of the project is the `@project/identity` passport: `bookhub/packages/identity/src/project-identity.ts`, `PROJECT = { name, errorTypeBase }` — the project name and the base of the error address `urn:<project>:error`. Only apps may take the passport. This is an Nx boundary rule: the `scope:identity` tag in `depConstraints` (`bookhub/eslint.config.mjs`), the permanent example of a violation is `bookhub/apps/library/test/architecture/cases/workspace/package-identity/`. Inside an app it is taken by the assembly and the `infrastructure` layer (ESLint, the `project-package` rule); `domain`, `application` and `api` do not take it. There is no shared project `.env` and no shared settings package; this is a rejected option: a shared file would tie the apps together with variables needed by only one of them, and a settings package would know the variable names of all apps.
 - **Application.** Each application has its own, in one shape:
   - an `APP = { name }` passport in code — `bookhub/apps/library/src/bootstrap/config/app-identity.constant-tuning.ts`; the server constants sit next to it, `SERVER = { host, shutdownTimeoutMs }` in `server.constant-tuning.ts`;
   - its own `.env`: the sample `bookhub/apps/library/.env.example` is kept in git, the `.env` itself is ignored (root `.gitignore`); the `start` script runs `node --env-file-if-exists=.env`, so the file may be absent; a variable set in the launch command takes precedence over a line in the file — Node does not overwrite an already set variable from the file;
