@@ -5,7 +5,14 @@
     "outDir": "dist"
   },
   "include": ["src", "test"],
-  "exclude": ["test/import-cases", "test/boundary-cases"],
+  "exclude": [
+    "test/import-cases",
+    "test/boundary-cases",
+    "test/unit",
+    "test/contract",
+    "test/e2e",
+    "test/architecture"
+  ],
   "references": [
     { "path": "../../packages/core" },
     { "path": "../../packages/identity" },

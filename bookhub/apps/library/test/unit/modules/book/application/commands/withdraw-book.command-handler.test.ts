@@ -1,0 +1,83 @@
+import "reflect-metadata";
+import { beforeEach, expect, it } from "vitest";
+import { mock } from "vitest-mock-extended";
+import type { MockProxy } from "vitest-mock-extended";
+import { ok } from "@project/core";
+import type { Transaction } from "@project/core";
+import { WithdrawBookCommandHandler } from "../../../../../../src/modules/book/application/commands/withdraw-book.command-handler";
+import type { BookRepository } from "../../../../../../src/modules/book/application/ports/book.repository";
+import type { BookEventRepository } from "../../../../../../src/modules/book/application/ports/book-event.repository";
+import type { BookQueries } from "../../../../../../src/modules/book/application/ports/book.queries";
+import type { BookView } from "../../../../../../src/modules/book/application/queries/book.view";
+
+const BOOK_ID = "5f3c1f0e-7a52-4d0c-9b8e-2f6d4c1a9e01";
+const AVAILABLE_BOOK: BookView = { id: BOOK_ID, title: "Dune", author: "Frank Herbert", status: "AVAILABLE" };
+
+let bookQueries: MockProxy<BookQueries>;
+let transaction: MockProxy<Transaction>;
+let bookRepository: MockProxy<BookRepository>;
+let bookEventRepository: MockProxy<BookEventRepository>;
+let handler: WithdrawBookCommandHandler;
+
+beforeEach(() => {
+  bookQueries = mock<BookQueries>();
+  bookQueries.getBook.mockResolvedValue(AVAILABLE_BOOK);
+  transaction = mock<Transaction>();
+  transaction.run.mockImplementation((work) => work());
+  bookRepository = mock<BookRepository>();
+  bookRepository.markWithdrawn.mockImplementation(async (id) => ok({ ...AVAILABLE_BOOK, id, status: "WITHDRAWN" }));
+  bookEventRepository = mock<BookEventRepository>();
+  bookEventRepository.add.mockImplementation(async (bookEvent) => ok(bookEvent));
+  handler = new WithdrawBookCommandHandler(bookQueries, transaction, bookRepository, bookEventRepository);
+});
+
+function expectNoWrite(): void {
+  expect(transaction.run).not.toHaveBeenCalled();
+  expect(bookRepository.markWithdrawn).not.toHaveBeenCalled();
+  expect(bookEventRepository.add).not.toHaveBeenCalled();
+}
+
+it("withdraw book marks the available book withdrawn and writes its WITHDRAWN event", async () => {
+  const withdrawn = await handler.execute({ id: ` ${BOOK_ID.toUpperCase()}` });
+
+  expect(withdrawn).toEqual({ ok: true, value: { ...AVAILABLE_BOOK, status: "WITHDRAWN" } });
+  expect(bookQueries.getBook).toHaveBeenCalledWith({ id: BOOK_ID });
+  expect(transaction.run).toHaveBeenCalledTimes(1);
+  expect(bookRepository.markWithdrawn).toHaveBeenCalledWith(BOOK_ID);
+  expect(bookEventRepository.add).toHaveBeenCalledWith(expect.objectContaining({ bookId: BOOK_ID, kind: "WITHDRAWN" }));
+});
+
+it("withdraw book with a bad id refused before reading", async () => {
+  const withdrawn = await handler.execute({ id: "not-a-uuid" });
+
+  expect(withdrawn).toEqual({
+    ok: false,
+    error: expect.objectContaining({ code: "VALIDATION_FAILED", reason: "BOOK_INVALID", domain: "book" }),
+  });
+  expect(bookQueries.getBook).not.toHaveBeenCalled();
+  expectNoWrite();
+});
+
+it("withdraw book of a missing book refused as not found", async () => {
+  bookQueries.getBook.mockResolvedValue(undefined);
+
+  const withdrawn = await handler.execute({ id: BOOK_ID });
+
+  expect(withdrawn).toEqual({
+    ok: false,
+    error: expect.objectContaining({ code: "NOT_FOUND", reason: "BOOK_NOT_FOUND", domain: "book" }),
+  });
+  expectNoWrite();
+});
+
+it("withdraw book of a withdrawn book refused by the precondition", async () => {
+  bookQueries.getBook.mockResolvedValue({ ...AVAILABLE_BOOK, status: "WITHDRAWN" });
+
+  const withdrawn = await handler.execute({ id: BOOK_ID });
+
+  expect(withdrawn).toEqual({
+    ok: false,
+    error: expect.objectContaining({ code: "FAILED_PRECONDITION", reason: "BOOK_ALREADY_WITHDRAWN", domain: "book" }),
+  });
+  expectNoWrite();
+});

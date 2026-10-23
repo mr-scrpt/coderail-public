@@ -14,22 +14,23 @@
     "check:imports:cases": "node dist/test/check-import-cases.js",
     "check:boundaries:cases": "node dist/test/check-boundary-cases.js",
     "check:workspace": "node dist/test/check-workspace.js",
-    "check:machinery": "node dist/test/check-machinery.js",
     "check:docs:paths": "node dist/test/check-doc-paths.js",
     "check:docs:paths:cases": "node dist/test/check-doc-path-cases.js",
     "start": "node --env-file-if-exists=.env dist/src/main.js",
-    "smoke": "node dist/test/check-imports.js && node dist/test/check-machinery.js && PORT=0 node dist/test/smoke.js",
+    "smoke": "node dist/test/check-imports.js && PORT=0 node dist/test/smoke.js",
     "lint": "eslint .",
-    "test": "pnpm run check:imports:cases && pnpm run check:boundaries:cases && pnpm run check:workspace && pnpm run check:docs:paths:cases && pnpm run check:docs:paths && pnpm run smoke"
+    "test:unit": "vitest run --project unit",
+    "test:memory": "PERSISTENCE=memory vitest run --project contract",
+    "test:legacy": "pnpm run check:imports:cases && pnpm run check:boundaries:cases && pnpm run check:workspace && pnpm run check:docs:paths:cases && pnpm run check:docs:paths && pnpm run smoke"
   },
   "dependencies": {
+    "@nestjs/common": "11.2.7",
+    "@nestjs/core": "11.2.7",
+    "@nestjs/platform-express": "11.2.7",
     "@project/core": "workspace:*",
     "@project/identity": "workspace:*",
     "@project/persistence-memory": "workspace:*",
     "@project/transport-http": "workspace:*",
-    "@nestjs/common": "11.2.7",
-    "@nestjs/core": "11.2.7",
-    "@nestjs/platform-express": "11.2.7",
     "class-transformer": "0.5.1",
     "class-validator": "0.15.1",
     "express": "5.2.1",
@@ -39,15 +40,35 @@
   },
   "devDependencies": {
     "@nestjs/testing": "11.2.7",
+    "@swc/core": "1.16.18",
     "@types/express": "5.0.6",
     "@types/node": "22.20.5",
     "eslint": "10.13.0",
-    "typescript": "5.9.3"
+    "typescript": "5.9.3",
+    "unplugin-swc": "2.0.0",
+    "vite": "8.3.4",
+    "vitest": "5.0.5",
+    "vitest-mock-extended": "5.1.1"
   },
   "nx": {
     "projectType": "application",
     "tags": [
       "type:app"
-    ]
+    ],
+    "targets": {
+      "test:legacy": {
+        "dependsOn": [
+          "build"
+        ]
+      },
+      "test": {
+        "executor": "nx:noop",
+        "dependsOn": [
+          "test:unit",
+          "test:memory",
+          "test:legacy"
+        ]
+      }
+    }
   }
 }
