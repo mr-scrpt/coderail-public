@@ -1,6 +1,5 @@
 import { Module } from "@nestjs/common";
 import { provideHttpReplier } from "@project/transport-http";
-import { MemoryPersistenceModule } from "@project/persistence-memory";
 import { BOOK_API } from "./api/book.api";
 import type { BookApi } from "./api/book.api";
 import { BOOK_REPOSITORY } from "./application/ports/book.repository";
@@ -20,7 +19,6 @@ import { MemoryBookEventQueries } from "./infrastructure/persistence/repositorie
 import { BookController } from "./infrastructure/http/book.controller";
 
 @Module({
-  imports: [MemoryPersistenceModule],
   controllers: [BookController],
   providers: [
     provideHttpReplier(),

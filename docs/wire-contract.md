@@ -130,7 +130,7 @@ Phase 7 bodies by the same stages:
 - **`id` in the create body** (`POST /books`, `POST /loans`; D-12): at the edge it is a non-empty string (`@IsString() @IsNotEmpty()`), and the body class starts with this field; omitting it gives `FIELD_REQUIRED` on the `id` field. That it is a UUID is the schema's job: `z.uuid()` → `INVALID_UUID`. The edge returns the first violation in property declaration order, so for a body missing all fields the rejection is on `id`.
 - **Renew body** `{ currentDueAt }` (`POST /loans/{id}:renew`; D-15): at the edge a non-empty string, in the schema `z.iso.datetime({ precision: 3 })`, the rule of the entity field `dueAt`. With `precision: 3`, a value without milliseconds is rejected with `INVALID_FORMAT`: `currentDueAt` is an echo of `dueAt` from the response and is compared as a string, while `2026-11-02T10:00:00Z` and `2026-11-02T10:00:00.000Z` are the same moment written differently.
 - **A body of an action with no fields** (`POST /loans/{id}:return`, `POST /books/{id}:withdraw`) is still checked by a class: the empty `ReturnLoanDtoRequest` and `WithdrawBookDtoRequest` sit on `@Body()`, so `{}` and an empty body pass, while an extra field gives `VALUE_NOT_ALLOWED`. Without a class on `@Body()` the pipe would let any body through (Pitfall 5 of the phase 7 research); per AIP-136 an action has a body ("body: \"*\"").
-- **An array body** on any `@Body()` is rejected at the edge before the class as a transport rejection `400 MALFORMED_REQUEST`, with `detail` set to `Request is malformed` and no `errors[]`, the same as broken JSON, a string, a number and `null` (those are rejected by the body parser); an empty body and `{}` pass on to the class. A top-level array is the wrong body shape, not a bad field: without this check `[]` on `:withdraw` returned 200 and withdrew the book, and `[{"extra":1}]` gave `VALUE_NOT_ALLOWED` on field `0`. The check is the `ArrayBodyPipe` pipe in `app.ts`, placed before `ValidationPipe` (§9). WR-04 of the phase 7 review, decision of the human 2026-10-20 (D080); samples: Nomulus `RequestModule.java:222-232`, Vault `logical_system.go:1759-1767`.
+- A **body array** on any `@Body()` is rejected at the edge before the class as a transport refusal `400 MALFORMED_REQUEST`, with `detail` set to `Request is malformed` and no `errors[]`, the same as broken JSON, a string, a number and `null` (those are rejected by the body parser); an empty body and `{}` pass through to the class. A top-level array is a wrong body shape, not a bad field: without this check `[]` on `:withdraw` returned 200 and withdrew the book, and `[{"extra":1}]` gave `VALUE_NOT_ALLOWED` on field `0`. The check is the `ArrayBodyPipe` pipe in `bookhub/packages/transport/http/src/array-body-pipe.ts`, which `HttpTransportModule.register(...)` installs globally before `ValidationPipe` (§9). WR-04 of the phase 7 review, decision of the human on 2026-10-20 (D080); samples: Nomulus `RequestModule.java:222-232`, Vault `logical_system.go:1759-1767`.
 - **A route with two sources** — one edge file per question with two classes: `<Question>PathDtoRequest` (path) and `<Question>DtoRequest` (body or query string), for example `RenewLoanPathDtoRequest` and `RenewLoanDtoRequest`; the request mapper takes both and assembles one command (decision 5 of plan 07-01).
 
 Global validation: `whitelist`, `forbidNonWhitelisted`, `stopAtFirstError` and `transform` — without implicit type conversion (`enableImplicitConversion` turns the string `false` into `true`). `class-validator` decorators run bottom to top, so the presence check is written lowest — that way the reason matches the meaning of the rejection: a missing required field gives `FIELD_REQUIRED`, not `WRONG_TYPE`.
@@ -161,13 +161,13 @@ In addition to the reason, an error carries `domain` — the name of the module 
 **Ours:**
 
 - shared field reasons — `bookhub/packages/core/src/field-reasons.ts`, eight reasons: `FIELD_REQUIRED`, `WRONG_TYPE`, `VALUE_NOT_ALLOWED`, `LENGTH_OUT_OF_RANGE`, `INVALID_UUID`, `INVALID_FORMAT`, `PAGE_SIZE_OUT_OF_BOUNDS`, `PAGE_TOKEN_INVALID`;
-- system-level reasons — `bookhub/packages/core/src/error-reasons.ts`, seven reasons: `REQUEST_VALIDATION_FAILED`, `PAGE_REQUEST_INVALID`, `MALFORMED_REQUEST`, `ROUTE_NOT_FOUND`, `PAYLOAD_TOO_LARGE`, `UNSUPPORTED_MEDIA_TYPE`, `INTERNAL_ERROR`; next to it is the application domain `APP_ERROR_DOMAIN = "bookhub"` for rejections without a module (edge, page machinery, filter);
+- system-level reasons — seven reasons in two sets: the core has two in `bookhub/packages/core/src/error-reasons.ts` — `PAGE_REQUEST_INVALID`, `INTERNAL_ERROR`; the HTTP edge has five in `bookhub/packages/transport/http/src/http-reasons.ts` (`HTTP_REASONS`) — `REQUEST_VALIDATION_FAILED`, `MALFORMED_REQUEST`, `ROUTE_NOT_FOUND`, `PAYLOAD_TOO_LARGE`, `UNSUPPORTED_MEDIA_TYPE`; the domain of refusals without a module (the edge, the page machinery, the filter) is the project name `PROJECT.name = "bookhub"` from the `@project/identity` passport, and the packages receive it on registration (`HttpTransportModule.register`, `MemoryPersistenceModule.register` in `AppModule`, D092);
 - module reasons — `*.constant-error-codes.ts` with a domain constant `<MODULE>_ERROR_DOMAIN` (`BOOK_ERROR_DOMAIN = "book"`, `LOAN_ERROR_DOMAIN = "loan"`) and the origin of schema rejections (`BOOK_INVALID_INPUT`, a "domain + reason" pair);
 - reasons of the phase 7 modules: for books `BOOK_ALREADY_EXISTS`, `BOOK_ALREADY_WITHDRAWN`; for loans `LOAN_ALREADY_EXISTS`, `LOAN_ALREADY_RETURNED`, `LOAN_DUE_DATE_MISMATCH`, `LOAN_CHANGED_CONCURRENTLY`, `BOOK_WITHDRAWN` (rejection of a loan of a withdrawn book — a reason of the `loan` set, like `BOOK_NOT_FOUND` and `BOOK_ALREADY_LOANED`). The constraint and condition declarations in `*.record.ts` take reasons from the `*.constant-error-codes.ts` of their own module; there is no reason literal there.
 
 Each reason's value equals its key.
 
-Application errors are built only by the `AppErrors` factory from `bookhub/packages/core/src/app-error.ts`, with one factory per code (`AppErrors.notFound(message, { reason, domain })` and so on); the factory sets the code itself, while the reason and domain are passed only as constants from the `ERROR_REASONS`, `FIELD_REASONS`, `APP_ERROR_DOMAIN`, `*_ERROR_REASONS` and `*_ERROR_DOMAIN` sets — there is no string literal of a reason or domain outside the files of those sets. The type of reason and domain stays `string`: closing it with a union would mean importing application module files into the `@project/core` core, against `docs/architecture.md` §1 (the core depends on no other part).
+An application error is built only by the `AppErrors` factory from `bookhub/packages/core/src/app-error.ts`, one factory per code (`AppErrors.notFound(message, { reason, domain })` and so on); the factory sets the code itself, and the reason and domain are passed only as constants from the sets `ERROR_REASONS`, `HTTP_REASONS`, `FIELD_REASONS`, `*_ERROR_REASONS`, `*_ERROR_DOMAIN` and the project name `PROJECT.name` (it reaches the packages through the `errorDomain` option on registration) — there is no string literal of a reason or domain outside the set files. The type of the reason and domain stays `string`: closing it as a union would mean importing application module files into the `@project/core` core, against `docs/architecture.md` §1 (the core depends on no part).
 
 ## 7. How data is requested
 
@@ -228,7 +228,7 @@ It is neither at the edge nor in business logic. In the production project it is
 
 That is exactly what the human said: the limit is protection, and it lives in the machinery configuration, not in application code.
 
-**In our project:** there is one limit for the whole application — `PAGINATION.maxPageSize = 100` in `bookhub/packages/persistence/memory/src/pagination-bounds.ts`, and a list has no limit of its own. It is checked by `readOffsetPage` from `bookhub/packages/persistence/memory/src/memory-read.ts`, which the read adapter calls: a size outside `1..100` → rejection `PAGE_SIZE_OUT_OF_BOUNDS` on the `pageSize` field. At the edge there is only "an integer and not less than zero". The production test "no limit is above the ceiling" is not needed: there is one limit.
+**In our project:** there is one limit for the whole application — `PAGINATION.maxPageSize = 100` in `bookhub/packages/core/src/pagination-bounds.ts`, and a list has no limit of its own. It is checked by `checkPageRequest` from `bookhub/packages/core/src/page-request-check.ts`; it is called by the store method `readPage` (`bookhub/packages/persistence/memory/src/memory-store.ts`), which is invoked by the read adapter: a size outside `1..100` → refusal `PAGE_SIZE_OUT_OF_BOUNDS` on the field `pageSize`. At the edge there is only "an integer and not less than zero". A separate production test "no limit is above the ceiling" is not needed: there is one limit.
 
 ## 8. Page in the response
 
@@ -258,14 +258,14 @@ The choice is hidden behind a strategy: `PAGE_TOKEN_STRATEGY.offset` and `.keyse
 - A negative or non-integer `skip` → rejection `VALUE_NOT_ALLOWED` on the `skip` field; the edge cuts it off earlier, and the machinery checks independently (decision of 2026-10-18 on WR-02).
 - `skip` past the end of the set → 200, empty `items`, empty `nextPageToken`.
 - Numbered pages: `totalSize` says how many pages there are, and `skip` makes the jump.
-- The page kind is determined by which machinery function the adapter calls: `readOffsetPage` (a cursor would be a second function later, the wire shape does not change). There is no kind setting.
+- The kind of page is set by which machinery method the adapter calls: the store's `readPage` (a cursor will be a second method later; the wire shape does not change). There is no kind setting.
 
 The cursor is not built in this phase: the container and the versioned token are ready to accept it as a separate member, without rewriting routes.
 
 ## 9. The error path and the single `throw`
 
 ```
-edge: body shape check in app.ts before ValidationPipe — array body
+edge: body shape check (array-body-pipe.ts) before ValidationPipe — array body
   ↓ finding → BadRequestException → transport rejection 400 MALFORMED_REQUEST, without errors[]
 edge: global ValidationPipe — type, presence, allowed value, stripping of extras
   ↓ finding → exceptionFactory (validation-exception-factory.ts) RETURNS an AppErrorException,
@@ -274,7 +274,7 @@ use case: validation step — meaning
   ↓ finding → application error with a code, a reason and per-field violations
 use case, ports, adapters — the result travels as a VALUE, no throw anywhere
 controller — hands the result to the replier, does not throw itself
-replier (http-replier.ts) — the place of throw on the way out; the second and last is the body check at the edge in app.ts
+replier (http-replier.ts) — the place of throw on output; the second and last is the body check at the edge in array-body-pipe.ts
 filter, application error — the "code → status" table, closed by type
 filter, transport rejection — the status of the transport itself, reason from a closed set, title is the status phrase, without errors[]
 error body — the five RFC 9457 fields plus errors[]
@@ -282,9 +282,9 @@ error body — the five RFC 9457 fields plus errors[]
 
 The filter distinguishes two families (decisions on CR-01 and WR-01 of the phase 6 review, 2026-10-13). **Application error** (`AppErrorException`): nine codes, with `status` and `title` strictly from `HTTP_STATUS_BY_CODE` and `TITLE_BY_CODE`, and `type` from the reason. **Transport rejection** — an exception thrown before the use case or bypassing it: Nest `HttpException` (route not found; 400, into which Nest turns broken JSON in the body or a broken `%` sequence in the path) and a body-parser error with a numeric `statusCode` or `status` (413 — body larger than the limit, 415 — unsupported body encoding). The rejection has its own status, taken from the exception: it is not derived from the code table, and there is no "reason → status" table. The body follows RFC 9457: `type` is `urn:bookhub:error/<reason>` from a closed status table in the filter (`400 MALFORMED_REQUEST`, `404 ROUTE_NOT_FOUND`, `413 PAYLOAD_TOO_LARGE`, `415 UNSUPPORTED_MEDIA_TYPE`), `title` is the standard status phrase from `STATUS_CODES` of the `node:http` module, `detail` is generic (for 400 — `Request is malformed`, the same for body and path), and there is no `errors[]`. Any other 4xx: its own status, `about:blank`, the status phrase, a generic `detail`. Any 5xx and any exception without a status: `500 INTERNAL`, `about:blank`, as in §3, plus `Logger.error` of the original exception (`stack ?? message`). The exception text goes to the log, not to the body. These are two behaviors of Nest `BaseExceptionFilter` that our `@Catch()` replaced.
 
-In the production project there is no `throw` at all in the domain, use cases and adapters. It stands in two places, both because the Nest machinery that works next understands only exceptions: inside the replier, one file per transport (`http-replier`, `grpc-replier`, `queued-replier`), and in the body shape check at the edge in `app.ts` — the pipe rejects only by exception (array body, §5; decision of the human 2026-10-20, D080). The samples have no separate component for this: GitLab writes if/else in each route (`lib/api/bulk_imports.rb:117-121`: `present` on success, `render_api_error!` on failure), eshop writes `TypedResults.Ok()` / `TypedResults.Problem(...)` right in the route (`src/Ordering.API/Apis/OrdersApi.cs:45-48`); in our project this is extracted into one component for the sake of the single `throw`, and the word `HttpReplier` is our own (decision 2026-10-18).
+In the production code there is no `throw` at all in the domain, use cases and adapters. It sits in two places, both because the Nest machinery that runs afterwards understands only exceptions: inside the replier, one file per transport (`http-replier`, `grpc-replier`, `queued-replier`), and in the body shape check at the edge in `array-body-pipe.ts` — a pipe can refuse only with an exception (body array, §5; decision of the human on 2026-10-20, D080). The samples have no separate part for this: GitLab writes if/else in every route (`lib/api/bulk_imports.rb:117-121`: `present` on success, `render_api_error!` on refusal), eshop writes `TypedResults.Ok()` / `TypedResults.Problem(...)` right in the route (`src/Ordering.API/Apis/OrdersApi.cs:45-48`); in our project this is extracted into one part for the sake of the single `throw`, and the word `HttpReplier` is our own (decision of 2026-10-18).
 
-**`throw` — in one file per application, `catch` — in one file per technology** (D-11 of phase 7); the second permitted place for `throw` is the body check at the edge in `app.ts` (D080). The rule is mirrored: the replier turns a value into an exception on the way out to HTTP, and the technology turns an exception of foreign code into a value on the way in. Use cases and adapters know neither `try/catch` nor `throw`. Memory does not throw: `MemoryTable.insert` and `update` reject with a value (`docs/architecture.md` §3). The first `catch` of the storage is `pgRun(work, translate)` in the database technology package `bookhub/packages/persistence/<tech>/` (`@project/persistence-postgres`), which will appear together with the database adapter: a constraint violation by name → a declared `violation`, an unknown name → `INTERNAL`, a dropped connection → `UNAVAILABLE`. Samples: GitLab `rescue ActiveRecord::RecordNotUnique → ServiceResponse.error` (`app/services/ci/job_token_scope/add_project_service.rb:19-20`); Spring — translation on the repository proxy.
+**`throw` lives in one file per application, `catch` in one file per technology** (D-11 of phase 7); the second allowed place for `throw` is the body check at the edge in `array-body-pipe.ts` (D080). The rule is mirrored: the replier turns a value into an exception on the way out to HTTP, and the technology turns an exception from foreign code into a value on the way in. Use cases and adapters know neither `try/catch` nor `throw`. Memory does not throw: `MemoryTable.insert` and `update` refuse with a value (`docs/architecture.md` §3). The first `catch` of the store is `pgRun(work, translate)` in the database technology package `bookhub/packages/persistence/<tech>/` (`@project/persistence-postgres`), which will appear together with the database adapter: a constraint violation by name → the declared `violation`, an unknown name → `INTERNAL`, a lost connection → `UNAVAILABLE`. Samples: GitLab `rescue ActiveRecord::RecordNotUnique → ServiceResponse.error` (`app/services/ci/job_token_scope/add_project_service.rb:19-20`); Spring — translation on the repository proxy.
 
 Honestly, by the facts of the code (decision 6 of plan 07-01, reading of D-11 confirmed by the human 2026-10-19): `catch` lives only at the boundary with foreign code that throws by nature, and today stands in three places — none is an interception in application code:
 
@@ -307,11 +307,12 @@ Hence the division: shared parts are files in the `@project/*` packages, **not k
 | error model and per-code factories | `@project/core`, `bookhub/packages/core/src/app-error.ts` | nine codes, reason, domain, per-field violations; `AppErrors` — one factory per code |
 | page container | `@project/core`, `bookhub/packages/core/src/page.ts` | `{ items, nextPageToken, totalSize }` for any kind of page |
 | page token | `@project/persistence-memory`, `bookhub/packages/persistence/memory/src/page-token.ts` | encoding, version, bookmark parsing |
-| limit and read machinery | `@project/persistence-memory`, `bookhub/packages/persistence/memory/src/pagination-bounds.ts` and `bookhub/packages/persistence/memory/src/memory-read.ts` | page ceiling, size check, slice and bookmark |
-| replier | `@project/transport-http`, `bookhub/packages/transport/http/src/http-replier.ts` | the `throw` site on output; the second is the body check at the edge in `app.ts` |
+| page request limit and check | `@project/core`, `bookhub/packages/core/src/pagination-bounds.ts` and `bookhub/packages/core/src/page-request-check.ts` | page ceiling, check of the size, token and offset |
+| page slice | `@project/persistence-memory`, method `readPage` in `bookhub/packages/persistence/memory/src/memory-store.ts` | slice and bookmark |
+| replier | `@project/transport-http`, `bookhub/packages/transport/http/src/http-replier.ts` | the place of `throw` on the way out; the second is the body check at the edge in `array-body-pipe.ts` |
 | transport filter | `@project/transport-http`, `bookhub/packages/transport/http/src/app-error-filter.ts` | exception into a transport response |
 | error body | `@project/transport-http`, `bookhub/packages/transport/http/src/problem-details.ts` | five fields and `errors[]` |
-| field-level and system-level reasons | `@project/core`, `bookhub/packages/core/src/field-reasons.ts` and `bookhub/packages/core/src/error-reasons.ts` | `UPPER_SNAKE` sets |
+| field-level and system-level reasons | `@project/core`, `bookhub/packages/core/src/field-reasons.ts` and `bookhub/packages/core/src/error-reasons.ts`; edge reasons — `@project/transport-http`, `bookhub/packages/transport/http/src/http-reasons.ts` | `UPPER_SNAKE` sets |
 | schema validation helper | `@project/core`, `bookhub/packages/core/src/schema-check.ts` | zod result into a `VALIDATION_FAILED` error |
 | sort directions | `@project/core`, `bookhub/packages/core/src/sort-direction.ts` | `asc`, `desc` |
 | edge rejection factory | `@project/transport-http`, `bookhub/packages/transport/http/src/validation-exception-factory.ts` | pipe rejection into an application error |
@@ -349,7 +350,7 @@ From this comes the answer about `app-error.filter`: the role is real, and such 
 | three deliberate deviations from AIP-158: required fields instead of defaults, a size above the limit is a rejection rather than a cut, `base64url` without a signature | **yes** | D-13: the human's decision, do not touch |
 | successful response without an envelope | **yes** | already the case |
 | tables "code → status", closed by type | **yes** | closes WR-02 |
-| the replier as the place of `throw` on output (the second is the body check at the edge in `app.ts`, D080) | **yes** | because of this `throw` is currently in five places |
+| replier as the place of `throw` on the way out (the second is the body check at the edge in `array-body-pipe.ts`, D080) | **yes** | because of this `throw` is currently in five places |
 | accumulating rejections within a stage | no | the human's decision; the shape of `errors[]` remains an array |
 | cursor-based page | no | the container and the strategy are ready to accept it |
 | `localized_message` in a violation | no | there is one language; the place in the standard remains |
@@ -379,7 +380,7 @@ Six questions were closed by the standard and the code of the production project
 
 In the production project the counterpart is called `grpc-to-http.filter`, so it does have a member part there — but there the catalog of kinds is built by a separate taxonomy (`platform/conformance/taxonomy.json`), not by a single rule. We have one rule, and it is cheaper to keep it exact than to maintain a list of exceptions: the list would have to be re-checked with every new shared file, while a name without a dot needs no checking at all.
 
-Shared code lives in the `@project/*` packages by responsibility (`docs/architecture.md` §1; before milestone M002 — the shared application layer, laid out by layer, as modules, D-16). The full paths of all twenty-three files, without the `src/index.ts` entry points:
+Shared code lives in the `@project/*` packages by responsibility (`docs/architecture.md` §1; until milestone M002 — the shared layer of the application, split into layers, like modules, D-16). Full paths of all twenty-six files, without the `src/index.ts` entry points:
 
 | Package | Path |
 |---|---|
@@ -391,9 +392,14 @@ Shared code lives in the `@project/*` packages by responsibility (`docs/architec
 | `@project/core` | `bookhub/packages/core/src/transaction.ts` |
 | `@project/core` | `bookhub/packages/core/src/schema-check.ts` |
 | `@project/core` | `bookhub/packages/core/src/page.ts` |
+| `@project/core` | `bookhub/packages/core/src/page-request-check.ts` |
+| `@project/core` | `bookhub/packages/core/src/pagination-bounds.ts` |
 | `@project/core` | `bookhub/packages/core/src/sort-direction.ts` |
 | `@project/core` | `bookhub/packages/core/src/text-normalization.ts` |
 | `@project/core` | `bookhub/packages/core/src/filter-bounds.ts` |
+| `@project/transport-http` | `bookhub/packages/transport/http/src/http-transport.module.ts` |
+| `@project/transport-http` | `bookhub/packages/transport/http/src/http-reasons.ts` |
+| `@project/transport-http` | `bookhub/packages/transport/http/src/array-body-pipe.ts` |
 | `@project/transport-http` | `bookhub/packages/transport/http/src/http-replier.ts` |
 | `@project/transport-http` | `bookhub/packages/transport/http/src/app-error-exception.ts` |
 | `@project/transport-http` | `bookhub/packages/transport/http/src/problem-details.ts` |
@@ -401,11 +407,9 @@ Shared code lives in the `@project/*` packages by responsibility (`docs/architec
 | `@project/transport-http` | `bookhub/packages/transport/http/src/validation-exception-factory.ts` |
 | `@project/transport-http` | `bookhub/packages/transport/http/src/canonical-integer.ts` |
 | `@project/persistence-memory` | `bookhub/packages/persistence/memory/src/page-token.ts` |
-| `@project/persistence-memory` | `bookhub/packages/persistence/memory/src/pagination-bounds.ts` |
 | `@project/persistence-memory` | `bookhub/packages/persistence/memory/src/memory-store.ts` |
 | `@project/persistence-memory` | `bookhub/packages/persistence/memory/src/memory-transaction.ts` |
 | `@project/persistence-memory` | `bookhub/packages/persistence/memory/src/memory-persistence.module.ts` |
-| `@project/persistence-memory` | `bookhub/packages/persistence/memory/src/memory-read.ts` |
 
 Rename: `app-error.filter` → `bookhub/packages/transport/http/src/app-error-filter.ts`. The already existing `app-result.ts`, `pipeline.ts`, `page.ts` comply with this rule and are not renamed, only the paths move. `page.ts` stays: the container is shared by any kind of page (D-16).
 

@@ -1,24 +1,27 @@
 import { ArgumentsHost, Catch, ExceptionFilter, HttpException, HttpStatus, Logger } from "@nestjs/common";
 import type { Request, Response } from "express";
-import { AppErrors, APP_ERROR_DOMAIN, ERROR_REASONS } from "@project/core";
+import { AppErrors, ERROR_REASONS } from "@project/core";
 import type { AppError } from "@project/core";
 import { AppErrorException } from "./app-error-exception";
+import { HTTP_REASONS } from "./http-reasons";
 import { PROBLEM_CONTENT_TYPE, toProblemDetails, toTransportProblemDetails } from "./problem-details";
 import type { ProblemDetails, TransportRejection } from "./problem-details";
 
+export const HTTP_TRANSPORT_OPTIONS = Symbol("HttpTransportOptions");
+
+export interface HttpTransportOptions {
+  readonly errorDomain: string;
+  readonly errorTypeBase: string;
+}
+
 type RejectionReply = Pick<TransportRejection, "reason" | "detail">;
 
-const INTERNAL_ERROR: AppError = AppErrors.internal("Internal server error", {
-  reason: ERROR_REASONS.INTERNAL_ERROR,
-  domain: APP_ERROR_DOMAIN,
-});
-
 const TRANSPORT_REJECTIONS: Readonly<Partial<Record<number, RejectionReply>>> = {
-  [HttpStatus.BAD_REQUEST]: { reason: ERROR_REASONS.MALFORMED_REQUEST, detail: "Request is malformed" },
-  [HttpStatus.NOT_FOUND]: { reason: ERROR_REASONS.ROUTE_NOT_FOUND, detail: "Route not found" },
-  [HttpStatus.PAYLOAD_TOO_LARGE]: { reason: ERROR_REASONS.PAYLOAD_TOO_LARGE, detail: "Request body is too large" },
+  [HttpStatus.BAD_REQUEST]: { reason: HTTP_REASONS.MALFORMED_REQUEST, detail: "Request is malformed" },
+  [HttpStatus.NOT_FOUND]: { reason: HTTP_REASONS.ROUTE_NOT_FOUND, detail: "Route not found" },
+  [HttpStatus.PAYLOAD_TOO_LARGE]: { reason: HTTP_REASONS.PAYLOAD_TOO_LARGE, detail: "Request body is too large" },
   [HttpStatus.UNSUPPORTED_MEDIA_TYPE]: {
-    reason: ERROR_REASONS.UNSUPPORTED_MEDIA_TYPE,
+    reason: HTTP_REASONS.UNSUPPORTED_MEDIA_TYPE,
     detail: "Request body encoding is not supported",
   },
 };
@@ -52,6 +55,15 @@ function describeFailure(exception: unknown): string {
 export class AppErrorFilter implements ExceptionFilter {
   private readonly logger = new Logger(AppErrorFilter.name);
 
+  private readonly internalError: AppError;
+
+  constructor(private readonly options: HttpTransportOptions) {
+    this.internalError = AppErrors.internal("Internal server error", {
+      reason: ERROR_REASONS.INTERNAL_ERROR,
+      domain: options.errorDomain,
+    });
+  }
+
   catch(exception: unknown, host: ArgumentsHost): void {
     const http = host.switchToHttp();
     const request = http.getRequest<Request>();
@@ -62,13 +74,17 @@ export class AppErrorFilter implements ExceptionFilter {
 
   private toProblem(exception: unknown, instance: string): ProblemDetails {
     if (exception instanceof AppErrorException) {
-      return toProblemDetails(exception.appError, instance);
+      return toProblemDetails(exception.appError, instance, this.options.errorTypeBase);
     }
     const status = transportStatus(exception);
     if (status !== null && isClientError(status)) {
-      return toTransportProblemDetails({ status, ...(TRANSPORT_REJECTIONS[status] ?? OTHER_REJECTION) }, instance);
+      return toTransportProblemDetails(
+        { status, ...(TRANSPORT_REJECTIONS[status] ?? OTHER_REJECTION) },
+        instance,
+        this.options.errorTypeBase,
+      );
     }
     this.logger.error(describeFailure(exception));
-    return toProblemDetails(INTERNAL_ERROR, instance);
+    return toProblemDetails(this.internalError, instance, this.options.errorTypeBase);
   }
 }

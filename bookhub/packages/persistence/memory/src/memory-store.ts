@@ -1,8 +1,15 @@
-import { Injectable } from "@nestjs/common";
-import { AppErrors, err, ok, APP_ERROR_DOMAIN, ERROR_REASONS } from "@project/core";
-import type { AppError, Result } from "@project/core";
+import { Inject, Injectable } from "@nestjs/common";
+import { AppErrors, checkPageRequest, err, ok, ERROR_REASONS } from "@project/core";
+import type { AppError, Page, PageRequest, Result } from "@project/core";
+import { decodeOffsetToken, encodeOffsetToken } from "./page-token";
 
 export const MEMORY_STORE = Symbol("MemoryStore");
+
+export const MEMORY_PERSISTENCE_OPTIONS = Symbol("MemoryPersistenceOptions");
+
+export interface MemoryPersistenceOptions {
+  readonly errorDomain: string;
+}
 
 export interface MemoryConstraint<R> {
   key(record: R): string | null;
@@ -23,6 +30,7 @@ export class MemoryTable<R extends { id: string }> {
     private readonly name: string,
     private readonly rows: Map<string, R>,
     private readonly constraints: MemoryConstraints<R>,
+    private readonly errorDomain: string,
   ) {}
 
   get(id: string): R | undefined {
@@ -48,7 +56,7 @@ export class MemoryTable<R extends { id: string }> {
       return err(
         AppErrors.internal(`row ${id} of ${this.name} is missing`, {
           reason: ERROR_REASONS.INTERNAL_ERROR,
-          domain: APP_ERROR_DOMAIN,
+          domain: this.errorDomain,
         }),
       );
     }
@@ -83,14 +91,30 @@ export class MemoryTable<R extends { id: string }> {
 export class MemoryStore {
   private readonly tables = new Map<string, Map<string, unknown>>();
 
+  constructor(@Inject(MEMORY_PERSISTENCE_OPTIONS) private readonly options: MemoryPersistenceOptions) {}
+
   table<R extends { id: string }>(name: string, constraints: MemoryConstraints<R>): MemoryTable<R> {
     const existing = this.tables.get(name);
     if (existing !== undefined) {
-      return new MemoryTable<R>(name, existing as Map<string, R>, constraints);
+      return new MemoryTable<R>(name, existing as Map<string, R>, constraints, this.options.errorDomain);
     }
     const created = new Map<string, R>();
     this.tables.set(name, created as Map<string, unknown>);
-    return new MemoryTable<R>(name, created, constraints);
+    return new MemoryTable<R>(name, created, constraints, this.options.errorDomain);
+  }
+
+  readPage<R, T>(sorted: readonly R[], page: PageRequest, project: (record: R) => T): Result<Page<T>> {
+    const checked = checkPageRequest(page, this.options.errorDomain, decodeOffsetToken);
+    if (!checked.ok) {
+      return checked;
+    }
+    const offset = checked.value + page.skip;
+    const next = offset + page.pageSize;
+    return ok({
+      items: sorted.slice(offset, next).map((record) => project(record)),
+      nextPageToken: next < sorted.length ? encodeOffsetToken(next) : "",
+      totalSize: sorted.length,
+    });
   }
 
   snapshot(): MemorySnapshot {

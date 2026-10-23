@@ -1,6 +1,6 @@
 import { Inject, Injectable } from "@nestjs/common";
 import type { Result, Page } from "@project/core";
-import { MEMORY_STORE, readOffsetPage } from "@project/persistence-memory";
+import { MEMORY_STORE } from "@project/persistence-memory";
 import type { MemoryStore, MemoryTable } from "@project/persistence-memory";
 import type { BookEventView } from "../../../application/queries/book-event.view";
 import type { ListBookEventsQuery } from "../../../application/queries/list-book-events.query";
@@ -14,8 +14,8 @@ import { MEMORY_BOOK_EVENT_SORT_COLUMNS } from "../constants/memory-book-event.c
 export class MemoryBookEventQueries implements BookEventQueries {
   private readonly table: MemoryTable<MemoryBookEventRecord>;
 
-  constructor(@Inject(MEMORY_STORE) memoryStore: MemoryStore) {
-    this.table = memoryStore.table<MemoryBookEventRecord>(MEMORY_BOOK_EVENT_TABLE, MEMORY_BOOK_EVENT_CONSTRAINTS);
+  constructor(@Inject(MEMORY_STORE) private readonly memoryStore: MemoryStore) {
+    this.table = this.memoryStore.table<MemoryBookEventRecord>(MEMORY_BOOK_EVENT_TABLE, MEMORY_BOOK_EVENT_CONSTRAINTS);
   }
 
   async listBookEvents(query: ListBookEventsQuery): Promise<Result<Page<BookEventView>>> {
@@ -28,6 +28,6 @@ export class MemoryBookEventQueries implements BookEventQueries {
       .sort((a, b) => direction * (a.record[column].localeCompare(b.record[column]) || a.index - b.index))
       .map(({ record }) => record);
 
-    return readOffsetPage(sorted, query.page, (record) => memoryBookEventMapperPersistence.toBookEventView(record));
+    return this.memoryStore.readPage(sorted, query.page, (record) => memoryBookEventMapperPersistence.toBookEventView(record));
   }
 }

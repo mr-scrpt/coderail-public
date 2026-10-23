@@ -1,6 +1,6 @@
 import { Inject, Injectable } from "@nestjs/common";
 import type { Result, Page } from "@project/core";
-import { MEMORY_STORE, readOffsetPage } from "@project/persistence-memory";
+import { MEMORY_STORE } from "@project/persistence-memory";
 import type { MemoryStore, MemoryTable } from "@project/persistence-memory";
 import type { LoanEventView } from "../../../application/queries/loan-event.view";
 import type { ListLoanEventsQuery } from "../../../application/queries/list-loan-events.query";
@@ -14,8 +14,8 @@ import { MEMORY_LOAN_EVENT_SORT_COLUMNS } from "../constants/memory-loan-event.c
 export class MemoryLoanEventQueries implements LoanEventQueries {
   private readonly table: MemoryTable<MemoryLoanEventRecord>;
 
-  constructor(@Inject(MEMORY_STORE) memoryStore: MemoryStore) {
-    this.table = memoryStore.table<MemoryLoanEventRecord>(MEMORY_LOAN_EVENT_TABLE, MEMORY_LOAN_EVENT_CONSTRAINTS);
+  constructor(@Inject(MEMORY_STORE) private readonly memoryStore: MemoryStore) {
+    this.table = this.memoryStore.table<MemoryLoanEventRecord>(MEMORY_LOAN_EVENT_TABLE, MEMORY_LOAN_EVENT_CONSTRAINTS);
   }
 
   async listLoanEvents(query: ListLoanEventsQuery): Promise<Result<Page<LoanEventView>>> {
@@ -28,6 +28,6 @@ export class MemoryLoanEventQueries implements LoanEventQueries {
       .sort((a, b) => direction * (a.record[column].localeCompare(b.record[column]) || a.index - b.index))
       .map(({ record }) => record);
 
-    return readOffsetPage(sorted, query.page, (record) => memoryLoanEventMapperPersistence.toLoanEventView(record));
+    return this.memoryStore.readPage(sorted, query.page, (record) => memoryLoanEventMapperPersistence.toLoanEventView(record));
   }
 }

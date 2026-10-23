@@ -55,6 +55,7 @@ const RUNNERS: Record<string, Runner> = {
   "library/check-workspace": { part: "bookhub/apps/library", file: "check-workspace", env: {} },
   "library/check-machinery": { part: "bookhub/apps/library", file: "check-machinery", env: {} },
   "library/smoke": { part: "bookhub/apps/library", file: "smoke", env: { PORT: "0" } },
+  "core/check-pipeline": { part: "bookhub/packages/core", file: "check-pipeline", env: {} },
   "persistence-memory/check-machinery": {
     part: "bookhub/packages/persistence/memory",
     file: "check-machinery",

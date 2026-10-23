@@ -1,6 +1,8 @@
 import "reflect-metadata";
 import type { Result, SortDirection } from "@project/core";
+import { PROJECT } from "@project/identity";
 import { MemoryStore } from "@project/persistence-memory";
+import type { MemoryPersistenceOptions } from "@project/persistence-memory";
 import { MemoryBookRepository } from "../src/modules/book/infrastructure/persistence/repositories/memory-book.repository";
 import { MemoryLoanRepository } from "../src/modules/loan/infrastructure/persistence/repositories/memory-loan.repository";
 import { MemoryBookEventRepository } from "../src/modules/book/infrastructure/persistence/repositories/memory-book-event.repository";
@@ -10,6 +12,8 @@ import { MemoryLoanEventQueries } from "../src/modules/loan/infrastructure/persi
 import type { Loan } from "../src/modules/loan/domain/loan.entity";
 
 const TOTAL_CASES = 9;
+
+const MACHINERY_OPTIONS: MemoryPersistenceOptions = { errorDomain: PROJECT.name };
 
 let passed = 0;
 let performed = 0;
@@ -49,7 +53,7 @@ function firstPage(direction: SortDirection) {
 }
 
 async function adapterCases(): Promise<void> {
-  const bookRepository = new MemoryBookRepository(new MemoryStore());
+  const bookRepository = new MemoryBookRepository(new MemoryStore(MACHINERY_OPTIONS));
   const bookId = "5f3c1f0e-7a52-4d0c-9b8e-2f6d4c1a9e01";
   const firstBook = await bookRepository.add({ id: bookId, title: "Dune", author: "Frank Herbert", status: "AVAILABLE" });
   const sameBook = await bookRepository.add({ id: bookId, title: "Ubik", author: "Philip K. Dick", status: "AVAILABLE" });
@@ -59,7 +63,7 @@ async function adapterCases(): Promise<void> {
     `first=${reasonOf(firstBook)} same=${reasonOf(sameBook)}`,
   );
 
-  const loanStore = new MemoryStore();
+  const loanStore = new MemoryStore(MACHINERY_OPTIONS);
   const loanRepository = new MemoryLoanRepository(loanStore);
   const loanId = "0b9d6a3e-1c4f-4e8a-8d2b-7a5e3f9c1d02";
   const firstLoan = await loanRepository.add(loan(loanId, bookId));
@@ -70,7 +74,7 @@ async function adapterCases(): Promise<void> {
     `first=${reasonOf(firstLoan)} same=${reasonOf(sameLoan)}`,
   );
 
-  const activeRepository = new MemoryLoanRepository(new MemoryStore());
+  const activeRepository = new MemoryLoanRepository(new MemoryStore(MACHINERY_OPTIONS));
   const firstActive = await activeRepository.add(loan("l1", bookId));
   const secondActive = await activeRepository.add(loan("l2", bookId));
   check(
@@ -79,7 +83,7 @@ async function adapterCases(): Promise<void> {
     `first=${reasonOf(firstActive)} second=${reasonOf(secondActive)}`,
   );
 
-  const returnRepository = new MemoryLoanRepository(new MemoryStore());
+  const returnRepository = new MemoryLoanRepository(new MemoryStore(MACHINERY_OPTIONS));
   await returnRepository.add(loan("l1", bookId));
   const marked = await returnRepository.markReturned("l1");
   const nextLoan = await returnRepository.add(loan("l2", bookId));
@@ -96,7 +100,7 @@ async function adapterCases(): Promise<void> {
     `again=${JSON.stringify(markedAgain)}`,
   );
 
-  const renewRepository = new MemoryLoanRepository(new MemoryStore());
+  const renewRepository = new MemoryLoanRepository(new MemoryStore(MACHINERY_OPTIONS));
   await renewRepository.add(loan("l1", bookId));
   const stale = await renewRepository.renew("l1", "2026-10-20T10:00:00.000Z", "2026-11-03T10:00:00.000Z");
   check(
@@ -105,7 +109,7 @@ async function adapterCases(): Promise<void> {
     `renew=${JSON.stringify(stale)}`,
   );
 
-  const withdrawRepository = new MemoryBookRepository(new MemoryStore());
+  const withdrawRepository = new MemoryBookRepository(new MemoryStore(MACHINERY_OPTIONS));
   await withdrawRepository.add({ id: bookId, title: "Dune", author: "Frank Herbert", status: "AVAILABLE" });
   const withdrawn = await withdrawRepository.markWithdrawn(bookId);
   const withdrawnAgain = await withdrawRepository.markWithdrawn(bookId);
@@ -115,7 +119,7 @@ async function adapterCases(): Promise<void> {
     `first=${JSON.stringify(withdrawn)} again=${JSON.stringify(withdrawnAgain)}`,
   );
 
-  const bookEventStore = new MemoryStore();
+  const bookEventStore = new MemoryStore(MACHINERY_OPTIONS);
   const bookEventRepository = new MemoryBookEventRepository(bookEventStore);
   const bookEventQueries = new MemoryBookEventQueries(bookEventStore);
   const bookOccurredAt = "2026-10-20T10:00:00.000Z";
@@ -129,7 +133,7 @@ async function adapterCases(): Promise<void> {
     `expected desc=WITHDRAWN,CREATED asc=CREATED,WITHDRAWN got desc=${bookDesc} asc=${bookAsc}`,
   );
 
-  const loanEventStore = new MemoryStore();
+  const loanEventStore = new MemoryStore(MACHINERY_OPTIONS);
   const loanEventRepository = new MemoryLoanEventRepository(loanEventStore);
   const loanEventQueries = new MemoryLoanEventQueries(loanEventStore);
   const loanOccurredAt = "2026-10-20T10:00:00.000Z";

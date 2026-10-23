@@ -1,4 +1,7 @@
 import { Module } from "@nestjs/common";
+import { PROJECT } from "@project/identity";
+import { MemoryPersistenceModule } from "@project/persistence-memory";
+import { HttpTransportModule } from "@project/transport-http";
 import { AppConfigModule } from "./bootstrap/config/app-config.module-config";
 import { BOOK_API } from "./modules/book/api/book.api";
 import type { BookApi } from "./modules/book/api/book.api";
@@ -10,6 +13,8 @@ import { LoanModule } from "./modules/loan/loan.module";
 @Module({
   imports: [
     AppConfigModule,
+    HttpTransportModule.register({ errorDomain: PROJECT.name, errorTypeBase: PROJECT.errorTypeBase }),
+    MemoryPersistenceModule.register({ errorDomain: PROJECT.name }),
     BookModule,
     LoanModule.register({
       imports: [BookModule],

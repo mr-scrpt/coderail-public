@@ -1,6 +1,6 @@
 import { Inject, Injectable } from "@nestjs/common";
 import type { Result, Page } from "@project/core";
-import { MEMORY_STORE, readOffsetPage } from "@project/persistence-memory";
+import { MEMORY_STORE } from "@project/persistence-memory";
 import type { MemoryStore, MemoryTable } from "@project/persistence-memory";
 import type { BookView } from "../../../application/queries/book.view";
 import type { GetBookQuery } from "../../../application/queries/get-book.query";
@@ -15,8 +15,8 @@ import { MEMORY_BOOK_SORT_COLUMNS } from "../constants/memory-book.constant-sort
 export class MemoryBookQueries implements BookQueries {
   private readonly table: MemoryTable<MemoryBookRecord>;
 
-  constructor(@Inject(MEMORY_STORE) memoryStore: MemoryStore) {
-    this.table = memoryStore.table<MemoryBookRecord>(MEMORY_BOOK_TABLE, MEMORY_BOOK_CONSTRAINTS);
+  constructor(@Inject(MEMORY_STORE) private readonly memoryStore: MemoryStore) {
+    this.table = this.memoryStore.table<MemoryBookRecord>(MEMORY_BOOK_TABLE, MEMORY_BOOK_CONSTRAINTS);
   }
 
   async getBook(query: GetBookQuery): Promise<BookView | undefined> {
@@ -42,7 +42,7 @@ export class MemoryBookQueries implements BookQueries {
     const direction = query.sort.direction === "asc" ? 1 : -1;
     const sorted = [...records].sort((a, b) => direction * a[column].localeCompare(b[column]));
 
-    return readOffsetPage(sorted, query.page, (record) => memoryBookMapperPersistence.toBookView(record));
+    return this.memoryStore.readPage(sorted, query.page, (record) => memoryBookMapperPersistence.toBookView(record));
   }
 
   async existsById(id: string): Promise<boolean> {

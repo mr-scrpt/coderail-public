@@ -1,4 +1,5 @@
-import { AppErrors, APP_ERROR_DOMAIN, ERROR_REASONS } from "@project/core";
+import { AppErrors, ERROR_REASONS } from "@project/core";
+import { PROJECT } from "@project/identity";
 import type { MemoryConstraints } from "@project/persistence-memory";
 import type { LoanEvent } from "../../../domain/loan-event.entity";
 
@@ -17,7 +18,7 @@ export const MEMORY_LOAN_EVENT_CONSTRAINTS = {
     violation: (record) =>
       AppErrors.internal(`loan event ${record.id} collides with an existing one`, {
         reason: ERROR_REASONS.INTERNAL_ERROR,
-        domain: APP_ERROR_DOMAIN,
+        domain: PROJECT.name,
       }),
   },
 } as const satisfies MemoryConstraints<MemoryLoanEventRecord>;

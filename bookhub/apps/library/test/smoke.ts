@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import type { INestApplication } from "@nestjs/common";
 import { Test } from "@nestjs/testing";
-import { configureApp, createApp } from "../src/app";
+import { createApp } from "../src/app";
 import { AppModule } from "../src/app.module";
 import { SERVER_CONFIG } from "../src/bootstrap/config/app-config.constant-token";
 import type { ServerConfig } from "../src/bootstrap/config/app-config.constant-token";
@@ -336,7 +336,7 @@ async function createFailingApp(): Promise<INestApplication> {
     .overrideProvider(BOOK_QUERIES)
     .useValue(failingBookQueries)
     .compile();
-  return configureApp(moduleRef.createNestApplication());
+  return moduleRef.createNestApplication();
 }
 
 async function serve(app: INestApplication, run: (baseUrl: string) => Promise<void>): Promise<void> {

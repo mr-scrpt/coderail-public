@@ -1,12 +1,13 @@
 import "reflect-metadata";
-import { AppErrors, err, ok, Pipeline } from "@project/core";
+import { AppErrors, err, ok } from "@project/core";
 import type { AppResult, Result } from "@project/core";
 import { MemoryStore, MemoryTransaction } from "../src/index";
-import type { MemoryConstraints, MemoryGuard, MemoryTable } from "../src/index";
+import type { MemoryConstraints, MemoryGuard, MemoryPersistenceOptions, MemoryTable } from "../src/index";
 
-const TOTAL_CASES = 16;
+const TOTAL_CASES = 13;
 
 const MACHINERY_DOMAIN = "machinery";
+const MACHINERY_OPTIONS: MemoryPersistenceOptions = { errorDomain: MACHINERY_DOMAIN };
 const ROWS_TABLE = "rows";
 const STUCK = "stuck";
 const STUCK_AFTER_MS = 200;
@@ -80,7 +81,7 @@ function orStuck<T>(work: Promise<T>): Promise<T | typeof STUCK> {
 }
 
 function tableCases(): void {
-  const inserting = rowsOf(new MemoryStore());
+  const inserting = rowsOf(new MemoryStore(MACHINERY_OPTIONS));
   const inserted = inserting.insert(row("r1", "g1", "OPEN"));
   check(
     "table insert ok",
@@ -88,7 +89,7 @@ function tableCases(): void {
     `insert=${reasonOf(inserted)} rows=${JSON.stringify(inserting.values())}`,
   );
 
-  const repeating = rowsOf(new MemoryStore());
+  const repeating = rowsOf(new MemoryStore(MACHINERY_OPTIONS));
   repeating.insert(row("r1", "g1", "OPEN"));
   const repeated = repeating.insert(row("r1", "g2", "CLOSED"));
   check(
@@ -97,7 +98,7 @@ function tableCases(): void {
     `insert=${reasonOf(repeated)} rows=${JSON.stringify(repeating.values())}`,
   );
 
-  const partial = rowsOf(new MemoryStore());
+  const partial = rowsOf(new MemoryStore(MACHINERY_OPTIONS));
   const open = partial.insert(row("r1", "g1", "OPEN"));
   const closed = partial.insert(row("r2", "g1", "CLOSED"));
   const secondOpen = partial.insert(row("r3", "g1", "OPEN"));
@@ -113,7 +114,7 @@ function tableCases(): void {
     `open=${reasonOf(open)} closed=${reasonOf(closed)} secondOpen=${reasonOf(secondOpen)} otherGroup=${reasonOf(otherGroup)}`,
   );
 
-  const updating = rowsOf(new MemoryStore());
+  const updating = rowsOf(new MemoryStore(MACHINERY_OPTIONS));
   updating.insert(row("r1", "g1", "OPEN"));
   const before = updating.get("r1");
   const updated = updating.update("r1", { state: "CLOSED" }, OPEN_GUARD);
@@ -124,7 +125,7 @@ function tableCases(): void {
     `update=${reasonOf(updated)} before=${JSON.stringify(before)} after=${JSON.stringify(after)}`,
   );
 
-  const guarded = rowsOf(new MemoryStore());
+  const guarded = rowsOf(new MemoryStore(MACHINERY_OPTIONS));
   guarded.insert(row("r1", "g1", "CLOSED"));
   const refused = guarded.update("r1", { group: "g2" }, OPEN_GUARD);
   check(
@@ -133,7 +134,7 @@ function tableCases(): void {
     `update=${reasonOf(refused)} row=${JSON.stringify(guarded.get("r1"))}`,
   );
 
-  const constrained = rowsOf(new MemoryStore());
+  const constrained = rowsOf(new MemoryStore(MACHINERY_OPTIONS));
   constrained.insert(row("r1", "g1", "OPEN"));
   constrained.insert(row("r2", "g2", "OPEN"));
   const itself = constrained.update("r1", { group: "g1" }, OPEN_GUARD);
@@ -144,7 +145,7 @@ function tableCases(): void {
     `itself=${reasonOf(itself)} clash=${reasonOf(clash)} r2=${JSON.stringify(constrained.get("r2"))}`,
   );
 
-  const missing = rowsOf(new MemoryStore()).update("r9", { state: "CLOSED" }, OPEN_GUARD);
+  const missing = rowsOf(new MemoryStore(MACHINERY_OPTIONS)).update("r9", { state: "CLOSED" }, OPEN_GUARD);
   check(
     "table update of a missing row is internal",
     !missing.ok && missing.error.code === "INTERNAL" && missing.error.reason === "INTERNAL_ERROR",
@@ -153,7 +154,7 @@ function tableCases(): void {
 }
 
 async function transactionCases(): Promise<void> {
-  const keepStore = new MemoryStore();
+  const keepStore = new MemoryStore(MACHINERY_OPTIONS);
   const keepRows = rowsOf(keepStore);
   const kept = await new MemoryTransaction(keepStore).run(async () => {
     keepRows.insert(row("r1", "g1", "OPEN"));
@@ -165,7 +166,7 @@ async function transactionCases(): Promise<void> {
     `run=${reasonOf(kept)} rows=${JSON.stringify(rowsOf(keepStore).values())}`,
   );
 
-  const errStore = new MemoryStore();
+  const errStore = new MemoryStore(MACHINERY_OPTIONS);
   const errRows = rowsOf(errStore);
   errRows.insert(row("r1", "g1", "OPEN"));
   const refused = await new MemoryTransaction(errStore).run(async () => {
@@ -180,7 +181,7 @@ async function transactionCases(): Promise<void> {
     `run=${reasonOf(refused)} rows=${JSON.stringify(errSeen.values())}`,
   );
 
-  const throwStore = new MemoryStore();
+  const throwStore = new MemoryStore(MACHINERY_OPTIONS);
   const throwRows = rowsOf(throwStore);
   const throwTransaction = new MemoryTransaction(throwStore);
   const thrown = await throwTransaction
@@ -199,7 +200,7 @@ async function transactionCases(): Promise<void> {
     `thrown=${thrown} rows=${JSON.stringify(rowsOf(throwStore).values())} next=${JSON.stringify(next)}`,
   );
 
-  const queueTransaction = new MemoryTransaction(new MemoryStore());
+  const queueTransaction = new MemoryTransaction(new MemoryStore(MACHINERY_OPTIONS));
   const events: string[] = [];
   const first = queueTransaction.run(async () => {
     events.push("A start");
@@ -219,7 +220,7 @@ async function transactionCases(): Promise<void> {
     `events=${events.join(" | ")}`,
   );
 
-  const nestStore = new MemoryStore();
+  const nestStore = new MemoryStore(MACHINERY_OPTIONS);
   const nestRows = rowsOf(nestStore);
   const nestTransaction = new MemoryTransaction(nestStore);
   const nested = await orStuck(
@@ -237,7 +238,7 @@ async function transactionCases(): Promise<void> {
     `run=${nested === STUCK ? STUCK : reasonOf(nested)} rows=${JSON.stringify(rowsOf(nestStore).values())}`,
   );
 
-  const deferStore = new MemoryStore();
+  const deferStore = new MemoryStore(MACHINERY_OPTIONS);
   const deferRows = rowsOf(deferStore);
   const deferTransaction = new MemoryTransaction(deferStore);
   let deferred: AppResult<undefined> | undefined;
@@ -274,82 +275,9 @@ async function transactionCases(): Promise<void> {
   );
 }
 
-async function pipelineCases(): Promise<void> {
-  const inspectStore = new MemoryStore();
-  const inspectRows = rowsOf(inspectStore);
-  let inspectWrote = false;
-  const inspected = await Pipeline.start<{ id: string }>()
-    .accept((p) => p
-      .normalize((ctx) => ctx)
-      .validate(() => ok(undefined)))
-    .inspect((p) => p.ensure(async () => err(BLOCK_REFUSED)))
-    .transact(new MemoryTransaction(inspectStore), (p) => p.write(async (ctx) => {
-      inspectWrote = true;
-      inspectRows.insert(row(ctx.id, "g1", "OPEN"));
-      return ok(ctx);
-    }))
-    .map((ctx) => ctx.id)
-    .run({ id: "r1" });
-  check(
-    "pipeline inspect refusal skips transact",
-    reasonOf(inspected) === "BLOCK_REFUSED" && !inspectWrote && inspectRows.values().length === 0,
-    `run=${reasonOf(inspected)} wrote=${inspectWrote} rows=${JSON.stringify(inspectRows.values())}`,
-  );
-
-  const blockStore = new MemoryStore();
-  const blockRows = rowsOf(blockStore);
-  let blockEffected = false;
-  const blocked = await Pipeline.start<{ id: string }>()
-    .accept((p) => p
-      .normalize((ctx) => ctx)
-      .validate(() => ok(undefined)))
-    .transact(new MemoryTransaction(blockStore), (p) => p
-      .write(async (ctx) => {
-        blockRows.insert(row(ctx.id, "g1", "OPEN"));
-        return ok(ctx);
-      })
-      .write(async (): AppResult<{ id: string }> => err(BLOCK_REFUSED)))
-    .after((p) => p.effect(async () => {
-      blockEffected = true;
-    }))
-    .map((ctx) => ctx.id)
-    .run({ id: "r1" });
-  check(
-    "pipeline transact refusal rolls back and skips after",
-    reasonOf(blocked) === "BLOCK_REFUSED" && rowsOf(blockStore).get("r1") === undefined && !blockEffected,
-    `run=${reasonOf(blocked)} effected=${blockEffected} rows=${JSON.stringify(rowsOf(blockStore).values())}`,
-  );
-
-  const afterStore = new MemoryStore();
-  const afterRows = rowsOf(afterStore);
-  const order: string[] = [];
-  let seenAfter = false;
-  const committed = await Pipeline.start<{ id: string }>()
-    .accept((p) => p
-      .normalize((ctx) => ctx)
-      .validate(() => ok(undefined)))
-    .transact(new MemoryTransaction(afterStore), (p) => p.write(async (ctx) => {
-      afterRows.insert(row(ctx.id, "g1", "OPEN"));
-      order.push("write");
-      return ok(ctx);
-    }))
-    .after((p) => p.effect(async (ctx) => {
-      seenAfter = rowsOf(afterStore).get(ctx.id) !== undefined;
-      order.push("effect");
-    }))
-    .map((ctx) => ctx.id)
-    .run({ id: "r1" });
-  check(
-    "pipeline after runs after the commit",
-    committed.ok && committed.value === "r1" && seenAfter && order.join(" | ") === "write | effect",
-    `run=${reasonOf(committed)} seen=${seenAfter} order=${order.join(" | ")}`,
-  );
-}
-
 async function main(): Promise<void> {
   tableCases();
   await transactionCases();
-  await pipelineCases();
 
   if (performed === TOTAL_CASES && passed === performed) {
     console.log(`MACHINERY PASSED ${passed}/${TOTAL_CASES}`);

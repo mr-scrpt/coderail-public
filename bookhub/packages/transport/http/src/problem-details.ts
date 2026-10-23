@@ -3,8 +3,6 @@ import type { AppError, AppErrorCode } from "@project/core";
 
 export const PROBLEM_CONTENT_TYPE = "application/problem+json";
 
-export const ERROR_TYPE_BASE = "urn:bookhub:error";
-
 export const HTTP_STATUS_BY_CODE: Record<AppErrorCode, number> = {
   VALIDATION_FAILED: 400,
   NOT_FOUND: 404,
@@ -56,14 +54,14 @@ export interface TransportRejection {
   readonly detail: string;
 }
 
-export function toProblemDetails(error: AppError, instance: string): ProblemDetails {
+export function toProblemDetails(error: AppError, instance: string, errorTypeBase: string): ProblemDetails {
   const status = HTTP_STATUS_BY_CODE[error.code];
   const title = TITLE_BY_CODE[error.code];
   if (error.code === "INTERNAL") {
     return { type: BLANK_TYPE, status, title, detail: INTERNAL_DETAIL, instance };
   }
   const body: ProblemDetails = {
-    type: `${ERROR_TYPE_BASE}/${error.reason}`,
+    type: `${errorTypeBase}/${error.reason}`,
     status,
     title,
     detail: error.message,
@@ -79,9 +77,13 @@ export function toProblemDetails(error: AppError, instance: string): ProblemDeta
   return body;
 }
 
-export function toTransportProblemDetails(rejection: TransportRejection, instance: string): ProblemDetails {
+export function toTransportProblemDetails(
+  rejection: TransportRejection,
+  instance: string,
+  errorTypeBase: string,
+): ProblemDetails {
   return {
-    type: rejection.reason === null ? BLANK_TYPE : `${ERROR_TYPE_BASE}/${rejection.reason}`,
+    type: rejection.reason === null ? BLANK_TYPE : `${errorTypeBase}/${rejection.reason}`,
     status: rejection.status,
     title: STATUS_CODES[rejection.status] ?? CLIENT_ERROR_TITLE,
     detail: rejection.detail,

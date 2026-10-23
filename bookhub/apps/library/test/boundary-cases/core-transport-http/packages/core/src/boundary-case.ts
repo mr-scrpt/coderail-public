@@ -1,3 +1,3 @@
-import { AppErrorFilter } from "@project/transport-http";
+import { HttpTransportModule } from "@project/transport-http";
 
-export const boundaryCase = AppErrorFilter;
+export const boundaryCase = HttpTransportModule;

@@ -1,7 +1,8 @@
 import type { ValidationError } from "@nestjs/common";
-import { AppErrors, APP_ERROR_DOMAIN, ERROR_REASONS, FIELD_REASONS } from "@project/core";
+import { AppErrors, FIELD_REASONS } from "@project/core";
 import type { FieldReason } from "@project/core";
 import { AppErrorException } from "./app-error-exception";
+import { HTTP_REASONS } from "./http-reasons";
 
 export const CONSTRAINT_REASONS: Readonly<Record<string, FieldReason>> = {
   isDefined: FIELD_REASONS.FIELD_REQUIRED,
@@ -38,17 +39,19 @@ function firstViolation(error: ValidationError, parentPath: string): FirstViolat
   return { field, reason: FIELD_REASONS.VALUE_NOT_ALLOWED, message: `${field} is not valid` };
 }
 
-export function validationExceptionFactory(errors: ValidationError[]): AppErrorException {
-  const [first] = errors;
-  const violation: FirstViolation =
-    first === undefined
-      ? { field: "", reason: FIELD_REASONS.VALUE_NOT_ALLOWED, message: "request is not valid" }
-      : firstViolation(first, "");
-  return new AppErrorException(
-    AppErrors.validationFailed(violation.message, {
-      reason: ERROR_REASONS.REQUEST_VALIDATION_FAILED,
-      domain: APP_ERROR_DOMAIN,
-      fieldViolations: [violation],
-    }),
-  );
+export function createValidationExceptionFactory(errorDomain: string): (errors: ValidationError[]) => AppErrorException {
+  return (errors) => {
+    const [first] = errors;
+    const violation: FirstViolation =
+      first === undefined
+        ? { field: "", reason: FIELD_REASONS.VALUE_NOT_ALLOWED, message: "request is not valid" }
+        : firstViolation(first, "");
+    return new AppErrorException(
+      AppErrors.validationFailed(violation.message, {
+        reason: HTTP_REASONS.REQUEST_VALIDATION_FAILED,
+        domain: errorDomain,
+        fieldViolations: [violation],
+      }),
+    );
+  };
 }

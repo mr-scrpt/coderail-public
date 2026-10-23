@@ -31,7 +31,7 @@ const TAGS: Record<string, string[]> = {
 
 const CACHE: Record<string, Record<string, boolean>> = {
   "@project/library": { build: true, lint: true, test: false },
-  "@project/core": { build: true, lint: true },
+  "@project/core": { build: true, lint: true, test: false },
   "@project/identity": { build: true, lint: true },
   "@project/transport-http": { build: true, lint: true },
   "@project/persistence-memory": { build: true, lint: true, test: false },

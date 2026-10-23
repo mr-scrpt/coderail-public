@@ -1,6 +1,6 @@
 import { Inject, Injectable } from "@nestjs/common";
 import type { Result, Page } from "@project/core";
-import { MEMORY_STORE, readOffsetPage } from "@project/persistence-memory";
+import { MEMORY_STORE } from "@project/persistence-memory";
 import type { MemoryStore, MemoryTable } from "@project/persistence-memory";
 import type { LoanView } from "../../../application/queries/loan.view";
 import type { GetLoanQuery } from "../../../application/queries/get-loan.query";
@@ -15,8 +15,8 @@ import { MEMORY_LOAN_SORT_COLUMNS } from "../constants/memory-loan.constant-sort
 export class MemoryLoanQueries implements LoanQueries {
   private readonly table: MemoryTable<MemoryLoanRecord>;
 
-  constructor(@Inject(MEMORY_STORE) memoryStore: MemoryStore) {
-    this.table = memoryStore.table<MemoryLoanRecord>(MEMORY_LOAN_TABLE, MEMORY_LOAN_CONSTRAINTS);
+  constructor(@Inject(MEMORY_STORE) private readonly memoryStore: MemoryStore) {
+    this.table = this.memoryStore.table<MemoryLoanRecord>(MEMORY_LOAN_TABLE, MEMORY_LOAN_CONSTRAINTS);
   }
 
   async getLoan(query: GetLoanQuery): Promise<LoanView | undefined> {
@@ -39,7 +39,7 @@ export class MemoryLoanQueries implements LoanQueries {
     const direction = query.sort.direction === "asc" ? 1 : -1;
     const sorted = [...records].sort((a, b) => direction * a[column].localeCompare(b[column]));
 
-    return readOffsetPage(sorted, query.page, (record) => memoryLoanMapperPersistence.toLoanView(record));
+    return this.memoryStore.readPage(sorted, query.page, (record) => memoryLoanMapperPersistence.toLoanView(record));
   }
 
   async existsById(id: string): Promise<boolean> {
