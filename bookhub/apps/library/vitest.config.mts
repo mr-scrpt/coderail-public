@@ -34,6 +34,7 @@ export default defineConfig({
           include: ["test/e2e/**/*.test.ts"],
           typecheck: { include: ["test/e2e/**/*.test.ts"] },
           environment: "node",
+          env: { PORT: "0" },
         },
       },
       {
