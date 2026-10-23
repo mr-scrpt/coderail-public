@@ -4,13 +4,7 @@
     "rootDir": ".",
     "outDir": "dist"
   },
-  "include": ["src", "test"],
-  "exclude": [
-    "test/unit",
-    "test/contract",
-    "test/e2e",
-    "test/architecture"
-  ],
+  "include": ["src"],
   "references": [
     { "path": "../../packages/core" },
     { "path": "../../packages/identity" },

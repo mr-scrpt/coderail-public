@@ -7,7 +7,7 @@ import { expect } from "vitest";
 export const WORKSPACE_ROOT = path.resolve(import.meta.dirname, "../../../../..");
 const CASES_ROOT = path.resolve(import.meta.dirname, "../cases");
 
-export type CaseLevel = "layers" | "workspace";
+export type CaseLevel = "layers" | "workspace" | "docs";
 
 export interface Violation {
   // The file path relative to the sample directory.

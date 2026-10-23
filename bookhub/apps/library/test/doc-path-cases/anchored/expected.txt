@@ -1,1 +1,0 @@
-DOC PATH MISSING bookhub/apps/library/test/doc-path-cases/anchored/doc.md:5 -> bookhub/packages/vanished/src/index.ts

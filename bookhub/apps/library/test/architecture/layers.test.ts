@@ -27,7 +27,7 @@ const CREATE_BOOK = `${BOOK}/application/create-book.command-handler.ts`;
 const MEMORY_BOOK = `${BOOK}/infrastructure/persistence/memory-book.repository.ts`;
 const BOOK_CONTROLLER = `${BOOK}/api/book.controller.ts`;
 
-// The same files and the same imports as in the former expected.txt of check-imports (D086); the rule name is at the start of the message.
+// The same files and the same imports as in the goldens of the former hand-written import check (D086); the rule name is at the start of the message.
 const CASES: { name: string; expected: Violation[] }[] = [
   {
     name: "outside-table",

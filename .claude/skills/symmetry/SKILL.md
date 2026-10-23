@@ -7,17 +7,17 @@ description: Symmetry of decisions in the golden code and future projects. Apply
 
 ## Rule
 
-The same question (is there a record, give one, give a list, write, refuse) is solved in all modules with one shape and the same kinds of files. Before a new decision, find how the same question is already solved in a neighboring module and in `docs/architecture.md`: repeat the shape or change it everywhere with one recorded decision. Similar but not identical counts as a violation. A divergence is allowed only with a recorded reason.
+The same question (is there a record, give one, give a list, write, refuse) is solved in all modules with one shape and the same kinds of files. Before a new decision, find how the same question is already solved in a neighboring module and in [architecture.md](../../../docs/architecture.md): repeat the shape or change it everywhere with one recorded decision. Similar but not identical counts as a violation. A divergence is allowed only with a recorded reason.
 
 The same text is in the root `CLAUDE.md`. If the rule changes, both places change in one decision.
 
 ## Order before a new decision
 
 1. State the question in words: is there a record; give one; give a list; write; refuse; check the input.
-2. Find the same question in neighboring modules, by the kinds of files from §6 of `docs/architecture.md` (`*.queries.ts`, `*.repository.ts`, `*.command-handler.ts`, `*.query-handler.ts` and the rest), and in `docs/architecture.md` itself. Modules live in `bookhub/apps/library/src/modules/`, and a new scope is also a module there; shared machinery lives in the `@project/*` packages (`bookhub/packages/`), and a question already solved in one technology package is solved with the same shape in a neighboring one (§1 of `docs/architecture.md`).
+2. Find the same question in neighboring modules, by the kinds of files from §6 of [architecture.md](../../../docs/architecture.md) (`*.queries.ts`, `*.repository.ts`, `*.command-handler.ts`, `*.query-handler.ts` and the rest), and in [architecture.md](../../../docs/architecture.md) itself. Modules live in [bookhub/apps/library/src/modules/](../../../bookhub/apps/library/src/modules/), and a new scope is also a module there; shared machinery lives in the `@project/*` packages ([bookhub/packages/](../../../bookhub/packages/)), and a question already solved in one technology package is solved with the same shape in a neighboring one (§1 of [architecture.md](../../../docs/architecture.md)).
 3. Repeat the shape one to one: the same kinds of files, names following the sample, the same method shape, the same way of refusing.
-4. If the shape does not fit, change it everywhere with one decision and record the reason in `docs/architecture.md`.
-5. If there is no sample, choose a shape per `docs/architecture.md` and the golden examples of the corporations, and record it.
+4. If the shape does not fit, change it everywhere with one decision and record the reason in [architecture.md](../../../docs/architecture.md).
+5. If there is no sample, choose a shape per [architecture.md](../../../docs/architecture.md) and the golden examples of the corporations, and record it.
 
 ## Order when reviewing code
 
@@ -38,4 +38,4 @@ The same text is in the root `CLAUDE.md`. If the rule changes, both places chang
 
 ## Examples
 
-Three examples from `bookhub`, two about shape and one about what is not considered a violation: [examples.md](examples.md).
+Three examples from [bookhub](../../../bookhub), two about shape and one about what is not considered a violation: [examples.md](examples.md).

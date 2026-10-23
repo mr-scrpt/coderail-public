@@ -23,7 +23,7 @@ const ONLY_CORE = (scope: string): string =>
   `A project tagged with "scope:${scope}" can only depend on libs tagged with "scope:core"`;
 const NOTHING_FROM_CORE = 'A project tagged with "scope:core" cannot depend on any libs with tags';
 
-// The same prohibitions and the same messages as in the former expected.txt files of check-boundary-cases (D089).
+// The same prohibitions and the same messages as in the goldens of the former hand-written parts boundary check (D089).
 const CASES: { name: string; expected: Violation[] }[] = [
   {
     name: "core-transport-http",
