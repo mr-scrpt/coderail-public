@@ -1,3 +1,3 @@
-import { err } from "@project/core/src/result";
+import { err } from "@packages/core/src/result";
 
 export const bookEntity = err;

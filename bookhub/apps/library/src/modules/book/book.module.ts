@@ -1,5 +1,5 @@
 import { Module } from "@nestjs/common";
-import { provideHttpReplier } from "@project/transport-http";
+import { provideHttpReplier } from "@packages/transport-http";
 import { BOOK_API } from "./api/book.api";
 import type { BookApi } from "./api/book.api";
 import { BOOK_REPOSITORY } from "./application/ports/book.repository";

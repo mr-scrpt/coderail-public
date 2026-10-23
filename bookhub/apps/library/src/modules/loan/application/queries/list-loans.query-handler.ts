@@ -1,6 +1,6 @@
 import { Inject, Injectable } from "@nestjs/common";
-import { ok, Pipeline, checkSchema } from "@project/core";
-import type { AppResult, Page } from "@project/core";
+import { ok, Pipeline, checkSchema } from "@packages/core";
+import type { AppResult, Page } from "@packages/core";
 import { loanNormalizer } from "../../domain/loan.normalizer";
 import { LOAN_INVALID_INPUT } from "../constants/loan.constant-error-codes";
 import type { LoanView } from "./loan.view";

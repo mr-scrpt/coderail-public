@@ -2,11 +2,11 @@ import "reflect-metadata";
 import { beforeEach, expect, it } from "vitest";
 import { mock } from "vitest-mock-extended";
 import type { MockProxy } from "vitest-mock-extended";
-import { AppErrors, err, ok } from "@project/core";
-import type { Transaction } from "@project/core";
-import { CreateBookCommandHandler } from "../../../../../../src/modules/book/application/commands/create-book.command-handler";
-import type { BookRepository } from "../../../../../../src/modules/book/application/ports/book.repository";
-import type { BookEventRepository } from "../../../../../../src/modules/book/application/ports/book-event.repository";
+import { AppErrors, err, ok } from "@packages/core";
+import type { Transaction } from "@packages/core";
+import { CreateBookCommandHandler } from "@library/modules/book/application/commands/create-book.command-handler";
+import type { BookRepository } from "@library/modules/book/application/ports/book.repository";
+import type { BookEventRepository } from "@library/modules/book/application/ports/book-event.repository";
 
 const BOOK_ID = "5f3c1f0e-7a52-4d0c-9b8e-2f6d4c1a9e01";
 

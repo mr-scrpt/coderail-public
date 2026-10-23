@@ -1,7 +1,7 @@
 import "reflect-metadata";
 import { expect, it } from "vitest";
-import { AppErrors, err, ok } from "@project/core";
-import type { AppResult } from "@project/core";
+import { AppErrors, err, ok } from "@packages/core";
+import type { AppResult } from "@packages/core";
 import { MemoryStore, MemoryTransaction } from "../../src/index";
 import type { MemoryConstraints, MemoryGuard, MemoryPersistenceOptions, MemoryTable } from "../../src/index";
 

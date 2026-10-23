@@ -27,11 +27,11 @@ const NOTHING_FROM_CORE = 'A project tagged with "scope:core" cannot depend on a
 const CASES: { name: string; expected: Violation[] }[] = [
   {
     name: "core-transport-http",
-    expected: [violation(CORE, 1, NX, circular("@project/core", "@project/transport-http"))],
+    expected: [violation(CORE, 1, NX, circular("@packages/core", "@packages/transport-http"))],
   },
   {
     name: "core-persistence-memory",
-    expected: [violation(CORE, 1, NX, circular("@project/core", "@project/persistence-memory"))],
+    expected: [violation(CORE, 1, NX, circular("@packages/core", "@packages/persistence-memory"))],
   },
   {
     name: "persistence-memory-transport-http",
@@ -44,9 +44,9 @@ const CASES: { name: string; expected: Violation[] }[] = [
   {
     name: "package-library",
     expected: [
-      violation(CORE, 1, NX, circular("@project/core", "@project/library")),
-      violation(MEMORY, 1, NX, circular("@project/persistence-memory", "@project/library")),
-      violation(HTTP, 1, NX, circular("@project/transport-http", "@project/library")),
+      violation(CORE, 1, NX, circular("@packages/core", "@apps/library")),
+      violation(MEMORY, 1, NX, circular("@packages/persistence-memory", "@apps/library")),
+      violation(HTTP, 1, NX, circular("@packages/transport-http", "@apps/library")),
     ],
   },
   {

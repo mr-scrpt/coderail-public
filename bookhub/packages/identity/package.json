@@ -1,5 +1,5 @@
 {
-  "name": "@project/identity",
+  "name": "@packages/identity",
   "version": "0.0.0",
   "description": "Project passport: the name and the error URL base shared by all applications of the project; only applications take it",
   "private": true,

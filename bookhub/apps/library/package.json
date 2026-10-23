@@ -1,5 +1,5 @@
 {
-  "name": "@project/library",
+  "name": "@apps/library",
   "description": "NestJS app: domain modules (books and loans) split into domain, application and infrastructure layers, the assembly, and eleven HTTP routes",
   "private": true,
   "exports": {
@@ -21,10 +21,10 @@
     "@nestjs/common": "11.2.7",
     "@nestjs/core": "11.2.7",
     "@nestjs/platform-express": "11.2.7",
-    "@project/core": "workspace:*",
-    "@project/identity": "workspace:*",
-    "@project/persistence-memory": "workspace:*",
-    "@project/transport-http": "workspace:*",
+    "@packages/core": "workspace:*",
+    "@packages/identity": "workspace:*",
+    "@packages/persistence-memory": "workspace:*",
+    "@packages/transport-http": "workspace:*",
     "class-transformer": "0.5.1",
     "class-validator": "0.15.1",
     "express": "5.2.1",

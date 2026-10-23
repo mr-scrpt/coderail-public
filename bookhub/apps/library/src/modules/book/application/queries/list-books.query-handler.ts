@@ -1,6 +1,6 @@
 import { Inject, Injectable } from "@nestjs/common";
-import { ok, Pipeline, checkSchema, normalizeText } from "@project/core";
-import type { AppResult, Page } from "@project/core";
+import { ok, Pipeline, checkSchema, normalizeText } from "@packages/core";
+import type { AppResult, Page } from "@packages/core";
 import { bookNormalizer } from "../../domain/book.normalizer";
 import { BOOK_INVALID_INPUT } from "../constants/book.constant-error-codes";
 import type { BookView } from "./book.view";

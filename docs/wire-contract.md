@@ -156,18 +156,18 @@ Everywhere `UPPER_SNAKE` in `as const`, three levels:
 
 In addition to the reason, an error carries `domain` — the name of the module that produced the error (this is a `google.rpc.ErrorInfo` field; D-02). The pair "reason + domain" is what identifies an error for machines.
 
-**Proposal:** shared reasons go in our core `@project/core`, one file each; reasons of its own subject go in `*.constant-error-codes.ts`, one file per module, and a kind in the catalog gets two members at once.
+**Proposal:** shared reasons go in our core `@packages/core`, one file each; reasons of its own subject go in `*.constant-error-codes.ts`, one file per module, and the kind in the catalog gets two members at once.
 
 **Ours:**
 
 - common per-field reasons — [field-reasons.ts](../bookhub/packages/core/src/field-reasons.ts), eight reasons: `FIELD_REQUIRED`, `WRONG_TYPE`, `VALUE_NOT_ALLOWED`, `LENGTH_OUT_OF_RANGE`, `INVALID_UUID`, `INVALID_FORMAT`, `PAGE_SIZE_OUT_OF_BOUNDS`, `PAGE_TOKEN_INVALID`;
-- system-level reasons — seven reasons in two sets: in the core [error-reasons.ts](../bookhub/packages/core/src/error-reasons.ts) there are two — `PAGE_REQUEST_INVALID`, `INTERNAL_ERROR`; at the HTTP edge [http-reasons.ts](../bookhub/packages/transport/http/src/http-reasons.ts) (`HTTP_REASONS`) there are five — `REQUEST_VALIDATION_FAILED`, `MALFORMED_REQUEST`, `ROUTE_NOT_FOUND`, `PAYLOAD_TOO_LARGE`, `UNSUPPORTED_MEDIA_TYPE`; the domain of refusals without a module (the edge, the page machinery, the filter) is the project name `PROJECT.name = "bookhub"` from the `@project/identity` passport, and packages receive it when wired in (`HttpTransportModule.register`, `MemoryPersistenceModule.register` in `AppModule`, D092);
+- system-level reasons — seven reasons in two sets: the core has two in [error-reasons.ts](../bookhub/packages/core/src/error-reasons.ts) — `PAGE_REQUEST_INVALID`, `INTERNAL_ERROR`; the HTTP edge has five in [http-reasons.ts](../bookhub/packages/transport/http/src/http-reasons.ts) (`HTTP_REASONS`) — `REQUEST_VALIDATION_FAILED`, `MALFORMED_REQUEST`, `ROUTE_NOT_FOUND`, `PAYLOAD_TOO_LARGE`, `UNSUPPORTED_MEDIA_TYPE`; the domain of refusals without a module (the edge, the page machinery, the filter) is the project name `PROJECT.name = "bookhub"` from the `@packages/identity` passport, and the packages receive it on registration (`HttpTransportModule.register`, `MemoryPersistenceModule.register` in `AppModule`, D092);
 - module reasons — `*.constant-error-codes.ts` with a domain constant `<MODULE>_ERROR_DOMAIN` (`BOOK_ERROR_DOMAIN = "book"`, `LOAN_ERROR_DOMAIN = "loan"`) and the origin of schema rejections (`BOOK_INVALID_INPUT`, a "domain + reason" pair);
 - reasons of the phase 7 modules: for books `BOOK_ALREADY_EXISTS`, `BOOK_ALREADY_WITHDRAWN`; for loans `LOAN_ALREADY_EXISTS`, `LOAN_ALREADY_RETURNED`, `LOAN_DUE_DATE_MISMATCH`, `LOAN_CHANGED_CONCURRENTLY`, `BOOK_WITHDRAWN` (rejection of a loan of a withdrawn book — a reason of the `loan` set, like `BOOK_NOT_FOUND` and `BOOK_ALREADY_LOANED`). The constraint and condition declarations in `*.record.ts` take reasons from the `*.constant-error-codes.ts` of their own module; there is no reason literal there.
 
 Each reason's value equals its key.
 
-An application error is built only by the `AppErrors` factory from [app-error.ts](../bookhub/packages/core/src/app-error.ts), with one factory per code (`AppErrors.notFound(message, { reason, domain })` and so on); the factory sets the code itself, and the reason and domain are passed only as constants from the sets `ERROR_REASONS`, `HTTP_REASONS`, `FIELD_REASONS`, `*_ERROR_REASONS`, `*_ERROR_DOMAIN` and the project name `PROJECT.name` (it reaches the packages through the `errorDomain` option on wiring) — there is no string literal of a reason or domain outside the set files. The type of reason and domain stays `string`: closing it as a union would mean importing application module files into the `@project/core` core, against [architecture.md](architecture.md) §1 (the core depends on no other part).
+An application error is built only by the `AppErrors` factory from [app-error.ts](../bookhub/packages/core/src/app-error.ts), one factory per code (`AppErrors.notFound(message, { reason, domain })` and so on); the factory sets the code itself, and the reason and domain are passed only as constants from the sets `ERROR_REASONS`, `HTTP_REASONS`, `FIELD_REASONS`, `*_ERROR_REASONS`, `*_ERROR_DOMAIN` and the project name `PROJECT.name` (it reaches packages through the `errorDomain` option on registration) — there is no string literal of a reason or domain outside the set files. The type of reason and domain stays `string`: closing it with a union would mean importing application module files into the core `@packages/core`, against [architecture.md](architecture.md) §1 (the core depends on no part).
 
 ## 7. How data is requested
 
@@ -284,7 +284,7 @@ The filter distinguishes two families (decisions on CR-01 and WR-01 of the phase
 
 In the production project there is no `throw` at all in the domain, use cases and adapters. It stands in two places, both because the Nest mechanism that runs next understands only exceptions: inside the replier, one file per transport (`http-replier`, `grpc-replier`, `queued-replier`), and in the body shape check at the edge in [array-body-pipe.ts](../bookhub/packages/transport/http/src/array-body-pipe.ts) — a pipe can refuse only with an exception (array body, §5; the human's decision of 2026-10-20, D080). The samples have no separate part for this: GitLab writes if/else in every route (`lib/api/bulk_imports.rb:117-121`: `present` on success, `render_api_error!` on refusal), eshop writes `TypedResults.Ok()` / `TypedResults.Problem(...)` right in the route (`src/Ordering.API/Apis/OrdersApi.cs:45-48`); here this is pulled out into one part for the sake of a single `throw`, and the word `HttpReplier` is our own (decision of 2026-10-18).
 
-**`throw` lives in one file per application, `catch` in one file per technology** (D-11 of phase 7); the second permitted place for `throw` is the body check at the edge in [array-body-pipe.ts](../bookhub/packages/transport/http/src/array-body-pipe.ts) (D080). The rule is mirrored: the replier turns a value into an exception on output to HTTP, while the technology turns the exception of foreign code into a value on input. Use cases and adapters know neither `try/catch` nor `throw`. Memory does not throw: `MemoryTable.insert` and `update` refuse with a value ([architecture.md](architecture.md) §3). The store's first `catch` is `pgRun(work, translate)` in the database technology package `bookhub/packages/persistence/<tech>/` (`@project/persistence-postgres`), and it will appear together with the database adapter: a constraint violation by name → the declared `violation`, an unknown name → `INTERNAL`, a dropped connection → `UNAVAILABLE`. Samples: GitLab `rescue ActiveRecord::RecordNotUnique → ServiceResponse.error` (`app/services/ci/job_token_scope/add_project_service.rb:19-20`); Spring — translation on the repository proxy.
+**`throw` lives in one file per application, `catch` in one file per technology** (D-11 of phase 7); the second allowed place for `throw` is the body check at the edge in [array-body-pipe.ts](../bookhub/packages/transport/http/src/array-body-pipe.ts) (D080). The rule is mirrored: the replier turns a value into an exception on the way out to HTTP, and the technology turns an exception from foreign code into a value on the way in. Use cases and adapters know neither `try/catch` nor `throw`. Memory does not throw: `MemoryTable.insert` and `update` refuse with a value ([architecture.md](architecture.md) §3). The first `catch` of the store is `pgRun(work, translate)` in the database technology package `bookhub/packages/persistence/<tech>/` (`@packages/persistence-postgres`), which will appear together with the database adapter: a constraint violation by name → the declared `violation`, an unknown name → `INTERNAL`, a lost connection → `UNAVAILABLE`. Samples: GitLab `rescue ActiveRecord::RecordNotUnique → ServiceResponse.error` (`app/services/ci/job_token_scope/add_project_service.rb:19-20`); Spring — translation on the repository proxy.
 
 Honestly, by the facts of the code (decision 6 of plan 07-01, reading of D-11 confirmed by the human 2026-10-19): `catch` lives only at the boundary with foreign code that throws by nature, and today stands in three places — none is an interception in application code:
 
@@ -298,28 +298,28 @@ Before phase 6 it was different: `unwrap()` is itself the `throw`, and it was ca
 
 ## 10. What is shared and what is application-specific
 
-The human's principle: **all common machinery is hidden, and the application is assembled on systems.** The common code lives in the `@project/*` packages ([architecture.md](architecture.md) §1, "Layout of the monorepo [bookhub/](../bookhub/)") and is used as rails; the application code is only assembly on top of them. This is exactly how the production project is laid out: `packages/kernel` (the error model, the pipeline, check assembly), `packages/foundation` (pages, tokens, repliers, filters, the error body, database codes) — and `apps/*` are assembled on them.
+The principle of the human: **all shared machinery is hidden, the application is assembled from systems.** Shared code lives in the `@packages/*` packages ([architecture.md](architecture.md) §1, "Monorepo layout of [bookhub/](../bookhub/)") and is used as rails; the application code only assembles on top of them. This is exactly how the production project is laid out: `packages/kernel` (error model, pipeline, check assembly), `packages/foundation` (pages, tokens, repliers, filters, error body, database codes), and `apps/*` are assembled on them.
 
-Hence the division: shared parts are files in the `@project/*` packages, **not kinds**; application-specific parts are kinds.
+Hence the split: common code goes in files in `@packages/*` packages, **not in kinds**; application code goes in kinds.
 
 | Name | Shared or kind | What is in it |
 |---|---|---|
-| error model and per-code factories | `@project/core`, [app-error.ts](../bookhub/packages/core/src/app-error.ts) | nine codes, reason, domain, per-field violations; `AppErrors` — one factory per code |
-| page container | `@project/core`, [page.ts](../bookhub/packages/core/src/page.ts) | `{ items, nextPageToken, totalSize }` for any kind of page |
-| page token | `@project/persistence-memory`, [page-token.ts](../bookhub/packages/persistence/memory/src/page-token.ts) | encoding, version, bookmark parsing |
-| limit and check of the page request | `@project/core`, [pagination-bounds.ts](../bookhub/packages/core/src/pagination-bounds.ts) and [page-request-check.ts](../bookhub/packages/core/src/page-request-check.ts) | page ceiling, check of size, token and offset |
-| page slice | `@project/persistence-memory`, the `readPage` method in [memory-store.ts](../bookhub/packages/persistence/memory/src/memory-store.ts) | slice and bookmark |
-| replier | `@project/transport-http`, [http-replier.ts](../bookhub/packages/transport/http/src/http-replier.ts) | the place of `throw` on output; the second is the body check at the edge in [array-body-pipe.ts](../bookhub/packages/transport/http/src/array-body-pipe.ts) |
-| transport filter | `@project/transport-http`, [app-error-filter.ts](../bookhub/packages/transport/http/src/app-error-filter.ts) | exception into a transport response |
-| error body | `@project/transport-http`, [problem-details.ts](../bookhub/packages/transport/http/src/problem-details.ts) | five fields and `errors[]` |
-| per-field and system-level reasons | `@project/core`, [field-reasons.ts](../bookhub/packages/core/src/field-reasons.ts) and [error-reasons.ts](../bookhub/packages/core/src/error-reasons.ts); edge reasons — `@project/transport-http`, [http-reasons.ts](../bookhub/packages/transport/http/src/http-reasons.ts) | `UPPER_SNAKE` sets |
-| schema check helper | `@project/core`, [schema-check.ts](../bookhub/packages/core/src/schema-check.ts) | zod result into a `VALIDATION_FAILED` error |
-| sort directions | `@project/core`, [sort-direction.ts](../bookhub/packages/core/src/sort-direction.ts) | `asc`, `desc` |
-| edge refusal factory | `@project/transport-http`, [validation-exception-factory.ts](../bookhub/packages/transport/http/src/validation-exception-factory.ts) | pipe refusal into an application error |
-| wrapper exception | `@project/transport-http`, [app-error-exception.ts](../bookhub/packages/transport/http/src/app-error-exception.ts) | carries an application error through the Nest mechanism |
-| transaction contract | `@project/core`, [transaction.ts](../bookhub/packages/core/src/transaction.ts) | `Transaction` and the `TRANSACTION` token |
-| in-memory store | `@project/persistence-memory`, [memory-store.ts](../bookhub/packages/persistence/memory/src/memory-store.ts) and [memory-persistence.module.ts](../bookhub/packages/persistence/memory/src/memory-persistence.module.ts) | named tables, the `MEMORY_STORE` token; `MemoryStore` and `MemoryTable` execute the constraint and condition declarations from `*.record.ts`, `insert`/`update` → `Result`; the `TRANSACTION` binding |
-| in-memory transaction adapter | `@project/persistence-memory`, [memory-transaction.ts](../bookhub/packages/persistence/memory/src/memory-transaction.ts) | snapshot, queue, joining a nested block |
+| error model and factories by code | `@packages/core`, [app-error.ts](../bookhub/packages/core/src/app-error.ts) | nine codes, reason, domain, per-field violations; `AppErrors` has one factory per code |
+| page container | `@packages/core`, [page.ts](../bookhub/packages/core/src/page.ts) | `{ items, nextPageToken, totalSize }` for any kind of page |
+| page token | `@packages/persistence-memory`, [page-token.ts](../bookhub/packages/persistence/memory/src/page-token.ts) | encoding, version, bookmark parsing |
+| limit and check of the page request | `@packages/core`, [pagination-bounds.ts](../bookhub/packages/core/src/pagination-bounds.ts) and [page-request-check.ts](../bookhub/packages/core/src/page-request-check.ts) | page ceiling, check of size, token, and offset |
+| page slice | `@packages/persistence-memory`, the `readPage` method in [memory-store.ts](../bookhub/packages/persistence/memory/src/memory-store.ts) | slice and bookmark |
+| replier | `@packages/transport-http`, [http-replier.ts](../bookhub/packages/transport/http/src/http-replier.ts) | the `throw` place on the way out; the second one is the body check at the edge in [array-body-pipe.ts](../bookhub/packages/transport/http/src/array-body-pipe.ts) |
+| transport filter | `@packages/transport-http`, [app-error-filter.ts](../bookhub/packages/transport/http/src/app-error-filter.ts) | exception into a transport response |
+| error body | `@packages/transport-http`, [problem-details.ts](../bookhub/packages/transport/http/src/problem-details.ts) | five fields and `errors[]` |
+| field-level and system-level reasons | `@packages/core`, [field-reasons.ts](../bookhub/packages/core/src/field-reasons.ts) and [error-reasons.ts](../bookhub/packages/core/src/error-reasons.ts); edge reasons: `@packages/transport-http`, [http-reasons.ts](../bookhub/packages/transport/http/src/http-reasons.ts) | `UPPER_SNAKE` sets |
+| schema check helper | `@packages/core`, [schema-check.ts](../bookhub/packages/core/src/schema-check.ts) | zod result into a `VALIDATION_FAILED` error |
+| sort directions | `@packages/core`, [sort-direction.ts](../bookhub/packages/core/src/sort-direction.ts) | `asc`, `desc` |
+| edge failure factory | `@packages/transport-http`, [validation-exception-factory.ts](../bookhub/packages/transport/http/src/validation-exception-factory.ts) | pipe failure into an application error |
+| wrapper exception | `@packages/transport-http`, [app-error-exception.ts](../bookhub/packages/transport/http/src/app-error-exception.ts) | carries an application error through the Nest machinery |
+| transaction contract | `@packages/core`, [transaction.ts](../bookhub/packages/core/src/transaction.ts) | `Transaction` and the `TRANSACTION` token |
+| in-memory storage | `@packages/persistence-memory`, [memory-store.ts](../bookhub/packages/persistence/memory/src/memory-store.ts) and [memory-persistence.module.ts](../bookhub/packages/persistence/memory/src/memory-persistence.module.ts) | named tables, the `MEMORY_STORE` token; `MemoryStore` and `MemoryTable` execute the constraint and condition declarations from `*.record.ts`, `insert`/`update` → `Result`; the `TRANSACTION` binding |
+| in-memory transaction adapter | `@packages/persistence-memory`, [memory-transaction.ts](../bookhub/packages/persistence/memory/src/memory-transaction.ts) | snapshot, queue, joining of a nested block |
 | `*.constant-error-codes.ts` | **kind** | reasons of its own module |
 | `*.constant-sort-keys.ts` | **kind** | closed set of sort keys (already exists) |
 | `*.constant-sort-columns.ts` | **kind** | sort key to column or field (already exists) |
@@ -380,36 +380,36 @@ Six questions were closed by the standard and the production code — there was 
 
 In the production project the counterpart is called `grpc-to-http.filter`, so it does have a member part there — but there the catalog of kinds is built by a separate taxonomy (`platform/conformance/taxonomy.json`), not by a single rule. We have one rule, and it is cheaper to keep it exact than to maintain a list of exceptions: the list would have to be re-checked with every new shared file, while a name without a dot needs no checking at all.
 
-Shared code lives in the `@project/*` packages by responsibility ([architecture.md](architecture.md) §1; until milestone M002 — a shared application layer, split into layers, like modules, D-16). Full paths of all twenty-six files, without the `src/index.ts` entry points:
+Shared code lives in the `@packages/*` packages by responsibility ([architecture.md](architecture.md) §1; until milestone M002 — the shared layer of the application, split into layers, like modules, D-16). Full paths of all twenty-six files, without the `src/index.ts` entry points:
 
 | Package | Path |
 |---|---|
-| `@project/core` | [app-result.ts](../bookhub/packages/core/src/app-result.ts) |
-| `@project/core` | [app-error.ts](../bookhub/packages/core/src/app-error.ts) |
-| `@project/core` | [error-reasons.ts](../bookhub/packages/core/src/error-reasons.ts) |
-| `@project/core` | [field-reasons.ts](../bookhub/packages/core/src/field-reasons.ts) |
-| `@project/core` | [pipeline.ts](../bookhub/packages/core/src/pipeline.ts) |
-| `@project/core` | [transaction.ts](../bookhub/packages/core/src/transaction.ts) |
-| `@project/core` | [schema-check.ts](../bookhub/packages/core/src/schema-check.ts) |
-| `@project/core` | [page.ts](../bookhub/packages/core/src/page.ts) |
-| `@project/core` | [page-request-check.ts](../bookhub/packages/core/src/page-request-check.ts) |
-| `@project/core` | [pagination-bounds.ts](../bookhub/packages/core/src/pagination-bounds.ts) |
-| `@project/core` | [sort-direction.ts](../bookhub/packages/core/src/sort-direction.ts) |
-| `@project/core` | [text-normalization.ts](../bookhub/packages/core/src/text-normalization.ts) |
-| `@project/core` | [filter-bounds.ts](../bookhub/packages/core/src/filter-bounds.ts) |
-| `@project/transport-http` | [http-transport.module.ts](../bookhub/packages/transport/http/src/http-transport.module.ts) |
-| `@project/transport-http` | [http-reasons.ts](../bookhub/packages/transport/http/src/http-reasons.ts) |
-| `@project/transport-http` | [array-body-pipe.ts](../bookhub/packages/transport/http/src/array-body-pipe.ts) |
-| `@project/transport-http` | [http-replier.ts](../bookhub/packages/transport/http/src/http-replier.ts) |
-| `@project/transport-http` | [app-error-exception.ts](../bookhub/packages/transport/http/src/app-error-exception.ts) |
-| `@project/transport-http` | [problem-details.ts](../bookhub/packages/transport/http/src/problem-details.ts) |
-| `@project/transport-http` | [app-error-filter.ts](../bookhub/packages/transport/http/src/app-error-filter.ts) |
-| `@project/transport-http` | [validation-exception-factory.ts](../bookhub/packages/transport/http/src/validation-exception-factory.ts) |
-| `@project/transport-http` | [canonical-integer.ts](../bookhub/packages/transport/http/src/canonical-integer.ts) |
-| `@project/persistence-memory` | [page-token.ts](../bookhub/packages/persistence/memory/src/page-token.ts) |
-| `@project/persistence-memory` | [memory-store.ts](../bookhub/packages/persistence/memory/src/memory-store.ts) |
-| `@project/persistence-memory` | [memory-transaction.ts](../bookhub/packages/persistence/memory/src/memory-transaction.ts) |
-| `@project/persistence-memory` | [memory-persistence.module.ts](../bookhub/packages/persistence/memory/src/memory-persistence.module.ts) |
+| `@packages/core` | [app-result.ts](../bookhub/packages/core/src/app-result.ts) |
+| `@packages/core` | [app-error.ts](../bookhub/packages/core/src/app-error.ts) |
+| `@packages/core` | [error-reasons.ts](../bookhub/packages/core/src/error-reasons.ts) |
+| `@packages/core` | [field-reasons.ts](../bookhub/packages/core/src/field-reasons.ts) |
+| `@packages/core` | [pipeline.ts](../bookhub/packages/core/src/pipeline.ts) |
+| `@packages/core` | [transaction.ts](../bookhub/packages/core/src/transaction.ts) |
+| `@packages/core` | [schema-check.ts](../bookhub/packages/core/src/schema-check.ts) |
+| `@packages/core` | [page.ts](../bookhub/packages/core/src/page.ts) |
+| `@packages/core` | [page-request-check.ts](../bookhub/packages/core/src/page-request-check.ts) |
+| `@packages/core` | [pagination-bounds.ts](../bookhub/packages/core/src/pagination-bounds.ts) |
+| `@packages/core` | [sort-direction.ts](../bookhub/packages/core/src/sort-direction.ts) |
+| `@packages/core` | [text-normalization.ts](../bookhub/packages/core/src/text-normalization.ts) |
+| `@packages/core` | [filter-bounds.ts](../bookhub/packages/core/src/filter-bounds.ts) |
+| `@packages/transport-http` | [http-transport.module.ts](../bookhub/packages/transport/http/src/http-transport.module.ts) |
+| `@packages/transport-http` | [http-reasons.ts](../bookhub/packages/transport/http/src/http-reasons.ts) |
+| `@packages/transport-http` | [array-body-pipe.ts](../bookhub/packages/transport/http/src/array-body-pipe.ts) |
+| `@packages/transport-http` | [http-replier.ts](../bookhub/packages/transport/http/src/http-replier.ts) |
+| `@packages/transport-http` | [app-error-exception.ts](../bookhub/packages/transport/http/src/app-error-exception.ts) |
+| `@packages/transport-http` | [problem-details.ts](../bookhub/packages/transport/http/src/problem-details.ts) |
+| `@packages/transport-http` | [app-error-filter.ts](../bookhub/packages/transport/http/src/app-error-filter.ts) |
+| `@packages/transport-http` | [validation-exception-factory.ts](../bookhub/packages/transport/http/src/validation-exception-factory.ts) |
+| `@packages/transport-http` | [canonical-integer.ts](../bookhub/packages/transport/http/src/canonical-integer.ts) |
+| `@packages/persistence-memory` | [page-token.ts](../bookhub/packages/persistence/memory/src/page-token.ts) |
+| `@packages/persistence-memory` | [memory-store.ts](../bookhub/packages/persistence/memory/src/memory-store.ts) |
+| `@packages/persistence-memory` | [memory-transaction.ts](../bookhub/packages/persistence/memory/src/memory-transaction.ts) |
+| `@packages/persistence-memory` | [memory-persistence.module.ts](../bookhub/packages/persistence/memory/src/memory-persistence.module.ts) |
 
 Rename: `app-error.filter` → [app-error-filter.ts](../bookhub/packages/transport/http/src/app-error-filter.ts). The existing [app-result.ts](../bookhub/packages/core/src/app-result.ts), [pipeline.ts](../bookhub/packages/core/src/pipeline.ts), [page.ts](../bookhub/packages/core/src/page.ts) already follow this rule and are not renamed; only their paths move. [page.ts](../bookhub/packages/core/src/page.ts) stays: the container is shared by any kind of page (D-16).
 
@@ -417,7 +417,7 @@ Folder names are lowercase, hyphen-separated and singular (`memory`, not `inMemo
 
 ## 13. The gap between the contract and [bookhub/apps/library/](../bookhub/apps/library/)
 
-What has to be done in the code for the project to match the contract. This is the subject of a separate phase, not an in-place edit. The section is the history of phase 6: former files are named without a path, and where a file is still alive, its path in the current `@project/*` package layout is given.
+What needs to be done in the code for the project to comply with the contract. This is the subject of a separate phase, not an in-place fix. The section is the history of phase 6: the former files are named without a path, and where a file is still alive, its path in the current layout of the `@packages/*` packages is given.
 
 | What | Where it is now |
 |---|---|

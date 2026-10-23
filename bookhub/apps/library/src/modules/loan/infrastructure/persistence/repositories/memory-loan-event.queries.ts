@@ -1,7 +1,7 @@
 import { Inject, Injectable } from "@nestjs/common";
-import type { Result, Page } from "@project/core";
-import { MEMORY_STORE } from "@project/persistence-memory";
-import type { MemoryStore, MemoryTable } from "@project/persistence-memory";
+import type { Result, Page } from "@packages/core";
+import { MEMORY_STORE } from "@packages/persistence-memory";
+import type { MemoryStore, MemoryTable } from "@packages/persistence-memory";
 import type { LoanEventView } from "../../../application/queries/loan-event.view";
 import type { ListLoanEventsQuery } from "../../../application/queries/list-loan-events.query";
 import type { LoanEventQueries } from "../../../application/ports/loan-event.queries";

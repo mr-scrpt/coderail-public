@@ -1,8 +1,8 @@
 import { Transform } from "class-transformer";
 import { IsDefined, IsIn, IsInt, IsNotEmpty, IsOptional, IsString, Min } from "class-validator";
-import { toCanonicalInteger } from "@project/transport-http";
-import { SORT_DIRECTIONS } from "@project/core";
-import type { SortDirection } from "@project/core";
+import { toCanonicalInteger } from "@packages/transport-http";
+import { SORT_DIRECTIONS } from "@packages/core";
+import type { SortDirection } from "@packages/core";
 import { LOAN_SORT_KEYS } from "../../../application/constants/loan.constant-sort-keys";
 import type { LoanSortKey } from "../../../application/constants/loan.constant-sort-keys";
 

@@ -1,6 +1,6 @@
 import "reflect-metadata";
 import { expect, it } from "vitest";
-import { AppErrors } from "@project/core";
+import { AppErrors } from "@packages/core";
 import { MemoryStore } from "../../src/index";
 import type { MemoryConstraints, MemoryGuard, MemoryPersistenceOptions, MemoryTable } from "../../src/index";
 

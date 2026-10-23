@@ -1,6 +1,6 @@
 import { Module } from "@nestjs/common";
 import type { DynamicModule } from "@nestjs/common";
-import { TRANSACTION } from "@project/core";
+import { TRANSACTION } from "@packages/core";
 import { MEMORY_PERSISTENCE_OPTIONS, MEMORY_STORE, MemoryStore } from "./memory-store";
 import type { MemoryPersistenceOptions } from "./memory-store";
 import { MemoryTransaction } from "./memory-transaction";

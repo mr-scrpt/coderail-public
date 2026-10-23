@@ -1,7 +1,7 @@
 import type { INestApplication } from "@nestjs/common";
 import { Test } from "@nestjs/testing";
-import { createApp } from "../../../src/app";
-import { AppModule } from "../../../src/app.module";
+import { createApp } from "@library/app";
+import { AppModule } from "@library/app.module";
 
 export const MISSING_ID = "00000000-0000-0000-0000-000000000000";
 

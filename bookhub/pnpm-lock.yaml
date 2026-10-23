@@ -199,16 +199,16 @@ importers:
       '@nestjs/platform-express':
         specifier: 11.2.7
         version: 11.2.7(@nestjs/common@11.2.7(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0))(@nestjs/core@11.2.7)(supports-color@7.2.0)
-      '@project/core':
+      '@packages/core':
         specifier: workspace:*
         version: link:../../packages/core
-      '@project/identity':
+      '@packages/identity':
         specifier: workspace:*
         version: link:../../packages/identity
-      '@project/persistence-memory':
+      '@packages/persistence-memory':
         specifier: workspace:*
         version: link:../../packages/persistence/memory
-      '@project/transport-http':
+      '@packages/transport-http':
         specifier: workspace:*
         version: link:../../packages/transport/http
       class-transformer:
@@ -321,7 +321,7 @@ importers:
 
   packages/persistence/memory:
     dependencies:
-      '@project/core':
+      '@packages/core':
         specifier: workspace:*
         version: link:../../core
     devDependencies:
@@ -364,7 +364,7 @@ importers:
 
   packages/transport/http:
     dependencies:
-      '@project/core':
+      '@packages/core':
         specifier: workspace:*
         version: link:../../core
     devDependencies:

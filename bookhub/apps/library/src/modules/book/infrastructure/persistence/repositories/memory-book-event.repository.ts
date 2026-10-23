@@ -1,8 +1,8 @@
 import { Inject, Injectable } from "@nestjs/common";
-import { ok } from "@project/core";
-import type { Result } from "@project/core";
-import { MEMORY_STORE } from "@project/persistence-memory";
-import type { MemoryStore, MemoryTable } from "@project/persistence-memory";
+import { ok } from "@packages/core";
+import type { Result } from "@packages/core";
+import { MEMORY_STORE } from "@packages/persistence-memory";
+import type { MemoryStore, MemoryTable } from "@packages/persistence-memory";
 import type { BookEvent } from "../../../domain/book-event.entity";
 import type { BookEventRepository } from "../../../application/ports/book-event.repository";
 import { MEMORY_BOOK_EVENT_CONSTRAINTS, MEMORY_BOOK_EVENT_TABLE } from "../records/memory-book-event.record";

@@ -1,7 +1,7 @@
 import { ArgumentsHost, Catch, ExceptionFilter, HttpException, HttpStatus, Logger } from "@nestjs/common";
 import type { Request, Response } from "express";
-import { AppErrors, ERROR_REASONS } from "@project/core";
-import type { AppError } from "@project/core";
+import { AppErrors, ERROR_REASONS } from "@packages/core";
+import type { AppError } from "@packages/core";
 import { AppErrorException } from "./app-error-exception";
 import { HTTP_REASONS } from "./http-reasons";
 import { PROBLEM_CONTENT_TYPE, toProblemDetails, toTransportProblemDetails } from "./problem-details";

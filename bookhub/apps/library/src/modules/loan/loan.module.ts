@@ -1,6 +1,6 @@
 import { Module } from "@nestjs/common";
 import type { DynamicModule, Provider } from "@nestjs/common";
-import { provideHttpReplier } from "@project/transport-http";
+import { provideHttpReplier } from "@packages/transport-http";
 import { LOAN_REPOSITORY } from "./application/ports/loan.repository";
 import { LOAN_QUERIES } from "./application/ports/loan.queries";
 import { LOAN_EVENT_REPOSITORY } from "./application/ports/loan-event.repository";

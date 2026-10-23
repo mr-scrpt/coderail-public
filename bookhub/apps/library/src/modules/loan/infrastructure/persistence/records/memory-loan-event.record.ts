@@ -1,6 +1,6 @@
-import { AppErrors, ERROR_REASONS } from "@project/core";
-import { PROJECT } from "@project/identity";
-import type { MemoryConstraints } from "@project/persistence-memory";
+import { AppErrors, ERROR_REASONS } from "@packages/core";
+import { PROJECT } from "@packages/identity";
+import type { MemoryConstraints } from "@packages/persistence-memory";
 import type { LoanEvent } from "../../../domain/loan-event.entity";
 
 export const MEMORY_LOAN_EVENT_TABLE = "loan_events";

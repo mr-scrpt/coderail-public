@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { SORT_DIRECTIONS } from "@project/core";
+import { SORT_DIRECTIONS } from "@packages/core";
 import { LoanSchema } from "../../domain/loan.entity";
 import { LOAN_EVENT_SORT_KEYS } from "../constants/loan-event.constant-sort-keys";
 

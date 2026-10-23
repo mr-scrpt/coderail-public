@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import type { Loan } from "../../../../../../src/modules/loan/domain/loan.entity";
+import type { Loan } from "@library/modules/loan/domain/loan.entity";
 import { createPersistence } from "../../../../support/persistence-variant";
 
 const BOOK_ID = "5f3c1f0e-7a52-4d0c-9b8e-2f6d4c1a9e01";

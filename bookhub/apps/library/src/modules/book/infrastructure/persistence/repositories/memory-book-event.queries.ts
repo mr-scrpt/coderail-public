@@ -1,7 +1,7 @@
 import { Inject, Injectable } from "@nestjs/common";
-import type { Result, Page } from "@project/core";
-import { MEMORY_STORE } from "@project/persistence-memory";
-import type { MemoryStore, MemoryTable } from "@project/persistence-memory";
+import type { Result, Page } from "@packages/core";
+import { MEMORY_STORE } from "@packages/persistence-memory";
+import type { MemoryStore, MemoryTable } from "@packages/persistence-memory";
 import type { BookEventView } from "../../../application/queries/book-event.view";
 import type { ListBookEventsQuery } from "../../../application/queries/list-book-events.query";
 import type { BookEventQueries } from "../../../application/ports/book-event.queries";

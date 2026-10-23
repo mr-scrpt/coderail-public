@@ -1,6 +1,6 @@
 import { Inject, Injectable } from "@nestjs/common";
-import { AppErrors, checkPageRequest, err, ok, ERROR_REASONS } from "@project/core";
-import type { AppError, Page, PageRequest, Result } from "@project/core";
+import { AppErrors, checkPageRequest, err, ok, ERROR_REASONS } from "@packages/core";
+import type { AppError, Page, PageRequest, Result } from "@packages/core";
 import { decodeOffsetToken, encodeOffsetToken } from "./page-token";
 
 export const MEMORY_STORE = Symbol("MemoryStore");

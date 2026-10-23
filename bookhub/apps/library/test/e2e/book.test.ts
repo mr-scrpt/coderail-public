@@ -3,8 +3,8 @@ import type { INestApplication } from "@nestjs/common";
 import request from "supertest";
 import type { App } from "supertest/types";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { BOOK_QUERIES } from "../../src/modules/book/application/ports/book.queries";
-import type { BookQueries } from "../../src/modules/book/application/ports/book.queries";
+import { BOOK_QUERIES } from "@library/modules/book/application/ports/book.queries";
+import type { BookQueries } from "@library/modules/book/application/ports/book.queries";
 import { MISSING_ID, listPath, startApp, startAppWith } from "./support/app";
 import {
   DETAIL_MALFORMED,

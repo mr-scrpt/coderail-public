@@ -1,1 +1,1 @@
-import "@project/library";
+import "@apps/library";

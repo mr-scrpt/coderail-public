@@ -1,1 +1,1 @@
-import "@project/identity";
+import "@packages/identity";

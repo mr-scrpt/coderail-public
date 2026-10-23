@@ -1,3 +1,3 @@
-import { ok } from "@project/core/src/result";
+import { ok } from "@packages/core/src/result";
 
 export const app = ok;

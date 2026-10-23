@@ -1,3 +1,3 @@
-import { HttpTransportModule } from "@project/transport-http";
+import { HttpTransportModule } from "@packages/transport-http";
 
 export const boundaryCase = HttpTransportModule;

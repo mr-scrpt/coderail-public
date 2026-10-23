@@ -106,15 +106,15 @@ const CASES: { name: string; expected: Violation[] }[] = [
   {
     name: "project-entry",
     expected: [
-      violation("src/app.ts", 1, RESTRICTED_IMPORTS, RESTRICTED("@project/core/src/result")),
+      violation("src/app.ts", 1, RESTRICTED_IMPORTS, RESTRICTED("@packages/core/src/result")),
       violation(
         "src/bootstrap/config/app-config.ts",
         1,
         RESTRICTED_IMPORTS,
-        RESTRICTED("@project/persistence-memory/dist/src/index"),
+        RESTRICTED("@packages/persistence-memory/dist/src/index"),
       ),
-      violation(`${BOOK}/book.module.ts`, 1, RESTRICTED_IMPORTS, RESTRICTED("@project/transport-http/src/app-error.filter")),
-      violation(BOOK_ENTITY, 1, RESTRICTED_IMPORTS, RESTRICTED("@project/core/src/result")),
+      violation(`${BOOK}/book.module.ts`, 1, RESTRICTED_IMPORTS, RESTRICTED("@packages/transport-http/src/app-error.filter")),
+      violation(BOOK_ENTITY, 1, RESTRICTED_IMPORTS, RESTRICTED("@packages/core/src/result")),
     ],
   },
 ];

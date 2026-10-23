@@ -1,7 +1,7 @@
 import { Module } from "@nestjs/common";
-import { PROJECT } from "@project/identity";
-import { MemoryPersistenceModule } from "@project/persistence-memory";
-import { HttpTransportModule } from "@project/transport-http";
+import { PROJECT } from "@packages/identity";
+import { MemoryPersistenceModule } from "@packages/persistence-memory";
+import { HttpTransportModule } from "@packages/transport-http";
 import { AppConfigModule } from "./bootstrap/config/app-config.module-config";
 import { BOOK_API } from "./modules/book/api/book.api";
 import type { BookApi } from "./modules/book/api/book.api";

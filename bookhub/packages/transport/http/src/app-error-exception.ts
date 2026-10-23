@@ -1,4 +1,4 @@
-import type { AppError } from "@project/core";
+import type { AppError } from "@packages/core";
 
 export class AppErrorException extends Error {
   constructor(readonly appError: AppError) {

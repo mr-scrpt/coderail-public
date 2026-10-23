@@ -1,5 +1,5 @@
 import type { Provider } from "@nestjs/common";
-import type { Result } from "@project/core";
+import type { Result } from "@packages/core";
 import { AppErrorException } from "./app-error-exception";
 
 export const HTTP_REPLIER = Symbol("HttpReplier");

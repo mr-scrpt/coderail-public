@@ -1,4 +1,4 @@
-import type { Result } from "@project/core";
+import type { Result } from "@packages/core";
 import type { Loan } from "../../domain/loan.entity";
 
 export interface LoanRepository {

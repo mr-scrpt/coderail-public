@@ -3,7 +3,7 @@ import type { INestApplication } from "@nestjs/common";
 import request from "supertest";
 import type { App } from "supertest/types";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { LOAN_PERIOD } from "../../src/modules/loan/application/constants/loan.constant-tuning";
+import { LOAN_PERIOD } from "@library/modules/loan/application/constants/loan.constant-tuning";
 import { MISSING_ID, listPath, startApp } from "./support/app";
 import {
   DETAIL_MALFORMED,

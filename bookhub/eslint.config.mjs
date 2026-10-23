@@ -81,7 +81,7 @@ export default [
         { category: "assembly", pattern: "**/src/**/*.module.ts" },
       ],
       "boundaries/flag-as-external": {
-        customSourcePatterns: ["@project/*"],
+        customSourcePatterns: ["@packages/*", "@apps/*"],
       },
       "import/resolver": {
         typescript: { project: `${import.meta.dirname}/apps/*/tsconfig.json` },
@@ -143,14 +143,14 @@ export default [
             },
             {
               from: { element: { type: LAYERS } },
-              disallow: { to: { module: { source: "@project/*" } } },
-              message: "project-package: the layer does not take this @project/* package",
+              disallow: { to: { module: { source: ["@packages/*", "@apps/*"] } } },
+              message: "project-package: the layer does not take this @packages/* or @apps/* package",
             },
-            { from: { element: { type: LAYERS } }, allow: { to: { module: { source: "@project/core" } } } },
+            { from: { element: { type: LAYERS } }, allow: { to: { module: { source: "@packages/core" } } } },
             {
               from: { element: { type: "infrastructure" } },
               allow: {
-                to: { module: { source: ["@project/transport-*", "@project/persistence-*", "@project/identity"] } },
+                to: { module: { source: ["@packages/transport-*", "@packages/persistence-*", "@packages/identity"] } },
               },
             },
             {
@@ -176,8 +176,8 @@ export default [
         {
           patterns: [
             {
-              group: ["@project/*/**"],
-              message: "project-entry: an @project/* package is imported only through the entry point",
+              group: ["@packages/*/**"],
+              message: "project-entry: an @packages/* package is imported only through the entry point",
             },
           ],
         },

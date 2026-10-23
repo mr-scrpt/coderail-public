@@ -1,19 +1,19 @@
 import "reflect-metadata";
-import { PROJECT } from "@project/identity";
-import { MemoryStore } from "@project/persistence-memory";
-import type { MemoryPersistenceOptions } from "@project/persistence-memory";
-import type { BookRepository } from "../../../src/modules/book/application/ports/book.repository";
-import type { BookEventRepository } from "../../../src/modules/book/application/ports/book-event.repository";
-import type { BookEventQueries } from "../../../src/modules/book/application/ports/book-event.queries";
-import type { LoanRepository } from "../../../src/modules/loan/application/ports/loan.repository";
-import type { LoanEventRepository } from "../../../src/modules/loan/application/ports/loan-event.repository";
-import type { LoanEventQueries } from "../../../src/modules/loan/application/ports/loan-event.queries";
-import { MemoryBookRepository } from "../../../src/modules/book/infrastructure/persistence/repositories/memory-book.repository";
-import { MemoryBookEventRepository } from "../../../src/modules/book/infrastructure/persistence/repositories/memory-book-event.repository";
-import { MemoryBookEventQueries } from "../../../src/modules/book/infrastructure/persistence/repositories/memory-book-event.queries";
-import { MemoryLoanRepository } from "../../../src/modules/loan/infrastructure/persistence/repositories/memory-loan.repository";
-import { MemoryLoanEventRepository } from "../../../src/modules/loan/infrastructure/persistence/repositories/memory-loan-event.repository";
-import { MemoryLoanEventQueries } from "../../../src/modules/loan/infrastructure/persistence/repositories/memory-loan-event.queries";
+import { PROJECT } from "@packages/identity";
+import { MemoryStore } from "@packages/persistence-memory";
+import type { MemoryPersistenceOptions } from "@packages/persistence-memory";
+import type { BookRepository } from "@library/modules/book/application/ports/book.repository";
+import type { BookEventRepository } from "@library/modules/book/application/ports/book-event.repository";
+import type { BookEventQueries } from "@library/modules/book/application/ports/book-event.queries";
+import type { LoanRepository } from "@library/modules/loan/application/ports/loan.repository";
+import type { LoanEventRepository } from "@library/modules/loan/application/ports/loan-event.repository";
+import type { LoanEventQueries } from "@library/modules/loan/application/ports/loan-event.queries";
+import { MemoryBookRepository } from "@library/modules/book/infrastructure/persistence/repositories/memory-book.repository";
+import { MemoryBookEventRepository } from "@library/modules/book/infrastructure/persistence/repositories/memory-book-event.repository";
+import { MemoryBookEventQueries } from "@library/modules/book/infrastructure/persistence/repositories/memory-book-event.queries";
+import { MemoryLoanRepository } from "@library/modules/loan/infrastructure/persistence/repositories/memory-loan.repository";
+import { MemoryLoanEventRepository } from "@library/modules/loan/infrastructure/persistence/repositories/memory-loan-event.repository";
+import { MemoryLoanEventQueries } from "@library/modules/loan/infrastructure/persistence/repositories/memory-loan-event.queries";
 
 export interface PersistencePorts {
   bookRepository: BookRepository;

@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { Inject, Injectable } from "@nestjs/common";
-import { ok, Pipeline, checkSchema, TRANSACTION } from "@project/core";
-import type { AppResult, Transaction } from "@project/core";
+import { ok, Pipeline, checkSchema, TRANSACTION } from "@packages/core";
+import type { AppResult, Transaction } from "@packages/core";
 import { bookNormalizer } from "../../domain/book.normalizer";
 import { BOOK_INVALID_INPUT } from "../constants/book.constant-error-codes";
 import { CreateBookCommandSchema } from "./create-book.command";

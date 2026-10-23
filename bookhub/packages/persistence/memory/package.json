@@ -1,5 +1,5 @@
 {
-  "name": "@project/persistence-memory",
+  "name": "@packages/persistence-memory",
   "version": "0.0.0",
   "description": "In-memory storage: tables with declared keys and write conditions, in-memory transaction, page machinery",
   "private": true,
@@ -17,7 +17,7 @@
     "test:unit": "vitest run --project unit"
   },
   "dependencies": {
-    "@project/core": "workspace:*"
+    "@packages/core": "workspace:*"
   },
   "peerDependencies": {
     "@nestjs/common": "11.2.7"

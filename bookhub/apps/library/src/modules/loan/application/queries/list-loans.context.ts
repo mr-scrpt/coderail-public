@@ -1,4 +1,4 @@
-import type { Page } from "@project/core";
+import type { Page } from "@packages/core";
 import type { LoanView } from "./loan.view";
 import type { ListLoansQuery } from "./list-loans.query";
 

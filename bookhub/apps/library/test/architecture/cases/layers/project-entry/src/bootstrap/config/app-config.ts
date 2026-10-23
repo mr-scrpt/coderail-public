@@ -1,3 +1,3 @@
-import { MemoryStore } from "@project/persistence-memory/dist/src/index";
+import { MemoryStore } from "@packages/persistence-memory/dist/src/index";
 
 export const appConfig = MemoryStore;

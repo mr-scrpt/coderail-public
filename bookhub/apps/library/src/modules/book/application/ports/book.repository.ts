@@ -1,4 +1,4 @@
-import type { Result } from "@project/core";
+import type { Result } from "@packages/core";
 import type { Book } from "../../domain/book.entity";
 
 export interface BookRepository {

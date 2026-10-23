@@ -1,4 +1,4 @@
-import type { AppErrorOrigin } from "@project/core";
+import type { AppErrorOrigin } from "@packages/core";
 
 export const BOOK_ERROR_DOMAIN = "book";
 

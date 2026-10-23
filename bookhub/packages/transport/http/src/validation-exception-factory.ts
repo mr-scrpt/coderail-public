@@ -1,6 +1,6 @@
 import type { ValidationError } from "@nestjs/common";
-import { AppErrors, FIELD_REASONS } from "@project/core";
-import type { FieldReason } from "@project/core";
+import { AppErrors, FIELD_REASONS } from "@packages/core";
+import type { FieldReason } from "@packages/core";
 import { AppErrorException } from "./app-error-exception";
 import { HTTP_REASONS } from "./http-reasons";
 
