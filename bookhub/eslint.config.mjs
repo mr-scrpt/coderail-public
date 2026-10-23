@@ -7,6 +7,12 @@ const OWN_LAYERS = ["domain", "application", "infrastructure"];
 const SAME_MODULE = { module: "{{ from.element.captured.module }}" };
 const ANY_LOCAL = { module: { origin: "local" } };
 const ANY_PACKAGE = { module: { origin: ["external", "core"] } };
+// Apps of the project: each has its own block forbidding a foreign app (app-entry), below.
+const APPS = ["library"];
+const PACKAGE_ENTRY = {
+  group: ["@packages/*/**"],
+  message: "project-entry: an @packages/* package is imported only through the entry point",
+};
 const APPLICATION_FORBIDDEN_PACKAGES = [
   "express",
   "@nestjs/core",
@@ -36,7 +42,8 @@ export default [
         "error",
         {
           enforceBuildableLibDependency: false,
-          allow: [],
+          // The @apps/<app>/… alias leads to the src of the app itself, not to another project; a foreign app is forbidden by app-entry.
+          allow: APPS.map((app) => `@apps/${app}/**`),
           depConstraints: [
             { sourceTag: "scope:core", onlyDependOnLibsWithTags: [] },
             { sourceTag: "scope:transport", onlyDependOnLibsWithTags: ["scope:core"] },
@@ -171,17 +178,26 @@ export default [
           ],
         },
       ],
+      "no-restricted-imports": ["error", { patterns: [PACKAGE_ENTRY] }],
+    },
+  },
+  // The own app is taken by the @apps/<own>/… alias, a foreign one in no way. The no-restricted-imports rule is replaced entirely,
+  // so the prohibition of deep package import is repeated here.
+  ...APPS.map((app) => ({
+    files: [`apps/${app}/**/*.ts`],
+    rules: {
       "no-restricted-imports": [
         "error",
         {
           patterns: [
+            PACKAGE_ENTRY,
             {
-              group: ["@packages/*/**"],
-              message: "project-entry: an @packages/* package is imported only through the entry point",
+              group: ["@apps/**", `!@apps/${app}`, `!@apps/${app}/**`],
+              message: `app-entry: app ${app} does not take a foreign @apps/* app`,
             },
           ],
         },
       ],
     },
-  },
+  })),
 ];

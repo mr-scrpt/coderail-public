@@ -1,16 +1,13 @@
-import * as path from "node:path";
 import swc from "unplugin-swc";
 import { defineConfig } from "vitest/config";
 
 export default defineConfig({
   plugins: [swc.vite({ module: { type: "es6" } })],
-  resolve: {
-    alias: { "@library": path.resolve(import.meta.dirname, "src") },
-  },
+  resolve: { tsconfigPaths: true },
   test: {
     typecheck: {
       enabled: true,
-      tsconfig: "./tsconfig.test.json",
+      tsconfig: "./tsconfig.json",
     },
     projects: [
       {

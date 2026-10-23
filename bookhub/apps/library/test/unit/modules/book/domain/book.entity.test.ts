@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
-import { BookSchema } from "@library/modules/book/domain/book.entity";
-import type { Book } from "@library/modules/book/domain/book.entity";
-import { bookNormalizer } from "@library/modules/book/domain/book.normalizer";
+import { BookSchema } from "@apps/library/modules/book/domain/book.entity";
+import type { Book } from "@apps/library/modules/book/domain/book.entity";
+import { bookNormalizer } from "@apps/library/modules/book/domain/book.normalizer";
 
 const BOOK: Book = {
   id: "5f3c1f0e-7a52-4d0c-9b8e-2f6d4c1a9e01",

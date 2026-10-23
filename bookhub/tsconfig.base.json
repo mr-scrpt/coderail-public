@@ -11,6 +11,9 @@
     "skipLibCheck": true,
     "forceConsistentCasingInFileNames": true,
     "composite": true,
-    "declaration": true
+    "declaration": true,
+    "paths": {
+      "@apps/library/*": ["./apps/library/src/*"]
+    }
   }
 }

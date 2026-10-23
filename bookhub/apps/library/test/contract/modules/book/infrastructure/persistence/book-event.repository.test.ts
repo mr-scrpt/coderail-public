@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
 import type { Page, Result, SortDirection } from "@packages/core";
-import type { BookEventView } from "@library/modules/book/application/queries/book-event.view";
-import type { ListBookEventsQuery } from "@library/modules/book/application/queries/list-book-events.query";
+import type { BookEventView } from "@apps/library/modules/book/application/queries/book-event.view";
+import type { ListBookEventsQuery } from "@apps/library/modules/book/application/queries/list-book-events.query";
 import { createPersistence } from "../../../../support/persistence-variant";
 
 const BOOK_ID = "5f3c1f0e-7a52-4d0c-9b8e-2f6d4c1a9e01";

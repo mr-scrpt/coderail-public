@@ -4,11 +4,11 @@ import { mock } from "vitest-mock-extended";
 import type { MockProxy } from "vitest-mock-extended";
 import { ok } from "@packages/core";
 import type { Transaction } from "@packages/core";
-import { ReturnLoanCommandHandler } from "@library/modules/loan/application/commands/return-loan.command-handler";
-import type { LoanQueries } from "@library/modules/loan/application/ports/loan.queries";
-import type { LoanRepository } from "@library/modules/loan/application/ports/loan.repository";
-import type { LoanEventRepository } from "@library/modules/loan/application/ports/loan-event.repository";
-import type { LoanView } from "@library/modules/loan/application/queries/loan.view";
+import { ReturnLoanCommandHandler } from "@apps/library/modules/loan/application/commands/return-loan.command-handler";
+import type { LoanQueries } from "@apps/library/modules/loan/application/ports/loan.queries";
+import type { LoanRepository } from "@apps/library/modules/loan/application/ports/loan.repository";
+import type { LoanEventRepository } from "@apps/library/modules/loan/application/ports/loan-event.repository";
+import type { LoanView } from "@apps/library/modules/loan/application/queries/loan.view";
 
 const LOAN_ID = "0b9d6a3e-1c4f-4e8a-8d2b-7a5e3f9c1d02";
 const ACTIVE_LOAN: LoanView = {

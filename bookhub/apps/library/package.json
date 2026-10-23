@@ -9,7 +9,7 @@
     }
   },
   "scripts": {
-    "build": "tsc -b",
+    "build": "tsc -b tsconfig.build.json",
     "start": "node --env-file-if-exists=.env dist/src/main.js",
     "lint": "eslint .",
     "lint:docs": "remark --rc-path .remarkrc.mjs --frail --quiet --no-stdout ../../../docs/architecture.md ../../../docs/wire-contract.md ../../../docs/idempotency.md ../../README.md README.md ../../../.claude/skills/symmetry/SKILL.md ../../../.claude/skills/symmetry/examples.md",

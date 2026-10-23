@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
-import { LoanSchema } from "@library/modules/loan/domain/loan.entity";
-import type { Loan } from "@library/modules/loan/domain/loan.entity";
-import { loanNormalizer } from "@library/modules/loan/domain/loan.normalizer";
+import { LoanSchema } from "@apps/library/modules/loan/domain/loan.entity";
+import type { Loan } from "@apps/library/modules/loan/domain/loan.entity";
+import { loanNormalizer } from "@apps/library/modules/loan/domain/loan.normalizer";
 
 const LOAN: Loan = {
   id: "0b9d6a3e-1c4f-4e8a-8d2b-7a5e3f9c1d02",

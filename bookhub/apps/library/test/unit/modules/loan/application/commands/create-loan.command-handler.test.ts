@@ -4,12 +4,12 @@ import { mock } from "vitest-mock-extended";
 import type { MockProxy } from "vitest-mock-extended";
 import { ok } from "@packages/core";
 import type { Transaction } from "@packages/core";
-import { CreateLoanCommandHandler } from "@library/modules/loan/application/commands/create-loan.command-handler";
-import { LOAN_PERIOD } from "@library/modules/loan/application/constants/loan.constant-tuning";
-import type { LoanBookQueries } from "@library/modules/loan/application/ports/loan-book.queries";
-import type { LoanQueries } from "@library/modules/loan/application/ports/loan.queries";
-import type { LoanRepository } from "@library/modules/loan/application/ports/loan.repository";
-import type { LoanEventRepository } from "@library/modules/loan/application/ports/loan-event.repository";
+import { CreateLoanCommandHandler } from "@apps/library/modules/loan/application/commands/create-loan.command-handler";
+import { LOAN_PERIOD } from "@apps/library/modules/loan/application/constants/loan.constant-tuning";
+import type { LoanBookQueries } from "@apps/library/modules/loan/application/ports/loan-book.queries";
+import type { LoanQueries } from "@apps/library/modules/loan/application/ports/loan.queries";
+import type { LoanRepository } from "@apps/library/modules/loan/application/ports/loan.repository";
+import type { LoanEventRepository } from "@apps/library/modules/loan/application/ports/loan-event.repository";
 
 const LOAN_ID = "0b9d6a3e-1c4f-4e8a-8d2b-7a5e3f9c1d02";
 const BOOK_ID = "5f3c1f0e-7a52-4d0c-9b8e-2f6d4c1a9e01";

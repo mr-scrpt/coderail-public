@@ -17,8 +17,8 @@ const RESTRICTED_IMPORTS = "no-restricted-imports";
 
 const UNKNOWN_FILE = "File does not match any file pattern and does not belong to any known element";
 const UNKNOWN_DEPENDENCY = "Dependencies to unknown elements and files are not allowed";
-const RESTRICTED = (specifier: string): string =>
-  `'${specifier}' import is restricted from being used by a pattern. project-entry:`;
+const RESTRICTED = (specifier: string, rule = "project-entry"): string =>
+  `'${specifier}' import is restricted from being used by a pattern. ${rule}:`;
 
 const BOOK = "src/modules/book";
 const LOAN = "src/modules/loan";
@@ -115,6 +115,25 @@ const CASES: { name: string; expected: Violation[] }[] = [
       ),
       violation(`${BOOK}/book.module.ts`, 1, RESTRICTED_IMPORTS, RESTRICTED("@packages/transport-http/src/app-error.filter")),
       violation(BOOK_ENTITY, 1, RESTRICTED_IMPORTS, RESTRICTED("@packages/core/src/result")),
+    ],
+  },
+  {
+    // Line 1 of book.module.ts is its own @apps/library/…, it is allowed and not flagged as a violation.
+    name: "app-entry",
+    expected: [
+      violation(
+        "src/app.ts",
+        1,
+        RESTRICTED_IMPORTS,
+        RESTRICTED("@apps/notification/modules/notification/notification.module", "app-entry"),
+      ),
+      violation("src/bootstrap/config/app-config.ts", 1, RESTRICTED_IMPORTS, RESTRICTED("@apps/notification", "app-entry")),
+      violation(
+        `${BOOK}/book.module.ts`,
+        2,
+        RESTRICTED_IMPORTS,
+        RESTRICTED("@apps/notification/modules/notification/notifier", "app-entry"),
+      ),
     ],
   },
 ];

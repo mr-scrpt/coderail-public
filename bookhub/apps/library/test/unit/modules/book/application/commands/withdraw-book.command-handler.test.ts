@@ -4,11 +4,11 @@ import { mock } from "vitest-mock-extended";
 import type { MockProxy } from "vitest-mock-extended";
 import { ok } from "@packages/core";
 import type { Transaction } from "@packages/core";
-import { WithdrawBookCommandHandler } from "@library/modules/book/application/commands/withdraw-book.command-handler";
-import type { BookRepository } from "@library/modules/book/application/ports/book.repository";
-import type { BookEventRepository } from "@library/modules/book/application/ports/book-event.repository";
-import type { BookQueries } from "@library/modules/book/application/ports/book.queries";
-import type { BookView } from "@library/modules/book/application/queries/book.view";
+import { WithdrawBookCommandHandler } from "@apps/library/modules/book/application/commands/withdraw-book.command-handler";
+import type { BookRepository } from "@apps/library/modules/book/application/ports/book.repository";
+import type { BookEventRepository } from "@apps/library/modules/book/application/ports/book-event.repository";
+import type { BookQueries } from "@apps/library/modules/book/application/ports/book.queries";
+import type { BookView } from "@apps/library/modules/book/application/queries/book.view";
 
 const BOOK_ID = "5f3c1f0e-7a52-4d0c-9b8e-2f6d4c1a9e01";
 const AVAILABLE_BOOK: BookView = { id: BOOK_ID, title: "Dune", author: "Frank Herbert", status: "AVAILABLE" };

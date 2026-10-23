@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
 import type { Page, Result, SortDirection } from "@packages/core";
-import type { LoanEventView } from "@library/modules/loan/application/queries/loan-event.view";
-import type { ListLoanEventsQuery } from "@library/modules/loan/application/queries/list-loan-events.query";
+import type { LoanEventView } from "@apps/library/modules/loan/application/queries/loan-event.view";
+import type { ListLoanEventsQuery } from "@apps/library/modules/loan/application/queries/list-loan-events.query";
 import { createPersistence } from "../../../../support/persistence-variant";
 
 const LOAN_ID = "0b9d6a3e-1c4f-4e8a-8d2b-7a5e3f9c1d02";
