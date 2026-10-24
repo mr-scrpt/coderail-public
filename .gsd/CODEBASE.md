@@ -1,7 +1,7 @@
 # Codebase Map
 
-Generated: 2026-10-24T08:34:29Z | Files: 500 | Described: 0/500
-<!-- gsd:codebase-meta {"generatedAt":"2026-10-24T08:34:29Z","fingerprint":"bb6a0dcbc331ee2cd33c6fc849feaaeeb25905ae","fileCount":500,"truncated":true} -->
+Generated: 2026-10-24T10:19:22Z | Files: 500 | Described: 0/500
+<!-- gsd:codebase-meta {"generatedAt":"2026-10-24T10:19:22Z","fingerprint":"3a06d0afc09c1ad8580cd615f49a086e2a79b3f5","fileCount":500,"truncated":true} -->
 Note: Truncated to first 500 files. Run with higher --max-files to include all.
 
 ### (root)/
@@ -435,6 +435,7 @@ Note: Truncated to first 500 files. Run with higher --max-files to include all.
 - `bookhub/packages/core/src/field-reasons.ts`
 - `bookhub/packages/core/src/filter-bounds.ts`
 - `bookhub/packages/core/src/index.ts`
+- `bookhub/packages/core/src/migrations.ts`
 - `bookhub/packages/core/src/page-request-check.ts`
 - `bookhub/packages/core/src/page.ts`
 - `bookhub/packages/core/src/pagination-bounds.ts`
@@ -463,14 +464,43 @@ Note: Truncated to first 500 files. Run with higher --max-files to include all.
 
 ### bookhub/packages/persistence/memory/src/
 - `bookhub/packages/persistence/memory/src/index.ts`
+- `bookhub/packages/persistence/memory/src/memory-migrations.ts`
 - `bookhub/packages/persistence/memory/src/memory-persistence.module.ts`
 - `bookhub/packages/persistence/memory/src/memory-store.ts`
 - `bookhub/packages/persistence/memory/src/memory-transaction.ts`
 - `bookhub/packages/persistence/memory/src/page-token.ts`
 
 ### bookhub/packages/persistence/memory/test/unit/
+- `bookhub/packages/persistence/memory/test/unit/memory-migrations.test.ts`
 - `bookhub/packages/persistence/memory/test/unit/memory-store.test.ts`
 - `bookhub/packages/persistence/memory/test/unit/memory-transaction.test.ts`
+
+### bookhub/packages/persistence/pglite/
+- `bookhub/packages/persistence/pglite/package.json`
+
+### bookhub/packages/persistence/pglite/src/
+- `bookhub/packages/persistence/pglite/src/index.ts`
+- `bookhub/packages/persistence/pglite/src/page-token.ts`
+- `bookhub/packages/persistence/pglite/src/pglite-db.ts`
+- `bookhub/packages/persistence/pglite/src/pglite-lock.ts`
+- `bookhub/packages/persistence/pglite/src/pglite-migrations.ts`
+- `bookhub/packages/persistence/pglite/src/pglite-persistence.module.ts`
+- `bookhub/packages/persistence/pglite/src/pglite-run.ts`
+- `bookhub/packages/persistence/pglite/src/pglite-table.ts`
+- `bookhub/packages/persistence/pglite/src/pglite-transaction.ts`
+
+### bookhub/packages/persistence/pglite/test/unit/
+- `bookhub/packages/persistence/pglite/test/unit/pglite-lock.test.ts`
+- `bookhub/packages/persistence/pglite/test/unit/pglite-migrations.test.ts`
+- `bookhub/packages/persistence/pglite/test/unit/pglite-page.test.ts`
+- `bookhub/packages/persistence/pglite/test/unit/pglite-table.test.ts`
+- `bookhub/packages/persistence/pglite/test/unit/pglite-transaction.test.ts`
+
+### bookhub/packages/persistence/pglite/test/unit/fixtures/migrations/20261024000000_rows/
+- `bookhub/packages/persistence/pglite/test/unit/fixtures/migrations/20261024000000_rows/migration.sql`
+
+### bookhub/packages/persistence/pglite/test/unit/fixtures/migrations/20261024000001_rows_note/
+- `bookhub/packages/persistence/pglite/test/unit/fixtures/migrations/20261024000001_rows_note/migration.sql`
 
 ### bookhub/packages/transport/http/
 - `bookhub/packages/transport/http/package.json`
@@ -506,4 +536,4 @@ Note: Truncated to first 500 files. Run with higher --max-files to include all.
 - `spike/expected.json`
 
 ### spike/files/
-- *(225 files: 225 .ts)*
+- *(205 files: 205 .ts)*

@@ -21,6 +21,10 @@ import { MemoryBookRepository } from "./infrastructure/persistence/repositories/
 import { MemoryBookQueries } from "./infrastructure/persistence/repositories/memory-book.queries";
 import { MemoryBookEventRepository } from "./infrastructure/persistence/repositories/memory-book-event.repository";
 import { MemoryBookEventQueries } from "./infrastructure/persistence/repositories/memory-book-event.queries";
+import { PgliteBookRepository } from "./infrastructure/persistence/repositories/pglite-book.repository";
+import { PgliteBookQueries } from "./infrastructure/persistence/repositories/pglite-book.queries";
+import { PgliteBookEventRepository } from "./infrastructure/persistence/repositories/pglite-book-event.repository";
+import { PgliteBookEventQueries } from "./infrastructure/persistence/repositories/pglite-book-event.queries";
 import { BookController } from "./infrastructure/http/book.controller";
 
 interface BookPersistence {
@@ -36,6 +40,12 @@ const BOOK_PERSISTENCE = {
     queries: MemoryBookQueries,
     eventRepository: MemoryBookEventRepository,
     eventQueries: MemoryBookEventQueries,
+  },
+  pglite: {
+    repository: PgliteBookRepository,
+    queries: PgliteBookQueries,
+    eventRepository: PgliteBookEventRepository,
+    eventQueries: PgliteBookEventQueries,
   },
 } satisfies Record<PersistenceKind, BookPersistence>;
 

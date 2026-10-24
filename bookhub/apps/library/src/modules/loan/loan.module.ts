@@ -20,6 +20,10 @@ import { MemoryLoanRepository } from "./infrastructure/persistence/repositories/
 import { MemoryLoanQueries } from "./infrastructure/persistence/repositories/memory-loan.queries";
 import { MemoryLoanEventRepository } from "./infrastructure/persistence/repositories/memory-loan-event.repository";
 import { MemoryLoanEventQueries } from "./infrastructure/persistence/repositories/memory-loan-event.queries";
+import { PgliteLoanRepository } from "./infrastructure/persistence/repositories/pglite-loan.repository";
+import { PgliteLoanQueries } from "./infrastructure/persistence/repositories/pglite-loan.queries";
+import { PgliteLoanEventRepository } from "./infrastructure/persistence/repositories/pglite-loan-event.repository";
+import { PgliteLoanEventQueries } from "./infrastructure/persistence/repositories/pglite-loan-event.queries";
 import { LoanController } from "./infrastructure/http/loan.controller";
 
 interface LoanPersistence {
@@ -35,6 +39,12 @@ const LOAN_PERSISTENCE = {
     queries: MemoryLoanQueries,
     eventRepository: MemoryLoanEventRepository,
     eventQueries: MemoryLoanEventQueries,
+  },
+  pglite: {
+    repository: PgliteLoanRepository,
+    queries: PgliteLoanQueries,
+    eventRepository: PgliteLoanEventRepository,
+    eventQueries: PgliteLoanEventQueries,
   },
 } satisfies Record<PersistenceKind, LoanPersistence>;
 

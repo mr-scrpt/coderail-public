@@ -16,7 +16,7 @@ function kindsOf(listed: Result<Page<LoanEventView>>): string[] {
 }
 
 it("loan events in one millisecond reversed by sortDir desc", async () => {
-  const { loanEventRepository, loanEventQueries } = createPersistence();
+  const { loanEventRepository, loanEventQueries } = await createPersistence();
   await loanEventRepository.add({ id: "2d3e4f5a-6b7c-4d8e-9f0a-1b2c3d4e5f01", loanId: LOAN_ID, kind: "ISSUED", occurredAt: OCCURRED_AT });
   await loanEventRepository.add({ id: "2d3e4f5a-6b7c-4d8e-9f0a-1b2c3d4e5f02", loanId: LOAN_ID, kind: "RETURNED", occurredAt: OCCURRED_AT });
 

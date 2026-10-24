@@ -16,7 +16,7 @@ function kindsOf(listed: Result<Page<BookEventView>>): string[] {
 }
 
 it("book events in one millisecond reversed by sortDir desc", async () => {
-  const { bookEventRepository, bookEventQueries } = createPersistence();
+  const { bookEventRepository, bookEventQueries } = await createPersistence();
   await bookEventRepository.add({ id: "1c2d3e4f-5a6b-4c7d-8e9f-0a1b2c3d4e01", bookId: BOOK_ID, kind: "CREATED", occurredAt: OCCURRED_AT });
   await bookEventRepository.add({ id: "1c2d3e4f-5a6b-4c7d-8e9f-0a1b2c3d4e02", bookId: BOOK_ID, kind: "WITHDRAWN", occurredAt: OCCURRED_AT });
 

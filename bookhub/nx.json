@@ -33,6 +33,10 @@
     "test:config": {
       "dependsOn": ["build"],
       "cache": false
+    },
+    "db:generate": {
+      "dependsOn": ["^build"],
+      "cache": false
     }
   },
   "neverConnectToCloud": true,

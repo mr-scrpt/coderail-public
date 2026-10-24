@@ -9,7 +9,7 @@ function book(title: string, author: string): Book {
 }
 
 it("book same id refused by the declared key", async () => {
-  const { bookRepository } = createPersistence();
+  const { bookRepository } = await createPersistence();
 
   const first = await bookRepository.add(book("Dune", "Frank Herbert"));
   const same = await bookRepository.add(book("Ubik", "Philip K. Dick"));
@@ -20,7 +20,7 @@ it("book same id refused by the declared key", async () => {
 });
 
 it("book withdraw of a withdrawn book refused by the guard", async () => {
-  const { bookRepository } = createPersistence();
+  const { bookRepository } = await createPersistence();
   await bookRepository.add(book("Dune", "Frank Herbert"));
 
   const withdrawn = await bookRepository.markWithdrawn(BOOK_ID);

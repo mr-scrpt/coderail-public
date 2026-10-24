@@ -2,9 +2,12 @@ import { Module } from "@nestjs/common";
 import type { DynamicModule } from "@nestjs/common";
 import { PROJECT } from "@packages/identity";
 import { MemoryPersistenceModule } from "@packages/persistence-memory";
+import { PglitePersistenceModule } from "@packages/persistence-pglite";
 import { HttpTransportModule } from "@packages/transport-http";
 import { AppConfigModule } from "./bootstrap/config/app-config.module-config";
-import type { Env, PersistenceKind } from "./bootstrap/config/env.schema-config";
+import { formatDataDirLockLost } from "./bootstrap/config/env.schema-config";
+import type { Env, PersistenceEnv, PersistenceKind } from "./bootstrap/config/env.schema-config";
+import { PERSISTENCE_MIGRATIONS } from "./bootstrap/config/persistence.constant-tuning";
 import { BOOK_API } from "./modules/book/api/book.api";
 import type { BookApi } from "./modules/book/api/book.api";
 import { BookModule } from "./modules/book/book.module";
@@ -12,9 +15,33 @@ import { LOAN_BOOK_QUERIES } from "./modules/loan/application/ports/loan-book.qu
 import type { LoanBookQueries } from "./modules/loan/application/ports/loan-book.queries";
 import { LoanModule } from "./modules/loan/loan.module";
 
-const PERSISTENCE_MODULES = {
+type PersistenceModules = {
+  [K in PersistenceKind]: (env: Extract<PersistenceEnv, { PERSISTENCE: K }>) => DynamicModule;
+};
+
+const PERSISTENCE_MODULES: PersistenceModules = {
   memory: (_env) => MemoryPersistenceModule.register({ errorDomain: PROJECT.name }),
-} satisfies { [K in PersistenceKind]: (env: Extract<Env, { PERSISTENCE: K }>) => DynamicModule };
+  pglite: (env) =>
+    PglitePersistenceModule.register({
+      errorDomain: PROJECT.name,
+      dataDir: env.PGLITE_DATA_DIR,
+      migrationsFolder: PERSISTENCE_MIGRATIONS.pglite,
+      onLockLost: (dataDir) => {
+        console.error(formatDataDirLockLost(dataDir));
+        process.exit(1);
+      },
+    }),
+};
+
+// The generic K ties a map row to its environment variant: over the union of variants the call does not resolve (TS #30581).
+function persistenceModuleOf<K extends PersistenceKind>(env: Extract<PersistenceEnv, { PERSISTENCE: K }>): DynamicModule {
+  const register: PersistenceModules[K] = PERSISTENCE_MODULES[env.PERSISTENCE];
+  return register(env);
+}
+
+export function persistenceModule(env: PersistenceEnv): DynamicModule {
+  return persistenceModuleOf(env);
+}
 
 @Module({})
 export class AppModule {
@@ -25,7 +52,7 @@ export class AppModule {
       imports: [
         AppConfigModule.register(env),
         HttpTransportModule.register({ errorDomain: PROJECT.name, errorTypeBase: PROJECT.errorTypeBase }),
-        PERSISTENCE_MODULES[env.PERSISTENCE](env),
+        persistenceModule(env),
         book,
         LoanModule.register({
           persistence: env.PERSISTENCE,

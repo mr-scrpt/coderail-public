@@ -9,6 +9,7 @@
     { "path": "../../packages/core" },
     { "path": "../../packages/identity" },
     { "path": "../../packages/transport/http" },
-    { "path": "../../packages/persistence/memory" }
+    { "path": "../../packages/persistence/memory" },
+    { "path": "../../packages/persistence/pglite" }
   ]
 }

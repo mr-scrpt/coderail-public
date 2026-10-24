@@ -1,5 +1,5 @@
 import { and, eq, getTableName } from "drizzle-orm";
-import type { InferSelectModel, SQL } from "drizzle-orm";
+import type { InferInsertModel, InferSelectModel, SQL } from "drizzle-orm";
 import type { PgColumn, PgInsertValue, PgTable, PgUpdateSetSource } from "drizzle-orm/pg-core";
 import { AppErrors, err, ok, ERROR_REASONS } from "@packages/core";
 import type { AppError, Result } from "@packages/core";
@@ -21,6 +21,9 @@ export type PgliteIdTable = PgTable & { readonly id: PgColumn };
 
 export type PgliteRow<T extends PgliteIdTable> = InferSelectModel<T> & { id: string };
 
+// The insert row has no columns filled by the database (GENERATED ALWAYS AS IDENTITY); a row that was read also works as an insert row.
+export type PgliteInsertRow<T extends PgliteIdTable> = InferInsertModel<T> & { id: string };
+
 // Queries go through current(): inside a block, its transaction; outside a block, the root database.
 // drizzle row types do not reduce over the parameter T, so queries are built over the base PgTable, and the row is cast to PgliteRow<T>.
 export class PgliteTable<T extends PgliteIdTable> {
@@ -29,12 +32,12 @@ export class PgliteTable<T extends PgliteIdTable> {
   constructor(
     private readonly db: PgliteDb,
     private readonly table: T,
-    private readonly constraints: PgliteConstraints<PgliteRow<T>>,
+    private readonly constraints: PgliteConstraints<PgliteInsertRow<T>>,
   ) {
     this.base = table;
   }
 
-  async insert(record: PgliteRow<T>): Promise<Result<PgliteRow<T>>> {
+  async insert(record: PgliteInsertRow<T>): Promise<Result<PgliteRow<T>>> {
     const inserted = await pgliteRun(
       () => this.db.current().insert(this.base).values(record as PgInsertValue<PgliteIdTable>).returning(),
       record,

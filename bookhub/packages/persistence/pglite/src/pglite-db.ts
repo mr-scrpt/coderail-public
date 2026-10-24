@@ -9,7 +9,7 @@ import type { Page, PageRequest, Result } from "@packages/core";
 import { decodeOffsetToken, encodeOffsetToken } from "./page-token";
 import { acquireDataDirLock, PGLITE_LOCK } from "./pglite-lock";
 import { PgliteTable } from "./pglite-table";
-import type { PgliteConstraints, PgliteIdTable, PgliteRow } from "./pglite-table";
+import type { PgliteConstraints, PgliteIdTable, PgliteInsertRow } from "./pglite-table";
 
 export const PGLITE_PERSISTENCE_OPTIONS = Symbol("PglitePersistenceOptions");
 
@@ -70,7 +70,7 @@ export class PgliteDb {
     return this.openFrame()?.tx ?? this.root;
   }
 
-  table<T extends PgliteIdTable>(table: T, constraints: PgliteConstraints<PgliteRow<T>>): PgliteTable<T> {
+  table<T extends PgliteIdTable>(table: T, constraints: PgliteConstraints<PgliteInsertRow<T>>): PgliteTable<T> {
     return new PgliteTable(this, table, constraints);
   }
 

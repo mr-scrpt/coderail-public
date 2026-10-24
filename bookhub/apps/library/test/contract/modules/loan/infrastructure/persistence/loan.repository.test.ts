@@ -19,7 +19,7 @@ function loan(id: string, bookId: string): Loan {
 }
 
 it("loan same id refused by the declared key", async () => {
-  const { loanRepository } = createPersistence();
+  const { loanRepository } = await createPersistence();
 
   const first = await loanRepository.add(loan(LOAN_ID, BOOK_ID));
   const same = await loanRepository.add(loan(LOAN_ID, OTHER_BOOK_ID));
@@ -29,7 +29,7 @@ it("loan same id refused by the declared key", async () => {
 });
 
 it("loan second active loan of a book refused by the declared key", async () => {
-  const { loanRepository } = createPersistence();
+  const { loanRepository } = await createPersistence();
 
   const first = await loanRepository.add(loan(LOAN_ID, BOOK_ID));
   const second = await loanRepository.add(loan(NEXT_LOAN_ID, BOOK_ID));
@@ -39,7 +39,7 @@ it("loan second active loan of a book refused by the declared key", async () => 
 });
 
 it("loan returned frees the book for a new loan", async () => {
-  const { loanRepository } = createPersistence();
+  const { loanRepository } = await createPersistence();
   await loanRepository.add(loan(LOAN_ID, BOOK_ID));
 
   const marked = await loanRepository.markReturned(LOAN_ID);
@@ -50,7 +50,7 @@ it("loan returned frees the book for a new loan", async () => {
 });
 
 it("loan return of a returned loan refused by the guard", async () => {
-  const { loanRepository } = createPersistence();
+  const { loanRepository } = await createPersistence();
   await loanRepository.add(loan(LOAN_ID, BOOK_ID));
   await loanRepository.markReturned(LOAN_ID);
 
@@ -60,7 +60,7 @@ it("loan return of a returned loan refused by the guard", async () => {
 });
 
 it("loan renew with a stale due date aborted by the guard", async () => {
-  const { loanRepository } = createPersistence();
+  const { loanRepository } = await createPersistence();
   await loanRepository.add(loan(LOAN_ID, BOOK_ID));
 
   const stale = await loanRepository.renew(LOAN_ID, "2026-10-20T10:00:00.000Z", "2026-11-03T10:00:00.000Z");

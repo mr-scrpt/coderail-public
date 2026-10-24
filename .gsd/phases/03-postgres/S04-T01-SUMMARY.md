@@ -57,4 +57,4 @@ blocker_discovered: false
 - `bookhub/packages/persistence/memory/src/index.ts`
 - `bookhub/packages/persistence/memory/package.json`
 - `bookhub/packages/persistence/memory/test/unit/memory-migrations.test.ts`
-<!-- gsd:state-version=426:1 -->
+<!-- gsd:state-version=442:1 -->
