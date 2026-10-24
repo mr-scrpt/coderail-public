@@ -23,16 +23,25 @@ beforeEach(() => {
   bookQueries = mock<BookQueries>();
   bookQueries.getBook.mockResolvedValue(AVAILABLE_BOOK);
   transaction = mock<Transaction>();
-  transaction.run.mockImplementation((work) => work());
+  transaction.write.mockImplementation((work) => work());
+  transaction.read.mockImplementation((work) => work());
   bookRepository = mock<BookRepository>();
   bookRepository.markWithdrawn.mockImplementation(async (id) => ok({ ...AVAILABLE_BOOK, id, status: "WITHDRAWN" }));
   bookEventRepository = mock<BookEventRepository>();
   bookEventRepository.add.mockImplementation(async (bookEvent) => ok(bookEvent));
-  handler = new WithdrawBookCommandHandler(bookQueries, transaction, bookRepository, bookEventRepository);
+  handler = new WithdrawBookCommandHandler(transaction, bookQueries, bookRepository, bookEventRepository);
 });
 
+function expectNoTransaction(): void {
+  expect(transaction.write).not.toHaveBeenCalled();
+  expect(transaction.read).not.toHaveBeenCalled();
+  expect(bookRepository.markWithdrawn).not.toHaveBeenCalled();
+  expect(bookEventRepository.add).not.toHaveBeenCalled();
+}
+
 function expectNoWrite(): void {
-  expect(transaction.run).not.toHaveBeenCalled();
+  expect(transaction.write).toHaveBeenCalledTimes(1);
+  expect(transaction.read).not.toHaveBeenCalled();
   expect(bookRepository.markWithdrawn).not.toHaveBeenCalled();
   expect(bookEventRepository.add).not.toHaveBeenCalled();
 }
@@ -42,7 +51,8 @@ it("withdraw book marks the available book withdrawn and writes its WITHDRAWN ev
 
   expect(withdrawn).toEqual({ ok: true, value: { ...AVAILABLE_BOOK, status: "WITHDRAWN" } });
   expect(bookQueries.getBook).toHaveBeenCalledWith({ id: BOOK_ID });
-  expect(transaction.run).toHaveBeenCalledTimes(1);
+  expect(transaction.write).toHaveBeenCalledTimes(1);
+  expect(transaction.read).not.toHaveBeenCalled();
   expect(bookRepository.markWithdrawn).toHaveBeenCalledWith(BOOK_ID);
   expect(bookEventRepository.add).toHaveBeenCalledWith(expect.objectContaining({ bookId: BOOK_ID, kind: "WITHDRAWN" }));
 });
@@ -55,7 +65,7 @@ it("withdraw book with a bad id refused before reading", async () => {
     error: expect.objectContaining({ code: "VALIDATION_FAILED", reason: "BOOK_INVALID", domain: "book" }),
   });
   expect(bookQueries.getBook).not.toHaveBeenCalled();
-  expectNoWrite();
+  expectNoTransaction();
 });
 
 it("withdraw book of a missing book refused as not found", async () => {

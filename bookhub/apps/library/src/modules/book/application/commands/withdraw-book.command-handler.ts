@@ -18,21 +18,20 @@ import { BOOK_QUERIES } from "../ports/book.queries";
 @Injectable()
 export class WithdrawBookCommandHandler {
   constructor(
-    @Inject(BOOK_QUERIES) private readonly bookQueries: BookQueries,
     @Inject(TRANSACTION) private readonly transaction: Transaction,
+    @Inject(BOOK_QUERIES) private readonly bookQueries: BookQueries,
     @Inject(BOOK_REPOSITORY) private readonly bookRepository: BookRepository,
     @Inject(BOOK_EVENT_REPOSITORY) private readonly bookEventRepository: BookEventRepository,
   ) {}
 
   async execute(command: WithdrawBookCommand): AppResult<BookOutcome> {
-    return Pipeline.start<WithdrawBookContext>()
+    return Pipeline.command<WithdrawBookContext>()
       .accept((p) => p
         .normalize((ctx) => this.normalizeCommand(ctx))
         .validate((ctx) => checkSchema(WithdrawBookCommandSchema, ctx.command, BOOK_INVALID_INPUT)))
-      .inspect((p) => p
-        .load((ctx) => this.takeBook(ctx))
-        .ensure((ctx) => this.ensureAvailable(ctx)))
       .transact(this.transaction, (p) => p
+        .load((ctx) => this.takeBook(ctx))
+        .ensure((ctx) => this.ensureAvailable(ctx))
         .write((ctx) => this.markWithdrawn(ctx))
         .write((ctx) => this.addBookEvent(ctx)))
       .map((ctx) => this.toOutcome(ctx))

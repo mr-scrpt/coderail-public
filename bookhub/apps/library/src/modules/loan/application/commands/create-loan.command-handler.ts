@@ -21,24 +21,23 @@ import { LOAN_QUERIES } from "../ports/loan.queries";
 @Injectable()
 export class CreateLoanCommandHandler {
   constructor(
+    @Inject(TRANSACTION) private readonly transaction: Transaction,
     @Inject(LOAN_BOOK_QUERIES) private readonly loanBookQueries: LoanBookQueries,
     @Inject(LOAN_QUERIES) private readonly loanQueries: LoanQueries,
-    @Inject(TRANSACTION) private readonly transaction: Transaction,
     @Inject(LOAN_REPOSITORY) private readonly loanRepository: LoanRepository,
     @Inject(LOAN_EVENT_REPOSITORY) private readonly loanEventRepository: LoanEventRepository,
   ) {}
 
   async execute(command: CreateLoanCommand): AppResult<LoanOutcome> {
-    return Pipeline.start<CreateLoanContext>()
+    return Pipeline.command<CreateLoanContext>()
       .accept((p) => p
         .normalize((ctx) => this.normalizeCommand(ctx))
         .validate((ctx) => checkSchema(CreateLoanCommandSchema, ctx.command, LOAN_INVALID_INPUT)))
-      .inspect((p) => p
+      .transact(this.transaction, (p) => p
         .ensure((ctx) => this.ensureLoanAbsent(ctx))
         .ensure((ctx) => this.ensureBookExists(ctx))
         .ensure((ctx) => this.ensureBookAvailable(ctx))
-        .ensure((ctx) => this.ensureBookFree(ctx)))
-      .transact(this.transaction, (p) => p
+        .ensure((ctx) => this.ensureBookFree(ctx))
         .write((ctx) => this.addLoan(ctx))
         .write((ctx) => this.addLoanEvent(ctx)))
       .map((ctx) => this.toOutcome(ctx))

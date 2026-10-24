@@ -30,16 +30,25 @@ beforeEach(() => {
   loanQueries.existsById.mockResolvedValue(false);
   loanQueries.existsActiveByBookId.mockResolvedValue(false);
   transaction = mock<Transaction>();
-  transaction.run.mockImplementation((work) => work());
+  transaction.write.mockImplementation((work) => work());
+  transaction.read.mockImplementation((work) => work());
   loanRepository = mock<LoanRepository>();
   loanRepository.add.mockImplementation(async (loan) => ok(loan));
   loanEventRepository = mock<LoanEventRepository>();
   loanEventRepository.add.mockImplementation(async (loanEvent) => ok(loanEvent));
-  handler = new CreateLoanCommandHandler(loanBookQueries, loanQueries, transaction, loanRepository, loanEventRepository);
+  handler = new CreateLoanCommandHandler(transaction, loanBookQueries, loanQueries, loanRepository, loanEventRepository);
 });
 
+function expectNoTransaction(): void {
+  expect(transaction.write).not.toHaveBeenCalled();
+  expect(transaction.read).not.toHaveBeenCalled();
+  expect(loanRepository.add).not.toHaveBeenCalled();
+  expect(loanEventRepository.add).not.toHaveBeenCalled();
+}
+
 function expectNoWrite(): void {
-  expect(transaction.run).not.toHaveBeenCalled();
+  expect(transaction.write).toHaveBeenCalledTimes(1);
+  expect(transaction.read).not.toHaveBeenCalled();
   expect(loanRepository.add).not.toHaveBeenCalled();
   expect(loanEventRepository.add).not.toHaveBeenCalled();
 }
@@ -51,7 +60,8 @@ it("create loan writes an active loan due one loan period after issue and its IS
   const loan = created.ok ? created.value : undefined;
   expect(loan).toMatchObject({ id: LOAN_ID, bookId: BOOK_ID, memberId: "member-1", status: "ACTIVE" });
   expect(Date.parse(loan?.dueAt ?? "") - Date.parse(loan?.issuedAt ?? "")).toBe(LOAN_PERIOD.durationMs);
-  expect(transaction.run).toHaveBeenCalledTimes(1);
+  expect(transaction.write).toHaveBeenCalledTimes(1);
+  expect(transaction.read).not.toHaveBeenCalled();
   expect(loanRepository.add).toHaveBeenCalledWith(loan);
   expect(loanEventRepository.add).toHaveBeenCalledWith(
     expect.objectContaining({ loanId: LOAN_ID, kind: "ISSUED", occurredAt: loan?.issuedAt }),
@@ -75,7 +85,7 @@ it.each([
     }),
   });
   expect(loanQueries.existsById).not.toHaveBeenCalled();
-  expectNoWrite();
+  expectNoTransaction();
 });
 
 it("create loan with a taken id refused as already existing", async () => {

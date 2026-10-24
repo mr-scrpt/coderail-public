@@ -1,6 +1,6 @@
 import { Inject, Injectable } from "@nestjs/common";
-import { AppErrors, err, ok, Pipeline, checkSchema } from "@packages/core";
-import type { AppResult } from "@packages/core";
+import { AppErrors, err, ok, Pipeline, checkSchema, TRANSACTION } from "@packages/core";
+import type { AppResult, Transaction } from "@packages/core";
 import { bookNormalizer } from "../../domain/book.normalizer";
 import { BOOK_ERROR_DOMAIN, BOOK_ERROR_REASONS, BOOK_INVALID_INPUT } from "../constants/book.constant-error-codes";
 import type { BookView } from "./book.view";
@@ -12,14 +12,17 @@ import { BOOK_QUERIES } from "../ports/book.queries";
 
 @Injectable()
 export class GetBookQueryHandler {
-  constructor(@Inject(BOOK_QUERIES) private readonly bookQueries: BookQueries) {}
+  constructor(
+    @Inject(TRANSACTION) private readonly transaction: Transaction,
+    @Inject(BOOK_QUERIES) private readonly bookQueries: BookQueries,
+  ) {}
 
   async execute(query: GetBookQuery): AppResult<BookView> {
-    return Pipeline.start<GetBookContext>()
+    return Pipeline.query<GetBookContext>()
       .accept((p) => p
         .normalize((ctx) => this.normalizeQuery(ctx))
         .validate((ctx) => checkSchema(GetBookQuerySchema, ctx.query, BOOK_INVALID_INPUT)))
-      .inspect((p) => p.load((ctx) => this.findBook(ctx)))
+      .transact(this.transaction, (p) => p.load((ctx) => this.findBook(ctx)))
       .map((ctx) => this.toView(ctx))
       .run({ query });
   }
