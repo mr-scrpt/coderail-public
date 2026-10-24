@@ -5,21 +5,41 @@ import type { Migrations } from "@packages/core";
 import { createApp } from "@apps/library/app";
 import { AppModule } from "@apps/library/app.module";
 import { envSchema, formatEnvError } from "@apps/library/bootstrap/config/env.schema-config";
-import type { Env } from "@apps/library/bootstrap/config/env.schema-config";
+import type { Env, PersistenceKind } from "@apps/library/bootstrap/config/env.schema-config";
+import { runDatabases } from "../../support/postgres-run";
 
 export const MISSING_ID = "00000000-0000-0000-0000-000000000000";
 
-// Configuration with the same schema as in main.ts: PORT is set by the e2e project, PERSISTENCE and PGLITE_DATA_DIR by the test:memory and test:pglite scripts.
-function readEnv(): Env {
+type RunEnvVariants = {
+  [K in PersistenceKind]: (env: Extract<Env, { PERSISTENCE: K }>) => Promise<Env>;
+};
+
+// Environment of a single app launch: memory and pglite with memory:// are new each time anyway,
+// postgres gets its own database: a clone of the run template with migrations, under the app role from DATABASE_URL.
+const RUN_ENV_VARIANTS: RunEnvVariants = {
+  memory: async (env) => env,
+  pglite: async (env) => env,
+  postgres: async (env) => ({ ...env, DATABASE_URL: await (await runDatabases()).clone(env.DATABASE_URL) }),
+};
+
+// The generic K ties a map row to its environment variant: over the union of variants the call does not resolve (TS #30581).
+function runEnvOf<K extends PersistenceKind>(env: Extract<Env, { PERSISTENCE: K }>): Promise<Env> {
+  const prepare: RunEnvVariants[K] = RUN_ENV_VARIANTS[env.PERSISTENCE];
+  return prepare(env);
+}
+
+// Configuration with the same schema as in main.ts: PORT is set by the e2e project, PERSISTENCE and PGLITE_DATA_DIR by the test:memory and test:pglite scripts,
+// DATABASE_URL for test:postgres comes from bookhub/.env via Nx.
+function readEnv(): Promise<Env> {
   const parsed = envSchema.safeParse(process.env);
   if (!parsed.success) {
     throw new Error(formatEnvError(parsed.error));
   }
-  return parsed.data;
+  return runEnvOf(parsed.data);
 }
 
 // The same sequence as in CI: first db:migrate with the same contract, then the launch.
-// On memory apply does nothing, on pglite with memory:// the database is new each time.
+// On memory apply does nothing, on pglite with memory:// the database is new each time, on a postgres clone the migrations are already applied.
 async function migrateAndInit(app: INestApplication): Promise<INestApplication> {
   await app.get<Migrations>(MIGRATIONS).apply();
   await app.init();
@@ -28,12 +48,12 @@ async function migrateAndInit(app: INestApplication): Promise<INestApplication> 
 
 // The whole app, as main.ts assembles it, but without a port: supertest talks to its HTTP server.
 export async function startApp(): Promise<INestApplication> {
-  return migrateAndInit(await createApp(readEnv()));
+  return migrateAndInit(await createApp(await readEnv()));
 }
 
 // The same app through the Nest testing module with a single provider replaced.
 export async function startAppWith(token: symbol | string, value: unknown): Promise<INestApplication> {
-  const moduleRef = await Test.createTestingModule({ imports: [AppModule.register(readEnv())] })
+  const moduleRef = await Test.createTestingModule({ imports: [AppModule.register(await readEnv())] })
     .overrideProvider(token)
     .useValue(value)
     .compile();

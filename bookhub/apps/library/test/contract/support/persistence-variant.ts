@@ -33,6 +33,7 @@ import { PgliteLoanEventQueries } from "@apps/library/modules/loan/infrastructur
 import { PostgresLoanRepository } from "@apps/library/modules/loan/infrastructure/persistence/repositories/postgres-loan.repository";
 import { PostgresLoanEventRepository } from "@apps/library/modules/loan/infrastructure/persistence/repositories/postgres-loan-event.repository";
 import { PostgresLoanEventQueries } from "@apps/library/modules/loan/infrastructure/persistence/repositories/postgres-loan-event.queries";
+import { closeBeforeDrop, runDatabases } from "../../support/postgres-run";
 
 export interface PersistencePorts {
   bookRepository: BookRepository;
@@ -82,14 +83,15 @@ const PERSISTENCE_VARIANTS: PersistenceVariants = {
       loanEventQueries: new PgliteLoanEventQueries(db),
     };
   },
-  // The database is taken by DATABASE_URL as is: the schema on it is laid down by db:migrate.
+  // Each call gets its own database: a clone of the run template with migrations, under the app role from DATABASE_URL.
   postgres: async (env) => {
     const options: PostgresPersistenceOptions = {
       errorDomain: PROJECT.name,
-      databaseUrl: env.DATABASE_URL,
+      databaseUrl: await (await runDatabases()).clone(env.DATABASE_URL),
       migrationsFolder: PERSISTENCE_MIGRATIONS.postgres,
     };
     const db = await PostgresDb.open(options);
+    closeBeforeDrop(() => db.close());
     return {
       bookRepository: new PostgresBookRepository(db),
       bookEventRepository: new PostgresBookEventRepository(db),

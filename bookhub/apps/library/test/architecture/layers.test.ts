@@ -115,6 +115,10 @@ const CASES: { name: string; expected: Violation[] }[] = [
       ),
       violation(`${BOOK}/book.module.ts`, 1, RESTRICTED_IMPORTS, RESTRICTED("@packages/transport-http/src/app-error.filter")),
       violation(BOOK_ENTITY, 1, RESTRICTED_IMPORTS, RESTRICTED("@packages/core/src/result")),
+      // The testing subpath is open to tests only: src does not take it. Its file dist/src/testing/… is not part of any boundaries element,,
+      // so the same line is also flagged as an unknown dependency.
+      violation("src/main.ts", 1, UNKNOWN_DEPENDENCIES, UNKNOWN_DEPENDENCY),
+      violation("src/main.ts", 1, RESTRICTED_IMPORTS, RESTRICTED("@packages/persistence-postgres/testing")),
     ],
   },
   {

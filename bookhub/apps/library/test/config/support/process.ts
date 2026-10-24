@@ -8,24 +8,26 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { readMigrationFiles } from "drizzle-orm/migrator";
+import type { PERSISTENCE_MIGRATIONS } from "@apps/library/bootstrap/config/persistence.constant-tuning";
 
 // Built processes, as they are launched `pnpm start` and `pnpm db:migrate`; cwd is the root of the app.
 export const MAIN = fileURLToPath(new URL("../../../dist/src/main.js", import.meta.url));
 export const MIGRATE = fileURLToPath(new URL("../../../dist/src/migrate.js", import.meta.url));
 const APP_ROOT = fileURLToPath(new URL("../../..", import.meta.url));
-const MIGRATIONS_FOLDER = fileURLToPath(new URL("../../../dist/migrations/pglite", import.meta.url));
 export const STACK_FRAME = /^\s+at .+:\d+:\d+\)?$/m;
 export const START_TIMEOUT_MS = 10_000;
 
 const running = new Set<ChildProcess>();
 const tempDirs = new Set<string>();
 
-// The child process gets only PATH and the variables of the case: PERSISTENCE of the parent does not leak.
+// The child process gets only PATH and the variables of the case: PERSISTENCE and the database addresses with passwords from the parent environment do not leak.
 export const envOf = (vars: Record<string, string>): NodeJS.ProcessEnv => ({ PATH: process.env.PATH, ...vars });
 
-// Names of local migrations, read the same way as the drizzle-orm migrator does.
-export const localMigrations = (): readonly string[] =>
-  readMigrationFiles({ migrationsFolder: MIGRATIONS_FOLDER }).map((file) => file.name);
+// Names of local migrations of the variant from the built folder, read the same way as the drizzle-orm migrator does.
+export const localMigrations = (kind: keyof typeof PERSISTENCE_MIGRATIONS): readonly string[] =>
+  readMigrationFiles({ migrationsFolder: fileURLToPath(new URL(`../../../dist/migrations/${kind}`, import.meta.url)) }).map(
+    (file) => file.name,
+  );
 
 export function runSync(script: string, vars: Record<string, string>): SpawnSyncReturns<string> {
   return spawnSync("node", [script], { cwd: APP_ROOT, env: envOf(vars), encoding: "utf8", timeout: START_TIMEOUT_MS });

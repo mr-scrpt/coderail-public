@@ -13,6 +13,11 @@ const PACKAGE_ENTRY = {
   group: ["@packages/*/**"],
   message: "project-entry: an @packages/* package is imported only through the entry point",
 };
+// The testing subpath is also open to app tests: the entry point of the package test harness (D104); src does not take it.
+const PACKAGE_TESTING_ENTRY = {
+  group: ["@packages/*/**", "!@packages/*/testing"],
+  message: "project-entry: an @packages/* package is imported only through the entry point, by tests also through the testing subpath",
+};
 const APPLICATION_FORBIDDEN_PACKAGES = [
   "express",
   "@nestjs/core",
@@ -182,22 +187,31 @@ export default [
     },
   },
   // The own app is taken by the @apps/<own>/… alias, a foreign one in no way. The no-restricted-imports rule is replaced entirely,
-  // so the prohibition of deep package import is repeated here.
-  ...APPS.map((app) => ({
-    files: [`apps/${app}/**/*.ts`],
-    rules: {
-      "no-restricted-imports": [
-        "error",
-        {
-          patterns: [
-            PACKAGE_ENTRY,
-            {
-              group: ["@apps/**", `!@apps/${app}`, `!@apps/${app}/**`],
-              message: `app-entry: app ${app} does not take a foreign @apps/* app`,
-            },
-          ],
-        },
-      ],
+  // so the prohibition of deep package import is repeated here; for test/ it comes with its own testing subpath.
+  ...APPS.flatMap((app) => [
+    { files: [`apps/${app}/**/*.ts`], rules: appImports(app, PACKAGE_ENTRY) },
+    // Layer samples live in test/ but are linted as src.
+    {
+      files: [`apps/${app}/test/**/*.ts`],
+      ignores: [`apps/${app}/test/architecture/cases/**`],
+      rules: appImports(app, PACKAGE_TESTING_ENTRY),
     },
-  })),
+  ]),
 ];
+
+function appImports(app, packageEntry) {
+  return {
+    "no-restricted-imports": [
+      "error",
+      {
+        patterns: [
+          packageEntry,
+          {
+            group: ["@apps/**", `!@apps/${app}`, `!@apps/${app}/**`],
+            message: `app-entry: app ${app} does not take a foreign @apps/* app`,
+          },
+        ],
+      },
+    ],
+  };
+}

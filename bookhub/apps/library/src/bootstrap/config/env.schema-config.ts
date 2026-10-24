@@ -33,3 +33,7 @@ export function formatDataDirInUse(dataDir: string): string {
 export function formatDatabaseUnavailable(variable: string): string {
   return `Postgres at ${variable} is unreachable — start it: docker compose --profile native up -d`;
 }
+
+export function formatMigrationsDenied(variable: string, reason: string): string {
+  return `Role at ${variable} cannot apply migrations (${reason}) — run db:migrate under the migration role`;
+}

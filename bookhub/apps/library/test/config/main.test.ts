@@ -2,7 +2,8 @@ import type { ChildProcess } from "node:child_process";
 import { afterEach, expect, it } from "vitest";
 import { PGLITE_LOCK } from "@packages/persistence-pglite";
 import { formatPendingMigrations } from "@apps/library/app";
-import { envSchema, formatDataDirInUse, formatEnvError } from "@apps/library/bootstrap/config/env.schema-config";
+import { envSchema, formatDatabaseUnavailable, formatDataDirInUse, formatEnvError } from "@apps/library/bootstrap/config/env.schema-config";
+import { CLOSED_PORT_PASSWORD, closedPortUrl, emptyDatabase } from "./support/database";
 import {
   cleanup,
   freePort,
@@ -70,7 +71,7 @@ it("main refuses pglite with pending migrations before the app starts", async ()
 
   expect(result.status).toBe(1);
   expect(result.stdout).toBe("");
-  expect(result.stderr).toBe(`${formatPendingMigrations(localMigrations())}\n`);
+  expect(result.stderr).toBe(`${formatPendingMigrations(localMigrations("pglite"))}\n`);
   expect(result.stderr).not.toMatch(STACK_FRAME);
 }, 2 * START_TIMEOUT_MS);
 
@@ -114,3 +115,36 @@ it("main takes over a pglite directory after its holder was killed", async () =>
   expect(next.status).toBe(404);
   expect(Date.now() - killedAt).toBeLessThan(PGLITE_LOCK.staleMs + LOCK_TAKEOVER_MARGIN_MS);
 }, 3 * PGLITE_LOCK.staleMs);
+
+// Lagging postgres database gives the same failure as pglite: exit code 1, stderr has only the list of migrations, no stack.
+it("main refuses postgres with pending migrations before the app starts", async () => {
+  const { appUrl } = await emptyDatabase();
+
+  const result = runSync(MAIN, { PERSISTENCE: "postgres", DATABASE_URL: appUrl, PORT: "0" });
+
+  expect(result.status).toBe(1);
+  expect(result.stdout).toBe("");
+  expect(result.stderr).toBe(`${formatPendingMigrations(localMigrations("postgres"))}\n`);
+  expect(result.stderr).not.toMatch(STACK_FRAME);
+}, 2 * START_TIMEOUT_MS);
+
+// Migrations run under the migrations role, the app under the app role, as in compose.
+it("main starts with PERSISTENCE=postgres after db:migrate and stops on SIGTERM", async () => {
+  const { migrationUrl, appUrl } = await emptyDatabase();
+  expect(runSync(MIGRATE, { PERSISTENCE: "postgres", DATABASE_URL: migrationUrl }).status).toBe(0);
+  const port = await freePort();
+  const started = spawnApp({ PERSISTENCE: "postgres", DATABASE_URL: appUrl, PORT: String(port) });
+
+  expect(await statusOf(started, `http://127.0.0.1:${port}/nope`)).toBe(404);
+
+  expect(await stop(started, "SIGTERM")).toBe(0);
+}, 3 * START_TIMEOUT_MS);
+
+it("main refuses an unreachable postgres before the app starts", async () => {
+  const result = runSync(MAIN, { PERSISTENCE: "postgres", DATABASE_URL: await closedPortUrl(), PORT: "0" });
+
+  expect(result.status).toBe(1);
+  expect(result.stdout).toBe("");
+  expect(result.stderr).toBe(`${formatDatabaseUnavailable("DATABASE_URL")}\n`);
+  expect(result.stderr).not.toContain(CLOSED_PORT_PASSWORD);
+}, START_TIMEOUT_MS);

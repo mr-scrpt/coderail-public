@@ -1,5 +1,6 @@
 import { Inject, Injectable } from "@nestjs/common";
 import { sql } from "drizzle-orm";
+import { DrizzleQueryError } from "drizzle-orm/errors";
 import { readMigrationFiles } from "drizzle-orm/migrator";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { migrate } from "drizzle-orm/node-postgres/migrator";
@@ -9,6 +10,17 @@ import type { PostgresDb, PostgresExecutor, PostgresPersistenceOptions, Postgres
 
 // The session lock key shared by all processes that apply migrations to one database; no other code of the package takes it.
 const MIGRATION_LOCK_KEY = 2_026_102_400_001;
+// SQLSTATE insufficient_privilege: the role has no right to create objects.
+const INSUFFICIENT_PRIVILEGE = "42501";
+
+// Migrations are applied by a role without the right to create objects, for example the application role instead of the migrations role.
+// The server text names only the object (permission denied for database …): it has no address or password; cause is not stored.
+export class PostgresMigrationsDeniedError extends Error {
+  constructor(readonly reason: string) {
+    super(`Postgres refused migrations: ${reason}`);
+    this.name = "PostgresMigrationsDeniedError";
+  }
+}
 
 // drizzle-kit migrations are applied by the drizzle-orm migrator: drizzle-kit migrate would read its own config and environment itself.
 // Concurrent runs go one at a time under pg_advisory_lock, and pending is recomputed under it (Nomulus db/README.md:360-370).
@@ -30,7 +42,7 @@ export class PostgresMigrations implements Migrations {
       try {
         const pending = await this.pendingIn(locked);
         if (pending.length > 0) {
-          await migrate(locked, { migrationsFolder: this.options.migrationsFolder });
+          await migrate(locked, { migrationsFolder: this.options.migrationsFolder }).catch(refuseDenied);
         }
         return pending;
       } finally {
@@ -56,4 +68,12 @@ async function appliedNames(executor: PostgresExecutor): Promise<ReadonlySet<str
   }
   const applied = await executor.execute<{ name: string | null }>(sql`select name from drizzle.__drizzle_migrations`);
   return new Set(applied.rows.flatMap((row) => (row.name === null ? [] : [row.name])));
+}
+
+function refuseDenied(error: unknown): never {
+  const cause = error instanceof DrizzleQueryError ? error.cause : undefined;
+  if (cause instanceof Error && (cause as { code?: unknown }).code === INSUFFICIENT_PRIVILEGE) {
+    throw new PostgresMigrationsDeniedError(cause.message);
+  }
+  throw error;
 }

@@ -11,13 +11,15 @@
   "scripts": {
     "build": "tsc -b tsconfig.build.json && node -e \"require('node:fs').cpSync('migrations','dist/migrations',{recursive:true})\"",
     "start": "node --env-file-if-exists=.env dist/src/main.js",
-    "db:generate": "drizzle-kit generate --config drizzle.config.ts",
+    "db:generate:pglite": "drizzle-kit generate --config drizzle.pglite.config.ts",
+    "db:generate:postgres": "drizzle-kit generate --config drizzle.postgres.config.ts",
     "db:migrate": "node --env-file-if-exists=.env dist/src/migrate.js",
     "lint": "eslint .",
     "lint:docs": "remark --rc-path .remarkrc.mjs --frail --quiet --no-stdout ../../../docs/architecture.md ../../../docs/wire-contract.md ../../../docs/idempotency.md ../../README.md README.md ../../../.claude/skills/symmetry/SKILL.md ../../../.claude/skills/symmetry/examples.md",
     "test:unit": "vitest run --project unit",
     "test:memory": "PERSISTENCE=memory vitest run --project contract --project e2e",
     "test:pglite": "PERSISTENCE=pglite PGLITE_DATA_DIR=memory:// vitest run --project contract --project e2e",
+    "test:postgres": "PERSISTENCE=postgres vitest run --project contract --project e2e",
     "test:architecture": "vitest run --project architecture",
     "test:config": "vitest run --project config"
   },
@@ -29,6 +31,7 @@
     "@packages/identity": "workspace:*",
     "@packages/persistence-memory": "workspace:*",
     "@packages/persistence-pglite": "workspace:*",
+    "@packages/persistence-postgres": "workspace:*",
     "@packages/transport-http": "workspace:*",
     "class-transformer": "0.5.1",
     "class-validator": "0.15.1",
@@ -79,6 +82,7 @@
           "test:architecture",
           "test:memory",
           "test:pglite",
+          "test:postgres",
           "test:config"
         ]
       }
