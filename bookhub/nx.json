@@ -30,6 +30,10 @@
       "dependsOn": ["^build"],
       "cache": false
     },
+    "test:pglite": {
+      "dependsOn": ["^build"],
+      "cache": false
+    },
     "test:config": {
       "dependsOn": ["build"],
       "cache": false

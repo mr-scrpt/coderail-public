@@ -16,6 +16,7 @@
     "lint:docs": "remark --rc-path .remarkrc.mjs --frail --quiet --no-stdout ../../../docs/architecture.md ../../../docs/wire-contract.md ../../../docs/idempotency.md ../../README.md README.md ../../../.claude/skills/symmetry/SKILL.md ../../../.claude/skills/symmetry/examples.md",
     "test:unit": "vitest run --project unit",
     "test:memory": "PERSISTENCE=memory vitest run --project contract --project e2e",
+    "test:pglite": "PERSISTENCE=pglite PGLITE_DATA_DIR=memory:// vitest run --project contract --project e2e",
     "test:architecture": "vitest run --project architecture",
     "test:config": "vitest run --project config"
   },
@@ -76,6 +77,7 @@
           "test:unit",
           "test:architecture",
           "test:memory",
+          "test:pglite",
           "test:config"
         ]
       }
