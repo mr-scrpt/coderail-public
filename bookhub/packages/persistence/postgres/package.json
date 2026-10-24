@@ -1,0 +1,59 @@
+{
+  "name": "@packages/persistence-postgres",
+  "version": "0.0.0",
+  "description": "Storage on Postgres via Drizzle: connection pool, table, drizzle-kit migration runner under a lock, run databases for tests",
+  "private": true,
+  "main": "./dist/src/index.js",
+  "types": "./dist/src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/src/index.d.ts",
+      "default": "./dist/src/index.js"
+    },
+    "./testing": {
+      "types": "./dist/src/testing/index.d.ts",
+      "default": "./dist/src/testing/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -b",
+    "lint": "eslint .",
+    "test:postgres": "vitest run --project postgres"
+  },
+  "dependencies": {
+    "@packages/core": "workspace:*",
+    "drizzle-orm": "1.0.0-rc.5",
+    "pg": "8.23.1"
+  },
+  "peerDependencies": {
+    "@nestjs/common": "11.2.7"
+  },
+  "devDependencies": {
+    "@nestjs/common": "11.2.7",
+    "@swc/core": "1.16.18",
+    "@types/node": "22.20.5",
+    "@types/pg": "8.23.1",
+    "class-transformer": "0.5.1",
+    "class-validator": "0.15.1",
+    "eslint": "10.13.0",
+    "reflect-metadata": "0.2.2",
+    "rxjs": "7.8.2",
+    "typescript": "5.9.3",
+    "unplugin-swc": "2.0.0",
+    "vite": "8.3.4",
+    "vitest": "5.0.5"
+  },
+  "nx": {
+    "tags": [
+      "scope:persistence"
+    ],
+    "targets": {
+      "test": {
+        "executor": "nx:noop",
+        "dependsOn": [
+          "test:postgres"
+        ]
+      }
+    }
+  }
+}
