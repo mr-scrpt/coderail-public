@@ -1,7 +1,7 @@
 {
   "name": "@packages/core",
   "version": "0.0.0",
-  "description": "Core: result, error, sectioned pipeline, transaction contract, schema helper, text normalization, page, reason sets",
+  "description": "Core: result, error, sectioned pipeline, transaction contract, migrations contract, schema helper, text normalization, page, reason sets",
   "private": true,
   "main": "./dist/src/index.js",
   "types": "./dist/src/index.d.ts",

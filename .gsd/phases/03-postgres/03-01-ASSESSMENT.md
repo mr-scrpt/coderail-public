@@ -91,4 +91,4 @@ FAIL - Шаги 1–4 и проверка ответов клиенту прой
 ## Gate
 
 Aggregate UAT gate saved as flag.
-<!-- gsd:state-version=316:1 -->
+<!-- gsd:state-version=411:1 -->

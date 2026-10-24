@@ -18,7 +18,7 @@
 - [x] **S02: Проверки по слоям** `risk:medium` `depends:[S01]`
   > After this: `nx run-many -t build lint test` зелёный; проверки разложены по слоям так же, как приложение, каждая часть — своя задача Nx, а `test` собирается из них, а не цепочкой скриптов; smoke даёт те же ответы на тот же набор случаев; раскладка проверок записана разделом в docs/architecture.md
 
-- [ ] **S03: Выбор хранилища настройкой** `risk:medium` `depends:[S02]`
+- [x] **S03: Выбор хранилища настройкой** `risk:medium` `depends:[S02]`
   > After this: `PERSISTENCE=memory node dist/src/main.js` поднимает приложение через AppModule.register; неизвестный или пропущенный вариант отклоняется zod-схемой до NestFactory.create коротким текстом z.prettifyError и кодом выхода 1, это доказывает набор config-cases с эталонами; проверки, зависящие от хранилища, проходят на memory отдельной задачей Nx
 
 - [ ] **S04: PGlite на Drizzle** `risk:high` `depends:[S03]`
@@ -44,4 +44,4 @@
 | S05 | @project/persistence-postgres (POSTGRES_DB, транзакция с повтором 40001/40P01), вариант postgres с обязательным DATABASE_URL, compose.yaml, Testcontainers, наборы postgres-*, test:postgres | S03, S04 (форма пакета Drizzle) |
 | S06 | Договор OperationKeys, OPERATION_KEYS и срок 24 часа в ядре; три реализации; заголовок Idempotency-Key → operationKey; роль claim; OPERATION_KEY_REUSED; уборка по @Interval | S04, S05 |
 | S07 | Документы, README, общая приёмка | S01–S06 |
-<!-- gsd:state-version=391:1 -->
+<!-- gsd:state-version=422:1 -->

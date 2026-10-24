@@ -1,0 +1,121 @@
+{
+  "runId": "uat:M003:S03:attempt-1",
+  "attempt": 1,
+  "milestoneId": "M003",
+  "sliceId": "S03",
+  "uatType": "runtime-executable",
+  "verdict": "PASS",
+  "gateVerdict": "pass",
+  "evaluatedAt": "2026-10-24T08:35:37.557Z",
+  "worktreeRoot": "/home/mr/Hellkitchen/selfspace/coderail-pi",
+  "sourceRevision": "sha256:92af545c4206774b4305da4a7f6133c9206558003f786b4f3d18a1cbb49eedad",
+  "browserToolsPresented": false,
+  "modePolicy": {
+    "browserTools": false,
+    "partialEligible": false,
+    "passWithHumanFollowUp": false,
+    "requiredAnyModes": [
+      "runtime"
+    ]
+  },
+  "checks": [
+    {
+      "id": "build-and-start-memory",
+      "description": "Шаг 1: сборка и запуск с PERSISTENCE=memory через AppModule.register",
+      "mode": "runtime",
+      "result": "PASS",
+      "evidence": [
+        {
+          "kind": "gsd_uat_exec",
+          "ref": "a501e47d-652c-4166-8251-4d43fa3a581c"
+        }
+      ],
+      "notes": "build exit=0; приложение стартовало, маршруты замаплены, процесс работал до убийства по timeout (код 124)."
+    },
+    {
+      "id": "invalid-config-rejected",
+      "description": "Шаг 2: без PERSISTENCE, pglite, пустая строка, PORT=abc — короткий текст prettifyError, без стека, код 1",
+      "mode": "runtime",
+      "result": "PASS",
+      "evidence": [
+        {
+          "kind": "gsd_uat_exec",
+          "ref": "5cc6ba2f-5e19-4a35-bb6e-92211fa885c5"
+        }
+      ],
+      "notes": "Во всех случаях «Invalid environment:» с ✖-строками, без стека, exit=1. pglite и пустая строка отклонены по PERSISTENCE (discriminator). Первые три случая шли с неустановленным PORT, поэтому в выводе есть и ошибка PORT; PORT=abc даёт ошибку только по PORT."
+    },
+    {
+      "id": "nx-test-build-lint",
+      "description": "Шаг 3: nx run-many test:memory test:config и build lint test",
+      "mode": "runtime",
+      "result": "PASS",
+      "evidence": [
+        {
+          "kind": "gsd_uat_exec",
+          "ref": "6f472350-64d7-4a40-8d26-3dbf5d4f7a15"
+        }
+      ],
+      "notes": "Оба прогона exit 0 (20 задач, всё успешно)."
+    }
+  ],
+  "presentation": {
+    "surface": "mcp",
+    "presentedTools": [
+      "gsd_uat_exec",
+      "gsd_uat_result_save",
+      "gsd_resume",
+      "gsd_milestone_status",
+      "gsd_journal_query",
+      "find",
+      "glob",
+      "grep",
+      "ls",
+      "read"
+    ],
+    "blockedTools": [
+      {
+        "name": "edit",
+        "reason": "forbidden during run-uat"
+      },
+      {
+        "name": "write",
+        "reason": "forbidden during run-uat"
+      },
+      {
+        "name": "gsd_exec",
+        "reason": "forbidden during run-uat"
+      },
+      {
+        "name": "gsd_summary_save",
+        "reason": "forbidden during run-uat"
+      },
+      {
+        "name": "gsd_save_gate_result",
+        "reason": "forbidden during run-uat"
+      },
+      {
+        "name": "search-the-web",
+        "reason": "forbidden during run-uat"
+      },
+      {
+        "name": "WebSearch",
+        "reason": "forbidden during run-uat"
+      },
+      {
+        "name": "Bash",
+        "reason": "forbidden during run-uat"
+      },
+      {
+        "name": "Write",
+        "reason": "forbidden during run-uat"
+      },
+      {
+        "name": "Edit",
+        "reason": "forbidden during run-uat"
+      }
+    ],
+    "toolPresentationPlanId": "run-uat/default-v1"
+  },
+  "notes": "Сборка, запуск с PERSISTENCE=memory, отказы при неверной настройке (короткий prettifyError, код 1) и nx build/lint/test прошли."
+}

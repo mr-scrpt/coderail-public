@@ -179,4 +179,4 @@ library:test:architecture зелёный: layers.test.ts — 13 тестов (12
 - `bookhub/apps/library/test/architecture/cases/workspace/package-library/packages/transport/http/src/boundary-case.ts`
 - `bookhub/apps/library/test/architecture/cases/workspace/persistence-memory-transport-http/packages/persistence/memory/src/boundary-case.ts`
 - `bookhub/apps/library/test/architecture/cases/workspace/transport-http-persistence-memory/packages/transport/http/src/boundary-case.ts`
-<!-- gsd:state-version=391:1 -->
+<!-- gsd:state-version=422:1 -->

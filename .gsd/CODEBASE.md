@@ -1,7 +1,7 @@
 # Codebase Map
 
-Generated: 2026-10-24T07:36:53Z | Files: 500 | Described: 0/500
-<!-- gsd:codebase-meta {"generatedAt":"2026-10-24T07:36:53Z","fingerprint":"742b6fcb5693edd58511c0733dc59f96dff08322","fileCount":500,"truncated":true} -->
+Generated: 2026-10-24T08:34:29Z | Files: 500 | Described: 0/500
+<!-- gsd:codebase-meta {"generatedAt":"2026-10-24T08:34:29Z","fingerprint":"bb6a0dcbc331ee2cd33c6fc849feaaeeb25905ae","fileCount":500,"truncated":true} -->
 Note: Truncated to first 500 files. Run with higher --max-files to include all.
 
 ### (root)/
@@ -29,6 +29,9 @@ Note: Truncated to first 500 files. Run with higher --max-files to include all.
 - `bookhub/apps/library/tsconfig.build.json`
 - `bookhub/apps/library/tsconfig.json`
 - `bookhub/apps/library/vitest.config.mts`
+
+### bookhub/apps/library/.vitest/json/
+- `bookhub/apps/library/.vitest/json/output.json`
 
 ### bookhub/apps/library/src/
 - `bookhub/apps/library/src/app.module.ts`
@@ -373,6 +376,9 @@ Note: Truncated to first 500 files. Run with higher --max-files to include all.
 ### bookhub/apps/library/test/architecture/support/
 - `bookhub/apps/library/test/architecture/support/eslint.ts`
 
+### bookhub/apps/library/test/config/
+- `bookhub/apps/library/test/config/main.test.ts`
+
 ### bookhub/apps/library/test/contract/modules/book/infrastructure/persistence/
 - `bookhub/apps/library/test/contract/modules/book/infrastructure/persistence/book-event.repository.test.ts`
 - `bookhub/apps/library/test/contract/modules/book/infrastructure/persistence/book.repository.test.ts`
@@ -392,6 +398,14 @@ Note: Truncated to first 500 files. Run with higher --max-files to include all.
 ### bookhub/apps/library/test/e2e/support/
 - `bookhub/apps/library/test/e2e/support/app.ts`
 - `bookhub/apps/library/test/e2e/support/problem.ts`
+
+### bookhub/apps/library/test/unit/bootstrap/config/
+- `bookhub/apps/library/test/unit/bootstrap/config/env.schema-config.test.ts`
+
+### bookhub/apps/library/test/unit/bootstrap/config/__snapshots__/env.schema-config/
+- `bookhub/apps/library/test/unit/bootstrap/config/__snapshots__/env.schema-config/invalid-port.txt`
+- `bookhub/apps/library/test/unit/bootstrap/config/__snapshots__/env.schema-config/missing-persistence.txt`
+- `bookhub/apps/library/test/unit/bootstrap/config/__snapshots__/env.schema-config/unknown-persistence.txt`
 
 ### bookhub/apps/library/test/unit/modules/book/application/commands/
 - `bookhub/apps/library/test/unit/modules/book/application/commands/create-book.command-handler.test.ts`
@@ -492,4 +506,4 @@ Note: Truncated to first 500 files. Run with higher --max-files to include all.
 - `spike/expected.json`
 
 ### spike/files/
-- *(231 files: 231 .ts)*
+- *(225 files: 225 .ts)*
