@@ -18,13 +18,18 @@ function check<Cur>(fn: (ctx: Cur) => AppResult<void>): Step<Cur, Cur> {
   };
 }
 
+function acceptStep<In>(build: (p: AcceptStart<In>) => AcceptDone<In>): Step<In, In> {
+  return build(new AcceptStart<In>()).fn;
+}
+
+// The block is built once but runs on every call of work: the transaction, by retrying the block,,
+// goes through all of its steps again.
 function transactAfter<In, Cur, Next>(
   fn: Step<In, Cur>,
-  transaction: Transaction,
-  build: (p: TransactStart<Cur>) => TransactSteps<Cur, Next>,
-): PipelineTransacted<In, Next> {
-  const block = build(new TransactStart<Cur>()).fn;
-  return new PipelineTransacted<In, Next>(chain(fn, (ctx) => transaction.run(() => block(ctx))));
+  block: Step<Cur, Next>,
+  open: (work: () => AppResult<Next>) => AppResult<Next>,
+): Step<In, Next> {
+  return chain(fn, (ctx) => open(() => block(ctx)));
 }
 
 function mapAfter<In, Cur, Out>(fn: Step<In, Cur>, map: (ctx: Cur) => Out): PipelineEnd<In, Out> {
@@ -32,57 +37,65 @@ function mapAfter<In, Cur, Out>(fn: Step<In, Cur>, map: (ctx: Cur) => Out): Pipe
 }
 
 export class Pipeline {
-  static start<In>(): PipelineStart<In> {
-    return new PipelineStart<In>();
+  static query<In>(): QueryStart<In> {
+    return new QueryStart<In>();
+  }
+
+  static command<In>(): CommandStart<In> {
+    return new CommandStart<In>();
   }
 }
 
-class PipelineStart<In> {
-  accept(build: (p: AcceptStart<In>) => AcceptDone<In>): PipelineAccepted<In, In> {
-    return new PipelineAccepted<In, In>(build(new AcceptStart<In>()).fn);
+class QueryStart<In> {
+  accept(build: (p: AcceptStart<In>) => AcceptDone<In>): QueryAccepted<In, In> {
+    return new QueryAccepted<In, In>(acceptStep(build));
   }
 }
 
-class PipelineAccepted<In, Cur> {
+class QueryAccepted<In, Cur> {
   constructor(private readonly fn: Step<In, Cur>) {}
-
-  inspect<Next>(build: (p: InspectStart<Cur>) => InspectSteps<Cur, Next>): PipelineInspected<In, Next> {
-    return new PipelineInspected<In, Next>(chain(this.fn, build(new InspectStart<Cur>()).fn));
-  }
 
   transact<Next>(
     transaction: Transaction,
-    build: (p: TransactStart<Cur>) => TransactSteps<Cur, Next>,
-  ): PipelineTransacted<In, Next> {
-    return transactAfter(this.fn, transaction, build);
+    build: (p: QueryBlockStart<Cur>) => QueryBlockSteps<Cur, Next>,
+  ): QueryTransacted<In, Next> {
+    const block = build(new QueryBlockStart<Cur>()).fn;
+    return new QueryTransacted<In, Next>(transactAfter(this.fn, block, (work) => transaction.read(work)));
   }
+}
+
+class QueryTransacted<In, Cur> {
+  constructor(private readonly fn: Step<In, Cur>) {}
 
   map<Out>(fn: (ctx: Cur) => Out): PipelineEnd<In, Out> {
     return mapAfter(this.fn, fn);
   }
 }
 
-class PipelineInspected<In, Cur> {
+class CommandStart<In> {
+  accept(build: (p: AcceptStart<In>) => AcceptDone<In>): CommandAccepted<In, In> {
+    return new CommandAccepted<In, In>(acceptStep(build));
+  }
+}
+
+class CommandAccepted<In, Cur> {
   constructor(private readonly fn: Step<In, Cur>) {}
 
   transact<Next>(
     transaction: Transaction,
-    build: (p: TransactStart<Cur>) => TransactSteps<Cur, Next>,
-  ): PipelineTransacted<In, Next> {
-    return transactAfter(this.fn, transaction, build);
-  }
-
-  map<Out>(fn: (ctx: Cur) => Out): PipelineEnd<In, Out> {
-    return mapAfter(this.fn, fn);
+    build: (p: CommandBlockStart<Cur>) => CommandBlockWritten<Cur, Next>,
+  ): CommandTransacted<In, Next> {
+    const block = build(new CommandBlockStart<Cur>()).fn;
+    return new CommandTransacted<In, Next>(transactAfter(this.fn, block, (work) => transaction.write(work)));
   }
 }
 
-class PipelineTransacted<In, Cur> {
+class CommandTransacted<In, Cur> {
   constructor(private readonly fn: Step<In, Cur>) {}
 
-  after(build: (p: AfterStart<Cur>) => AfterSteps<Cur>): PipelineAfter<In, Cur> {
+  after(build: (p: AfterStart<Cur>) => AfterSteps<Cur>): CommandAfter<In, Cur> {
     const effects = build(new AfterStart<Cur>()).effects;
-    return new PipelineAfter<In, Cur>(
+    return new CommandAfter<In, Cur>(
       chain(this.fn, async (ctx) => {
         for (const effect of effects) {
           await effect(ctx);
@@ -97,7 +110,7 @@ class PipelineTransacted<In, Cur> {
   }
 }
 
-class PipelineAfter<In, Cur> {
+class CommandAfter<In, Cur> {
   constructor(private readonly fn: Step<In, Cur>) {}
 
   map<Out>(fn: (ctx: Cur) => Out): PipelineEnd<In, Out> {
@@ -136,39 +149,71 @@ class AcceptDone<In> {
   constructor(readonly fn: Step<In, In>) {}
 }
 
-class InspectStart<Cur> {
-  load<Next>(fn: Step<Cur, Next>): InspectSteps<Cur, Next> {
-    return new InspectSteps<Cur, Next>(fn);
+// The stage field of the block states is private: this way TypeScript compares them by class, not by shape,
+// and does not accept a command block without write where a block after write is required.
+class QueryBlockStart<Cur> {
+  load<Next>(fn: Step<Cur, Next>): QueryBlockSteps<Cur, Next> {
+    return new QueryBlockSteps<Cur, Next>(fn);
   }
 
-  ensure(fn: (ctx: Cur) => AppResult<void>): InspectSteps<Cur, Cur> {
-    return new InspectSteps<Cur, Cur>(check(fn));
+  ensure(fn: (ctx: Cur) => AppResult<void>): QueryBlockSteps<Cur, Cur> {
+    return new QueryBlockSteps<Cur, Cur>(check(fn));
   }
 }
 
-class InspectSteps<In, Cur> {
+class QueryBlockSteps<In, Cur> {
+  private readonly stage = "read";
+
   constructor(readonly fn: Step<In, Cur>) {}
 
-  load<Next>(fn: Step<Cur, Next>): InspectSteps<In, Next> {
-    return new InspectSteps<In, Next>(chain(this.fn, fn));
+  load<Next>(fn: Step<Cur, Next>): QueryBlockSteps<In, Next> {
+    return new QueryBlockSteps<In, Next>(chain(this.fn, fn));
   }
 
-  ensure(fn: (ctx: Cur) => AppResult<void>): InspectSteps<In, Cur> {
-    return new InspectSteps<In, Cur>(chain(this.fn, check(fn)));
-  }
-}
-
-class TransactStart<Cur> {
-  write<Next>(fn: Step<Cur, Next>): TransactSteps<Cur, Next> {
-    return new TransactSteps<Cur, Next>(fn);
+  ensure(fn: (ctx: Cur) => AppResult<void>): QueryBlockSteps<In, Cur> {
+    return new QueryBlockSteps<In, Cur>(chain(this.fn, check(fn)));
   }
 }
 
-class TransactSteps<In, Cur> {
+class CommandBlockStart<Cur> {
+  load<Next>(fn: Step<Cur, Next>): CommandBlockChecked<Cur, Next> {
+    return new CommandBlockChecked<Cur, Next>(fn);
+  }
+
+  ensure(fn: (ctx: Cur) => AppResult<void>): CommandBlockChecked<Cur, Cur> {
+    return new CommandBlockChecked<Cur, Cur>(check(fn));
+  }
+
+  write<Next>(fn: Step<Cur, Next>): CommandBlockWritten<Cur, Next> {
+    return new CommandBlockWritten<Cur, Next>(fn);
+  }
+}
+
+class CommandBlockChecked<In, Cur> {
+  private readonly stage = "checked";
+
   constructor(readonly fn: Step<In, Cur>) {}
 
-  write<Next>(fn: Step<Cur, Next>): TransactSteps<In, Next> {
-    return new TransactSteps<In, Next>(chain(this.fn, fn));
+  load<Next>(fn: Step<Cur, Next>): CommandBlockChecked<In, Next> {
+    return new CommandBlockChecked<In, Next>(chain(this.fn, fn));
+  }
+
+  ensure(fn: (ctx: Cur) => AppResult<void>): CommandBlockChecked<In, Cur> {
+    return new CommandBlockChecked<In, Cur>(chain(this.fn, check(fn)));
+  }
+
+  write<Next>(fn: Step<Cur, Next>): CommandBlockWritten<In, Next> {
+    return new CommandBlockWritten<In, Next>(chain(this.fn, fn));
+  }
+}
+
+class CommandBlockWritten<In, Cur> {
+  private readonly stage = "written";
+
+  constructor(readonly fn: Step<In, Cur>) {}
+
+  write<Next>(fn: Step<Cur, Next>): CommandBlockWritten<In, Next> {
+    return new CommandBlockWritten<In, Next>(chain(this.fn, fn));
   }
 }
 

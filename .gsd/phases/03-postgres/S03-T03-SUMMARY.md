@@ -61,4 +61,4 @@ None.
 - `bookhub/apps/library/vitest.config.mts`
 - `bookhub/apps/library/package.json`
 - `bookhub/nx.json`
-<!-- gsd:state-version=422:1 -->
+<!-- gsd:state-version=494:1 -->

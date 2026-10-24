@@ -119,4 +119,4 @@ blocker_discovered: false
 - `bookhub/packages/persistence/memory/test/unit/memory-store.test.ts`
 - `bookhub/packages/persistence/memory/test/unit/memory-transaction.test.ts`
 - `bookhub/packages/persistence/memory/test/check-machinery.ts`
-<!-- gsd:state-version=422:1 -->
+<!-- gsd:state-version=494:1 -->

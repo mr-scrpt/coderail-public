@@ -28,4 +28,4 @@ status: draft
 ## Открыто
 
 - Точная форма подключения transport-http (функция настройки приложения или модуль с `register`) — план, по симметрии с `MemoryPersistenceModule.register`.
-<!-- gsd:state-version=411:1 -->
+<!-- gsd:state-version=485:1 -->

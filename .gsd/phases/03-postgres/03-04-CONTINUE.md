@@ -18,4 +18,4 @@ gsd_exec e203f8b1-8be1-4907-83ec-7cd81f614fd8 (env -C bookhub npx nx run-many -t
 ## Next Action
 
 Не переделывать реализацию: повторить три команды проверки из evidence через gsd_exec и вызвать gsd_task_complete. В keyFiles перечислить все файлы из списка плана, оба файла миграции 20261024125145_init, три файла пакета pglite в src (index.ts, pglite-db.ts, pglite-table.ts) и его tsconfig.json, tsconfig.test.json и vitest.config.mts; отступления записать в deviations.
-<!-- gsd:state-version=442:1 -->
+<!-- gsd:state-version=485:1 -->

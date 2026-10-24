@@ -24,4 +24,4 @@ status: draft
 ## Pending
 - S01 UAT FAIL (0/6 в git archive) — разобрать отдельно через `/gsd debug`.
 - Подтверждение записи итога.
-<!-- gsd:state-version=411:1 -->
+<!-- gsd:state-version=485:1 -->

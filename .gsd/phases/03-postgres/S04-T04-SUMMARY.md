@@ -149,4 +149,4 @@ build, lint, test:unit (95), test:memory (240) и test:architecture (41) при�
 - `bookhub/packages/persistence/pglite/tsconfig.json`
 - `bookhub/packages/persistence/pglite/tsconfig.test.json`
 - `bookhub/packages/persistence/pglite/vitest.config.mts`
-<!-- gsd:state-version=446:1 -->
+<!-- gsd:state-version=494:1 -->

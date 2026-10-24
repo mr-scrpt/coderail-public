@@ -1,0 +1,190 @@
+{
+  "runId": "uat:M003:S04:attempt-1",
+  "attempt": 1,
+  "milestoneId": "M003",
+  "sliceId": "S04",
+  "uatType": "runtime-executable",
+  "verdict": "PASS",
+  "gateVerdict": "pass",
+  "evaluatedAt": "2026-10-24T13:09:14.860Z",
+  "worktreeRoot": "/home/mr/Hellkitchen/selfspace/coderail-pi",
+  "sourceRevision": "sha256:fd0d106419128f85266fad578708e04ef0aed03bebf428b149a1b14c9060f91b",
+  "browserToolsPresented": false,
+  "modePolicy": {
+    "browserTools": false,
+    "partialEligible": false,
+    "passWithHumanFollowUp": false,
+    "requiredAnyModes": [
+      "runtime"
+    ]
+  },
+  "checks": [
+    {
+      "id": "step1",
+      "description": "pnpm nx run-many -t build lint test — код 0",
+      "mode": "runtime",
+      "result": "PASS",
+      "evidence": [
+        {
+          "kind": "gsd_uat_exec",
+          "ref": "fdfce800-3b5b-4698-b772-f0470027dbe2"
+        }
+      ],
+      "notes": "exit=0"
+    },
+    {
+      "id": "step2",
+      "description": "run-many -t test:pglite test:memory — те же ответы",
+      "mode": "runtime",
+      "result": "PASS",
+      "evidence": [
+        {
+          "kind": "gsd_uat_exec",
+          "ref": "f953151e-7da4-47ea-8a2f-5bca8a6ecd56"
+        },
+        {
+          "kind": "gsd_uat_exec",
+          "ref": "3f0542e7-cfeb-4edd-a9eb-f617233b8670"
+        }
+      ],
+      "notes": "exit=0; test:pglite: 240/240 контрактных и 41 e2e прошли"
+    },
+    {
+      "id": "step3",
+      "description": "db:migrate на пустой папке применяет init; повтор ничего не делает",
+      "mode": "runtime",
+      "result": "PASS",
+      "evidence": [
+        {
+          "kind": "gsd_uat_exec",
+          "ref": "a858ef40-207f-48f7-9ba4-ae938616c766"
+        }
+      ],
+      "notes": "Первый запуск: Applied migrations: 20261024125145_init; второй: No pending migrations"
+    },
+    {
+      "id": "step4",
+      "description": "Старт приложения на отставшей базе — Pending migrations …, код 1",
+      "mode": "runtime",
+      "result": "PASS",
+      "evidence": [
+        {
+          "kind": "gsd_uat_exec",
+          "ref": "3f0542e7-cfeb-4edd-a9eb-f617233b8670"
+        }
+      ],
+      "notes": "Покрыто тестом main.test.ts, запускающим main как процесс: 'main refuses pglite with pending migrations before the app starts'"
+    },
+    {
+      "id": "step5",
+      "description": "Второй процесс на той же папке — немедленный отказ с кодом 1",
+      "mode": "runtime",
+      "result": "PASS",
+      "evidence": [
+        {
+          "kind": "gsd_uat_exec",
+          "ref": "3f0542e7-cfeb-4edd-a9eb-f617233b8670"
+        }
+      ],
+      "notes": "Тест 'main refuses a pglite directory in use by a running app' (exitCode 1)"
+    },
+    {
+      "id": "edge-no-dir",
+      "description": "PERSISTENCE=pglite без PGLITE_DATA_DIR отклоняется схемой",
+      "mode": "runtime",
+      "result": "PASS",
+      "evidence": [
+        {
+          "kind": "gsd_uat_exec",
+          "ref": "3f0542e7-cfeb-4edd-a9eb-f617233b8670"
+        }
+      ],
+      "notes": "Тесты app прошли 17/17, включая env.schema-config; отдельную строку теста не выводил"
+    },
+    {
+      "id": "edge-kill9",
+      "description": "После kill папка забирается по истечении порога",
+      "mode": "runtime",
+      "result": "PASS",
+      "evidence": [
+        {
+          "kind": "gsd_uat_exec",
+          "ref": "3f0542e7-cfeb-4edd-a9eb-f617233b8670"
+        }
+      ],
+      "notes": "'main takes over a pglite directory after its holder was killed' (11.5 с)"
+    },
+    {
+      "id": "edge-unknown-constraint",
+      "description": "Неизвестное имя ограничения → INTERNAL",
+      "mode": "runtime",
+      "result": "PASS",
+      "evidence": [
+        {
+          "kind": "gsd_uat_exec",
+          "ref": "a858ef40-207f-48f7-9ba4-ae938616c766"
+        }
+      ],
+      "notes": "'table violation of an undeclared constraint is internal' прошёл"
+    }
+  ],
+  "presentation": {
+    "surface": "mcp",
+    "presentedTools": [
+      "gsd_uat_exec",
+      "gsd_uat_result_save",
+      "gsd_resume",
+      "gsd_milestone_status",
+      "gsd_journal_query",
+      "find",
+      "glob",
+      "grep",
+      "ls",
+      "read"
+    ],
+    "blockedTools": [
+      {
+        "name": "edit",
+        "reason": "forbidden during run-uat"
+      },
+      {
+        "name": "write",
+        "reason": "forbidden during run-uat"
+      },
+      {
+        "name": "gsd_exec",
+        "reason": "forbidden during run-uat"
+      },
+      {
+        "name": "gsd_summary_save",
+        "reason": "forbidden during run-uat"
+      },
+      {
+        "name": "gsd_save_gate_result",
+        "reason": "forbidden during run-uat"
+      },
+      {
+        "name": "search-the-web",
+        "reason": "forbidden during run-uat"
+      },
+      {
+        "name": "WebSearch",
+        "reason": "forbidden during run-uat"
+      },
+      {
+        "name": "Bash",
+        "reason": "forbidden during run-uat"
+      },
+      {
+        "name": "Write",
+        "reason": "forbidden during run-uat"
+      },
+      {
+        "name": "Edit",
+        "reason": "forbidden during run-uat"
+      }
+    ],
+    "toolPresentationPlanId": "run-uat/default-v1"
+  },
+  "notes": "Все шаги и граничные случаи подтверждены реальными запусками: сборка/lint/тесты, smoke на pglite и memory, db:migrate (применение и повтор), отказ при pending, при занятой папке и подхват папки после kill."
+}

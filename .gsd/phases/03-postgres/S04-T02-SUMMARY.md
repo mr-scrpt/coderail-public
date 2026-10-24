@@ -78,4 +78,4 @@ cd bookhub && npx nx run-many -t build lint test:unit -p @packages/persistence-p
 - `bookhub/packages/persistence/pglite/test/unit/fixtures/migrations/20261024000000_rows/migration.sql`
 - `bookhub/packages/persistence/pglite/test/unit/fixtures/migrations/20261024000001_rows_note/migration.sql`
 - `bookhub/pnpm-lock.yaml`
-<!-- gsd:state-version=442:1 -->
+<!-- gsd:state-version=494:1 -->
