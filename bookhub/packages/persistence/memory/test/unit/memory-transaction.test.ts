@@ -61,10 +61,10 @@ function orStuck<T>(work: Promise<T>): Promise<T | typeof STUCK> {
   return Promise.race([work, pause(STUCK_AFTER_MS).then((): typeof STUCK => STUCK)]);
 }
 
-it("transaction keeps writes on ok", async () => {
+it("transaction write keeps writes on ok", async () => {
   const keepStore = new MemoryStore(MACHINERY_OPTIONS);
   const keepRows = rowsOf(keepStore);
-  const kept = await new MemoryTransaction(keepStore).run(async () => {
+  const kept = await new MemoryTransaction(keepStore).write(async () => {
     keepRows.insert(row("r1", "g1", "OPEN"));
     return ok(undefined);
   });
@@ -73,11 +73,11 @@ it("transaction keeps writes on ok", async () => {
   expect(rowsOf(keepStore).get("r1")).toBeDefined();
 });
 
-it("transaction restores the snapshot on err", async () => {
+it("transaction write restores the snapshot on err", async () => {
   const errStore = new MemoryStore(MACHINERY_OPTIONS);
   const errRows = rowsOf(errStore);
   errRows.insert(row("r1", "g1", "OPEN"));
-  const refused = await new MemoryTransaction(errStore).run(async () => {
+  const refused = await new MemoryTransaction(errStore).write(async () => {
     errRows.insert(row("r2", "g2", "OPEN"));
     errRows.update("r1", { state: "CLOSED" }, OPEN_GUARD);
     return err(BLOCK_REFUSED);
@@ -89,32 +89,32 @@ it("transaction restores the snapshot on err", async () => {
   expect(errSeen.get("r1")?.state).toBe("OPEN");
 });
 
-it("transaction restores the snapshot on throw and frees the queue", async () => {
+it("transaction write restores the snapshot on throw and frees the queue", async () => {
   const throwStore = new MemoryStore(MACHINERY_OPTIONS);
   const throwRows = rowsOf(throwStore);
   const throwTransaction = new MemoryTransaction(throwStore);
-  const thrown = throwTransaction.run(async () => {
+  const thrown = throwTransaction.write(async () => {
     throwRows.insert(row("r1", "g1", "OPEN"));
     throw new Error("block failed");
   });
 
   await expect(thrown).rejects.toThrow("block failed");
   expect(rowsOf(throwStore).get("r1")).toBeUndefined();
-  const next = await orStuck(throwTransaction.run(async () => ok("next")));
+  const next = await orStuck(throwTransaction.write(async () => ok("next")));
   expect(next).not.toBe(STUCK);
   expect(next).toMatchObject({ ok: true });
 });
 
-it("transaction runs blocks one by one", async () => {
+it("transaction write runs blocks one by one", async () => {
   const queueTransaction = new MemoryTransaction(new MemoryStore(MACHINERY_OPTIONS));
   const events: string[] = [];
-  const first = queueTransaction.run(async () => {
+  const first = queueTransaction.write(async () => {
     events.push("A start");
     await pause(QUEUE_PAUSE_MS);
     events.push("A end");
     return ok(undefined);
   });
-  const second = queueTransaction.run(async () => {
+  const second = queueTransaction.write(async () => {
     events.push("B start");
     events.push("B end");
     return ok(undefined);
@@ -124,14 +124,14 @@ it("transaction runs blocks one by one", async () => {
   expect(events).toEqual(["A start", "A end", "B start", "B end"]);
 });
 
-it("transaction nested block joins the open one", async () => {
+it("transaction write nested block joins the open one", async () => {
   const nestStore = new MemoryStore(MACHINERY_OPTIONS);
   const nestRows = rowsOf(nestStore);
   const nestTransaction = new MemoryTransaction(nestStore);
   const nested = await orStuck(
-    nestTransaction.run(async () => {
+    nestTransaction.write(async () => {
       nestRows.insert(row("r1", "g1", "OPEN"));
-      return nestTransaction.run(async () => {
+      return nestTransaction.write(async () => {
         nestRows.insert(row("r2", "g2", "OPEN"));
         return err(BLOCK_REFUSED);
       });
@@ -143,22 +143,22 @@ it("transaction nested block joins the open one", async () => {
   expect(rowsOf(nestStore).values()).toHaveLength(0);
 });
 
-it("transaction deferred run after commit queues instead of joining", async () => {
+it("transaction write deferred write after commit queues instead of joining", async () => {
   const deferStore = new MemoryStore(MACHINERY_OPTIONS);
   const deferRows = rowsOf(deferStore);
   const deferTransaction = new MemoryTransaction(deferStore);
   let deferred: AppResult<undefined> | undefined;
-  const committed = deferTransaction.run(async () => {
+  const committed = deferTransaction.write(async () => {
     deferRows.insert(row("a", "ga", "OPEN"));
     setTimeout(() => {
-      deferred = deferTransaction.run(async () => {
+      deferred = deferTransaction.write(async () => {
         deferRows.insert(row("late", "glate", "OPEN"));
         return ok(undefined);
       });
     });
     return ok(undefined);
   });
-  const holding = deferTransaction.run(async () => {
+  const holding = deferTransaction.write(async () => {
     deferRows.insert(row("other", "gother", "OPEN"));
     await pause(QUEUE_PAUSE_MS);
     return err(BLOCK_REFUSED);
@@ -175,4 +175,82 @@ it("transaction deferred run after commit queues instead of joining", async () =
   expect(late).not.toBe(STUCK);
   expect(late).toMatchObject({ ok: true });
   expect(deferIds).toEqual(["a", "late"]);
+});
+
+it("transaction read and write share one queue", async () => {
+  const shareTransaction = new MemoryTransaction(new MemoryStore(MACHINERY_OPTIONS));
+  const events: string[] = [];
+  const writing = shareTransaction.write(async () => {
+    events.push("write start");
+    await pause(QUEUE_PAUSE_MS);
+    events.push("write end");
+    return ok(undefined);
+  });
+  const reading = shareTransaction.read(async () => {
+    events.push("read start");
+    events.push("read end");
+    return ok(undefined);
+  });
+  await Promise.all([writing, reading]);
+
+  expect(events).toEqual(["write start", "write end", "read start", "read end"]);
+});
+
+it("transaction read sees a neighbour write only after it commits", async () => {
+  const seeStore = new MemoryStore(MACHINERY_OPTIONS);
+  const seeRows = rowsOf(seeStore);
+  const seeTransaction = new MemoryTransaction(seeStore);
+  const committing = seeTransaction.write(async () => {
+    seeRows.insert(row("kept", "g1", "OPEN"));
+    await pause(QUEUE_PAUSE_MS);
+    return ok(undefined);
+  });
+  const afterCommit = seeTransaction.read(async () => ok(seeRows.get("kept")?.id));
+  const refusing = seeTransaction.write(async () => {
+    seeRows.insert(row("dropped", "g2", "OPEN"));
+    await pause(QUEUE_PAUSE_MS);
+    return err(BLOCK_REFUSED);
+  });
+  const afterRefusal = seeTransaction.read(async () => ok(seeRows.get("dropped")));
+  const seen = await Promise.all([committing, afterCommit, refusing, afterRefusal]);
+
+  expect(seen).toMatchObject([
+    { ok: true },
+    { ok: true, value: "kept" },
+    { ok: false, error: { reason: "BLOCK_REFUSED" } },
+    { ok: true, value: undefined },
+  ]);
+});
+
+it("transaction read inside write joins it and sees its rows", async () => {
+  const joinStore = new MemoryStore(MACHINERY_OPTIONS);
+  const joinRows = rowsOf(joinStore);
+  const joinTransaction = new MemoryTransaction(joinStore);
+  const joined = await orStuck(
+    joinTransaction.write(async () => {
+      joinRows.insert(row("r1", "g1", "OPEN"));
+      return joinTransaction.read(async () => ok(joinRows.get("r1")?.id));
+    }),
+  );
+
+  expect(joined).not.toBe(STUCK);
+  expect(joined).toMatchObject({ ok: true, value: "r1" });
+});
+
+it("transaction write inside read throws and frees the queue", async () => {
+  const misuseStore = new MemoryStore(MACHINERY_OPTIONS);
+  const misuseRows = rowsOf(misuseStore);
+  const misuseTransaction = new MemoryTransaction(misuseStore);
+  const misused = misuseTransaction.read(async () =>
+    misuseTransaction.write(async () => {
+      misuseRows.insert(row("r1", "g1", "OPEN"));
+      return ok(undefined);
+    }),
+  );
+
+  await expect(misused).rejects.toThrow("write inside read transaction");
+  expect(misuseRows.get("r1")).toBeUndefined();
+  const next = await orStuck(misuseTransaction.write(async () => ok("next")));
+  expect(next).not.toBe(STUCK);
+  expect(next).toMatchObject({ ok: true });
 });

@@ -146,7 +146,7 @@ it("table update clash inside a block declares the violation and rolls the block
   const [db, blocked] = await rowsOf();
   await blocked.insert(row(R1, "g1", "OPEN"));
   await blocked.insert(row(R2, "g2", "OPEN"));
-  const refused = await new PgliteTransaction(db).run(async () => {
+  const refused = await new PgliteTransaction(db).write(async () => {
     const third = await blocked.insert(row(R3, "g3", "OPEN"));
     return third.ok ? blocked.update(R2, { grp: "g1" }, OPEN_GUARD) : third;
   });

@@ -56,9 +56,9 @@ function orStuck<T>(work: Promise<T>): Promise<T | typeof STUCK> {
   return Promise.race([work, pause(STUCK_AFTER_MS).then((): typeof STUCK => STUCK)]);
 }
 
-it("transaction keeps writes on ok", async () => {
+it("transaction write keeps writes on ok", async () => {
   const keepDb = await machineryDb();
-  const kept = await new PgliteTransaction(keepDb).run(async () => {
+  const kept = await new PgliteTransaction(keepDb).write(async () => {
     await insertRow(keepDb, "r1");
     return ok(undefined);
   });
@@ -67,10 +67,10 @@ it("transaction keeps writes on ok", async () => {
   expect(await rowsOf(keepDb)).toEqual([{ id: "r1", state: "OPEN" }]);
 });
 
-it("transaction rolls back on err", async () => {
+it("transaction write rolls back on err", async () => {
   const errDb = await machineryDb();
   await insertRow(errDb, "r1");
-  const refused = await new PgliteTransaction(errDb).run(async () => {
+  const refused = await new PgliteTransaction(errDb).write(async () => {
     await insertRow(errDb, "r2");
     await closeRow(errDb, "r1");
     return err(BLOCK_REFUSED);
@@ -80,31 +80,31 @@ it("transaction rolls back on err", async () => {
   expect(await rowsOf(errDb)).toEqual([{ id: "r1", state: "OPEN" }]);
 });
 
-it("transaction rolls back on throw and frees the queue", async () => {
+it("transaction write rolls back on throw and frees the queue", async () => {
   const throwDb = await machineryDb();
   const throwTransaction = new PgliteTransaction(throwDb);
-  const thrown = throwTransaction.run(async () => {
+  const thrown = throwTransaction.write(async () => {
     await insertRow(throwDb, "r1");
     throw new Error("block failed");
   });
 
   await expect(thrown).rejects.toThrow("block failed");
   expect(await rowsOf(throwDb)).toEqual([]);
-  const next = await orStuck(throwTransaction.run(async () => ok("next")));
+  const next = await orStuck(throwTransaction.write(async () => ok("next")));
   expect(next).not.toBe(STUCK);
   expect(next).toMatchObject({ ok: true });
 });
 
-it("transaction runs blocks one by one", async () => {
+it("transaction write runs blocks one by one", async () => {
   const queueTransaction = new PgliteTransaction(await machineryDb());
   const events: string[] = [];
-  const first = queueTransaction.run(async () => {
+  const first = queueTransaction.write(async () => {
     events.push("A start");
     await pause(QUEUE_PAUSE_MS);
     events.push("A end");
     return ok(undefined);
   });
-  const second = queueTransaction.run(async () => {
+  const second = queueTransaction.write(async () => {
     events.push("B start");
     events.push("B end");
     return ok(undefined);
@@ -114,13 +114,13 @@ it("transaction runs blocks one by one", async () => {
   expect(events).toEqual(["A start", "A end", "B start", "B end"]);
 });
 
-it("transaction nested block joins the open one", async () => {
+it("transaction write nested block joins the open one", async () => {
   const nestDb = await machineryDb();
   const nestTransaction = new PgliteTransaction(nestDb);
   const nested = await orStuck(
-    nestTransaction.run(async () => {
+    nestTransaction.write(async () => {
       await insertRow(nestDb, "r1");
-      return nestTransaction.run(async () => {
+      return nestTransaction.write(async () => {
         await insertRow(nestDb, "r2");
         return err(BLOCK_REFUSED);
       });
@@ -132,21 +132,21 @@ it("transaction nested block joins the open one", async () => {
   expect(await rowsOf(nestDb)).toEqual([]);
 });
 
-it("transaction deferred run after commit queues instead of joining", async () => {
+it("transaction write deferred write after commit queues instead of joining", async () => {
   const deferDb = await machineryDb();
   const deferTransaction = new PgliteTransaction(deferDb);
   let deferred: AppResult<undefined> | undefined;
-  const committed = deferTransaction.run(async () => {
+  const committed = deferTransaction.write(async () => {
     await insertRow(deferDb, "a");
     setTimeout(() => {
-      deferred = deferTransaction.run(async () => {
+      deferred = deferTransaction.write(async () => {
         await insertRow(deferDb, "late");
         return ok(undefined);
       });
     });
     return ok(undefined);
   });
-  const holding = deferTransaction.run(async () => {
+  const holding = deferTransaction.write(async () => {
     await insertRow(deferDb, "other");
     await pause(QUEUE_PAUSE_MS);
     return err(BLOCK_REFUSED);
@@ -160,4 +160,69 @@ it("transaction deferred run after commit queues instead of joining", async () =
   expect(late).not.toBe(STUCK);
   expect(late).toMatchObject({ ok: true });
   expect(deferIds).toEqual(["a", "late"]);
+});
+
+it("transaction read opens a read only transaction and frees the queue", async () => {
+  const readOnlyDb = await machineryDb();
+  const readOnlyTransaction = new PgliteTransaction(readOnlyDb);
+  const refused = readOnlyTransaction.read(async () => {
+    await insertRow(readOnlyDb, "r1");
+    return ok(undefined);
+  });
+
+  // 25006 is read_only_sql_transaction: the database itself rejected the write.
+  await expect(refused).rejects.toMatchObject({ cause: { code: "25006" } });
+  expect(await rowsOf(readOnlyDb)).toEqual([]);
+  const next = await orStuck(readOnlyTransaction.write(async () => ok("next")));
+  expect(next).not.toBe(STUCK);
+  expect(next).toMatchObject({ ok: true });
+});
+
+it("transaction read sees committed rows", async () => {
+  const seeDb = await machineryDb();
+  const seeTransaction = new PgliteTransaction(seeDb);
+  await seeTransaction.write(async () => {
+    await insertRow(seeDb, "r1");
+    return ok(undefined);
+  });
+  const seen = await seeTransaction.read(async () => {
+    const found = await seeDb.current().execute<{ id: string }>(sql`select id from rows`);
+    return ok(found.rows.map((one) => one.id));
+  });
+
+  expect(seen).toMatchObject({ ok: true, value: ["r1"] });
+});
+
+it("transaction read inside write joins it and sees its rows", async () => {
+  const joinDb = await machineryDb();
+  const joinTransaction = new PgliteTransaction(joinDb);
+  const joined = await orStuck(
+    joinTransaction.write(async () => {
+      await insertRow(joinDb, "r1");
+      return joinTransaction.read(async () => {
+        const found = await joinDb.current().execute<{ id: string }>(sql`select id from rows`);
+        return ok(found.rows.map((one) => one.id));
+      });
+    }),
+  );
+
+  expect(joined).not.toBe(STUCK);
+  expect(joined).toMatchObject({ ok: true, value: ["r1"] });
+});
+
+it("transaction write inside read throws and frees the queue", async () => {
+  const misuseDb = await machineryDb();
+  const misuseTransaction = new PgliteTransaction(misuseDb);
+  const misused = misuseTransaction.read(async () =>
+    misuseTransaction.write(async () => {
+      await insertRow(misuseDb, "r1");
+      return ok(undefined);
+    }),
+  );
+
+  await expect(misused).rejects.toThrow("write inside read transaction");
+  expect(await rowsOf(misuseDb)).toEqual([]);
+  const next = await orStuck(misuseTransaction.write(async () => ok("next")));
+  expect(next).not.toBe(STUCK);
+  expect(next).toMatchObject({ ok: true });
 });

@@ -39,6 +39,7 @@ export interface PglitePageRead<R> {
 
 export interface PgliteFrame {
   readonly tx: PgliteTx;
+  readonly kind: "read" | "write";
   open: boolean;
 }
 
