@@ -1,0 +1,1 @@
+PGLITE_DATA_DIR ./.data/pglite is in use by another process — stop it first

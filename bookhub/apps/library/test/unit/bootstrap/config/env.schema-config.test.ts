@@ -1,5 +1,10 @@
 import { expect, it } from "vitest";
-import { envSchema, formatEnvError } from "@apps/library/bootstrap/config/env.schema-config";
+import {
+  envSchema,
+  formatDataDirInUse,
+  formatDataDirLockLost,
+  formatEnvError,
+} from "@apps/library/bootstrap/config/env.schema-config";
 
 it.each([
   ["memory", { PORT: "3000", PERSISTENCE: "memory", OTHER: "x" }, { PORT: 3000, PERSISTENCE: "memory" }],
@@ -27,4 +32,12 @@ it.each([
   if (!parsed.success) {
     await expect(formatEnvError(parsed.error)).toMatchFileSnapshot(`./__snapshots__/env.schema-config/${snapshot}`);
   }
+});
+
+// The data folder lock texts are the same as those printed by main.ts and migrate.ts.
+it.each([
+  ["data directory in use", formatDataDirInUse("./.data/pglite"), "data-dir-in-use.txt"],
+  ["data directory lock lost", formatDataDirLockLost("./.data/pglite"), "data-dir-lock-lost.txt"],
+])("env text of %s", async (_name, text, snapshot) => {
+  await expect(text).toMatchFileSnapshot(`./__snapshots__/env.schema-config/${snapshot}`);
 });

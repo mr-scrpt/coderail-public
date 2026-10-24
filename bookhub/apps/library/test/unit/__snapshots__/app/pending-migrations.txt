@@ -1,0 +1,1 @@
+Pending migrations: 20261024000000_init, 20261025000000_next — run db:migrate

@@ -1,0 +1,1 @@
+PGLITE_DATA_DIR ./.data/pglite lock was lost — stopping

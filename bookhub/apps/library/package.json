@@ -12,6 +12,7 @@
     "build": "tsc -b tsconfig.build.json && node -e \"require('node:fs').cpSync('migrations','dist/migrations',{recursive:true})\"",
     "start": "node --env-file-if-exists=.env dist/src/main.js",
     "db:generate": "drizzle-kit generate --config drizzle.config.ts",
+    "db:migrate": "node --env-file-if-exists=.env dist/src/migrate.js",
     "lint": "eslint .",
     "lint:docs": "remark --rc-path .remarkrc.mjs --frail --quiet --no-stdout ../../../docs/architecture.md ../../../docs/wire-contract.md ../../../docs/idempotency.md ../../README.md README.md ../../../.claude/skills/symmetry/SKILL.md ../../../.claude/skills/symmetry/examples.md",
     "test:unit": "vitest run --project unit",

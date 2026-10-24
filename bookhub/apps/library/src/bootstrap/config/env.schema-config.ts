@@ -24,3 +24,7 @@ export function formatEnvError(error: z.ZodError): string {
 export function formatDataDirLockLost(dataDir: string): string {
   return `PGLITE_DATA_DIR ${dataDir} lock was lost — stopping`;
 }
+
+export function formatDataDirInUse(dataDir: string): string {
+  return `PGLITE_DATA_DIR ${dataDir} is in use by another process — stop it first`;
+}
