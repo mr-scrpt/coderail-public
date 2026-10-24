@@ -8,6 +8,7 @@ export * from "./page";
 export * from "./page-request-check";
 export * from "./pagination-bounds";
 export * from "./pipeline";
+export * from "./retry";
 export * from "./schema-check";
 export * from "./sort-direction";
 export * from "./text-normalization";
