@@ -3,8 +3,9 @@ import { ConsoleLogger } from "@nestjs/common";
 import type { INestApplication, INestApplicationContext } from "@nestjs/common";
 import { NestFactory } from "@nestjs/core";
 import { PgliteDataDirInUseError } from "@packages/persistence-pglite";
+import { PostgresUnavailableError } from "@packages/persistence-postgres";
 import { AppModule, persistenceModule } from "./app.module";
-import { formatDataDirInUse } from "./bootstrap/config/env.schema-config";
+import { formatDatabaseUnavailable, formatDataDirInUse } from "./bootstrap/config/env.schema-config";
 import type { Env, PersistenceEnv } from "./bootstrap/config/env.schema-config";
 
 // A creation failure is an exception for the caller, not a Nest abort.
@@ -26,6 +27,9 @@ export function formatPendingMigrations(names: readonly string[]): string {
 export function formatStartupError(error: unknown): string | undefined {
   if (error instanceof PgliteDataDirInUseError) {
     return formatDataDirInUse(error.dataDir);
+  }
+  if (error instanceof PostgresUnavailableError) {
+    return formatDatabaseUnavailable("DATABASE_URL");
   }
   return undefined;
 }

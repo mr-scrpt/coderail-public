@@ -3,6 +3,7 @@ import { z } from "zod";
 export const persistenceSchema = z.discriminatedUnion("PERSISTENCE", [
   z.object({ PERSISTENCE: z.literal("memory") }),
   z.object({ PERSISTENCE: z.literal("pglite"), PGLITE_DATA_DIR: z.string().min(1) }),
+  z.object({ PERSISTENCE: z.literal("postgres"), DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }) }),
 ]);
 
 export const envSchema = z
@@ -27,4 +28,8 @@ export function formatDataDirLockLost(dataDir: string): string {
 
 export function formatDataDirInUse(dataDir: string): string {
   return `PGLITE_DATA_DIR ${dataDir} is in use by another process — stop it first`;
+}
+
+export function formatDatabaseUnavailable(variable: string): string {
+  return `Postgres at ${variable} is unreachable — start it: docker compose --profile native up -d`;
 }

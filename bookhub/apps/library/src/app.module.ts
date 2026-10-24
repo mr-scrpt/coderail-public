@@ -3,6 +3,7 @@ import type { DynamicModule } from "@nestjs/common";
 import { PROJECT } from "@packages/identity";
 import { MemoryPersistenceModule } from "@packages/persistence-memory";
 import { PglitePersistenceModule } from "@packages/persistence-pglite";
+import { PostgresPersistenceModule } from "@packages/persistence-postgres";
 import { HttpTransportModule } from "@packages/transport-http";
 import { AppConfigModule } from "./bootstrap/config/app-config.module-config";
 import { formatDataDirLockLost } from "./bootstrap/config/env.schema-config";
@@ -30,6 +31,12 @@ const PERSISTENCE_MODULES: PersistenceModules = {
         console.error(formatDataDirLockLost(dataDir));
         process.exit(1);
       },
+    }),
+  postgres: (env) =>
+    PostgresPersistenceModule.register({
+      errorDomain: PROJECT.name,
+      databaseUrl: env.DATABASE_URL,
+      migrationsFolder: PERSISTENCE_MIGRATIONS.postgres,
     }),
 };
 

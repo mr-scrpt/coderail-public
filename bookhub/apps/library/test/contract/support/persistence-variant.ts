@@ -4,6 +4,8 @@ import { MemoryStore } from "@packages/persistence-memory";
 import type { MemoryPersistenceOptions } from "@packages/persistence-memory";
 import { PgliteDb, PgliteMigrations } from "@packages/persistence-pglite";
 import type { PglitePersistenceOptions } from "@packages/persistence-pglite";
+import { PostgresDb } from "@packages/persistence-postgres";
+import type { PostgresPersistenceOptions } from "@packages/persistence-postgres";
 import { formatDataDirLockLost, formatEnvError, persistenceSchema } from "@apps/library/bootstrap/config/env.schema-config";
 import type { PersistenceEnv, PersistenceKind } from "@apps/library/bootstrap/config/env.schema-config";
 import { PERSISTENCE_MIGRATIONS } from "@apps/library/bootstrap/config/persistence.constant-tuning";
@@ -22,9 +24,15 @@ import { MemoryLoanEventQueries } from "@apps/library/modules/loan/infrastructur
 import { PgliteBookRepository } from "@apps/library/modules/book/infrastructure/persistence/repositories/pglite-book.repository";
 import { PgliteBookEventRepository } from "@apps/library/modules/book/infrastructure/persistence/repositories/pglite-book-event.repository";
 import { PgliteBookEventQueries } from "@apps/library/modules/book/infrastructure/persistence/repositories/pglite-book-event.queries";
+import { PostgresBookRepository } from "@apps/library/modules/book/infrastructure/persistence/repositories/postgres-book.repository";
+import { PostgresBookEventRepository } from "@apps/library/modules/book/infrastructure/persistence/repositories/postgres-book-event.repository";
+import { PostgresBookEventQueries } from "@apps/library/modules/book/infrastructure/persistence/repositories/postgres-book-event.queries";
 import { PgliteLoanRepository } from "@apps/library/modules/loan/infrastructure/persistence/repositories/pglite-loan.repository";
 import { PgliteLoanEventRepository } from "@apps/library/modules/loan/infrastructure/persistence/repositories/pglite-loan-event.repository";
 import { PgliteLoanEventQueries } from "@apps/library/modules/loan/infrastructure/persistence/repositories/pglite-loan-event.queries";
+import { PostgresLoanRepository } from "@apps/library/modules/loan/infrastructure/persistence/repositories/postgres-loan.repository";
+import { PostgresLoanEventRepository } from "@apps/library/modules/loan/infrastructure/persistence/repositories/postgres-loan-event.repository";
+import { PostgresLoanEventQueries } from "@apps/library/modules/loan/infrastructure/persistence/repositories/postgres-loan-event.queries";
 
 export interface PersistencePorts {
   bookRepository: BookRepository;
@@ -72,6 +80,23 @@ const PERSISTENCE_VARIANTS: PersistenceVariants = {
       loanRepository: new PgliteLoanRepository(db),
       loanEventRepository: new PgliteLoanEventRepository(db),
       loanEventQueries: new PgliteLoanEventQueries(db),
+    };
+  },
+  // The database is taken by DATABASE_URL as is: the schema on it is laid down by db:migrate.
+  postgres: async (env) => {
+    const options: PostgresPersistenceOptions = {
+      errorDomain: PROJECT.name,
+      databaseUrl: env.DATABASE_URL,
+      migrationsFolder: PERSISTENCE_MIGRATIONS.postgres,
+    };
+    const db = await PostgresDb.open(options);
+    return {
+      bookRepository: new PostgresBookRepository(db),
+      bookEventRepository: new PostgresBookEventRepository(db),
+      bookEventQueries: new PostgresBookEventQueries(db),
+      loanRepository: new PostgresLoanRepository(db),
+      loanEventRepository: new PostgresLoanEventRepository(db),
+      loanEventQueries: new PostgresLoanEventQueries(db),
     };
   },
 };
