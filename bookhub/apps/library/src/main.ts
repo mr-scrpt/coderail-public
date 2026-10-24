@@ -20,7 +20,7 @@ async function pendingMigrations(env: Env): Promise<readonly string[]> {
 async function bootstrap(env: Env): Promise<void> {
   const app = await createApp(env);
   const config = app.get<ServerConfig>(SERVER_CONFIG);
-  await app.listen(config.port, SERVER.host);
+  await app.listen(config.port, config.host);
   process.on("SIGTERM", () => {
     const timer = setTimeout(() => process.exit(1), SERVER.shutdownTimeoutMs);
     void app.close().then(() => {

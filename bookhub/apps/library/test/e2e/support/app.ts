@@ -28,7 +28,7 @@ function runEnvOf<K extends PersistenceKind>(env: Extract<Env, { PERSISTENCE: K 
   return prepare(env);
 }
 
-// Configuration with the same schema as in main.ts: PORT is set by the e2e project, PERSISTENCE and PGLITE_DATA_DIR by the test:memory and test:pglite scripts,
+// Configuration with the same schema as in main.ts: PORT and HOST are set by the e2e project, PERSISTENCE and PGLITE_DATA_DIR by the test:memory and test:pglite scripts,
 // DATABASE_URL for test:postgres comes from bookhub/.env via Nx.
 function readEnv(): Promise<Env> {
   const parsed = envSchema.safeParse(process.env);

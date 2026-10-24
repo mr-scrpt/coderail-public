@@ -1,6 +1,14 @@
 # Infrastructure of bookhub (D105). Passwords are taken from bookhub/.env, the sample is .env.example.
-# The migrate and library services, the app image and the debug profile are added separately.
+# Without a profile: the database and the one-off migrate service; native opens the database to processes on the machine,
+# isolate runs the app in a container, debug adds a debugger and network tools.
 name: bookhub
+
+# One app image for migrate, library and library-debug: built from the Dockerfile, the name is local.
+x-library-image: &library-image
+  build:
+    context: .
+    dockerfile: Dockerfile
+  image: bookhub-library:local
 
 services:
   postgres:
@@ -30,8 +38,71 @@ services:
     command: tcp-listen:5432,fork,reuseaddr tcp-connect:postgres:5432
     ports:
       - "127.0.0.1:5432:5432"
+    # The port opens after migrations: a process on the machine will refuse on a lagging database anyway.
+    # This also makes it possible to `up --wait` wait for the one-off migrate: a finished service is accepted by it
+    # only as a dependency with service_completed_successfully.
     depends_on:
       postgres:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+
+  # Migrations are a separate one-off step under the migrations role; the app waits for its successful completion.
+  migrate:
+    <<: *library-image
+    command: ["node", "dist/src/migrate.js"]
+    environment:
+      PERSISTENCE: postgres
+      DATABASE_URL: postgres://library_migrator:${LIBRARY_MIGRATOR_PASSWORD:?set it in bookhub/.env}@postgres:5432/library
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+
+  # The app runs under a role without the privilege to create tables. In the container it listens on 0.0.0.0,
+  # the port is open to the outside only on 127.0.0.1. The debug profile enables it too: netshoot lives in its network.
+  library:
+    <<: *library-image
+    profiles: [isolate, debug]
+    environment: &library-environment
+      PERSISTENCE: postgres
+      HOST: 0.0.0.0
+      PORT: "3000"
+      DATABASE_URL: postgres://library_app:${LIBRARY_APP_PASSWORD:?set it in bookhub/.env}@postgres:5432/library
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    # The slim image has no curl: readiness is an HTTP response of any code, checked by the same Node.
+    healthcheck: &library-healthcheck
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/').then(() => process.exit(0), () => process.exit(1))"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+  # The same image under the Node inspector: the debugger connects to 127.0.0.1:9229, requests go to 127.0.0.1:3001.
+  library-debug:
+    <<: *library-image
+    profiles: [debug]
+    command: ["node", "--inspect=0.0.0.0:9229", "dist/src/main.js"]
+    environment: *library-environment
+    ports:
+      - "127.0.0.1:3001:3000"
+      - "127.0.0.1:9229:9229"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck: *library-healthcheck
+
+  # Network tools (curl, dig, nc, tcpdump) in the network namespace of library.
+  netshoot:
+    profiles: [debug]
+    image: nicolaka/netshoot:v0.16
+    network_mode: "service:library"
+    command: ["sleep", "infinity"]
+    depends_on:
+      library:
         condition: service_healthy
 
 volumes:

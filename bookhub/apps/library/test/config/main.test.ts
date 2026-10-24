@@ -26,8 +26,9 @@ afterEach(cleanup);
 
 // Configuration failure happens before Nest starts: exit code 1, stderr has only the schema text, no stack and no JSON.
 it.each([
-  ["missing persistence", { PORT: "3000" }],
-  ["invalid port", { PORT: "abc", PERSISTENCE: "memory" }],
+  ["missing persistence", { HOST: "127.0.0.1", PORT: "3000" }],
+  ["missing host", { PORT: "3000", PERSISTENCE: "memory" }],
+  ["invalid port", { HOST: "127.0.0.1", PORT: "abc", PERSISTENCE: "memory" }],
 ])("main refuses %s before Nest starts", (_name, vars) => {
   const parsed = envSchema.safeParse(vars);
   expect(parsed.success).toBe(false);
@@ -44,7 +45,7 @@ it.each([
 
 it("main starts with PERSISTENCE=memory and stops on SIGTERM", async () => {
   const port = await freePort();
-  const started = spawnApp({ PERSISTENCE: "memory", PORT: String(port) });
+  const started = spawnApp({ PERSISTENCE: "memory", HOST: "127.0.0.1", PORT: String(port) });
 
   expect(await statusOf(started, `http://127.0.0.1:${port}/nope`)).toBe(404);
 
@@ -59,7 +60,7 @@ async function migratedDataDir(): Promise<string> {
 
 async function startPglite(dir: string): Promise<{ started: ChildProcess; status: number | undefined }> {
   const port = await freePort();
-  const started = spawnApp({ PERSISTENCE: "pglite", PGLITE_DATA_DIR: dir, PORT: String(port) });
+  const started = spawnApp({ PERSISTENCE: "pglite", PGLITE_DATA_DIR: dir, HOST: "127.0.0.1", PORT: String(port) });
   return { started, status: await statusOf(started, `http://127.0.0.1:${port}/nope`) };
 }
 
@@ -67,7 +68,7 @@ async function startPglite(dir: string): Promise<{ started: ChildProcess; status
 it("main refuses pglite with pending migrations before the app starts", async () => {
   const dir = await tempDataDir();
 
-  const result = runSync(MAIN, { PERSISTENCE: "pglite", PGLITE_DATA_DIR: dir, PORT: "0" });
+  const result = runSync(MAIN, { PERSISTENCE: "pglite", PGLITE_DATA_DIR: dir, HOST: "127.0.0.1", PORT: "0" });
 
   expect(result.status).toBe(1);
   expect(result.stdout).toBe("");
@@ -91,7 +92,7 @@ it("main refuses a pglite directory in use by a running app", async () => {
   const first = await startPglite(dir);
   expect(first.status).toBe(404);
 
-  const result = runSync(MAIN, { PERSISTENCE: "pglite", PGLITE_DATA_DIR: dir, PORT: "0" });
+  const result = runSync(MAIN, { PERSISTENCE: "pglite", PGLITE_DATA_DIR: dir, HOST: "127.0.0.1", PORT: "0" });
 
   expect(result.status).toBe(1);
   expect(result.stderr).toBe(`${formatDataDirInUse(dir)}\n`);
@@ -120,7 +121,7 @@ it("main takes over a pglite directory after its holder was killed", async () =>
 it("main refuses postgres with pending migrations before the app starts", async () => {
   const { appUrl } = await emptyDatabase();
 
-  const result = runSync(MAIN, { PERSISTENCE: "postgres", DATABASE_URL: appUrl, PORT: "0" });
+  const result = runSync(MAIN, { PERSISTENCE: "postgres", DATABASE_URL: appUrl, HOST: "127.0.0.1", PORT: "0" });
 
   expect(result.status).toBe(1);
   expect(result.stdout).toBe("");
@@ -133,7 +134,7 @@ it("main starts with PERSISTENCE=postgres after db:migrate and stops on SIGTERM"
   const { migrationUrl, appUrl } = await emptyDatabase();
   expect(runSync(MIGRATE, { PERSISTENCE: "postgres", DATABASE_URL: migrationUrl }).status).toBe(0);
   const port = await freePort();
-  const started = spawnApp({ PERSISTENCE: "postgres", DATABASE_URL: appUrl, PORT: String(port) });
+  const started = spawnApp({ PERSISTENCE: "postgres", DATABASE_URL: appUrl, HOST: "127.0.0.1", PORT: String(port) });
 
   expect(await statusOf(started, `http://127.0.0.1:${port}/nope`)).toBe(404);
 
@@ -141,7 +142,7 @@ it("main starts with PERSISTENCE=postgres after db:migrate and stops on SIGTERM"
 }, 3 * START_TIMEOUT_MS);
 
 it("main refuses an unreachable postgres before the app starts", async () => {
-  const result = runSync(MAIN, { PERSISTENCE: "postgres", DATABASE_URL: await closedPortUrl(), PORT: "0" });
+  const result = runSync(MAIN, { PERSISTENCE: "postgres", DATABASE_URL: await closedPortUrl(), HOST: "127.0.0.1", PORT: "0" });
 
   expect(result.status).toBe(1);
   expect(result.stdout).toBe("");

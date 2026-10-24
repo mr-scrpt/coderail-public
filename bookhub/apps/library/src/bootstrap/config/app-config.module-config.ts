@@ -9,7 +9,7 @@ export class AppConfigModule {
   static register(env: Env): DynamicModule {
     return {
       module: AppConfigModule,
-      providers: [{ provide: SERVER_CONFIG, useValue: { port: env.PORT } satisfies ServerConfig }],
+      providers: [{ provide: SERVER_CONFIG, useValue: { host: env.HOST, port: env.PORT } satisfies ServerConfig }],
       exports: [SERVER_CONFIG],
     };
   }

@@ -1,0 +1,9 @@
+# The image context is the sources; dependencies, builds and local data are rebuilt inside.
+node_modules
+**/node_modules
+**/dist
+**/.data
+.env
+**/.env
+.nx
+**/.vitest

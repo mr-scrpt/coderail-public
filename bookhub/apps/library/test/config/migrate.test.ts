@@ -24,7 +24,7 @@ it("db:migrate refuses a directory in use by a running app", async () => {
   const vars = { PERSISTENCE: "pglite", PGLITE_DATA_DIR: dir };
   expect(runSync(MIGRATE, vars).status).toBe(0);
   const port = await freePort();
-  const app = spawnApp({ ...vars, PORT: String(port) });
+  const app = spawnApp({ ...vars, HOST: "127.0.0.1", PORT: String(port) });
   expect(await statusOf(app, `http://127.0.0.1:${port}/nope`)).toBe(404);
 
   const result = runSync(MIGRATE, vars);

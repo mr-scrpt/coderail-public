@@ -8,6 +8,7 @@ export const persistenceSchema = z.discriminatedUnion("PERSISTENCE", [
 
 export const envSchema = z
   .object({
+    HOST: z.string().min(1),
     PORT: z.coerce.number().int().min(0).max(65535),
   })
   .and(persistenceSchema);
