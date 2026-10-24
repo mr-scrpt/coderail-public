@@ -2,6 +2,8 @@ import "reflect-metadata";
 import { PROJECT } from "@packages/identity";
 import { MemoryStore } from "@packages/persistence-memory";
 import type { MemoryPersistenceOptions } from "@packages/persistence-memory";
+import { formatEnvError, persistenceSchema } from "@apps/library/bootstrap/config/env.schema-config";
+import type { PersistenceKind } from "@apps/library/bootstrap/config/env.schema-config";
 import type { BookRepository } from "@apps/library/modules/book/application/ports/book.repository";
 import type { BookEventRepository } from "@apps/library/modules/book/application/ports/book-event.repository";
 import type { BookEventQueries } from "@apps/library/modules/book/application/ports/book-event.queries";
@@ -38,24 +40,12 @@ const PERSISTENCE_VARIANTS = {
       loanEventQueries: new MemoryLoanEventQueries(store),
     };
   },
-} satisfies Record<string, () => PersistencePorts>;
+} satisfies Record<PersistenceKind, () => PersistencePorts>;
 
-type PersistenceVariant = keyof typeof PERSISTENCE_VARIANTS;
-
-const KNOWN_VARIANTS = Object.keys(PERSISTENCE_VARIANTS).join(", ");
-
-function isPersistenceVariant(name: string): name is PersistenceVariant {
-  return Object.hasOwn(PERSISTENCE_VARIANTS, name);
+// The variant is taken with the same schema as in main.ts: an invalid PERSISTENCE gives the same failure text.
+const parsed = persistenceSchema.safeParse(process.env);
+if (!parsed.success) {
+  throw new Error(formatEnvError(parsed.error));
 }
 
-function selectVariant(name: string | undefined): () => PersistencePorts {
-  if (name === undefined || name === "") {
-    throw new Error(`PERSISTENCE is not set: the contract project runs on one storage variant, set PERSISTENCE to one of: ${KNOWN_VARIANTS}`);
-  }
-  if (!isPersistenceVariant(name)) {
-    throw new Error(`PERSISTENCE=${name} is not a known storage variant, expected one of: ${KNOWN_VARIANTS}`);
-  }
-  return PERSISTENCE_VARIANTS[name];
-}
-
-export const createPersistence = selectVariant(process.env.PERSISTENCE);
+export const createPersistence = PERSISTENCE_VARIANTS[parsed.data.PERSISTENCE];

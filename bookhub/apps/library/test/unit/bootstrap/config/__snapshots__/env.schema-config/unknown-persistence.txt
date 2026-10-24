@@ -1,0 +1,3 @@
+Invalid environment:
+✖ Invalid discriminator value. Expected 'memory'
+  → at PERSISTENCE
