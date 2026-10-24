@@ -1,0 +1,38 @@
+# Infrastructure of bookhub (D105). Passwords are taken from bookhub/.env, the sample is .env.example.
+# The migrate and library services, the app image and the debug profile are added separately.
+name: bookhub
+
+services:
+  postgres:
+    image: postgres:18.6
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set it in bookhub/.env}
+      LIBRARY_MIGRATOR_PASSWORD: ${LIBRARY_MIGRATOR_PASSWORD:?set it in bookhub/.env}
+      LIBRARY_APP_PASSWORD: ${LIBRARY_APP_PASSWORD:?set it in bookhub/.env}
+    volumes:
+      # Since version 18 the image stores data in /var/lib/postgresql/<major>/docker, the volume is mounted on the parent.
+      - postgres-data:/var/lib/postgresql
+      - ./docker/postgres/init:/docker-entrypoint-initdb.d:ro
+      - ./docker/postgres/database-grants.sql:/opt/bookhub/database-grants.sql:ro
+    healthcheck:
+      # Over TCP, not the socket: the temporary init server listens only on the socket,
+      # and a socket check would consider the database ready before the roles and the library database are created.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "library"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+  # A profile enables a service but does not add a port to an existing one, so the database port
+  # for processes on the machine is given by a separate port-forwarding service, and postgres has no ports (D105).
+  postgres-host:
+    profiles: [native, debug]
+    image: alpine/socat:1.8.1.3
+    command: tcp-listen:5432,fork,reuseaddr tcp-connect:postgres:5432
+    ports:
+      - "127.0.0.1:5432:5432"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  postgres-data:
