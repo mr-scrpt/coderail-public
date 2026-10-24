@@ -29,6 +29,10 @@
     "test:memory": {
       "dependsOn": ["^build"],
       "cache": false
+    },
+    "test:config": {
+      "dependsOn": ["build"],
+      "cache": false
     }
   },
   "neverConnectToCloud": true,

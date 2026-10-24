@@ -41,6 +41,15 @@ export default defineConfig({
       {
         extends: true,
         test: {
+          name: "config",
+          include: ["test/config/**/*.test.ts"],
+          typecheck: { include: ["test/config/**/*.test.ts"] },
+          environment: "node",
+        },
+      },
+      {
+        extends: true,
+        test: {
           name: "architecture",
           include: ["test/architecture/**/*.test.ts"],
           exclude: ["test/architecture/cases/**"],
