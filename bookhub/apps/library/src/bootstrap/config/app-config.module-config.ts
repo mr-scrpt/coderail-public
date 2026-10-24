@@ -1,15 +1,16 @@
 import { Module } from "@nestjs/common";
-import { envSchema } from "./env.schema-config";
+import type { DynamicModule } from "@nestjs/common";
+import type { Env } from "./env.schema-config";
 import { SERVER_CONFIG } from "./app-config.constant-token";
 import type { ServerConfig } from "./app-config.constant-token";
 
-@Module({
-  providers: [
-    {
-      provide: SERVER_CONFIG,
-      useFactory: (): ServerConfig => ({ port: envSchema.parse(process.env).PORT }),
-    },
-  ],
-  exports: [SERVER_CONFIG],
-})
-export class AppConfigModule {}
+@Module({})
+export class AppConfigModule {
+  static register(env: Env): DynamicModule {
+    return {
+      module: AppConfigModule,
+      providers: [{ provide: SERVER_CONFIG, useValue: { port: env.PORT } satisfies ServerConfig }],
+      exports: [SERVER_CONFIG],
+    };
+  }
+}

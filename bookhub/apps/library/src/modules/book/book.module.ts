@@ -1,12 +1,17 @@
 import { Module } from "@nestjs/common";
+import type { DynamicModule, Type } from "@nestjs/common";
 import { provideHttpReplier } from "@packages/transport-http";
+import type { PersistenceKind } from "../../bootstrap/config/env.schema-config";
 import { BOOK_API } from "./api/book.api";
 import type { BookApi } from "./api/book.api";
 import { BOOK_REPOSITORY } from "./application/ports/book.repository";
+import type { BookRepository } from "./application/ports/book.repository";
 import { BOOK_QUERIES } from "./application/ports/book.queries";
 import type { BookQueries } from "./application/ports/book.queries";
 import { BOOK_EVENT_REPOSITORY } from "./application/ports/book-event.repository";
+import type { BookEventRepository } from "./application/ports/book-event.repository";
 import { BOOK_EVENT_QUERIES } from "./application/ports/book-event.queries";
+import type { BookEventQueries } from "./application/ports/book-event.queries";
 import { CreateBookCommandHandler } from "./application/commands/create-book.command-handler";
 import { WithdrawBookCommandHandler } from "./application/commands/withdraw-book.command-handler";
 import { GetBookQueryHandler } from "./application/queries/get-book.query-handler";
@@ -18,21 +23,43 @@ import { MemoryBookEventRepository } from "./infrastructure/persistence/reposito
 import { MemoryBookEventQueries } from "./infrastructure/persistence/repositories/memory-book-event.queries";
 import { BookController } from "./infrastructure/http/book.controller";
 
-@Module({
-  controllers: [BookController],
-  providers: [
-    provideHttpReplier(),
-    { provide: BOOK_REPOSITORY, useClass: MemoryBookRepository },
-    { provide: BOOK_QUERIES, useClass: MemoryBookQueries },
-    { provide: BOOK_EVENT_REPOSITORY, useClass: MemoryBookEventRepository },
-    { provide: BOOK_EVENT_QUERIES, useClass: MemoryBookEventQueries },
-    { provide: BOOK_API, useFactory: (bookQueries: BookQueries): BookApi => bookQueries, inject: [BOOK_QUERIES] },
-    CreateBookCommandHandler,
-    WithdrawBookCommandHandler,
-    GetBookQueryHandler,
-    ListBooksQueryHandler,
-    ListBookEventsQueryHandler,
-  ],
-  exports: [BOOK_API],
-})
-export class BookModule {}
+interface BookPersistence {
+  repository: Type<BookRepository>;
+  queries: Type<BookQueries>;
+  eventRepository: Type<BookEventRepository>;
+  eventQueries: Type<BookEventQueries>;
+}
+
+const BOOK_PERSISTENCE = {
+  memory: {
+    repository: MemoryBookRepository,
+    queries: MemoryBookQueries,
+    eventRepository: MemoryBookEventRepository,
+    eventQueries: MemoryBookEventQueries,
+  },
+} satisfies Record<PersistenceKind, BookPersistence>;
+
+@Module({})
+export class BookModule {
+  static register(options: { persistence: PersistenceKind }): DynamicModule {
+    const persistence = BOOK_PERSISTENCE[options.persistence];
+    return {
+      module: BookModule,
+      controllers: [BookController],
+      providers: [
+        provideHttpReplier(),
+        { provide: BOOK_REPOSITORY, useClass: persistence.repository },
+        { provide: BOOK_QUERIES, useClass: persistence.queries },
+        { provide: BOOK_EVENT_REPOSITORY, useClass: persistence.eventRepository },
+        { provide: BOOK_EVENT_QUERIES, useClass: persistence.eventQueries },
+        { provide: BOOK_API, useFactory: (bookQueries: BookQueries): BookApi => bookQueries, inject: [BOOK_QUERIES] },
+        CreateBookCommandHandler,
+        WithdrawBookCommandHandler,
+        GetBookQueryHandler,
+        ListBooksQueryHandler,
+        ListBookEventsQueryHandler,
+      ],
+      exports: [BOOK_API],
+    };
+  }
+}

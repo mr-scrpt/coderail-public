@@ -1,7 +1,7 @@
 # Codebase Map
 
-Generated: 2026-10-23T15:41:45Z | Files: 500 | Described: 0/500
-<!-- gsd:codebase-meta {"generatedAt":"2026-10-23T15:41:45Z","fingerprint":"6148cab08ea2627f58077612c9e44d090aebf448","fileCount":500,"truncated":true} -->
+Generated: 2026-10-24T07:36:53Z | Files: 500 | Described: 0/500
+<!-- gsd:codebase-meta {"generatedAt":"2026-10-24T07:36:53Z","fingerprint":"742b6fcb5693edd58511c0733dc59f96dff08322","fileCount":500,"truncated":true} -->
 Note: Truncated to first 500 files. Run with higher --max-files to include all.
 
 ### (root)/
@@ -23,9 +23,12 @@ Note: Truncated to first 500 files. Run with higher --max-files to include all.
 ### bookhub/apps/library/
 - `bookhub/apps/library/.env.example`
 - `bookhub/apps/library/.gitignore`
+- `bookhub/apps/library/.remarkrc.mjs`
 - `bookhub/apps/library/package.json`
 - `bookhub/apps/library/README.md`
+- `bookhub/apps/library/tsconfig.build.json`
 - `bookhub/apps/library/tsconfig.json`
+- `bookhub/apps/library/vitest.config.mts`
 
 ### bookhub/apps/library/src/
 - `bookhub/apps/library/src/app.module.ts`
@@ -204,238 +207,212 @@ Note: Truncated to first 500 files. Run with higher --max-files to include all.
 - `bookhub/apps/library/src/modules/loan/infrastructure/persistence/repositories/memory-loan.queries.ts`
 - `bookhub/apps/library/src/modules/loan/infrastructure/persistence/repositories/memory-loan.repository.ts`
 
-### bookhub/apps/library/test/
-- `bookhub/apps/library/test/check-boundary-cases.ts`
-- `bookhub/apps/library/test/check-doc-path-cases.ts`
-- `bookhub/apps/library/test/check-doc-paths.ts`
-- `bookhub/apps/library/test/check-import-cases.ts`
-- `bookhub/apps/library/test/check-imports.ts`
-- `bookhub/apps/library/test/check-machinery.ts`
-- `bookhub/apps/library/test/check-readme-cases.ts`
-- `bookhub/apps/library/test/check-workspace.ts`
-- `bookhub/apps/library/test/readme-blocks.ts`
-- `bookhub/apps/library/test/smoke.ts`
+### bookhub/apps/library/test/architecture/
+- `bookhub/apps/library/test/architecture/doc-links.test.ts`
+- `bookhub/apps/library/test/architecture/layers.test.ts`
+- `bookhub/apps/library/test/architecture/test-imports.test.ts`
+- `bookhub/apps/library/test/architecture/workspace.test.ts`
 
-### bookhub/apps/library/test/boundary-cases/core-persistence-memory/
-- `bookhub/apps/library/test/boundary-cases/core-persistence-memory/expected.txt`
+### bookhub/apps/library/test/architecture/cases/docs/missing-file/
+- `bookhub/apps/library/test/architecture/cases/docs/missing-file/doc.md`
 
-### bookhub/apps/library/test/boundary-cases/core-persistence-memory/packages/core/src/
-- `bookhub/apps/library/test/boundary-cases/core-persistence-memory/packages/core/src/boundary-case.ts`
+### bookhub/apps/library/test/architecture/cases/docs/missing-link/
+- `bookhub/apps/library/test/architecture/cases/docs/missing-link/doc.md`
 
-### bookhub/apps/library/test/boundary-cases/core-transport-http/
-- `bookhub/apps/library/test/boundary-cases/core-transport-http/expected.txt`
+### bookhub/apps/library/test/architecture/cases/docs/missing-ts/
+- `bookhub/apps/library/test/architecture/cases/docs/missing-ts/doc.md`
 
-### bookhub/apps/library/test/boundary-cases/core-transport-http/packages/core/src/
-- `bookhub/apps/library/test/boundary-cases/core-transport-http/packages/core/src/boundary-case.ts`
+### bookhub/apps/library/test/architecture/cases/layers/adjacent-adapter/src/modules/book/infrastructure/messaging/
+- `bookhub/apps/library/test/architecture/cases/layers/adjacent-adapter/src/modules/book/infrastructure/messaging/book.publisher.ts`
 
-### bookhub/apps/library/test/boundary-cases/package-identity/
-- `bookhub/apps/library/test/boundary-cases/package-identity/expected.txt`
+### bookhub/apps/library/test/architecture/cases/layers/adjacent-adapter/src/modules/book/infrastructure/persistence/
+- `bookhub/apps/library/test/architecture/cases/layers/adjacent-adapter/src/modules/book/infrastructure/persistence/memory-book.repository.ts`
 
-### bookhub/apps/library/test/boundary-cases/package-identity/packages/core/src/
-- `bookhub/apps/library/test/boundary-cases/package-identity/packages/core/src/boundary-case.ts`
+### bookhub/apps/library/test/architecture/cases/layers/api-only-from-module/src/modules/book/api/
+- `bookhub/apps/library/test/architecture/cases/layers/api-only-from-module/src/modules/book/api/book.dto.ts`
 
-### bookhub/apps/library/test/boundary-cases/package-identity/packages/persistence/memory/src/
-- `bookhub/apps/library/test/boundary-cases/package-identity/packages/persistence/memory/src/boundary-case.ts`
+### bookhub/apps/library/test/architecture/cases/layers/api-only-from-module/src/modules/book/application/
+- `bookhub/apps/library/test/architecture/cases/layers/api-only-from-module/src/modules/book/application/create-book.command-handler.ts`
 
-### bookhub/apps/library/test/boundary-cases/package-identity/packages/transport/http/src/
-- `bookhub/apps/library/test/boundary-cases/package-identity/packages/transport/http/src/boundary-case.ts`
+### bookhub/apps/library/test/architecture/cases/layers/api-only-from-module/src/modules/book/domain/
+- `bookhub/apps/library/test/architecture/cases/layers/api-only-from-module/src/modules/book/domain/book.entity.ts`
 
-### bookhub/apps/library/test/boundary-cases/package-library/
-- `bookhub/apps/library/test/boundary-cases/package-library/expected.txt`
+### bookhub/apps/library/test/architecture/cases/layers/api-only-from-module/src/modules/book/infrastructure/persistence/
+- `bookhub/apps/library/test/architecture/cases/layers/api-only-from-module/src/modules/book/infrastructure/persistence/memory-book.repository.ts`
 
-### bookhub/apps/library/test/boundary-cases/package-library/packages/core/src/
-- `bookhub/apps/library/test/boundary-cases/package-library/packages/core/src/boundary-case.ts`
+### bookhub/apps/library/test/architecture/cases/layers/api/src/modules/book/api/
+- `bookhub/apps/library/test/architecture/cases/layers/api/src/modules/book/api/book.controller.ts`
+- `bookhub/apps/library/test/architecture/cases/layers/api/src/modules/book/api/book.dto.ts`
 
-### bookhub/apps/library/test/boundary-cases/package-library/packages/persistence/memory/src/
-- `bookhub/apps/library/test/boundary-cases/package-library/packages/persistence/memory/src/boundary-case.ts`
+### bookhub/apps/library/test/architecture/cases/layers/api/src/modules/book/application/
+- `bookhub/apps/library/test/architecture/cases/layers/api/src/modules/book/application/create-book.command-handler.ts`
 
-### bookhub/apps/library/test/boundary-cases/package-library/packages/transport/http/src/
-- `bookhub/apps/library/test/boundary-cases/package-library/packages/transport/http/src/boundary-case.ts`
+### bookhub/apps/library/test/architecture/cases/layers/app-entry/src/
+- `bookhub/apps/library/test/architecture/cases/layers/app-entry/src/app.ts`
 
-### bookhub/apps/library/test/boundary-cases/persistence-memory-transport-http/
-- `bookhub/apps/library/test/boundary-cases/persistence-memory-transport-http/expected.txt`
+### bookhub/apps/library/test/architecture/cases/layers/app-entry/src/bootstrap/config/
+- `bookhub/apps/library/test/architecture/cases/layers/app-entry/src/bootstrap/config/app-config.ts`
 
-### bookhub/apps/library/test/boundary-cases/persistence-memory-transport-http/packages/persistence/memory/src/
-- `bookhub/apps/library/test/boundary-cases/persistence-memory-transport-http/packages/persistence/memory/src/boundary-case.ts`
+### bookhub/apps/library/test/architecture/cases/layers/app-entry/src/modules/book/
+- `bookhub/apps/library/test/architecture/cases/layers/app-entry/src/modules/book/book.module.ts`
 
-### bookhub/apps/library/test/boundary-cases/transport-http-persistence-memory/
-- `bookhub/apps/library/test/boundary-cases/transport-http-persistence-memory/expected.txt`
+### bookhub/apps/library/test/architecture/cases/layers/application/src/bootstrap/config/
+- `bookhub/apps/library/test/architecture/cases/layers/application/src/bootstrap/config/app-config.ts`
 
-### bookhub/apps/library/test/boundary-cases/transport-http-persistence-memory/packages/transport/http/src/
-- `bookhub/apps/library/test/boundary-cases/transport-http-persistence-memory/packages/transport/http/src/boundary-case.ts`
+### bookhub/apps/library/test/architecture/cases/layers/application/src/modules/book/application/
+- `bookhub/apps/library/test/architecture/cases/layers/application/src/modules/book/application/create-book.command-handler.ts`
 
-### bookhub/apps/library/test/doc-path-cases/anchored/
-- `bookhub/apps/library/test/doc-path-cases/anchored/doc.md`
-- `bookhub/apps/library/test/doc-path-cases/anchored/expected.txt`
+### bookhub/apps/library/test/architecture/cases/layers/application/src/modules/book/infrastructure/persistence/
+- `bookhub/apps/library/test/architecture/cases/layers/application/src/modules/book/infrastructure/persistence/memory-book.repository.ts`
 
-### bookhub/apps/library/test/doc-path-cases/link/
-- `bookhub/apps/library/test/doc-path-cases/link/doc.md`
-- `bookhub/apps/library/test/doc-path-cases/link/expected.txt`
+### bookhub/apps/library/test/architecture/cases/layers/cross-module/src/modules/book/api/
+- `bookhub/apps/library/test/architecture/cases/layers/cross-module/src/modules/book/api/book.controller.ts`
 
-### bookhub/apps/library/test/doc-path-cases/ts-suffix/
-- `bookhub/apps/library/test/doc-path-cases/ts-suffix/doc.md`
-- `bookhub/apps/library/test/doc-path-cases/ts-suffix/expected.txt`
+### bookhub/apps/library/test/architecture/cases/layers/cross-module/src/modules/book/domain/
+- `bookhub/apps/library/test/architecture/cases/layers/cross-module/src/modules/book/domain/book.entity.ts`
 
-### bookhub/apps/library/test/import-cases/adjacent-adapter/
-- `bookhub/apps/library/test/import-cases/adjacent-adapter/expected.txt`
+### bookhub/apps/library/test/architecture/cases/layers/cross-module/src/modules/loan/api/
+- `bookhub/apps/library/test/architecture/cases/layers/cross-module/src/modules/loan/api/loan.controller.ts`
 
-### bookhub/apps/library/test/import-cases/adjacent-adapter/modules/book/infrastructure/messaging/
-- `bookhub/apps/library/test/import-cases/adjacent-adapter/modules/book/infrastructure/messaging/book.publisher.ts`
+### bookhub/apps/library/test/architecture/cases/layers/cross-module/src/modules/loan/application/
+- `bookhub/apps/library/test/architecture/cases/layers/cross-module/src/modules/loan/application/create-loan.command-handler.ts`
 
-### bookhub/apps/library/test/import-cases/adjacent-adapter/modules/book/infrastructure/persistence/
-- `bookhub/apps/library/test/import-cases/adjacent-adapter/modules/book/infrastructure/persistence/memory-book.repository.ts`
+### bookhub/apps/library/test/architecture/cases/layers/domain/src/modules/book/application/
+- `bookhub/apps/library/test/architecture/cases/layers/domain/src/modules/book/application/create-book.command-handler.ts`
 
-### bookhub/apps/library/test/import-cases/api/
-- `bookhub/apps/library/test/import-cases/api/expected.txt`
+### bookhub/apps/library/test/architecture/cases/layers/domain/src/modules/book/domain/
+- `bookhub/apps/library/test/architecture/cases/layers/domain/src/modules/book/domain/book.entity.ts`
 
-### bookhub/apps/library/test/import-cases/api-only-from-module/
-- `bookhub/apps/library/test/import-cases/api-only-from-module/expected.txt`
+### bookhub/apps/library/test/architecture/cases/layers/domain/src/modules/book/infrastructure/persistence/
+- `bookhub/apps/library/test/architecture/cases/layers/domain/src/modules/book/infrastructure/persistence/memory-book.repository.ts`
 
-### bookhub/apps/library/test/import-cases/api-only-from-module/modules/book/api/
-- `bookhub/apps/library/test/import-cases/api-only-from-module/modules/book/api/book.dto.ts`
+### bookhub/apps/library/test/architecture/cases/layers/infrastructure/src/
+- `bookhub/apps/library/test/architecture/cases/layers/infrastructure/src/app.module.ts`
 
-### bookhub/apps/library/test/import-cases/api-only-from-module/modules/book/application/
-- `bookhub/apps/library/test/import-cases/api-only-from-module/modules/book/application/create-book.command-handler.ts`
+### bookhub/apps/library/test/architecture/cases/layers/infrastructure/src/bootstrap/config/
+- `bookhub/apps/library/test/architecture/cases/layers/infrastructure/src/bootstrap/config/app-config.ts`
 
-### bookhub/apps/library/test/import-cases/api-only-from-module/modules/book/domain/
-- `bookhub/apps/library/test/import-cases/api-only-from-module/modules/book/domain/book.entity.ts`
+### bookhub/apps/library/test/architecture/cases/layers/infrastructure/src/modules/book/infrastructure/persistence/
+- `bookhub/apps/library/test/architecture/cases/layers/infrastructure/src/modules/book/infrastructure/persistence/memory-book.repository.ts`
 
-### bookhub/apps/library/test/import-cases/api-only-from-module/modules/book/infrastructure/persistence/
-- `bookhub/apps/library/test/import-cases/api-only-from-module/modules/book/infrastructure/persistence/memory-book.repository.ts`
+### bookhub/apps/library/test/architecture/cases/layers/outside-table/src/modules/book/
+- `bookhub/apps/library/test/architecture/cases/layers/outside-table/src/modules/book/book.helper.ts`
 
-### bookhub/apps/library/test/import-cases/api/modules/book/api/
-- `bookhub/apps/library/test/import-cases/api/modules/book/api/book.controller.ts`
-- `bookhub/apps/library/test/import-cases/api/modules/book/api/book.dto.ts`
+### bookhub/apps/library/test/architecture/cases/layers/outside-table/src/shared/kernel/
+- `bookhub/apps/library/test/architecture/cases/layers/outside-table/src/shared/kernel/result.ts`
 
-### bookhub/apps/library/test/import-cases/api/modules/book/application/
-- `bookhub/apps/library/test/import-cases/api/modules/book/application/create-book.command-handler.ts`
+### bookhub/apps/library/test/architecture/cases/layers/package/src/modules/book/api/
+- `bookhub/apps/library/test/architecture/cases/layers/package/src/modules/book/api/book.controller.ts`
 
-### bookhub/apps/library/test/import-cases/application/
-- `bookhub/apps/library/test/import-cases/application/expected.txt`
+### bookhub/apps/library/test/architecture/cases/layers/package/src/modules/book/application/
+- `bookhub/apps/library/test/architecture/cases/layers/package/src/modules/book/application/create-book.command-handler.ts`
 
-### bookhub/apps/library/test/import-cases/application/bootstrap/config/
-- `bookhub/apps/library/test/import-cases/application/bootstrap/config/app-config.ts`
+### bookhub/apps/library/test/architecture/cases/layers/package/src/modules/book/domain/
+- `bookhub/apps/library/test/architecture/cases/layers/package/src/modules/book/domain/book.entity.ts`
 
-### bookhub/apps/library/test/import-cases/application/modules/book/application/
-- `bookhub/apps/library/test/import-cases/application/modules/book/application/create-book.command-handler.ts`
+### bookhub/apps/library/test/architecture/cases/layers/project-entry/src/
+- `bookhub/apps/library/test/architecture/cases/layers/project-entry/src/app.ts`
 
-### bookhub/apps/library/test/import-cases/application/modules/book/infrastructure/persistence/
-- `bookhub/apps/library/test/import-cases/application/modules/book/infrastructure/persistence/memory-book.repository.ts`
+### bookhub/apps/library/test/architecture/cases/layers/project-entry/src/bootstrap/config/
+- `bookhub/apps/library/test/architecture/cases/layers/project-entry/src/bootstrap/config/app-config.ts`
 
-### bookhub/apps/library/test/import-cases/cross-module/
-- `bookhub/apps/library/test/import-cases/cross-module/expected.txt`
+### bookhub/apps/library/test/architecture/cases/layers/project-entry/src/modules/book/
+- `bookhub/apps/library/test/architecture/cases/layers/project-entry/src/modules/book/book.module.ts`
 
-### bookhub/apps/library/test/import-cases/cross-module/modules/book/api/
-- `bookhub/apps/library/test/import-cases/cross-module/modules/book/api/book.controller.ts`
+### bookhub/apps/library/test/architecture/cases/layers/project-entry/src/modules/book/domain/
+- `bookhub/apps/library/test/architecture/cases/layers/project-entry/src/modules/book/domain/book.entity.ts`
 
-### bookhub/apps/library/test/import-cases/cross-module/modules/book/domain/
-- `bookhub/apps/library/test/import-cases/cross-module/modules/book/domain/book.entity.ts`
+### bookhub/apps/library/test/architecture/cases/layers/project-package/src/modules/book/api/
+- `bookhub/apps/library/test/architecture/cases/layers/project-package/src/modules/book/api/book.controller.ts`
 
-### bookhub/apps/library/test/import-cases/cross-module/modules/loan/api/
-- `bookhub/apps/library/test/import-cases/cross-module/modules/loan/api/loan.controller.ts`
+### bookhub/apps/library/test/architecture/cases/layers/project-package/src/modules/book/application/
+- `bookhub/apps/library/test/architecture/cases/layers/project-package/src/modules/book/application/create-book.command-handler.ts`
 
-### bookhub/apps/library/test/import-cases/cross-module/modules/loan/application/
-- `bookhub/apps/library/test/import-cases/cross-module/modules/loan/application/create-loan.command-handler.ts`
+### bookhub/apps/library/test/architecture/cases/layers/project-package/src/modules/book/domain/
+- `bookhub/apps/library/test/architecture/cases/layers/project-package/src/modules/book/domain/book.entity.ts`
 
-### bookhub/apps/library/test/import-cases/domain/
-- `bookhub/apps/library/test/import-cases/domain/expected.txt`
+### bookhub/apps/library/test/architecture/cases/layers/project-package/src/modules/book/infrastructure/persistence/
+- `bookhub/apps/library/test/architecture/cases/layers/project-package/src/modules/book/infrastructure/persistence/memory-book.repository.ts`
 
-### bookhub/apps/library/test/import-cases/domain/modules/book/application/
-- `bookhub/apps/library/test/import-cases/domain/modules/book/application/create-book.command-handler.ts`
+### bookhub/apps/library/test/architecture/cases/layers/unresolved/src/modules/book/application/
+- `bookhub/apps/library/test/architecture/cases/layers/unresolved/src/modules/book/application/create-book.command-handler.ts`
 
-### bookhub/apps/library/test/import-cases/domain/modules/book/domain/
-- `bookhub/apps/library/test/import-cases/domain/modules/book/domain/book.entity.ts`
+### bookhub/apps/library/test/architecture/cases/layers/unresolved/src/modules/book/domain/
+- `bookhub/apps/library/test/architecture/cases/layers/unresolved/src/modules/book/domain/book.entity.ts`
 
-### bookhub/apps/library/test/import-cases/domain/modules/book/infrastructure/persistence/
-- `bookhub/apps/library/test/import-cases/domain/modules/book/infrastructure/persistence/memory-book.repository.ts`
+### bookhub/apps/library/test/architecture/cases/workspace/core-persistence-memory/packages/core/src/
+- `bookhub/apps/library/test/architecture/cases/workspace/core-persistence-memory/packages/core/src/boundary-case.ts`
 
-### bookhub/apps/library/test/import-cases/infrastructure/
-- `bookhub/apps/library/test/import-cases/infrastructure/app.module.ts`
-- `bookhub/apps/library/test/import-cases/infrastructure/expected.txt`
+### bookhub/apps/library/test/architecture/cases/workspace/core-transport-http/packages/core/src/
+- `bookhub/apps/library/test/architecture/cases/workspace/core-transport-http/packages/core/src/boundary-case.ts`
 
-### bookhub/apps/library/test/import-cases/infrastructure/bootstrap/config/
-- `bookhub/apps/library/test/import-cases/infrastructure/bootstrap/config/app-config.ts`
+### bookhub/apps/library/test/architecture/cases/workspace/package-identity/packages/core/src/
+- `bookhub/apps/library/test/architecture/cases/workspace/package-identity/packages/core/src/boundary-case.ts`
 
-### bookhub/apps/library/test/import-cases/infrastructure/modules/book/infrastructure/persistence/
-- `bookhub/apps/library/test/import-cases/infrastructure/modules/book/infrastructure/persistence/memory-book.repository.ts`
+### bookhub/apps/library/test/architecture/cases/workspace/package-identity/packages/persistence/memory/src/
+- `bookhub/apps/library/test/architecture/cases/workspace/package-identity/packages/persistence/memory/src/boundary-case.ts`
 
-### bookhub/apps/library/test/import-cases/outside-table/
-- `bookhub/apps/library/test/import-cases/outside-table/expected.txt`
+### bookhub/apps/library/test/architecture/cases/workspace/package-identity/packages/transport/http/src/
+- `bookhub/apps/library/test/architecture/cases/workspace/package-identity/packages/transport/http/src/boundary-case.ts`
 
-### bookhub/apps/library/test/import-cases/outside-table/modules/book/
-- `bookhub/apps/library/test/import-cases/outside-table/modules/book/book.helper.ts`
+### bookhub/apps/library/test/architecture/cases/workspace/package-library/packages/core/src/
+- `bookhub/apps/library/test/architecture/cases/workspace/package-library/packages/core/src/boundary-case.ts`
 
-### bookhub/apps/library/test/import-cases/outside-table/shared/kernel/
-- `bookhub/apps/library/test/import-cases/outside-table/shared/kernel/result.ts`
+### bookhub/apps/library/test/architecture/cases/workspace/package-library/packages/persistence/memory/src/
+- `bookhub/apps/library/test/architecture/cases/workspace/package-library/packages/persistence/memory/src/boundary-case.ts`
 
-### bookhub/apps/library/test/import-cases/package/
-- `bookhub/apps/library/test/import-cases/package/expected.txt`
+### bookhub/apps/library/test/architecture/cases/workspace/package-library/packages/transport/http/src/
+- `bookhub/apps/library/test/architecture/cases/workspace/package-library/packages/transport/http/src/boundary-case.ts`
 
-### bookhub/apps/library/test/import-cases/package/modules/book/api/
-- `bookhub/apps/library/test/import-cases/package/modules/book/api/book.controller.ts`
+### bookhub/apps/library/test/architecture/cases/workspace/persistence-memory-transport-http/packages/persistence/memory/src/
+- `bookhub/apps/library/test/architecture/cases/workspace/persistence-memory-transport-http/packages/persistence/memory/src/boundary-case.ts`
 
-### bookhub/apps/library/test/import-cases/package/modules/book/application/
-- `bookhub/apps/library/test/import-cases/package/modules/book/application/create-book.command-handler.ts`
+### bookhub/apps/library/test/architecture/cases/workspace/transport-http-persistence-memory/packages/transport/http/src/
+- `bookhub/apps/library/test/architecture/cases/workspace/transport-http-persistence-memory/packages/transport/http/src/boundary-case.ts`
 
-### bookhub/apps/library/test/import-cases/package/modules/book/domain/
-- `bookhub/apps/library/test/import-cases/package/modules/book/domain/book.entity.ts`
+### bookhub/apps/library/test/architecture/support/
+- `bookhub/apps/library/test/architecture/support/eslint.ts`
 
-### bookhub/apps/library/test/import-cases/project-entry/
-- `bookhub/apps/library/test/import-cases/project-entry/app.ts`
-- `bookhub/apps/library/test/import-cases/project-entry/expected.txt`
+### bookhub/apps/library/test/contract/modules/book/infrastructure/persistence/
+- `bookhub/apps/library/test/contract/modules/book/infrastructure/persistence/book-event.repository.test.ts`
+- `bookhub/apps/library/test/contract/modules/book/infrastructure/persistence/book.repository.test.ts`
 
-### bookhub/apps/library/test/import-cases/project-entry/bootstrap/config/
-- `bookhub/apps/library/test/import-cases/project-entry/bootstrap/config/app-config.ts`
+### bookhub/apps/library/test/contract/modules/loan/infrastructure/persistence/
+- `bookhub/apps/library/test/contract/modules/loan/infrastructure/persistence/loan-event.repository.test.ts`
+- `bookhub/apps/library/test/contract/modules/loan/infrastructure/persistence/loan.repository.test.ts`
 
-### bookhub/apps/library/test/import-cases/project-entry/modules/book/
-- `bookhub/apps/library/test/import-cases/project-entry/modules/book/book.module.ts`
+### bookhub/apps/library/test/contract/support/
+- `bookhub/apps/library/test/contract/support/persistence-variant.ts`
 
-### bookhub/apps/library/test/import-cases/project-entry/modules/book/domain/
-- `bookhub/apps/library/test/import-cases/project-entry/modules/book/domain/book.entity.ts`
+### bookhub/apps/library/test/e2e/
+- `bookhub/apps/library/test/e2e/app.test.ts`
+- `bookhub/apps/library/test/e2e/book.test.ts`
+- `bookhub/apps/library/test/e2e/loan.test.ts`
 
-### bookhub/apps/library/test/import-cases/project-package/
-- `bookhub/apps/library/test/import-cases/project-package/expected.txt`
+### bookhub/apps/library/test/e2e/support/
+- `bookhub/apps/library/test/e2e/support/app.ts`
+- `bookhub/apps/library/test/e2e/support/problem.ts`
 
-### bookhub/apps/library/test/import-cases/project-package/modules/book/api/
-- `bookhub/apps/library/test/import-cases/project-package/modules/book/api/book.controller.ts`
+### bookhub/apps/library/test/unit/modules/book/application/commands/
+- `bookhub/apps/library/test/unit/modules/book/application/commands/create-book.command-handler.test.ts`
+- `bookhub/apps/library/test/unit/modules/book/application/commands/withdraw-book.command-handler.test.ts`
 
-### bookhub/apps/library/test/import-cases/project-package/modules/book/application/
-- `bookhub/apps/library/test/import-cases/project-package/modules/book/application/create-book.command-handler.ts`
+### bookhub/apps/library/test/unit/modules/book/domain/
+- `bookhub/apps/library/test/unit/modules/book/domain/book.entity.test.ts`
 
-### bookhub/apps/library/test/import-cases/project-package/modules/book/domain/
-- `bookhub/apps/library/test/import-cases/project-package/modules/book/domain/book.entity.ts`
+### bookhub/apps/library/test/unit/modules/loan/application/commands/
+- `bookhub/apps/library/test/unit/modules/loan/application/commands/create-loan.command-handler.test.ts`
+- `bookhub/apps/library/test/unit/modules/loan/application/commands/renew-loan.command-handler.test.ts`
+- `bookhub/apps/library/test/unit/modules/loan/application/commands/return-loan.command-handler.test.ts`
 
-### bookhub/apps/library/test/import-cases/project-package/modules/book/infrastructure/persistence/
-- `bookhub/apps/library/test/import-cases/project-package/modules/book/infrastructure/persistence/memory-book.repository.ts`
-
-### bookhub/apps/library/test/import-cases/unresolved/
-- `bookhub/apps/library/test/import-cases/unresolved/expected.txt`
-
-### bookhub/apps/library/test/import-cases/unresolved/modules/book/application/
-- `bookhub/apps/library/test/import-cases/unresolved/modules/book/application/create-book.command-handler.ts`
-
-### bookhub/apps/library/test/import-cases/unresolved/modules/book/domain/
-- `bookhub/apps/library/test/import-cases/unresolved/modules/book/domain/book.entity.ts`
-
-### bookhub/apps/library/test/readme-cases/kind-missing/
-- `bookhub/apps/library/test/readme-cases/kind-missing/expected.txt`
-- `bookhub/apps/library/test/readme-cases/kind-missing/README.md`
-
-### bookhub/apps/library/test/readme-cases/stale/
-- `bookhub/apps/library/test/readme-cases/stale/expected.txt`
-- `bookhub/apps/library/test/readme-cases/stale/README.md`
-
-### bookhub/apps/library/test/readme-cases/unclosed/
-- `bookhub/apps/library/test/readme-cases/unclosed/expected.txt`
-- `bookhub/apps/library/test/readme-cases/unclosed/README.md`
-
-### bookhub/apps/library/test/readme-cases/unknown/
-- `bookhub/apps/library/test/readme-cases/unknown/expected.txt`
-- `bookhub/apps/library/test/readme-cases/unknown/README.md`
+### bookhub/apps/library/test/unit/modules/loan/domain/
+- `bookhub/apps/library/test/unit/modules/loan/domain/loan.entity.test.ts`
 
 ### bookhub/packages/core/
 - `bookhub/packages/core/package.json`
 - `bookhub/packages/core/tsconfig.json`
+- `bookhub/packages/core/tsconfig.test.json`
+- `bookhub/packages/core/vitest.config.mts`
 
 ### bookhub/packages/core/src/
 - `bookhub/packages/core/src/app-error.ts`
@@ -453,8 +430,8 @@ Note: Truncated to first 500 files. Run with higher --max-files to include all.
 - `bookhub/packages/core/src/text-normalization.ts`
 - `bookhub/packages/core/src/transaction.ts`
 
-### bookhub/packages/core/test/
-- `bookhub/packages/core/test/check-pipeline.ts`
+### bookhub/packages/core/test/unit/
+- `bookhub/packages/core/test/unit/pipeline.test.ts`
 
 ### bookhub/packages/identity/
 - `bookhub/packages/identity/package.json`
@@ -467,6 +444,8 @@ Note: Truncated to first 500 files. Run with higher --max-files to include all.
 ### bookhub/packages/persistence/memory/
 - `bookhub/packages/persistence/memory/package.json`
 - `bookhub/packages/persistence/memory/tsconfig.json`
+- `bookhub/packages/persistence/memory/tsconfig.test.json`
+- `bookhub/packages/persistence/memory/vitest.config.mts`
 
 ### bookhub/packages/persistence/memory/src/
 - `bookhub/packages/persistence/memory/src/index.ts`
@@ -475,8 +454,9 @@ Note: Truncated to first 500 files. Run with higher --max-files to include all.
 - `bookhub/packages/persistence/memory/src/memory-transaction.ts`
 - `bookhub/packages/persistence/memory/src/page-token.ts`
 
-### bookhub/packages/persistence/memory/test/
-- `bookhub/packages/persistence/memory/test/check-machinery.ts`
+### bookhub/packages/persistence/memory/test/unit/
+- `bookhub/packages/persistence/memory/test/unit/memory-store.test.ts`
+- `bookhub/packages/persistence/memory/test/unit/memory-transaction.test.ts`
 
 ### bookhub/packages/transport/http/
 - `bookhub/packages/transport/http/package.json`
@@ -512,4 +492,4 @@ Note: Truncated to first 500 files. Run with higher --max-files to include all.
 - `spike/expected.json`
 
 ### spike/files/
-- *(225 files: 225 .ts)*
+- *(231 files: 231 .ts)*

@@ -15,7 +15,7 @@
 - [x] **S01: Пакеты без знания продукта** `risk:medium` `depends:[]`
   > After this: `nx run-many -t build lint test` зелёный, smoke 125/125 с тем же набором случаев и теми же ответами; поиск значений bookhub (APP_ERROR_DOMAIN, urn:bookhub:error) в packages/*/src пуст; HTTP-причин в ядре нет; три случая пайплайна проверяются в ядре
 
-- [ ] **S02: Проверки по слоям** `risk:medium` `depends:[S01]`
+- [x] **S02: Проверки по слоям** `risk:medium` `depends:[S01]`
   > After this: `nx run-many -t build lint test` зелёный; проверки разложены по слоям так же, как приложение, каждая часть — своя задача Nx, а `test` собирается из них, а не цепочкой скриптов; smoke даёт те же ответы на тот же набор случаев; раскладка проверок записана разделом в docs/architecture.md
 
 - [ ] **S03: Выбор хранилища настройкой** `risk:medium` `depends:[S02]`
@@ -44,4 +44,4 @@
 | S05 | @project/persistence-postgres (POSTGRES_DB, транзакция с повтором 40001/40P01), вариант postgres с обязательным DATABASE_URL, compose.yaml, Testcontainers, наборы postgres-*, test:postgres | S03, S04 (форма пакета Drizzle) |
 | S06 | Договор OperationKeys, OPERATION_KEYS и срок 24 часа в ядре; три реализации; заголовок Idempotency-Key → operationKey; роль claim; OPERATION_KEY_REUSED; уборка по @Interval | S04, S05 |
 | S07 | Документы, README, общая приёмка | S01–S06 |
-<!-- gsd:state-version=347:1 -->
+<!-- gsd:state-version=391:1 -->

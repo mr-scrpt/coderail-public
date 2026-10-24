@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "taskId": "T01",
+  "unitId": "M003/S03/T01",
+  "timestamp": 1792830589843,
+  "passed": true,
+  "discoverySource": "task-plan",
+  "checks": [
+    {
+      "command": "cd bookhub && npx nx run-many -t build lint -p @apps/library && npx nx run-many -t test:memory -p @apps/library && ! grep -q 'process.env' apps/library/src/bootstrap/config/app-config.module-config.ts && ! grep -q 'process.env' apps/library/src/app.module.ts && ! grep -q 'process.env' apps/library/src/app.ts && grep -q 'formatEnvError' apps/library/src/main.ts && grep -q 'satisfies Record<PersistenceKind' apps/library/src/modules/book/book.module.ts && grep -q 'satisfies Record<PersistenceKind' apps/library/src/modules/loan/loan.module.ts && grep -q 'PERSISTENCE=memory' apps/library/.env.example",
+      "exitCode": 0,
+      "durationMs": 2395,
+      "verdict": "pass"
+    }
+  ],
+  "postExecutionChecks": [
+    {
+      "category": "pattern",
+      "target": "bookhub/apps/library/src/main.ts",
+      "passed": true,
+      "message": "File bookhub/apps/library/src/main.ts mixes async/await with .then() promise chaining — consider using consistent async style",
+      "blocking": false
+    }
+  ]
+}

@@ -1,10 +1,15 @@
 import { Module } from "@nestjs/common";
-import type { DynamicModule, Provider } from "@nestjs/common";
+import type { DynamicModule, Provider, Type } from "@nestjs/common";
 import { provideHttpReplier } from "@packages/transport-http";
+import type { PersistenceKind } from "../../bootstrap/config/env.schema-config";
 import { LOAN_REPOSITORY } from "./application/ports/loan.repository";
+import type { LoanRepository } from "./application/ports/loan.repository";
 import { LOAN_QUERIES } from "./application/ports/loan.queries";
+import type { LoanQueries } from "./application/ports/loan.queries";
 import { LOAN_EVENT_REPOSITORY } from "./application/ports/loan-event.repository";
+import type { LoanEventRepository } from "./application/ports/loan-event.repository";
 import { LOAN_EVENT_QUERIES } from "./application/ports/loan-event.queries";
+import type { LoanEventQueries } from "./application/ports/loan-event.queries";
 import { CreateLoanCommandHandler } from "./application/commands/create-loan.command-handler";
 import { ReturnLoanCommandHandler } from "./application/commands/return-loan.command-handler";
 import { RenewLoanCommandHandler } from "./application/commands/renew-loan.command-handler";
@@ -17,26 +22,47 @@ import { MemoryLoanEventRepository } from "./infrastructure/persistence/reposito
 import { MemoryLoanEventQueries } from "./infrastructure/persistence/repositories/memory-loan-event.queries";
 import { LoanController } from "./infrastructure/http/loan.controller";
 
+interface LoanPersistence {
+  repository: Type<LoanRepository>;
+  queries: Type<LoanQueries>;
+  eventRepository: Type<LoanEventRepository>;
+  eventQueries: Type<LoanEventQueries>;
+}
+
+const LOAN_PERSISTENCE = {
+  memory: {
+    repository: MemoryLoanRepository,
+    queries: MemoryLoanQueries,
+    eventRepository: MemoryLoanEventRepository,
+    eventQueries: MemoryLoanEventQueries,
+  },
+} satisfies Record<PersistenceKind, LoanPersistence>;
+
 @Module({})
 export class LoanModule {
-  static register(wiring: { imports: NonNullable<DynamicModule["imports"]>; providers: Provider[] }): DynamicModule {
+  static register(options: {
+    persistence: PersistenceKind;
+    imports: NonNullable<DynamicModule["imports"]>;
+    providers: Provider[];
+  }): DynamicModule {
+    const persistence = LOAN_PERSISTENCE[options.persistence];
     return {
       module: LoanModule,
-      imports: [...wiring.imports],
+      imports: [...options.imports],
       controllers: [LoanController],
       providers: [
         provideHttpReplier(),
-        { provide: LOAN_REPOSITORY, useClass: MemoryLoanRepository },
-        { provide: LOAN_QUERIES, useClass: MemoryLoanQueries },
-        { provide: LOAN_EVENT_REPOSITORY, useClass: MemoryLoanEventRepository },
-        { provide: LOAN_EVENT_QUERIES, useClass: MemoryLoanEventQueries },
+        { provide: LOAN_REPOSITORY, useClass: persistence.repository },
+        { provide: LOAN_QUERIES, useClass: persistence.queries },
+        { provide: LOAN_EVENT_REPOSITORY, useClass: persistence.eventRepository },
+        { provide: LOAN_EVENT_QUERIES, useClass: persistence.eventQueries },
         CreateLoanCommandHandler,
         ReturnLoanCommandHandler,
         RenewLoanCommandHandler,
         GetLoanQueryHandler,
         ListLoansQueryHandler,
         ListLoanEventsQueryHandler,
-        ...wiring.providers,
+        ...options.providers,
       ],
     };
   }
