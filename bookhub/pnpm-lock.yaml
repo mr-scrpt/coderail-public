@@ -211,6 +211,9 @@ importers:
       '@packages/persistence-pglite':
         specifier: workspace:*
         version: link:../../packages/persistence/pglite
+      '@packages/persistence-postgres':
+        specifier: workspace:*
+        version: link:../../packages/persistence/postgres
       '@packages/transport-http':
         specifier: workspace:*
         version: link:../../packages/transport/http
@@ -222,7 +225,7 @@ importers:
         version: 0.15.1
       drizzle-orm:
         specifier: 1.0.0-rc.5
-        version: 1.0.0-rc.5(@electric-sql/pglite@0.5.11)(zod@4.6.6)
+        version: 1.0.0-rc.5(@electric-sql/pglite@0.5.11)(@types/pg@8.23.1)(pg@8.23.1)(zod@4.6.6)
       express:
         specifier: 5.2.1
         version: 5.2.1(supports-color@7.2.0)
@@ -256,7 +259,7 @@ importers:
         version: 7.2.1
       drizzle-kit:
         specifier: 1.0.0-rc.5
-        version: 1.0.0-rc.5(drizzle-orm@1.0.0-rc.5(@electric-sql/pglite@0.5.11)(zod@4.6.6))
+        version: 1.0.0-rc.5(drizzle-orm@1.0.0-rc.5(@electric-sql/pglite@0.5.11)(@types/pg@8.23.1)(pg@8.23.1)(zod@4.6.6))
       eslint:
         specifier: 10.13.0
         version: 10.13.0(supports-color@7.2.0)
@@ -381,7 +384,7 @@ importers:
         version: link:../../core
       drizzle-orm:
         specifier: 1.0.0-rc.5
-        version: 1.0.0-rc.5(@electric-sql/pglite@0.5.11)(zod@4.6.6)
+        version: 1.0.0-rc.5(@electric-sql/pglite@0.5.11)(@types/pg@8.23.1)(pg@8.23.1)(zod@4.6.6)
       proper-lockfile:
         specifier: 4.1.2
         version: 4.1.2
@@ -6023,20 +6026,15 @@ snapshots:
 
   dotenv@16.4.7: {}
 
-  drizzle-kit@1.0.0-rc.5(drizzle-orm@1.0.0-rc.5(@electric-sql/pglite@0.5.11)(zod@4.6.6)):
+  drizzle-kit@1.0.0-rc.5(drizzle-orm@1.0.0-rc.5(@electric-sql/pglite@0.5.11)(@types/pg@8.23.1)(pg@8.23.1)(zod@4.6.6)):
     optionalDependencies:
-      drizzle-orm: 1.0.0-rc.5(@electric-sql/pglite@0.5.11)(zod@4.6.6)
+      drizzle-orm: 1.0.0-rc.5(@electric-sql/pglite@0.5.11)(@types/pg@8.23.1)(pg@8.23.1)(zod@4.6.6)
 
   drizzle-orm@1.0.0-rc.5(@electric-sql/pglite@0.5.11)(@types/pg@8.23.1)(pg@8.23.1)(zod@4.6.6):
     optionalDependencies:
       '@electric-sql/pglite': 0.5.11
       '@types/pg': 8.23.1
       pg: 8.23.1
-      zod: 4.6.6
-
-  drizzle-orm@1.0.0-rc.5(@electric-sql/pglite@0.5.11)(zod@4.6.6):
-    optionalDependencies:
-      '@electric-sql/pglite': 0.5.11
       zod: 4.6.6
 
   dunder-proto@1.0.1:

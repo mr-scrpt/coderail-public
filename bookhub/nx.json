@@ -42,7 +42,11 @@
       "dependsOn": ["build"],
       "cache": false
     },
-    "db:generate": {
+    "db:generate:pglite": {
+      "dependsOn": ["^build"],
+      "cache": false
+    },
+    "db:generate:postgres": {
       "dependsOn": ["^build"],
       "cache": false
     },

@@ -1,0 +1,3 @@
+Invalid environment:
+✖ Invalid input: expected string, received undefined
+  → at DATABASE_URL

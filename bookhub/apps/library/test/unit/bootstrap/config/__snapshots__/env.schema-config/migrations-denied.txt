@@ -1,0 +1,1 @@
+Role at DATABASE_URL cannot apply migrations (permission denied for database library) — run db:migrate under the migration role

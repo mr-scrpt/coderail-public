@@ -9,6 +9,6 @@ export type {
   PostgresInsertRow,
   PostgresRow,
 } from "./postgres-table";
-export { PostgresMigrations } from "./postgres-migrations";
+export { PostgresMigrations, PostgresMigrationsDeniedError } from "./postgres-migrations";
 export { PostgresPersistenceModule } from "./postgres-persistence.module";
 export { POSTGRES_RETRY, PostgresTransaction } from "./postgres-transaction";
