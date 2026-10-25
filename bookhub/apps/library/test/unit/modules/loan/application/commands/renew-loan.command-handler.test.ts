@@ -3,7 +3,7 @@ import { beforeEach, expect, it } from "vitest";
 import { mock } from "vitest-mock-extended";
 import type { MockProxy } from "vitest-mock-extended";
 import { ok } from "@packages/core";
-import type { Transaction } from "@packages/core";
+import type { OperationKeys, Transaction } from "@packages/core";
 import { RenewLoanCommandHandler } from "@apps/library/modules/loan/application/commands/renew-loan.command-handler";
 import type { LoanQueries } from "@apps/library/modules/loan/application/ports/loan.queries";
 import type { LoanRepository } from "@apps/library/modules/loan/application/ports/loan.repository";
@@ -11,6 +11,7 @@ import type { LoanEventRepository } from "@apps/library/modules/loan/application
 import type { LoanView } from "@apps/library/modules/loan/application/queries/loan.view";
 
 const LOAN_ID = "0b9d6a3e-1c4f-4e8a-8d2b-7a5e3f9c1d02";
+const OPERATION_KEY = "9a7c2e4b-3d1f-4a6e-8b5c-1e2d3f4a5b6c";
 const DUE_AT = "2026-11-02T10:00:00.000Z";
 const RENEWED_DUE_AT = "2026-11-16T10:00:00.000Z";
 const ACTIVE_LOAN: LoanView = {
@@ -24,6 +25,7 @@ const ACTIVE_LOAN: LoanView = {
 
 let loanQueries: MockProxy<LoanQueries>;
 let transaction: MockProxy<Transaction>;
+let operationKeys: MockProxy<OperationKeys>;
 let loanRepository: MockProxy<LoanRepository>;
 let loanEventRepository: MockProxy<LoanEventRepository>;
 let handler: RenewLoanCommandHandler;
@@ -34,11 +36,14 @@ beforeEach(() => {
   transaction = mock<Transaction>();
   transaction.write.mockImplementation((work) => work());
   transaction.read.mockImplementation((work) => work());
+  operationKeys = mock<OperationKeys>();
+  operationKeys.claim.mockResolvedValue(ok({ kind: "claimed" }));
+  operationKeys.complete.mockResolvedValue(ok(undefined));
   loanRepository = mock<LoanRepository>();
   loanRepository.renew.mockImplementation(async (id, _currentDueAt, dueAt) => ok({ ...ACTIVE_LOAN, id, dueAt }));
   loanEventRepository = mock<LoanEventRepository>();
   loanEventRepository.add.mockImplementation(async (loanEvent) => ok(loanEvent));
-  handler = new RenewLoanCommandHandler(transaction, loanQueries, loanRepository, loanEventRepository);
+  handler = new RenewLoanCommandHandler(transaction, operationKeys, loanQueries, loanRepository, loanEventRepository);
 });
 
 function expectNoTransaction(): void {
@@ -56,7 +61,7 @@ function expectNoWrite(): void {
 }
 
 it("renew loan moves the due date one loan period forward under the current due date and writes its RENEWED event", async () => {
-  const renewed = await handler.execute({ id: ` ${LOAN_ID.toUpperCase()}`, currentDueAt: DUE_AT });
+  const renewed = await handler.execute({ id: ` ${LOAN_ID.toUpperCase()}`, currentDueAt: DUE_AT, operationKey: OPERATION_KEY });
 
   expect(renewed).toEqual({ ok: true, value: { ...ACTIVE_LOAN, dueAt: RENEWED_DUE_AT } });
   expect(loanQueries.getLoan).toHaveBeenCalledWith({ id: LOAN_ID });
@@ -64,11 +69,15 @@ it("renew loan moves the due date one loan period forward under the current due 
   expect(transaction.read).not.toHaveBeenCalled();
   expect(loanRepository.renew).toHaveBeenCalledWith(LOAN_ID, DUE_AT, RENEWED_DUE_AT);
   expect(loanEventRepository.add).toHaveBeenCalledWith(expect.objectContaining({ loanId: LOAN_ID, kind: "RENEWED" }));
+  expect(operationKeys.complete).toHaveBeenCalledWith(
+    expect.objectContaining({ operation: "renew-loan", key: OPERATION_KEY }),
+    { ...ACTIVE_LOAN, dueAt: RENEWED_DUE_AT },
+  );
 });
 
 it.each([
-  ["id", { id: "not-a-uuid", currentDueAt: DUE_AT }],
-  ["currentDueAt", { id: LOAN_ID, currentDueAt: "2026-11-02T10:00:00Z" }],
+  ["id", { id: "not-a-uuid", currentDueAt: DUE_AT, operationKey: OPERATION_KEY }],
+  ["currentDueAt", { id: LOAN_ID, currentDueAt: "2026-11-02T10:00:00Z", operationKey: OPERATION_KEY }],
 ])("renew loan with a bad %s refused before reading", async (field, command) => {
   const renewed = await handler.execute(command);
 
@@ -88,7 +97,7 @@ it.each([
 it("renew loan of a missing loan refused as not found", async () => {
   loanQueries.getLoan.mockResolvedValue(undefined);
 
-  const renewed = await handler.execute({ id: LOAN_ID, currentDueAt: DUE_AT });
+  const renewed = await handler.execute({ id: LOAN_ID, currentDueAt: DUE_AT, operationKey: OPERATION_KEY });
 
   expect(renewed).toEqual({
     ok: false,
@@ -100,7 +109,7 @@ it("renew loan of a missing loan refused as not found", async () => {
 it("renew loan of a returned loan refused by the precondition", async () => {
   loanQueries.getLoan.mockResolvedValue({ ...ACTIVE_LOAN, status: "RETURNED" });
 
-  const renewed = await handler.execute({ id: LOAN_ID, currentDueAt: DUE_AT });
+  const renewed = await handler.execute({ id: LOAN_ID, currentDueAt: DUE_AT, operationKey: OPERATION_KEY });
 
   expect(renewed).toEqual({
     ok: false,
@@ -110,11 +119,23 @@ it("renew loan of a returned loan refused by the precondition", async () => {
 });
 
 it("renew loan with another current due date refused by the precondition", async () => {
-  const renewed = await handler.execute({ id: LOAN_ID, currentDueAt: "2026-11-03T10:00:00.000Z" });
+  const renewed = await handler.execute({ id: LOAN_ID, currentDueAt: "2026-11-03T10:00:00.000Z", operationKey: OPERATION_KEY });
 
   expect(renewed).toEqual({
     ok: false,
     error: expect.objectContaining({ code: "FAILED_PRECONDITION", reason: "LOAN_DUE_DATE_MISMATCH", domain: "loan" }),
   });
+  expectNoWrite();
+});
+
+it("renew loan repeated with the same operation key returns the saved outcome without writing", async () => {
+  const saved = { ...ACTIVE_LOAN, dueAt: RENEWED_DUE_AT };
+  operationKeys.claim.mockResolvedValue(ok({ kind: "replayed", outcome: saved }));
+
+  const renewed = await handler.execute({ id: LOAN_ID, currentDueAt: DUE_AT, operationKey: OPERATION_KEY });
+
+  expect(renewed).toEqual({ ok: true, value: saved });
+  expect(loanQueries.getLoan).not.toHaveBeenCalled();
+  expect(operationKeys.complete).not.toHaveBeenCalled();
   expectNoWrite();
 });

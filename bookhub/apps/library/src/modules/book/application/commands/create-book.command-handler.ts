@@ -1,9 +1,10 @@
 import { randomUUID } from "node:crypto";
 import { Inject, Injectable } from "@nestjs/common";
-import { ok, Pipeline, checkSchema, TRANSACTION } from "@packages/core";
-import type { AppResult, Transaction } from "@packages/core";
+import { ok, Pipeline, checkSchema, OPERATION_KEYS, TRANSACTION } from "@packages/core";
+import type { AppResult, OperationKeys, Transaction } from "@packages/core";
 import { bookNormalizer } from "../../domain/book.normalizer";
 import { BOOK_INVALID_INPUT } from "../constants/book.constant-error-codes";
+import { BOOK_OPERATIONS } from "../constants/book.constant-operations";
 import { CreateBookCommandSchema } from "./create-book.command";
 import type { CreateBookCommand } from "./create-book.command";
 import type { CreateBookContext, AddedBookContext, AddedBookEventContext } from "./create-book.context";
@@ -17,6 +18,7 @@ import { BOOK_EVENT_REPOSITORY } from "../ports/book-event.repository";
 export class CreateBookCommandHandler {
   constructor(
     @Inject(TRANSACTION) private readonly transaction: Transaction,
+    @Inject(OPERATION_KEYS) private readonly operationKeys: OperationKeys,
     @Inject(BOOK_REPOSITORY) private readonly bookRepository: BookRepository,
     @Inject(BOOK_EVENT_REPOSITORY) private readonly bookEventRepository: BookEventRepository,
   ) {}
@@ -27,6 +29,7 @@ export class CreateBookCommandHandler {
         .normalize((ctx) => this.normalizeCommand(ctx))
         .validate((ctx) => checkSchema(CreateBookCommandSchema, ctx.command, BOOK_INVALID_INPUT)))
       .transact(this.transaction, (p) => p
+        .claim(this.operationKeys, BOOK_OPERATIONS.CREATE_BOOK, (ctx) => ctx.command.operationKey)
         .write((ctx) => this.addBook(ctx))
         .write((ctx) => this.addBookEvent(ctx)))
       .map((ctx) => this.toOutcome(ctx))

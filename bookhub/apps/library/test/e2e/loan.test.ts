@@ -5,6 +5,7 @@ import type { App } from "supertest/types";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { LOAN_PERIOD } from "@apps/library/modules/loan/application/constants/loan.constant-tuning";
 import { MISSING_ID, listPath, startApp } from "./support/app";
+import { postCommand } from "./support/command";
 import {
   DETAIL_MALFORMED,
   TITLE_ALREADY_EXISTS,
@@ -101,7 +102,7 @@ describe("loans", () => {
     app = await startApp();
     http = app.getHttpServer();
     for (const book of [dune, duneMessiah, neuromancer, solaris]) {
-      const reply = await request(http).post("/books").send(book);
+      const reply = await postCommand(http, "/books").send(book);
       expect(reply.status).toBe(201);
     }
   });
@@ -111,7 +112,7 @@ describe("loans", () => {
   });
 
   it("POST /loans 201", async () => {
-    const reply = await request(http).post("/loans").send({ id: firstLoanId, bookId: dune.id, memberId: "member-1" });
+    const reply = await postCommand(http, "/loans").send({ id: firstLoanId, bookId: dune.id, memberId: "member-1" });
     firstLoan = reply.body as LoanBody;
 
     expect(reply.status).toBe(201);
@@ -122,7 +123,7 @@ describe("loans", () => {
   });
 
   it("POST /loans again 400", async () => {
-    expectProblem(await request(http).post("/loans").send({ id: randomUUID(), bookId: dune.id, memberId: "member-2" }), {
+    expectProblem(await postCommand(http, "/loans").send({ id: randomUUID(), bookId: dune.id, memberId: "member-2" }), {
       status: 400,
       title: TITLE_PRECONDITION,
       reason: "BOOK_ALREADY_LOANED",
@@ -131,7 +132,7 @@ describe("loans", () => {
   });
 
   it("POST /loans missing book 404", async () => {
-    expectProblem(await request(http).post("/loans").send({ id: randomUUID(), bookId: MISSING_ID, memberId: "member-3" }), {
+    expectProblem(await postCommand(http, "/loans").send({ id: randomUUID(), bookId: MISSING_ID, memberId: "member-3" }), {
       status: 404,
       title: TITLE_NOT_FOUND,
       reason: "BOOK_NOT_FOUND",
@@ -140,7 +141,7 @@ describe("loans", () => {
   });
 
   it("POST /loans empty body 400", async () => {
-    expectProblem(await request(http).post("/loans").send({}), {
+    expectProblem(await postCommand(http, "/loans").send({}), {
       status: 400,
       title: TITLE_VALIDATION,
       reason: "REQUEST_VALIDATION_FAILED",
@@ -150,7 +151,7 @@ describe("loans", () => {
   });
 
   it("POST /loans wrong types 400", async () => {
-    expectProblem(await request(http).post("/loans").send({ id: randomUUID(), bookId: neuromancer.id, memberId: 2 }), {
+    expectProblem(await postCommand(http, "/loans").send({ id: randomUUID(), bookId: neuromancer.id, memberId: 2 }), {
       status: 400,
       title: TITLE_VALIDATION,
       reason: "REQUEST_VALIDATION_FAILED",
@@ -160,7 +161,7 @@ describe("loans", () => {
   });
 
   it("POST /loans unknown book id 400", async () => {
-    expectProblem(await request(http).post("/loans").send({ id: randomUUID(), bookId: "unknown", memberId: "member-4" }), {
+    expectProblem(await postCommand(http, "/loans").send({ id: randomUUID(), bookId: "unknown", memberId: "member-4" }), {
       status: 400,
       title: TITLE_VALIDATION,
       reason: "LOAN_INVALID",
@@ -170,7 +171,7 @@ describe("loans", () => {
   });
 
   it("POST /loans after refusals 201", async () => {
-    const reply = await request(http).post("/loans").send({ id: randomUUID(), bookId: neuromancer.id, memberId: "member-5" });
+    const reply = await postCommand(http, "/loans").send({ id: randomUUID(), bookId: neuromancer.id, memberId: "member-5" });
     afterRefusalsLoan = reply.body as LoanBody;
 
     expect(reply.status).toBe(201);
@@ -179,8 +180,7 @@ describe("loans", () => {
 
   it("POST /loans padded ids 201", async () => {
     const paddedLoanUuid = randomUUID();
-    const reply = await request(http)
-      .post("/loans")
+    const reply = await postCommand(http, "/loans")
       .send({ id: ` ${paddedLoanUuid.toUpperCase()} `, bookId: ` ${duneMessiah.id} `, memberId: " member-6 " });
     const loan = reply.body as LoanBody;
 
@@ -349,7 +349,7 @@ describe("loans", () => {
   });
 
   it("POST /loans without id 400", async () => {
-    expectProblem(await request(http).post("/loans").send({ bookId: solaris.id, memberId: "member-7" }), {
+    expectProblem(await postCommand(http, "/loans").send({ bookId: solaris.id, memberId: "member-7" }), {
       status: 400,
       title: TITLE_VALIDATION,
       reason: "REQUEST_VALIDATION_FAILED",
@@ -359,7 +359,7 @@ describe("loans", () => {
   });
 
   it("POST /loans bad id 400", async () => {
-    expectProblem(await request(http).post("/loans").send({ id: "not-a-uuid", bookId: solaris.id, memberId: "member-7" }), {
+    expectProblem(await postCommand(http, "/loans").send({ id: "not-a-uuid", bookId: solaris.id, memberId: "member-7" }), {
       status: 400,
       title: TITLE_VALIDATION,
       reason: "LOAN_INVALID",
@@ -369,7 +369,7 @@ describe("loans", () => {
   });
 
   it("POST /loans same id 409", async () => {
-    expectProblem(await request(http).post("/loans").send({ id: firstLoanId, bookId: dune.id, memberId: "member-1" }), {
+    expectProblem(await postCommand(http, "/loans").send({ id: firstLoanId, bookId: dune.id, memberId: "member-1" }), {
       status: 409,
       title: TITLE_ALREADY_EXISTS,
       reason: "LOAN_ALREADY_EXISTS",
@@ -385,7 +385,7 @@ describe("loans", () => {
   });
 
   it("POST /loans/:id:return array body 400", async () => {
-    expectProblem(await request(http).post(`/loans/${firstLoanId}:return`).send([]), {
+    expectProblem(await postCommand(http, `/loans/${firstLoanId}:return`).send([]), {
       status: 400,
       title: TITLE_BAD_REQUEST,
       reason: "MALFORMED_REQUEST",
@@ -395,7 +395,7 @@ describe("loans", () => {
   });
 
   it("POST /loans/:id:return 200", async () => {
-    const reply = await request(http).post(`/loans/${firstLoanId}:return`).send({});
+    const reply = await postCommand(http, `/loans/${firstLoanId}:return`).send({});
 
     expect(reply.status).toBe(200);
     expect(reply.body).toMatchObject({
@@ -409,7 +409,7 @@ describe("loans", () => {
   });
 
   it("POST /loans/:id:return again 400", async () => {
-    expectProblem(await request(http).post(`/loans/${firstLoanId}:return`).send({}), {
+    expectProblem(await postCommand(http, `/loans/${firstLoanId}:return`).send({}), {
       status: 400,
       title: TITLE_PRECONDITION,
       reason: "LOAN_ALREADY_RETURNED",
@@ -418,7 +418,7 @@ describe("loans", () => {
   });
 
   it("POST /loans/:id:return missing 404", async () => {
-    expectProblem(await request(http).post(`/loans/${MISSING_ID}:return`).send({}), {
+    expectProblem(await postCommand(http, `/loans/${MISSING_ID}:return`).send({}), {
       status: 404,
       title: TITLE_NOT_FOUND,
       reason: "LOAN_NOT_FOUND",
@@ -429,7 +429,7 @@ describe("loans", () => {
   it("POST /loans/:id:return extra field 400", async () => {
     const path = `/loans/${afterRefusalsLoan.id}:return`;
 
-    expectProblem(await request(http).post(path).send({ extra: 1 }), {
+    expectProblem(await postCommand(http, path).send({ extra: 1 }), {
       status: 400,
       title: TITLE_VALIDATION,
       reason: "REQUEST_VALIDATION_FAILED",
@@ -439,7 +439,7 @@ describe("loans", () => {
   });
 
   it("POST /loans/:id:bogus 404", async () => {
-    expectProblem(await request(http).post(`/loans/${firstLoanId}:bogus`).send({}), {
+    expectProblem(await postCommand(http, `/loans/${firstLoanId}:bogus`).send({}), {
       status: 404,
       title: TITLE_STATUS_NOT_FOUND,
       reason: "ROUTE_NOT_FOUND",
@@ -448,7 +448,7 @@ describe("loans", () => {
   });
 
   it("POST /loans after return 201", async () => {
-    const reply = await request(http).post("/loans").send({ id: secondLoanId, bookId: dune.id, memberId: "member-8" });
+    const reply = await postCommand(http, "/loans").send({ id: secondLoanId, bookId: dune.id, memberId: "member-8" });
     secondLoan = reply.body as LoanBody;
 
     expect(reply.status).toBe(201);
@@ -456,7 +456,7 @@ describe("loans", () => {
   });
 
   it("POST /loans/:id:renew 200", async () => {
-    const reply = await request(http).post(`/loans/${secondLoanId}:renew`).send({ currentDueAt: secondLoan.dueAt });
+    const reply = await postCommand(http, `/loans/${secondLoanId}:renew`).send({ currentDueAt: secondLoan.dueAt });
 
     expect(reply.status).toBe(200);
     expect(reply.body).toMatchObject({
@@ -468,7 +468,7 @@ describe("loans", () => {
   });
 
   it("POST /loans/:id:renew stale 400", async () => {
-    expectProblem(await request(http).post(`/loans/${secondLoanId}:renew`).send({ currentDueAt: secondLoan.dueAt }), {
+    expectProblem(await postCommand(http, `/loans/${secondLoanId}:renew`).send({ currentDueAt: secondLoan.dueAt }), {
       status: 400,
       title: TITLE_PRECONDITION,
       reason: "LOAN_DUE_DATE_MISMATCH",
@@ -477,7 +477,7 @@ describe("loans", () => {
   });
 
   it("POST /loans/:id:renew returned 400", async () => {
-    expectProblem(await request(http).post(`/loans/${firstLoanId}:renew`).send({ currentDueAt: firstLoan.dueAt }), {
+    expectProblem(await postCommand(http, `/loans/${firstLoanId}:renew`).send({ currentDueAt: firstLoan.dueAt }), {
       status: 400,
       title: TITLE_PRECONDITION,
       reason: "LOAN_ALREADY_RETURNED",
@@ -486,7 +486,7 @@ describe("loans", () => {
   });
 
   it("POST /loans/:id:renew without currentDueAt 400", async () => {
-    expectProblem(await request(http).post(`/loans/${secondLoanId}:renew`).send({}), {
+    expectProblem(await postCommand(http, `/loans/${secondLoanId}:renew`).send({}), {
       status: 400,
       title: TITLE_VALIDATION,
       reason: "REQUEST_VALIDATION_FAILED",
@@ -496,7 +496,7 @@ describe("loans", () => {
   });
 
   it("POST /loans/:id:renew bad currentDueAt 400", async () => {
-    expectProblem(await request(http).post(`/loans/${secondLoanId}:renew`).send({ currentDueAt: "2026-11-02T10:00:00Z" }), {
+    expectProblem(await postCommand(http, `/loans/${secondLoanId}:renew`).send({ currentDueAt: "2026-11-02T10:00:00Z" }), {
       status: 400,
       title: TITLE_VALIDATION,
       reason: "LOAN_INVALID",
@@ -565,12 +565,12 @@ describe("loans", () => {
   // Loan of a written-off book: the book is written off over HTTP only here, as in the former run, after the cases above.
   describe("withdrawn book", () => {
     beforeAll(async () => {
-      const reply = await request(http).post(`/books/${solaris.id}:withdraw`).send({});
+      const reply = await postCommand(http, `/books/${solaris.id}:withdraw`).send({});
       expect(reply.status).toBe(200);
     });
 
     it("POST /loans withdrawn book 400", async () => {
-      expectProblem(await request(http).post("/loans").send({ id: randomUUID(), bookId: solaris.id, memberId: "member-9" }), {
+      expectProblem(await postCommand(http, "/loans").send({ id: randomUUID(), bookId: solaris.id, memberId: "member-9" }), {
         status: 400,
         title: TITLE_PRECONDITION,
         reason: "BOOK_WITHDRAWN",

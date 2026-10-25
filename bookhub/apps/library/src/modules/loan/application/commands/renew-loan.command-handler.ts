@@ -1,13 +1,14 @@
 import { randomUUID } from "node:crypto";
 import { Inject, Injectable } from "@nestjs/common";
-import { AppErrors, err, ok, Pipeline, checkSchema, TRANSACTION } from "@packages/core";
-import type { AppResult, Transaction } from "@packages/core";
+import { AppErrors, err, ok, Pipeline, checkSchema, OPERATION_KEYS, TRANSACTION } from "@packages/core";
+import type { AppResult, OperationKeys, Transaction } from "@packages/core";
 import { loanNormalizer } from "../../domain/loan.normalizer";
 import { RenewLoanCommandSchema } from "./renew-loan.command";
 import type { RenewLoanCommand } from "./renew-loan.command";
 import type { RenewLoanContext, TakenLoanContext, RenewedLoanContext, AddedLoanEventContext } from "./renew-loan.context";
 import type { LoanOutcome } from "./loan.outcome";
 import { LOAN_ERROR_DOMAIN, LOAN_ERROR_REASONS, LOAN_INVALID_INPUT } from "../constants/loan.constant-error-codes";
+import { LOAN_OPERATIONS } from "../constants/loan.constant-operations";
 import { LOAN_PERIOD } from "../constants/loan.constant-tuning";
 import type { LoanRepository } from "../ports/loan.repository";
 import { LOAN_REPOSITORY } from "../ports/loan.repository";
@@ -20,6 +21,7 @@ import { LOAN_QUERIES } from "../ports/loan.queries";
 export class RenewLoanCommandHandler {
   constructor(
     @Inject(TRANSACTION) private readonly transaction: Transaction,
+    @Inject(OPERATION_KEYS) private readonly operationKeys: OperationKeys,
     @Inject(LOAN_QUERIES) private readonly loanQueries: LoanQueries,
     @Inject(LOAN_REPOSITORY) private readonly loanRepository: LoanRepository,
     @Inject(LOAN_EVENT_REPOSITORY) private readonly loanEventRepository: LoanEventRepository,
@@ -31,6 +33,7 @@ export class RenewLoanCommandHandler {
         .normalize((ctx) => this.normalizeCommand(ctx))
         .validate((ctx) => checkSchema(RenewLoanCommandSchema, ctx.command, LOAN_INVALID_INPUT)))
       .transact(this.transaction, (p) => p
+        .claim(this.operationKeys, LOAN_OPERATIONS.RENEW_LOAN, (ctx) => ctx.command.operationKey)
         .load((ctx) => this.takeLoan(ctx))
         .ensure((ctx) => this.ensureActive(ctx))
         .ensure((ctx) => this.ensureDueAtMatches(ctx))

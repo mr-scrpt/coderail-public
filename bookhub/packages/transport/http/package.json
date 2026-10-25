@@ -1,7 +1,7 @@
 {
   "name": "@packages/transport-http",
   "version": "0.0.0",
-  "description": "HTTP edge: replayer, error filter, RFC 9457 error body, conversion of the request number to an integer",
+  "description": "HTTP edge: replayer, error filter, RFC 9457 error body, conversion of the request number to an integer, operation key header",
   "private": true,
   "main": "./dist/src/index.js",
   "types": "./dist/src/index.d.ts",
@@ -22,6 +22,7 @@
     "@nestjs/common": "11.2.7",
     "@nestjs/core": "11.2.7",
     "class-transformer": "0.5.1",
+    "class-validator": "0.15.1",
     "express": "5.2.1"
   },
   "devDependencies": {

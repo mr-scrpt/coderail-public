@@ -1,3 +1,5 @@
+import { OPERATION_KEY_HEADER } from "@packages/transport-http";
+import type { OperationKeyHeader } from "@packages/transport-http";
 import type { CreateLoanCommand } from "../../../application/commands/create-loan.command";
 import type { CreateLoanDtoRequest } from "../dto/create-loan.dto-request";
 import type { ReturnLoanCommand } from "../../../application/commands/return-loan.command";
@@ -12,14 +14,14 @@ import type { ListLoanEventsQuery } from "../../../application/queries/list-loan
 import type { ListLoanEventsDtoRequest, ListLoanEventsPathDtoRequest } from "../dto/list-loan-events.dto-request";
 
 export const loanMapperRequest = {
-  toCreateLoanCommand(dto: CreateLoanDtoRequest): CreateLoanCommand {
-    return { id: dto.id, bookId: dto.bookId, memberId: dto.memberId };
+  toCreateLoanCommand(dto: CreateLoanDtoRequest, header: OperationKeyHeader): CreateLoanCommand {
+    return { id: dto.id, bookId: dto.bookId, memberId: dto.memberId, operationKey: header[OPERATION_KEY_HEADER] };
   },
-  toReturnLoanCommand(path: ReturnLoanPathDtoRequest): ReturnLoanCommand {
-    return { id: path.id };
+  toReturnLoanCommand(path: ReturnLoanPathDtoRequest, header: OperationKeyHeader): ReturnLoanCommand {
+    return { id: path.id, operationKey: header[OPERATION_KEY_HEADER] };
   },
-  toRenewLoanCommand(path: RenewLoanPathDtoRequest, dto: RenewLoanDtoRequest): RenewLoanCommand {
-    return { id: path.id, currentDueAt: dto.currentDueAt };
+  toRenewLoanCommand(path: RenewLoanPathDtoRequest, dto: RenewLoanDtoRequest, header: OperationKeyHeader): RenewLoanCommand {
+    return { id: path.id, currentDueAt: dto.currentDueAt, operationKey: header[OPERATION_KEY_HEADER] };
   },
   toGetLoanQuery(dto: GetLoanDtoRequest): GetLoanQuery {
     return { id: dto.id };

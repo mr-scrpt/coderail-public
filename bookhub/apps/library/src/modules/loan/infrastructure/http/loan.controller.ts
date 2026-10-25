@@ -1,5 +1,5 @@
 import { Body, Controller, Get, HttpCode, HttpStatus, Inject, Param, Post, Query } from "@nestjs/common";
-import { HTTP_REPLIER } from "@packages/transport-http";
+import { HTTP_REPLIER, OperationKey, OperationKeyHeader } from "@packages/transport-http";
 import type { HttpReplier } from "@packages/transport-http";
 import { CreateLoanCommandHandler } from "../../application/commands/create-loan.command-handler";
 import { ReturnLoanCommandHandler } from "../../application/commands/return-loan.command-handler";
@@ -32,20 +32,20 @@ export class LoanController {
   ) {}
 
   @Post()
-  async create(@Body() dto: CreateLoanDtoRequest): Promise<LoanDtoResponse> {
-    return this.httpReplier.reply(await this.createLoanCommandHandler.execute(loanMapperRequest.toCreateLoanCommand(dto)), loanMapperResponse.toLoanOutcomeResponse);
+  async create(@Body() dto: CreateLoanDtoRequest, @OperationKey() header: OperationKeyHeader): Promise<LoanDtoResponse> {
+    return this.httpReplier.reply(await this.createLoanCommandHandler.execute(loanMapperRequest.toCreateLoanCommand(dto, header)), loanMapperResponse.toLoanOutcomeResponse);
   }
 
   @Post(LOAN_ROUTES.return)
   @HttpCode(HttpStatus.OK)
-  async return(@Param() path: ReturnLoanPathDtoRequest, @Body() dto: ReturnLoanDtoRequest): Promise<LoanDtoResponse> {
-    return this.httpReplier.reply(await this.returnLoanCommandHandler.execute(loanMapperRequest.toReturnLoanCommand(path)), loanMapperResponse.toLoanOutcomeResponse);
+  async return(@Param() path: ReturnLoanPathDtoRequest, @Body() dto: ReturnLoanDtoRequest, @OperationKey() header: OperationKeyHeader): Promise<LoanDtoResponse> {
+    return this.httpReplier.reply(await this.returnLoanCommandHandler.execute(loanMapperRequest.toReturnLoanCommand(path, header)), loanMapperResponse.toLoanOutcomeResponse);
   }
 
   @Post(LOAN_ROUTES.renew)
   @HttpCode(HttpStatus.OK)
-  async renew(@Param() path: RenewLoanPathDtoRequest, @Body() dto: RenewLoanDtoRequest): Promise<LoanDtoResponse> {
-    return this.httpReplier.reply(await this.renewLoanCommandHandler.execute(loanMapperRequest.toRenewLoanCommand(path, dto)), loanMapperResponse.toLoanOutcomeResponse);
+  async renew(@Param() path: RenewLoanPathDtoRequest, @Body() dto: RenewLoanDtoRequest, @OperationKey() header: OperationKeyHeader): Promise<LoanDtoResponse> {
+    return this.httpReplier.reply(await this.renewLoanCommandHandler.execute(loanMapperRequest.toRenewLoanCommand(path, dto, header)), loanMapperResponse.toLoanOutcomeResponse);
   }
 
   @Get()

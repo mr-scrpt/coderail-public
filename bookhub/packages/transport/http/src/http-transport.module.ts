@@ -23,6 +23,7 @@ export class HttpTransportModule {
               forbidNonWhitelisted: true,
               stopAtFirstError: true,
               transform: true,
+              validateCustomDecorators: true,
               exceptionFactory: createValidationExceptionFactory(o.errorDomain),
             }),
           inject: [HTTP_TRANSPORT_OPTIONS],

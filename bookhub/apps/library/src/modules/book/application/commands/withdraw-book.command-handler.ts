@@ -1,13 +1,14 @@
 import { randomUUID } from "node:crypto";
 import { Inject, Injectable } from "@nestjs/common";
-import { AppErrors, err, ok, Pipeline, checkSchema, TRANSACTION } from "@packages/core";
-import type { AppResult, Transaction } from "@packages/core";
+import { AppErrors, err, ok, Pipeline, checkSchema, OPERATION_KEYS, TRANSACTION } from "@packages/core";
+import type { AppResult, OperationKeys, Transaction } from "@packages/core";
 import { bookNormalizer } from "../../domain/book.normalizer";
 import { WithdrawBookCommandSchema } from "./withdraw-book.command";
 import type { WithdrawBookCommand } from "./withdraw-book.command";
 import type { WithdrawBookContext, TakenBookContext, WithdrawnBookContext, AddedBookEventContext } from "./withdraw-book.context";
 import type { BookOutcome } from "./book.outcome";
 import { BOOK_ERROR_DOMAIN, BOOK_ERROR_REASONS, BOOK_INVALID_INPUT } from "../constants/book.constant-error-codes";
+import { BOOK_OPERATIONS } from "../constants/book.constant-operations";
 import type { BookRepository } from "../ports/book.repository";
 import { BOOK_REPOSITORY } from "../ports/book.repository";
 import type { BookEventRepository } from "../ports/book-event.repository";
@@ -19,6 +20,7 @@ import { BOOK_QUERIES } from "../ports/book.queries";
 export class WithdrawBookCommandHandler {
   constructor(
     @Inject(TRANSACTION) private readonly transaction: Transaction,
+    @Inject(OPERATION_KEYS) private readonly operationKeys: OperationKeys,
     @Inject(BOOK_QUERIES) private readonly bookQueries: BookQueries,
     @Inject(BOOK_REPOSITORY) private readonly bookRepository: BookRepository,
     @Inject(BOOK_EVENT_REPOSITORY) private readonly bookEventRepository: BookEventRepository,
@@ -30,6 +32,7 @@ export class WithdrawBookCommandHandler {
         .normalize((ctx) => this.normalizeCommand(ctx))
         .validate((ctx) => checkSchema(WithdrawBookCommandSchema, ctx.command, BOOK_INVALID_INPUT)))
       .transact(this.transaction, (p) => p
+        .claim(this.operationKeys, BOOK_OPERATIONS.WITHDRAW_BOOK, (ctx) => ctx.command.operationKey)
         .load((ctx) => this.takeBook(ctx))
         .ensure((ctx) => this.ensureAvailable(ctx))
         .write((ctx) => this.markWithdrawn(ctx))

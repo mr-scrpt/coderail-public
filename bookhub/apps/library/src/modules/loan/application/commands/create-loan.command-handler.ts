@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { Inject, Injectable } from "@nestjs/common";
-import { AppErrors, err, ok, Pipeline, checkSchema, TRANSACTION } from "@packages/core";
-import type { AppResult, Transaction } from "@packages/core";
+import { AppErrors, err, ok, Pipeline, checkSchema, OPERATION_KEYS, TRANSACTION } from "@packages/core";
+import type { AppResult, OperationKeys, Transaction } from "@packages/core";
 import { loanNormalizer } from "../../domain/loan.normalizer";
 import { CreateLoanCommandSchema } from "./create-loan.command";
 import type { CreateLoanCommand } from "./create-loan.command";
@@ -10,6 +10,7 @@ import type { LoanOutcome } from "./loan.outcome";
 import type { LoanBookQueries } from "../ports/loan-book.queries";
 import { LOAN_BOOK_QUERIES } from "../ports/loan-book.queries";
 import { LOAN_ERROR_DOMAIN, LOAN_ERROR_REASONS, LOAN_INVALID_INPUT } from "../constants/loan.constant-error-codes";
+import { LOAN_OPERATIONS } from "../constants/loan.constant-operations";
 import { LOAN_PERIOD } from "../constants/loan.constant-tuning";
 import type { LoanRepository } from "../ports/loan.repository";
 import { LOAN_REPOSITORY } from "../ports/loan.repository";
@@ -22,6 +23,7 @@ import { LOAN_QUERIES } from "../ports/loan.queries";
 export class CreateLoanCommandHandler {
   constructor(
     @Inject(TRANSACTION) private readonly transaction: Transaction,
+    @Inject(OPERATION_KEYS) private readonly operationKeys: OperationKeys,
     @Inject(LOAN_BOOK_QUERIES) private readonly loanBookQueries: LoanBookQueries,
     @Inject(LOAN_QUERIES) private readonly loanQueries: LoanQueries,
     @Inject(LOAN_REPOSITORY) private readonly loanRepository: LoanRepository,
@@ -34,6 +36,7 @@ export class CreateLoanCommandHandler {
         .normalize((ctx) => this.normalizeCommand(ctx))
         .validate((ctx) => checkSchema(CreateLoanCommandSchema, ctx.command, LOAN_INVALID_INPUT)))
       .transact(this.transaction, (p) => p
+        .claim(this.operationKeys, LOAN_OPERATIONS.CREATE_LOAN, (ctx) => ctx.command.operationKey)
         .ensure((ctx) => this.ensureLoanAbsent(ctx))
         .ensure((ctx) => this.ensureBookExists(ctx))
         .ensure((ctx) => this.ensureBookAvailable(ctx))

@@ -1,5 +1,7 @@
 import { ok } from "./app-result";
 import type { AppResult, Result } from "./app-result";
+import { operationFingerprint } from "./operation-keys";
+import type { OperationClaim, OperationKeys } from "./operation-keys";
 import type { Transaction } from "./transaction";
 
 type Step<A, B> = (ctx: A) => AppResult<B>;
@@ -34,6 +36,69 @@ function transactAfter<In, Cur, Next>(
 
 function mapAfter<In, Cur, Out>(fn: Step<In, Cur>, map: (ctx: Cur) => Out): PipelineEnd<In, Out> {
   return new PipelineEnd<In, Out>(chain(fn, async (ctx) => ok(map(ctx))));
+}
+
+interface CommandClaim<Cur> {
+  readonly operationKeys: OperationKeys;
+  readonly operation: string;
+  readonly keyOf: (ctx: Cur) => string;
+}
+
+interface CommandParts<In, Cur, Next> {
+  readonly accept: Step<In, Cur>;
+  readonly transaction: Transaction;
+  readonly claim: CommandClaim<Cur>;
+  readonly block: Step<Cur, Next>;
+  readonly effects: ReadonlyArray<(ctx: Next) => Promise<void>>;
+}
+
+type Executed<Next, Out> =
+  | { readonly replayed: true; readonly outcome: Out }
+  | { readonly replayed: false; readonly ctx: Next; readonly outcome: Out };
+
+// the command map runs inside write: the use case result is stored next to the operation key and written in the same transaction,
+// as the block, so a retry with the same key returns it without running the block, map or after (D113, decision 3).
+// The fingerprint is taken from ctx at the block input, that is the command after normalize. When work is retried, the transaction goes
+// through both claim and the block steps again; after runs after commit and only for a new execution.
+function commandEnd<In, Cur, Next, Out>(parts: CommandParts<In, Cur, Next>, map: (ctx: Next) => Out): PipelineEnd<In, Out> {
+  const { transaction, claim, block, effects } = parts;
+  const execute = (ctx: Cur): AppResult<Executed<Next, Out>> => {
+    const operationClaim: OperationClaim = {
+      operation: claim.operation,
+      key: claim.keyOf(ctx),
+      fingerprint: operationFingerprint(ctx),
+    };
+    return transaction.write(async (): AppResult<Executed<Next, Out>> => {
+      const claimed = await claim.operationKeys.claim(operationClaim);
+      if (!claimed.ok) {
+        return claimed;
+      }
+      if (claimed.value.kind === "replayed") {
+        return ok({ replayed: true, outcome: claimed.value.outcome as Out });
+      }
+      const done = await block(ctx);
+      if (!done.ok) {
+        return done;
+      }
+      const outcome = map(done.value);
+      const completed = await claim.operationKeys.complete(operationClaim, outcome);
+      return completed.ok ? ok({ replayed: false, ctx: done.value, outcome }) : completed;
+    });
+  };
+  return new PipelineEnd<In, Out>(
+    chain(parts.accept, async (ctx) => {
+      const executed = await execute(ctx);
+      if (!executed.ok) {
+        return executed;
+      }
+      if (!executed.value.replayed) {
+        for (const effect of effects) {
+          await effect(executed.value.ctx);
+        }
+      }
+      return ok(executed.value.outcome);
+    }),
+  );
 }
 
 export class Pipeline {
@@ -84,37 +149,29 @@ class CommandAccepted<In, Cur> {
   transact<Next>(
     transaction: Transaction,
     build: (p: CommandBlockStart<Cur>) => CommandBlockWritten<Cur, Next>,
-  ): CommandTransacted<In, Next> {
-    const block = build(new CommandBlockStart<Cur>()).fn;
-    return new CommandTransacted<In, Next>(transactAfter(this.fn, block, (work) => transaction.write(work)));
+  ): CommandTransacted<In, Cur, Next> {
+    const block = build(new CommandBlockStart<Cur>());
+    return new CommandTransacted<In, Cur, Next>({ accept: this.fn, transaction, claim: block.claim, block: block.fn, effects: [] });
   }
 }
 
-class CommandTransacted<In, Cur> {
-  constructor(private readonly fn: Step<In, Cur>) {}
+class CommandTransacted<In, Cur, Next> {
+  constructor(private readonly parts: CommandParts<In, Cur, Next>) {}
 
-  after(build: (p: AfterStart<Cur>) => AfterSteps<Cur>): CommandAfter<In, Cur> {
-    const effects = build(new AfterStart<Cur>()).effects;
-    return new CommandAfter<In, Cur>(
-      chain(this.fn, async (ctx) => {
-        for (const effect of effects) {
-          await effect(ctx);
-        }
-        return ok(ctx);
-      }),
-    );
+  after(build: (p: AfterStart<Next>) => AfterSteps<Next>): CommandAfter<In, Cur, Next> {
+    return new CommandAfter<In, Cur, Next>({ ...this.parts, effects: build(new AfterStart<Next>()).effects });
   }
 
-  map<Out>(fn: (ctx: Cur) => Out): PipelineEnd<In, Out> {
-    return mapAfter(this.fn, fn);
+  map<Out>(fn: (ctx: Next) => Out): PipelineEnd<In, Out> {
+    return commandEnd(this.parts, fn);
   }
 }
 
-class CommandAfter<In, Cur> {
-  constructor(private readonly fn: Step<In, Cur>) {}
+class CommandAfter<In, Cur, Next> {
+  constructor(private readonly parts: CommandParts<In, Cur, Next>) {}
 
-  map<Out>(fn: (ctx: Cur) => Out): PipelineEnd<In, Out> {
-    return mapAfter(this.fn, fn);
+  map<Out>(fn: (ctx: Next) => Out): PipelineEnd<In, Out> {
+    return commandEnd(this.parts, fn);
   }
 }
 
@@ -175,45 +232,62 @@ class QueryBlockSteps<In, Cur> {
   }
 }
 
+// The start of a command block has only claim: the operation key is taken first, in the same transaction as the block.
 class CommandBlockStart<Cur> {
+  claim(operationKeys: OperationKeys, operation: string, keyOf: (ctx: Cur) => string): CommandBlockClaimed<Cur> {
+    return new CommandBlockClaimed<Cur>({ operationKeys, operation, keyOf });
+  }
+}
+
+class CommandBlockClaimed<Cur> {
+  private readonly stage = "claimed";
+
+  constructor(private readonly claim: CommandClaim<Cur>) {}
+
   load<Next>(fn: Step<Cur, Next>): CommandBlockChecked<Cur, Next> {
-    return new CommandBlockChecked<Cur, Next>(fn);
+    return new CommandBlockChecked<Cur, Next>(this.claim, fn);
   }
 
   ensure(fn: (ctx: Cur) => AppResult<void>): CommandBlockChecked<Cur, Cur> {
-    return new CommandBlockChecked<Cur, Cur>(check(fn));
+    return new CommandBlockChecked<Cur, Cur>(this.claim, check(fn));
   }
 
   write<Next>(fn: Step<Cur, Next>): CommandBlockWritten<Cur, Next> {
-    return new CommandBlockWritten<Cur, Next>(fn);
+    return new CommandBlockWritten<Cur, Next>(this.claim, fn);
   }
 }
 
 class CommandBlockChecked<In, Cur> {
   private readonly stage = "checked";
 
-  constructor(readonly fn: Step<In, Cur>) {}
+  constructor(
+    private readonly claim: CommandClaim<In>,
+    readonly fn: Step<In, Cur>,
+  ) {}
 
   load<Next>(fn: Step<Cur, Next>): CommandBlockChecked<In, Next> {
-    return new CommandBlockChecked<In, Next>(chain(this.fn, fn));
+    return new CommandBlockChecked<In, Next>(this.claim, chain(this.fn, fn));
   }
 
   ensure(fn: (ctx: Cur) => AppResult<void>): CommandBlockChecked<In, Cur> {
-    return new CommandBlockChecked<In, Cur>(chain(this.fn, check(fn)));
+    return new CommandBlockChecked<In, Cur>(this.claim, chain(this.fn, check(fn)));
   }
 
   write<Next>(fn: Step<Cur, Next>): CommandBlockWritten<In, Next> {
-    return new CommandBlockWritten<In, Next>(chain(this.fn, fn));
+    return new CommandBlockWritten<In, Next>(this.claim, chain(this.fn, fn));
   }
 }
 
 class CommandBlockWritten<In, Cur> {
   private readonly stage = "written";
 
-  constructor(readonly fn: Step<In, Cur>) {}
+  constructor(
+    readonly claim: CommandClaim<In>,
+    readonly fn: Step<In, Cur>,
+  ) {}
 
   write<Next>(fn: Step<Cur, Next>): CommandBlockWritten<In, Next> {
-    return new CommandBlockWritten<In, Next>(chain(this.fn, fn));
+    return new CommandBlockWritten<In, Next>(this.claim, chain(this.fn, fn));
   }
 }
 

@@ -1,5 +1,5 @@
 import { Body, Controller, Get, HttpCode, HttpStatus, Inject, Param, Post, Query } from "@nestjs/common";
-import { HTTP_REPLIER } from "@packages/transport-http";
+import { HTTP_REPLIER, OperationKey, OperationKeyHeader } from "@packages/transport-http";
 import type { HttpReplier } from "@packages/transport-http";
 import { CreateBookCommandHandler } from "../../application/commands/create-book.command-handler";
 import { WithdrawBookCommandHandler } from "../../application/commands/withdraw-book.command-handler";
@@ -29,14 +29,14 @@ export class BookController {
   ) {}
 
   @Post()
-  async create(@Body() dto: CreateBookDtoRequest): Promise<BookDtoResponse> {
-    return this.httpReplier.reply(await this.createBookCommandHandler.execute(bookMapperRequest.toCreateBookCommand(dto)), bookMapperResponse.toBookOutcomeResponse);
+  async create(@Body() dto: CreateBookDtoRequest, @OperationKey() header: OperationKeyHeader): Promise<BookDtoResponse> {
+    return this.httpReplier.reply(await this.createBookCommandHandler.execute(bookMapperRequest.toCreateBookCommand(dto, header)), bookMapperResponse.toBookOutcomeResponse);
   }
 
   @Post(BOOK_ROUTES.withdraw)
   @HttpCode(HttpStatus.OK)
-  async withdraw(@Param() path: WithdrawBookPathDtoRequest, @Body() dto: WithdrawBookDtoRequest): Promise<BookDtoResponse> {
-    return this.httpReplier.reply(await this.withdrawBookCommandHandler.execute(bookMapperRequest.toWithdrawBookCommand(path)), bookMapperResponse.toBookOutcomeResponse);
+  async withdraw(@Param() path: WithdrawBookPathDtoRequest, @Body() dto: WithdrawBookDtoRequest, @OperationKey() header: OperationKeyHeader): Promise<BookDtoResponse> {
+    return this.httpReplier.reply(await this.withdrawBookCommandHandler.execute(bookMapperRequest.toWithdrawBookCommand(path, header)), bookMapperResponse.toBookOutcomeResponse);
   }
 
   @Get()

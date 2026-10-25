@@ -1,13 +1,14 @@
 import { randomUUID } from "node:crypto";
 import { Inject, Injectable } from "@nestjs/common";
-import { AppErrors, err, ok, Pipeline, checkSchema, TRANSACTION } from "@packages/core";
-import type { AppResult, Transaction } from "@packages/core";
+import { AppErrors, err, ok, Pipeline, checkSchema, OPERATION_KEYS, TRANSACTION } from "@packages/core";
+import type { AppResult, OperationKeys, Transaction } from "@packages/core";
 import { loanNormalizer } from "../../domain/loan.normalizer";
 import { ReturnLoanCommandSchema } from "./return-loan.command";
 import type { ReturnLoanCommand } from "./return-loan.command";
 import type { ReturnLoanContext, TakenLoanContext, ReturnedLoanContext, AddedLoanEventContext } from "./return-loan.context";
 import type { LoanOutcome } from "./loan.outcome";
 import { LOAN_ERROR_DOMAIN, LOAN_ERROR_REASONS, LOAN_INVALID_INPUT } from "../constants/loan.constant-error-codes";
+import { LOAN_OPERATIONS } from "../constants/loan.constant-operations";
 import type { LoanRepository } from "../ports/loan.repository";
 import { LOAN_REPOSITORY } from "../ports/loan.repository";
 import type { LoanEventRepository } from "../ports/loan-event.repository";
@@ -19,6 +20,7 @@ import { LOAN_QUERIES } from "../ports/loan.queries";
 export class ReturnLoanCommandHandler {
   constructor(
     @Inject(TRANSACTION) private readonly transaction: Transaction,
+    @Inject(OPERATION_KEYS) private readonly operationKeys: OperationKeys,
     @Inject(LOAN_QUERIES) private readonly loanQueries: LoanQueries,
     @Inject(LOAN_REPOSITORY) private readonly loanRepository: LoanRepository,
     @Inject(LOAN_EVENT_REPOSITORY) private readonly loanEventRepository: LoanEventRepository,
@@ -30,6 +32,7 @@ export class ReturnLoanCommandHandler {
         .normalize((ctx) => this.normalizeCommand(ctx))
         .validate((ctx) => checkSchema(ReturnLoanCommandSchema, ctx.command, LOAN_INVALID_INPUT)))
       .transact(this.transaction, (p) => p
+        .claim(this.operationKeys, LOAN_OPERATIONS.RETURN_LOAN, (ctx) => ctx.command.operationKey)
         .load((ctx) => this.takeLoan(ctx))
         .ensure((ctx) => this.ensureActive(ctx))
         .write((ctx) => this.markReturned(ctx))

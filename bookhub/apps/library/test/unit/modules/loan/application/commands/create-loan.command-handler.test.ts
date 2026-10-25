@@ -3,7 +3,7 @@ import { beforeEach, expect, it } from "vitest";
 import { mock } from "vitest-mock-extended";
 import type { MockProxy } from "vitest-mock-extended";
 import { ok } from "@packages/core";
-import type { Transaction } from "@packages/core";
+import type { OperationKeys, Transaction } from "@packages/core";
 import { CreateLoanCommandHandler } from "@apps/library/modules/loan/application/commands/create-loan.command-handler";
 import { LOAN_PERIOD } from "@apps/library/modules/loan/application/constants/loan.constant-tuning";
 import type { LoanBookQueries } from "@apps/library/modules/loan/application/ports/loan-book.queries";
@@ -12,12 +12,14 @@ import type { LoanRepository } from "@apps/library/modules/loan/application/port
 import type { LoanEventRepository } from "@apps/library/modules/loan/application/ports/loan-event.repository";
 
 const LOAN_ID = "0b9d6a3e-1c4f-4e8a-8d2b-7a5e3f9c1d02";
+const OPERATION_KEY = "9a7c2e4b-3d1f-4a6e-8b5c-1e2d3f4a5b6c";
 const BOOK_ID = "5f3c1f0e-7a52-4d0c-9b8e-2f6d4c1a9e01";
-const COMMAND = { id: LOAN_ID, bookId: BOOK_ID, memberId: "member-1" };
+const COMMAND = { id: LOAN_ID, bookId: BOOK_ID, memberId: "member-1", operationKey: OPERATION_KEY };
 
 let loanBookQueries: MockProxy<LoanBookQueries>;
 let loanQueries: MockProxy<LoanQueries>;
 let transaction: MockProxy<Transaction>;
+let operationKeys: MockProxy<OperationKeys>;
 let loanRepository: MockProxy<LoanRepository>;
 let loanEventRepository: MockProxy<LoanEventRepository>;
 let handler: CreateLoanCommandHandler;
@@ -32,11 +34,14 @@ beforeEach(() => {
   transaction = mock<Transaction>();
   transaction.write.mockImplementation((work) => work());
   transaction.read.mockImplementation((work) => work());
+  operationKeys = mock<OperationKeys>();
+  operationKeys.claim.mockResolvedValue(ok({ kind: "claimed" }));
+  operationKeys.complete.mockResolvedValue(ok(undefined));
   loanRepository = mock<LoanRepository>();
   loanRepository.add.mockImplementation(async (loan) => ok(loan));
   loanEventRepository = mock<LoanEventRepository>();
   loanEventRepository.add.mockImplementation(async (loanEvent) => ok(loanEvent));
-  handler = new CreateLoanCommandHandler(transaction, loanBookQueries, loanQueries, loanRepository, loanEventRepository);
+  handler = new CreateLoanCommandHandler(transaction, operationKeys, loanBookQueries, loanQueries, loanRepository, loanEventRepository);
 });
 
 function expectNoTransaction(): void {
@@ -54,7 +59,7 @@ function expectNoWrite(): void {
 }
 
 it("create loan writes an active loan due one loan period after issue and its ISSUED event", async () => {
-  const created = await handler.execute({ id: ` ${LOAN_ID.toUpperCase()}`, bookId: `${BOOK_ID.toUpperCase()} `, memberId: " member-1 " });
+  const created = await handler.execute({ id: ` ${LOAN_ID.toUpperCase()}`, bookId: `${BOOK_ID.toUpperCase()} `, memberId: " member-1 ", operationKey: OPERATION_KEY });
 
   expect(created.ok).toBe(true);
   const loan = created.ok ? created.value : undefined;
@@ -66,6 +71,7 @@ it("create loan writes an active loan due one loan period after issue and its IS
   expect(loanEventRepository.add).toHaveBeenCalledWith(
     expect.objectContaining({ loanId: LOAN_ID, kind: "ISSUED", occurredAt: loan?.issuedAt }),
   );
+  expect(operationKeys.complete).toHaveBeenCalledWith(expect.objectContaining({ operation: "create-loan", key: OPERATION_KEY }), loan);
 });
 
 it.each([
@@ -133,5 +139,24 @@ it("create loan of a loaned book refused by the precondition", async () => {
     ok: false,
     error: expect.objectContaining({ code: "FAILED_PRECONDITION", reason: "BOOK_ALREADY_LOANED", domain: "loan" }),
   });
+  expectNoWrite();
+});
+
+it("create loan repeated with the same operation key returns the saved outcome without writing", async () => {
+  const saved = {
+    id: LOAN_ID,
+    bookId: BOOK_ID,
+    memberId: "member-1",
+    status: "ACTIVE",
+    issuedAt: "2026-10-19T10:00:00.000Z",
+    dueAt: "2026-11-02T10:00:00.000Z",
+  };
+  operationKeys.claim.mockResolvedValue(ok({ kind: "replayed", outcome: saved }));
+
+  const created = await handler.execute(COMMAND);
+
+  expect(created).toEqual({ ok: true, value: saved });
+  expect(loanQueries.existsById).not.toHaveBeenCalled();
+  expect(operationKeys.complete).not.toHaveBeenCalled();
   expectNoWrite();
 });

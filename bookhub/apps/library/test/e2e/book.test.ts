@@ -6,6 +6,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { BOOK_QUERIES } from "@apps/library/modules/book/application/ports/book.queries";
 import type { BookQueries } from "@apps/library/modules/book/application/ports/book.queries";
 import { MISSING_ID, listPath, startApp, startAppWith } from "./support/app";
+import { postCommand } from "./support/command";
 import {
   DETAIL_MALFORMED,
   DETAIL_TOO_LARGE,
@@ -102,7 +103,7 @@ describe("books", () => {
   it("POST /books x3 201", async () => {
     const replies = [];
     for (const seed of seeds) {
-      replies.push(await request(http).post("/books").send(seed));
+      replies.push(await postCommand(http, "/books").send(seed));
     }
 
     expect(replies.map((reply) => [reply.status, reply.body])).toEqual(
@@ -111,7 +112,7 @@ describe("books", () => {
   });
 
   it("POST /books empty body 400", async () => {
-    expectProblem(await request(http).post("/books").send({}), {
+    expectProblem(await postCommand(http, "/books").send({}), {
       status: 400,
       title: TITLE_VALIDATION,
       reason: "REQUEST_VALIDATION_FAILED",
@@ -121,7 +122,7 @@ describe("books", () => {
   });
 
   it("POST /books wrong types 400", async () => {
-    expectProblem(await request(http).post("/books").send({ id: randomUUID(), title: 1, author: 2 }), {
+    expectProblem(await postCommand(http, "/books").send({ id: randomUUID(), title: 1, author: 2 }), {
       status: 400,
       title: TITLE_VALIDATION,
       reason: "REQUEST_VALIDATION_FAILED",
@@ -131,8 +132,7 @@ describe("books", () => {
   });
 
   it("POST /books extra field 400", async () => {
-    const reply = await request(http)
-      .post("/books")
+    const reply = await postCommand(http, "/books")
       .send({ id: randomUUID(), title: "Solaris", author: "Stanislaw Lem", extra: 1 });
 
     expectProblem(reply, {
@@ -145,7 +145,7 @@ describe("books", () => {
   });
 
   it("POST /books long title 400", async () => {
-    expectProblem(await request(http).post("/books").send({ id: randomUUID(), title: "x".repeat(201), author: "Someone" }), {
+    expectProblem(await postCommand(http, "/books").send({ id: randomUUID(), title: "x".repeat(201), author: "Someone" }), {
       status: 400,
       title: TITLE_VALIDATION,
       reason: "BOOK_INVALID",
@@ -155,7 +155,7 @@ describe("books", () => {
   });
 
   it("POST /books blank title 400", async () => {
-    expectProblem(await request(http).post("/books").send({ id: randomUUID(), title: "   ", author: "Someone" }), {
+    expectProblem(await postCommand(http, "/books").send({ id: randomUUID(), title: "   ", author: "Someone" }), {
       status: 400,
       title: TITLE_VALIDATION,
       reason: "BOOK_INVALID",
@@ -165,7 +165,7 @@ describe("books", () => {
   });
 
   it("POST /books malformed json 400", async () => {
-    expectProblem(await request(http).post("/books").set("content-type", "application/json").send('{"title":'), {
+    expectProblem(await postCommand(http, "/books").set("content-type", "application/json").send('{"title":'), {
       status: 400,
       title: TITLE_BAD_REQUEST,
       reason: "MALFORMED_REQUEST",
@@ -176,7 +176,7 @@ describe("books", () => {
   });
 
   it("POST /books array body 400", async () => {
-    expectProblem(await request(http).post("/books").send([{ id: randomUUID(), title: "Array", author: "Someone" }]), {
+    expectProblem(await postCommand(http, "/books").send([{ id: randomUUID(), title: "Array", author: "Someone" }]), {
       status: 400,
       title: TITLE_BAD_REQUEST,
       reason: "MALFORMED_REQUEST",
@@ -186,8 +186,7 @@ describe("books", () => {
   });
 
   it("POST /books body over 100kb 413", async () => {
-    const reply = await request(http)
-      .post("/books")
+    const reply = await postCommand(http, "/books")
       .send({ id: randomUUID(), title: "x".repeat(110 * 1024), author: "Someone" });
 
     expectProblem(reply, {
@@ -201,8 +200,7 @@ describe("books", () => {
   });
 
   it("POST /books charset=iso-8859-1 415", async () => {
-    const reply = await request(http)
-      .post("/books")
+    const reply = await postCommand(http, "/books")
       .set("content-type", "application/json; charset=iso-8859-1")
       .send(JSON.stringify({ id: randomUUID(), title: "Solaris", author: "Stanislaw Lem" }));
 
@@ -386,8 +384,7 @@ describe("books", () => {
   });
 
   it("POST /books padded title 201", async () => {
-    const reply = await request(http)
-      .post("/books")
+    const reply = await postCommand(http, "/books")
       .send({ id: ` ${solarisId.toUpperCase()} `, title: " Solaris ", author: " Stanislaw Lem " });
 
     expect(reply.status).toBe(201);
@@ -425,7 +422,7 @@ describe("books", () => {
   });
 
   it("POST /books without id 400", async () => {
-    expectProblem(await request(http).post("/books").send({ title: "Ubik", author: "Philip K. Dick" }), {
+    expectProblem(await postCommand(http, "/books").send({ title: "Ubik", author: "Philip K. Dick" }), {
       status: 400,
       title: TITLE_VALIDATION,
       reason: "REQUEST_VALIDATION_FAILED",
@@ -435,7 +432,7 @@ describe("books", () => {
   });
 
   it("POST /books bad id 400", async () => {
-    expectProblem(await request(http).post("/books").send({ id: "not-a-uuid", title: "Ubik", author: "Philip K. Dick" }), {
+    expectProblem(await postCommand(http, "/books").send({ id: "not-a-uuid", title: "Ubik", author: "Philip K. Dick" }), {
       status: 400,
       title: TITLE_VALIDATION,
       reason: "BOOK_INVALID",
@@ -445,7 +442,7 @@ describe("books", () => {
   });
 
   it("POST /books same id 409", async () => {
-    expectProblem(await request(http).post("/books").send({ id: dune.id, title: "Ubik", author: "Philip K. Dick" }), {
+    expectProblem(await postCommand(http, "/books").send({ id: dune.id, title: "Ubik", author: "Philip K. Dick" }), {
       status: 409,
       title: TITLE_ALREADY_EXISTS,
       reason: "BOOK_ALREADY_EXISTS",
@@ -461,7 +458,7 @@ describe("books", () => {
   });
 
   it("POST /books/:id:withdraw array body 400", async () => {
-    expectProblem(await request(http).post(`/books/${solarisId}:withdraw`).send([]), {
+    expectProblem(await postCommand(http, `/books/${solarisId}:withdraw`).send([]), {
       status: 400,
       title: TITLE_BAD_REQUEST,
       reason: "MALFORMED_REQUEST",
@@ -471,14 +468,14 @@ describe("books", () => {
   });
 
   it("POST /books/:id:withdraw 200", async () => {
-    const reply = await request(http).post(`/books/${solarisId}:withdraw`).send({});
+    const reply = await postCommand(http, `/books/${solarisId}:withdraw`).send({});
 
     expect(reply.status).toBe(200);
     expect(reply.body).toMatchObject({ id: solarisId, title: "Solaris", author: "Stanislaw Lem", status: "WITHDRAWN" });
   });
 
   it("POST /books/:id:withdraw again 400", async () => {
-    expectProblem(await request(http).post(`/books/${solarisId}:withdraw`).send({}), {
+    expectProblem(await postCommand(http, `/books/${solarisId}:withdraw`).send({}), {
       status: 400,
       title: TITLE_PRECONDITION,
       reason: "BOOK_ALREADY_WITHDRAWN",
@@ -487,7 +484,7 @@ describe("books", () => {
   });
 
   it("POST /books/:id:withdraw missing 404", async () => {
-    expectProblem(await request(http).post(`/books/${MISSING_ID}:withdraw`).send({}), {
+    expectProblem(await postCommand(http, `/books/${MISSING_ID}:withdraw`).send({}), {
       status: 404,
       title: TITLE_NOT_FOUND,
       reason: "BOOK_NOT_FOUND",
@@ -496,7 +493,7 @@ describe("books", () => {
   });
 
   it("POST /books/:id:withdraw extra field 400", async () => {
-    expectProblem(await request(http).post(`/books/${neuromancer.id}:withdraw`).send({ extra: 1 }), {
+    expectProblem(await postCommand(http, `/books/${neuromancer.id}:withdraw`).send({ extra: 1 }), {
       status: 400,
       title: TITLE_VALIDATION,
       reason: "REQUEST_VALIDATION_FAILED",
@@ -506,7 +503,7 @@ describe("books", () => {
   });
 
   it("POST /books/:id:bogus 404", async () => {
-    expectProblem(await request(http).post(`/books/${neuromancer.id}:bogus`).send({}), {
+    expectProblem(await postCommand(http, `/books/${neuromancer.id}:bogus`).send({}), {
       status: 404,
       title: TITLE_STATUS_NOT_FOUND,
       reason: "ROUTE_NOT_FOUND",

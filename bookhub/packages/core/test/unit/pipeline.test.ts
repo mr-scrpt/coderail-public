@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
-import { AppErrors, err, ok, Pipeline } from "../../src/index";
-import type { AppResult, Result, Transaction } from "../../src/index";
+import { AppErrors, err, ok, operationKeyReused, Pipeline } from "../../src/index";
+import type { AppResult, ClaimResult, OperationClaim, OperationKeys, Result, Transaction } from "../../src/index";
 
 const PIPELINE_DOMAIN = "pipeline";
 
@@ -9,10 +9,17 @@ const BLOCK_REFUSED = AppErrors.failedPrecondition("the block is refused", {
   domain: PIPELINE_DOMAIN,
 });
 
-type Row = { id: string };
+const OPERATION = "pipeline-operation";
+
+type Row = { id: string; key?: string };
+
+type OperationRow = { claim: OperationClaim; outcome: unknown };
+
+type Saved = { rows: readonly string[]; operations: readonly OperationRow[] };
 
 class ListTransaction implements Transaction {
   readonly rows: string[] = [];
+  readonly operations: OperationRow[] = [];
   readonly journal: string[] = [];
   reads = 0;
   writes = 0;
@@ -29,7 +36,7 @@ class ListTransaction implements Transaction {
 
   async write<T>(work: () => AppResult<T>): AppResult<T> {
     this.writes += 1;
-    const saved = [...this.rows];
+    const saved: Saved = { rows: [...this.rows], operations: [...this.operations] };
     for (let attempt = 1; attempt < this.writeAttempts; attempt += 1) {
       await this.attempt(work, saved);
       this.restore(saved);
@@ -38,7 +45,7 @@ class ListTransaction implements Transaction {
     return this.attempt(work, saved);
   }
 
-  private async attempt<T>(work: () => AppResult<T>, saved: readonly string[]): AppResult<T> {
+  private async attempt<T>(work: () => AppResult<T>, saved: Saved): AppResult<T> {
     this.journal.push("write-open");
     let settled = false;
     try {
@@ -57,9 +64,49 @@ class ListTransaction implements Transaction {
     }
   }
 
-  private restore(saved: readonly string[]): void {
-    this.rows.splice(0, this.rows.length, ...saved);
+  private restore(saved: Saved): void {
+    this.rows.splice(0, this.rows.length, ...saved.rows);
+    this.operations.splice(0, this.operations.length, ...saved.operations);
   }
+}
+
+// The key rows sit next to ListTransaction.rows and are rolled back together with them; there is no lifetime here.
+class ListOperationKeys implements OperationKeys {
+  completed = 0;
+
+  constructor(private readonly transaction: ListTransaction) {}
+
+  async claim(claim: OperationClaim): AppResult<ClaimResult> {
+    this.transaction.journal.push("claim");
+    const current = this.transaction.operations.find(
+      (row) => row.claim.operation === claim.operation && row.claim.key === claim.key,
+    );
+    if (current === undefined) {
+      this.transaction.operations.push({ claim, outcome: null });
+      return ok({ kind: "claimed" });
+    }
+    return current.claim.fingerprint === claim.fingerprint
+      ? ok({ kind: "replayed", outcome: current.outcome })
+      : err(operationKeyReused(claim, PIPELINE_DOMAIN));
+  }
+
+  async complete(claim: OperationClaim, outcome: unknown): AppResult<void> {
+    this.transaction.journal.push("complete");
+    this.completed += 1;
+    const index = this.transaction.operations.findIndex(
+      (row) => row.claim.operation === claim.operation && row.claim.key === claim.key,
+    );
+    this.transaction.operations.splice(index, 1, { claim, outcome });
+    return ok(undefined);
+  }
+
+  async sweep(): Promise<number> {
+    return 0;
+  }
+}
+
+function keyOf(ctx: Row): string {
+  return ctx.key ?? ctx.id;
 }
 
 function reasonOf(result: Result<unknown>): string {
@@ -97,6 +144,7 @@ it("pipeline command transact runs load, ensure and write inside one write", asy
       .normalize((ctx) => ctx)
       .validate(() => ok(undefined)))
     .transact(transaction, (p) => p
+      .claim(new ListOperationKeys(transaction), OPERATION, keyOf)
       .load(async (ctx) => {
         transaction.journal.push("load");
         return ok(ctx);
@@ -116,7 +164,7 @@ it("pipeline command transact runs load, ensure and write inside one write", asy
   expect(written).toMatchObject({ ok: true, value: "r1" });
   expect(transaction.writes).toBe(1);
   expect(transaction.reads).toBe(0);
-  expect(transaction.journal).toEqual(["write-open", "load", "ensure", "write", "write-commit"]);
+  expect(transaction.journal).toEqual(["write-open", "claim", "load", "ensure", "write", "complete", "write-commit"]);
   expect(transaction.rows).toEqual(["r1"]);
 });
 
@@ -129,6 +177,7 @@ it("pipeline command ensure refusal inside transact skips write and after", asyn
       .normalize((ctx) => ctx)
       .validate(() => ok(undefined)))
     .transact(transaction, (p) => p
+      .claim(new ListOperationKeys(transaction), OPERATION, keyOf)
       .load(async (ctx) => {
         transaction.rows.push(`${ctx.id}-loaded`);
         return ok(ctx);
@@ -149,7 +198,7 @@ it("pipeline command ensure refusal inside transact skips write and after", asyn
   expect(wrote).toBe(false);
   expect(effected).toBe(false);
   expect(transaction.rows).toEqual([]);
-  expect(transaction.journal).toEqual(["write-open", "write-rollback"]);
+  expect(transaction.journal).toEqual(["write-open", "claim", "write-rollback"]);
 });
 
 it("pipeline transact refusal rolls back and skips after", async () => {
@@ -160,6 +209,7 @@ it("pipeline transact refusal rolls back and skips after", async () => {
       .normalize((ctx) => ctx)
       .validate(() => ok(undefined)))
     .transact(blockTransaction, (p) => p
+      .claim(new ListOperationKeys(blockTransaction), OPERATION, keyOf)
       .write(async (ctx) => {
         blockTransaction.rows.push(ctx.id);
         return ok(ctx);
@@ -184,6 +234,7 @@ it("pipeline transact exception rolls back and skips after", async () => {
       .normalize((ctx) => ctx)
       .validate(() => ok(undefined)))
     .transact(thrownTransaction, (p) => p
+      .claim(new ListOperationKeys(thrownTransaction), OPERATION, keyOf)
       .write(async (ctx) => {
         thrownTransaction.rows.push(ctx.id);
         return ok(ctx);
@@ -210,7 +261,9 @@ it("pipeline after runs after the commit", async () => {
     .accept((p) => p
       .normalize((ctx) => ctx)
       .validate(() => ok(undefined)))
-    .transact(afterTransaction, (p) => p.write(async (ctx) => {
+    .transact(afterTransaction, (p) => p
+      .claim(new ListOperationKeys(afterTransaction), OPERATION, keyOf)
+      .write(async (ctx) => {
       afterTransaction.rows.push(ctx.id);
       order.push("write");
       return ok(ctx);
@@ -235,6 +288,7 @@ it("pipeline transact repeats every step when the transaction runs the block aga
       .normalize((ctx) => ctx)
       .validate(() => ok(undefined)))
     .transact(repeatTransaction, (p) => p
+      .claim(new ListOperationKeys(repeatTransaction), OPERATION, keyOf)
       .load(async (ctx) => {
         steps.push("load");
         return ok(ctx);
@@ -257,12 +311,138 @@ it("pipeline transact repeats every step when the transaction runs the block aga
   expect(repeatTransaction.rows).toEqual(["r1"]);
 });
 
+it("pipeline command claim, block, map and complete run inside write, after runs after the commit", async () => {
+  const transaction = new ListTransaction();
+  const written = await Pipeline.command<Row>()
+    .accept((p) => p
+      .normalize((ctx) => ctx)
+      .validate(() => ok(undefined)))
+    .transact(transaction, (p) => p
+      .claim(new ListOperationKeys(transaction), OPERATION, keyOf)
+      .load(async (ctx) => {
+        transaction.journal.push("load");
+        return ok(ctx);
+      })
+      .write(async (ctx) => {
+        transaction.journal.push("write");
+        transaction.rows.push(ctx.id);
+        return ok(ctx);
+      }))
+    .after((p) => p.effect(async () => {
+      transaction.journal.push("effect");
+    }))
+    .map((ctx) => {
+      transaction.journal.push("map");
+      return ctx.id;
+    })
+    .run({ id: "r1" });
+
+  expect(written).toMatchObject({ ok: true, value: "r1" });
+  expect(transaction.journal).toEqual(["write-open", "claim", "load", "write", "map", "complete", "write-commit", "effect"]);
+  expect(transaction.operations).toEqual([
+    { claim: { operation: OPERATION, key: "r1", fingerprint: expect.any(String) }, outcome: "r1" },
+  ]);
+});
+
+function journaledCommand(transaction: ListTransaction, operationKeys: ListOperationKeys) {
+  return Pipeline.command<Row>()
+    .accept((p) => p
+      .normalize((ctx) => ctx)
+      .validate(() => ok(undefined)))
+    .transact(transaction, (p) => p
+      .claim(operationKeys, OPERATION, keyOf)
+      .ensure(async (ctx) => {
+        transaction.journal.push("ensure");
+        return ctx.id.startsWith("refused") ? err(BLOCK_REFUSED) : ok(undefined);
+      })
+      .write(async (ctx) => {
+        transaction.journal.push("write");
+        transaction.rows.push(ctx.id);
+        return ok(ctx);
+      }))
+    .after((p) => p.effect(async () => {
+      transaction.journal.push("effect");
+    }))
+    .map((ctx) => {
+      transaction.journal.push("map");
+      return { id: ctx.id };
+    });
+}
+
+it("pipeline command repeat with the same key returns the saved outcome without the block, map and after", async () => {
+  const transaction = new ListTransaction();
+  const operationKeys = new ListOperationKeys(transaction);
+  const first = await journaledCommand(transaction, operationKeys).run({ id: "r1", key: "k1" });
+  transaction.journal.splice(0);
+
+  const repeated = await journaledCommand(transaction, operationKeys).run({ id: "r1", key: "k1" });
+
+  expect(repeated).toEqual(first);
+  expect(repeated).toEqual({ ok: true, value: { id: "r1" } });
+  expect(transaction.journal).toEqual(["write-open", "claim", "write-commit"]);
+  expect(transaction.rows).toEqual(["r1"]);
+  expect(operationKeys.completed).toBe(1);
+});
+
+it("pipeline command key reused with another command rolls back and skips the block and after", async () => {
+  const transaction = new ListTransaction();
+  const operationKeys = new ListOperationKeys(transaction);
+  await journaledCommand(transaction, operationKeys).run({ id: "r1", key: "k1" });
+  transaction.journal.splice(0);
+
+  const reused = await journaledCommand(transaction, operationKeys).run({ id: "r2", key: "k1" });
+
+  expect(reasonOf(reused)).toBe("OPERATION_KEY_REUSED");
+  expect(transaction.journal).toEqual(["write-open", "claim", "write-rollback"]);
+  expect(transaction.rows).toEqual(["r1"]);
+  expect(transaction.operations).toHaveLength(1);
+});
+
+it("pipeline command block refusal skips complete and frees the key for the next run", async () => {
+  const transaction = new ListTransaction();
+  const operationKeys = new ListOperationKeys(transaction);
+
+  const refused = await journaledCommand(transaction, operationKeys).run({ id: "refused-r1", key: "k1" });
+
+  expect(reasonOf(refused)).toBe("BLOCK_REFUSED");
+  expect(transaction.journal).toEqual(["write-open", "claim", "ensure", "write-rollback"]);
+  expect(operationKeys.completed).toBe(0);
+  expect(transaction.operations).toEqual([]);
+
+  transaction.journal.splice(0);
+  const written = await journaledCommand(transaction, operationKeys).run({ id: "r1", key: "k1" });
+
+  expect(written).toEqual({ ok: true, value: { id: "r1" } });
+  expect(transaction.journal).toEqual(["write-open", "claim", "ensure", "write", "map", "complete", "write-commit", "effect"]);
+});
+
+it("pipeline command transaction retry runs claim again", async () => {
+  const transaction = new ListTransaction(2);
+  const operationKeys = new ListOperationKeys(transaction);
+
+  const written = await journaledCommand(transaction, operationKeys).run({ id: "r1", key: "k1" });
+
+  expect(written).toEqual({ ok: true, value: { id: "r1" } });
+  expect(transaction.journal).toEqual([
+    "write-open", "claim", "ensure", "write", "map", "complete", "write-commit",
+    "write-retry",
+    "write-open", "claim", "ensure", "write", "map", "complete", "write-commit",
+    "effect",
+  ]);
+  expect(transaction.rows).toEqual(["r1"]);
+  expect(transaction.operations).toEqual([
+    { claim: { operation: OPERATION, key: "k1", fingerprint: expect.any(String) }, outcome: { id: "r1" } },
+  ]);
+});
+
 it("pipeline type rules reject a malformed chain", () => {
   const transaction = new ListTransaction();
   const step = async (ctx: Row): AppResult<Row> => ok(ctx);
   const pass = async (): AppResult<void> => ok(undefined);
   const query = () => Pipeline.query<Row>().accept((p) => p.normalize((ctx) => ctx).validate(() => ok(undefined)));
   const command = () => Pipeline.command<Row>().accept((p) => p.normalize((ctx) => ctx).validate(() => ok(undefined)));
+
+  const operationKeys = new ListOperationKeys(transaction);
 
   const malformed: Array<() => unknown> = [
     // @ts-expect-error a read has no write in a transact block
@@ -271,12 +451,24 @@ it("pipeline type rules reject a malformed chain", () => {
       .transact(transaction, (p) => p.load(step))
       // @ts-expect-error a read has no after
       .after((p) => p.effect(async () => undefined)),
+    // @ts-expect-error a read has no claim
+    () => query().transact(transaction, (p) => p.claim(operationKeys, OPERATION, keyOf)),
+    // @ts-expect-error a command block without claim does not fit transact
+    () => command().transact(transaction, (p) => p),
+    // @ts-expect-error the start of a command block has no load
+    () => command().transact(transaction, (p) => p.load(step).write(step)),
+    // @ts-expect-error the start of a command block has no ensure
+    () => command().transact(transaction, (p) => p.ensure(pass).write(step)),
+    // @ts-expect-error the start of a command block has no write
+    () => command().transact(transaction, (p) => p.write(step)),
+    // @ts-expect-error claim after load is not allowed
+    () => command().transact(transaction, (p) => p.claim(operationKeys, OPERATION, keyOf).load(step).claim(operationKeys, OPERATION, keyOf).write(step)),
     // @ts-expect-error a command after write has no load
-    () => command().transact(transaction, (p) => p.write(step).load(step)),
+    () => command().transact(transaction, (p) => p.claim(operationKeys, OPERATION, keyOf).write(step).load(step)),
     // @ts-expect-error a command after write has no ensure
-    () => command().transact(transaction, (p) => p.write(step).ensure(pass)),
+    () => command().transact(transaction, (p) => p.claim(operationKeys, OPERATION, keyOf).write(step).ensure(pass)),
     // @ts-expect-error a command block without write does not fit transact
-    () => command().transact(transaction, (p) => p.load(step).ensure(pass)),
+    () => command().transact(transaction, (p) => p.claim(operationKeys, OPERATION, keyOf).load(step).ensure(pass)),
     // @ts-expect-error a read without transact has no map
     () => query().map((ctx) => ctx.id),
     // @ts-expect-error a command without transact has no map
@@ -285,5 +477,5 @@ it("pipeline type rules reject a malformed chain", () => {
     () => Pipeline.start<Row>(),
   ];
 
-  expect(malformed).toHaveLength(8);
+  expect(malformed).toHaveLength(14);
 });
