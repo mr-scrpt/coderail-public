@@ -1,13 +1,18 @@
 {
   "name": "bookhub",
-  "description": "bookhub workspace: the infra:start, infra:stop, start:native and start:isolate targets start the infrastructure and the application, and up and down bring everything up and tear it down with one command, using the same steps as CI",
+  "description": "bookhub workspace: the start:*, stop:*, reset:infra and check:* targets start, stop and check the infrastructure and the application; check:all runs everything with one command, using the same steps as CI",
   "private": true,
   "packageManager": "pnpm@12.14.0",
   "scripts": {
-    "infra:start": "nx run bookhub:\"infra:start\"",
-    "infra:stop": "nx run bookhub:\"infra:stop\"",
+    "start:infra": "nx run bookhub:\"start:infra\"",
+    "stop:infra": "nx run bookhub:\"stop:infra\"",
+    "reset:infra": "nx run bookhub:\"reset:infra\"",
     "start:native": "nx run bookhub:\"start:native\"",
-    "start:isolate": "nx run bookhub:\"start:isolate\""
+    "start:isolate": "nx run bookhub:\"start:isolate\"",
+    "stop:isolate": "nx run bookhub:\"stop:isolate\"",
+    "stop:all": "nx run bookhub:\"stop:all\"",
+    "check:idempotency": "nx run bookhub:\"check:idempotency\"",
+    "check:all": "nx run bookhub:\"check:all\""
   },
   "devDependencies": {
     "@nx/eslint-plugin": "24.0.0",
@@ -20,14 +25,14 @@
   },
   "nx": {
     "targets": {
-      "infra:start": {
+      "start:infra": {
         "executor": "nx:run-commands",
         "cache": false,
         "options": {
           "command": "docker compose --profile native up -d --wait"
         }
       },
-      "infra:stop": {
+      "stop:infra": {
         "executor": "nx:run-commands",
         "cache": false,
         "options": {
@@ -38,7 +43,7 @@
         "executor": "nx:run-commands",
         "cache": false,
         "dependsOn": [
-          "infra:start",
+          "start:infra",
           "@apps/library:build"
         ],
         "options": {
@@ -54,7 +59,7 @@
           "command": "docker compose --profile isolate up -d --build --wait"
         }
       },
-      "up": {
+      "check:all": {
         "executor": "nx:run-commands",
         "cache": false,
         "options": {
@@ -67,11 +72,32 @@
           ]
         }
       },
-      "down": {
+      "stop:all": {
         "executor": "nx:run-commands",
         "cache": false,
         "options": {
           "command": "docker compose --profile native --profile isolate --profile debug down"
+        }
+      },
+      "stop:isolate": {
+        "executor": "nx:run-commands",
+        "cache": false,
+        "options": {
+          "command": "docker compose --profile isolate stop library"
+        }
+      },
+      "reset:infra": {
+        "executor": "nx:run-commands",
+        "cache": false,
+        "options": {
+          "command": "docker compose --profile native --profile isolate --profile debug down -v"
+        }
+      },
+      "check:idempotency": {
+        "executor": "nx:run-commands",
+        "cache": false,
+        "options": {
+          "command": "bash scripts/check-idempotency.sh"
         }
       }
     }

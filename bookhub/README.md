@@ -8,7 +8,7 @@ Monorepo of the golden mini-project of the architecture: the library application
 
 Infrastructure lives at the root of the workspace because it is shared by the parts and does not belong to any one of them: [compose.yaml](compose.yaml) — the Postgres database, a one-off migrations service, and the application in a container, by profiles; [Dockerfile](Dockerfile) — a single application image; [bookhub/infra/](infra/) — what Compose mounts into service containers, per service: for the database, [bookhub/infra/postgres/](infra/postgres/) — creation of roles and the database [01-roles.sh](infra/postgres/init/01-roles.sh) and permissions inside the database [database-grants.sql](infra/postgres/database-grants.sql). Settings are split across three workspace files, and only samples are kept in git: `.env` — role passwords and shared names, sample [.env.example](.env.example); `.env.native` — the application as a process on the machine, sample [.env.native.example](.env.native.example); `.env.isolate` — the application in a container, sample [.env.isolate.example](.env.isolate.example). The files themselves are not committed to git. The database address in the two mode files is built from a reference to the password in `.env` (`${LIBRARY_APP_DB_PASSWORD}`), so the password is written once; the reference is expanded by Compose (`env_file` of the service) and Nx (`envFile` of the task), but `node --env-file` and `pnpm --filter ... start` will not expand it — the only entry point for running on the machine is `pnpm start:native`. `compose.yaml` has no values, only references. Database roles, Compose profiles, and one-off migrations — [architecture.md](../docs/architecture.md) §7, "Storage and Compose".
 
-Each part is a directory with its own `package.json`: the name, a `description`, Nx tags in the `nx` field and tasks in `scripts`. A command lives in one place — in the part that owns it — and from the root it is run by Nx or `pnpm --filter`: a root wrapper around a part task would duplicate it and drift from it. The root [package.json](package.json) (the Nx project `bookhub`) has no part tasks, only the targets `up` and `down` in its `nx` field: they belong not to a part but to the workspace as a whole — they bring up Compose and run the tasks of all parts.
+Each part is a directory with its own `package.json`: the name, the `description`, Nx tags in the `nx` field and tasks in `scripts`. A command lives in one place — in the part it belongs to, and Nx or `pnpm --filter` runs it from the root: a root wrapper around a part task would duplicate it and drift from it. The root [package.json](package.json) (Nx project `bookhub`) has no part tasks, only the targets `start:*`, `stop:*`, `reset:infra` and `check:*` in its `nx` field: they belong not to a part but to the whole workspace — they bring up Compose and run the tasks of all parts.
 
 ## Parts
 
@@ -20,7 +20,7 @@ Commands are run from the root of the monorepo [bookhub/](./):
 
 ```
 pnpm install --frozen-lockfile
-pnpm infra:start
+pnpm start:infra
 npx nx run-many -t build lint test
 npx nx show projects
 npx nx graph
@@ -30,14 +30,17 @@ npx nx run @apps/library:test:pglite
 npx nx run @apps/library:test:postgres
 npx nx run @apps/library:test:config
 npx nx run @packages/persistence-postgres:test:postgres
-npx nx run bookhub:up
-npx nx run bookhub:down
-pnpm infra:stop
+pnpm check:all
 pnpm start:native
+pnpm check:idempotency
 pnpm start:isolate
+pnpm stop:isolate
+pnpm stop:infra
+pnpm stop:all
+pnpm reset:infra
 ```
 
-`pnpm install --frozen-lockfile` installs the dependencies of all parts strictly according to [pnpm-lock.yaml](pnpm-lock.yaml). `pnpm infra:start` (`docker compose --profile native up -d --wait`) brings up the Postgres database, applies migrations to it with the one-off `migrate` service, and opens its port on `127.0.0.1:5432`: without this the `test:postgres` tasks fail — there is no skipping. The databases of a check run take migrations from the working tree, while the `migrate` service takes them from the application image, so to run the application on this database after a new migration, pass `--build` to the command ([application README](apps/library/README.md), "How to build and run"). `npx nx run-many -t build lint test` runs three tasks for each part that has them:
+`pnpm install --frozen-lockfile` installs the dependencies of all parts strictly per [pnpm-lock.yaml](pnpm-lock.yaml). `pnpm start:infra` (`docker compose --profile native up -d --wait`) brings up the Postgres database, applies migrations to it with the one-off `migrate` service and opens its port on `127.0.0.1:5432`: without this the `test:postgres` tasks fail — there is no skip. The databases of the check runs take migrations from the working tree, while the `migrate` service takes them from the app image, so to run the app on this database after a new migration the command is given with `--build` ([app README](apps/library/README.md), "How to build and run"). `npx nx run-many -t build lint test` runs three tasks for each part that has them:
 
 - `build` — a strict `tsc -b` of the part into its `dist/`; the packages the part depends on are built first (`dependsOn` in [nx.json](nx.json)), and the result is cached;
 - `lint` — ESLint of a part with the `@nx/enforce-module-boundaries` rule: an import of a part that is not in the "May depend on" column is an error; the result is cached. The rule sees the graph of parts only when run from [bookhub/](./);
@@ -45,8 +48,8 @@ pnpm start:isolate
 
 `npx nx show projects` lists the parts and the root project `bookhub`, and `npx nx graph` shows the graph of parts and tasks in the browser. `npx nx run @apps/library:test` — only the `test` task of the application together with the build of what it depends on; `npx nx run @apps/library:test:memory`, `:test:pglite`, `:test:postgres` and `:test:config` — one of its layer tasks at a time. A task with a colon is written with the full project name (`@apps/library:test:pglite` or `npx nx run-many -t test:pglite -p @apps/library`): the short `library:test:pglite` is parsed by Nx as the `pglite` configuration of the `test` target. How many cases a part has and which ones, the README does not say: those are test names, listed by `npx vitest list` from the part's directory.
 
-`npx nx run bookhub:up` brings everything up with one command, using the same steps as CI, in order: the database with the `native` profile (`docker compose --profile native up -d --wait`), the `nx run-many -t build lint test` run, the application in a container with the `isolate` profile (`docker compose --profile isolate up -d --build --wait`) and a request to it on `127.0.0.1:3000`; a failed step stops the target. `npx nx run bookhub:down` shuts down the containers of all profiles (`docker compose down`); the volume with the database data remains.
+`pnpm check:all` brings everything up with one command, with the same steps as CI, in order: the database with the `native` profile (`docker compose --profile native up -d --wait`), the run of `nx run-many -t build lint test`, the app in a container with the `isolate` profile (`docker compose --profile isolate up -d --build --wait`) and a request to it on `127.0.0.1:3000`; a failed step stops the target. `pnpm stop:all` stops the containers of all profiles (`docker compose down`), the volume with the database data stays.
 
-`pnpm infra:start` and `pnpm infra:stop` bring the infrastructure up and stop it (currently the database with the `native` profile; a new service will join the same target). `pnpm start:native` brings up the infrastructure, builds the application and runs it as a process on the machine with the settings from `.env.native`; `pnpm start:isolate` builds the image and runs the application in a container with the settings from `.env.isolate`, and it responds on `127.0.0.1:3000`. These are Nx targets in [package.json](package.json); `pnpm` merely invokes them.
+A workspace command name is `verb:object[:variant]`, verb first, the set of verbs being `start`, `stop`, `reset`, `check`; `test:memory` and `lint:docs` are named the same way. The exception is `db:migrate` and `db:generate:*`, see [architecture.md](../docs/architecture.md) §7. `pnpm start:infra` and `pnpm stop:infra` bring up and stop the infrastructure (currently the database with the `native` profile; a new service will join the same target), `pnpm reset:infra` also deletes the volume with the database data, `pnpm stop:isolate` stops the app in the container, `pnpm check:idempotency` ([check-idempotency.sh](scripts/check-idempotency.sh)) sends the running app a command with an operation key, a repeat, the same key with a different body and a command without a key, and fails if a response does not match. `pnpm start:native` brings up the infrastructure, builds the app and runs it as a process on the machine with the settings from `.env.native`; `pnpm start:isolate` builds the image and runs the app in a container with the settings from `.env.isolate`, it answers on `127.0.0.1:3000`. These are Nx targets in [package.json](package.json); the entry in its `scripts` only calls the target, because `pnpm` sees only `scripts`.
 
 Nx works only locally: in [nx.json](nx.json) Nx Cloud (`neverConnectToCloud`), the background process (`useDaemonProcess`) and analytics (`analytics`) are turned off, and the task cache is local only.
