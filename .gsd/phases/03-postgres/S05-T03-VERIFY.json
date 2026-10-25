@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "taskId": "T03",
+  "unitId": "M003/S05/T03",
+  "timestamp": 1792867220384,
+  "passed": true,
+  "discoverySource": "task-plan",
+  "checks": [
+    {
+      "command": "cd bookhub && npx nx run-many -t build lint test:unit -p @packages/core && npx nx run-many -t build lint -p @packages/persistence-postgres && npx nx run @packages/persistence-postgres:\"test:postgres\"",
+      "exitCode": 0,
+      "durationMs": 11219,
+      "verdict": "pass"
+    }
+  ]
+}

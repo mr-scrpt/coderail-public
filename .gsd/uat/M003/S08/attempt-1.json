@@ -1,0 +1,119 @@
+{
+  "runId": "uat:M003:S08:attempt-1",
+  "attempt": 1,
+  "milestoneId": "M003",
+  "sliceId": "S08",
+  "uatType": "artifact-driven",
+  "verdict": "FAIL",
+  "gateVerdict": "flag",
+  "evaluatedAt": "2026-10-24T18:03:22.139Z",
+  "worktreeRoot": "/home/mr/Hellkitchen/selfspace/coderail-pi",
+  "sourceRevision": "sha256:df3f0e6b177f3c9b641cf0b87593573a4328c6eebb518906b4b0ada1058c2eaf",
+  "browserToolsPresented": false,
+  "modePolicy": {
+    "browserTools": false,
+    "partialEligible": false,
+    "passWithHumanFollowUp": false,
+    "requiredAnyModes": []
+  },
+  "checks": [
+    {
+      "id": "build-lint-test",
+      "description": "npx nx run-many -t build lint test -p @apps/library @packages/core завершается кодом 0",
+      "mode": "runtime",
+      "result": "PASS",
+      "evidence": [
+        {
+          "kind": "gsd_uat_exec",
+          "ref": "f4e5be39-51ff-4cb3-bfa7-e33a99164685"
+        }
+      ],
+      "notes": "Код выхода 0; 17 задач, 8 из кэша."
+    },
+    {
+      "id": "test-pglite",
+      "description": "npx nx run @apps/library:test:pglite завершается кодом 0 (smoke memory/pglite)",
+      "mode": "runtime",
+      "result": "PASS",
+      "evidence": [
+        {
+          "kind": "gsd_uat_exec",
+          "ref": "b0650e9a-a8e9-4162-b145-c5c5ad4e5e2e"
+        }
+      ],
+      "notes": "Код выхода 0; 6 задач, 5 из кэша."
+    },
+    {
+      "id": "pipeline-test-cases",
+      "description": "pipeline.test.ts содержит случаи «inspect команды идёт внутри run» и «при повторе inspect выполняется заново»",
+      "mode": "artifact",
+      "result": "FAIL",
+      "evidence": [
+        {
+          "kind": "gsd_uat_exec",
+          "ref": "aa130e5d-0fa6-4f90-b585-fff84ec0b308"
+        }
+      ],
+      "notes": "В bookhub/packages/core/test/unit/pipeline.test.ts слова inspect нет вообще; есть 8 случаев про transact (query/command/refusal/exception/after/повтор/типы). SUMMARY прямо говорит «секции inspect нет», так что текст UAT устарел относительно решения слайса. Нужно либо поправить UAT-документ на актуальные имена случаев, либо подтвердить, что нужны именно inspect-случаи."
+    }
+  ],
+  "presentation": {
+    "surface": "mcp",
+    "presentedTools": [
+      "gsd_uat_exec",
+      "gsd_uat_result_save",
+      "gsd_resume",
+      "gsd_milestone_status",
+      "gsd_journal_query",
+      "find",
+      "glob",
+      "grep",
+      "ls",
+      "read"
+    ],
+    "blockedTools": [
+      {
+        "name": "edit",
+        "reason": "forbidden during run-uat"
+      },
+      {
+        "name": "write",
+        "reason": "forbidden during run-uat"
+      },
+      {
+        "name": "gsd_exec",
+        "reason": "forbidden during run-uat"
+      },
+      {
+        "name": "gsd_summary_save",
+        "reason": "forbidden during run-uat"
+      },
+      {
+        "name": "gsd_save_gate_result",
+        "reason": "forbidden during run-uat"
+      },
+      {
+        "name": "search-the-web",
+        "reason": "forbidden during run-uat"
+      },
+      {
+        "name": "WebSearch",
+        "reason": "forbidden during run-uat"
+      },
+      {
+        "name": "Bash",
+        "reason": "forbidden during run-uat"
+      },
+      {
+        "name": "Write",
+        "reason": "forbidden during run-uat"
+      },
+      {
+        "name": "Edit",
+        "reason": "forbidden during run-uat"
+      }
+    ],
+    "toolPresentationPlanId": "run-uat/default-v1"
+  },
+  "notes": "Сборка, lint, тесты и test:pglite проходят с кодом 0, но шаг 3 UAT не выполним: в pipeline.test.ts нет случаев про inspect — по SUMMARY секции inspect в S08 нет, и UAT-документ расходится с реализацией."
+}

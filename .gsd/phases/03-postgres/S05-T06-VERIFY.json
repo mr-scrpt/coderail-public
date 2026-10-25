@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "taskId": "T06",
+  "unitId": "M003/S05/T06",
+  "timestamp": 1792868794614,
+  "passed": true,
+  "discoverySource": "task-plan",
+  "checks": [
+    {
+      "command": "cd bookhub && docker compose config --quiet && npx nx run-many -t build lint test:unit test:config -p @apps/library && npx nx run bookhub:up && curl -fsS -o /dev/null 'http://127.0.0.1:3000/books?pageSize=20&pageToken=&skip=0&sortKey=title&sortDir=asc'",
+      "exitCode": 0,
+      "durationMs": 53523,
+      "verdict": "pass"
+    }
+  ],
+  "postExecutionChecks": [
+    {
+      "category": "pattern",
+      "target": "bookhub/apps/library/src/main.ts",
+      "passed": true,
+      "message": "File bookhub/apps/library/src/main.ts mixes async/await with .then() promise chaining — consider using consistent async style",
+      "blocking": false
+    }
+  ]
+}

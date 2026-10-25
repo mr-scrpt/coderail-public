@@ -1,7 +1,7 @@
 # Codebase Map
 
-Generated: 2026-10-24T13:06:39Z | Files: 500 | Described: 0/500
-<!-- gsd:codebase-meta {"generatedAt":"2026-10-24T13:06:39Z","fingerprint":"f5560d2c9edd18f8a126a5a6fb2c4bad13590300","fileCount":500,"truncated":true} -->
+Generated: 2026-10-25T07:41:33Z | Files: 500 | Described: 0/500
+<!-- gsd:codebase-meta {"generatedAt":"2026-10-25T07:41:33Z","fingerprint":"278587957566facc7f2561a17a65998f47769961","fileCount":500,"truncated":true} -->
 Note: Truncated to first 500 files. Run with higher --max-files to include all.
 
 ### (root)/
@@ -10,8 +10,12 @@ Note: Truncated to first 500 files. Run with higher --max-files to include all.
 - `README.md`
 
 ### bookhub/
+- `bookhub/.dockerignore`
+- `bookhub/.env.example`
 - `bookhub/.gitignore`
 - `bookhub/.nxignore`
+- `bookhub/compose.yaml`
+- `bookhub/Dockerfile`
 - `bookhub/eslint.config.mjs`
 - `bookhub/nx.json`
 - `bookhub/package.json`
@@ -24,7 +28,8 @@ Note: Truncated to first 500 files. Run with higher --max-files to include all.
 - `bookhub/apps/library/.env.example`
 - `bookhub/apps/library/.gitignore`
 - `bookhub/apps/library/.remarkrc.mjs`
-- `bookhub/apps/library/drizzle.config.ts`
+- `bookhub/apps/library/drizzle.pglite.config.ts`
+- `bookhub/apps/library/drizzle.postgres.config.ts`
 - `bookhub/apps/library/package.json`
 - `bookhub/apps/library/README.md`
 - `bookhub/apps/library/tsconfig.build.json`
@@ -37,6 +42,10 @@ Note: Truncated to first 500 files. Run with higher --max-files to include all.
 ### bookhub/apps/library/migrations/pglite/20261024125145_init/
 - `bookhub/apps/library/migrations/pglite/20261024125145_init/migration.sql`
 - `bookhub/apps/library/migrations/pglite/20261024125145_init/snapshot.json`
+
+### bookhub/apps/library/migrations/postgres/20261024184305_init/
+- `bookhub/apps/library/migrations/postgres/20261024184305_init/migration.sql`
+- `bookhub/apps/library/migrations/postgres/20261024184305_init/snapshot.json`
 
 ### bookhub/apps/library/src/
 - `bookhub/apps/library/src/app.module.ts`
@@ -120,18 +129,24 @@ Note: Truncated to first 500 files. Run with higher --max-files to include all.
 - `bookhub/apps/library/src/modules/book/infrastructure/persistence/constants/memory-book.constant-sort-columns.ts`
 - `bookhub/apps/library/src/modules/book/infrastructure/persistence/constants/pglite-book-event.constant-sort-columns.ts`
 - `bookhub/apps/library/src/modules/book/infrastructure/persistence/constants/pglite-book.constant-sort-columns.ts`
+- `bookhub/apps/library/src/modules/book/infrastructure/persistence/constants/postgres-book-event.constant-sort-columns.ts`
+- `bookhub/apps/library/src/modules/book/infrastructure/persistence/constants/postgres-book.constant-sort-columns.ts`
 
 ### bookhub/apps/library/src/modules/book/infrastructure/persistence/mappers/
 - `bookhub/apps/library/src/modules/book/infrastructure/persistence/mappers/memory-book-event.mapper-persistence.ts`
 - `bookhub/apps/library/src/modules/book/infrastructure/persistence/mappers/memory-book.mapper-persistence.ts`
 - `bookhub/apps/library/src/modules/book/infrastructure/persistence/mappers/pglite-book-event.mapper-persistence.ts`
 - `bookhub/apps/library/src/modules/book/infrastructure/persistence/mappers/pglite-book.mapper-persistence.ts`
+- `bookhub/apps/library/src/modules/book/infrastructure/persistence/mappers/postgres-book-event.mapper-persistence.ts`
+- `bookhub/apps/library/src/modules/book/infrastructure/persistence/mappers/postgres-book.mapper-persistence.ts`
 
 ### bookhub/apps/library/src/modules/book/infrastructure/persistence/records/
 - `bookhub/apps/library/src/modules/book/infrastructure/persistence/records/memory-book-event.record.ts`
 - `bookhub/apps/library/src/modules/book/infrastructure/persistence/records/memory-book.record.ts`
 - `bookhub/apps/library/src/modules/book/infrastructure/persistence/records/pglite-book-event.record.ts`
 - `bookhub/apps/library/src/modules/book/infrastructure/persistence/records/pglite-book.record.ts`
+- `bookhub/apps/library/src/modules/book/infrastructure/persistence/records/postgres-book-event.record.ts`
+- `bookhub/apps/library/src/modules/book/infrastructure/persistence/records/postgres-book.record.ts`
 
 ### bookhub/apps/library/src/modules/book/infrastructure/persistence/repositories/
 - `bookhub/apps/library/src/modules/book/infrastructure/persistence/repositories/memory-book-event.queries.ts`
@@ -142,6 +157,10 @@ Note: Truncated to first 500 files. Run with higher --max-files to include all.
 - `bookhub/apps/library/src/modules/book/infrastructure/persistence/repositories/pglite-book-event.repository.ts`
 - `bookhub/apps/library/src/modules/book/infrastructure/persistence/repositories/pglite-book.queries.ts`
 - `bookhub/apps/library/src/modules/book/infrastructure/persistence/repositories/pglite-book.repository.ts`
+- `bookhub/apps/library/src/modules/book/infrastructure/persistence/repositories/postgres-book-event.queries.ts`
+- `bookhub/apps/library/src/modules/book/infrastructure/persistence/repositories/postgres-book-event.repository.ts`
+- `bookhub/apps/library/src/modules/book/infrastructure/persistence/repositories/postgres-book.queries.ts`
+- `bookhub/apps/library/src/modules/book/infrastructure/persistence/repositories/postgres-book.repository.ts`
 
 ### bookhub/apps/library/src/modules/loan/
 - `bookhub/apps/library/src/modules/loan/loan.module.ts`
@@ -214,18 +233,24 @@ Note: Truncated to first 500 files. Run with higher --max-files to include all.
 - `bookhub/apps/library/src/modules/loan/infrastructure/persistence/constants/memory-loan.constant-sort-columns.ts`
 - `bookhub/apps/library/src/modules/loan/infrastructure/persistence/constants/pglite-loan-event.constant-sort-columns.ts`
 - `bookhub/apps/library/src/modules/loan/infrastructure/persistence/constants/pglite-loan.constant-sort-columns.ts`
+- `bookhub/apps/library/src/modules/loan/infrastructure/persistence/constants/postgres-loan-event.constant-sort-columns.ts`
+- `bookhub/apps/library/src/modules/loan/infrastructure/persistence/constants/postgres-loan.constant-sort-columns.ts`
 
 ### bookhub/apps/library/src/modules/loan/infrastructure/persistence/mappers/
 - `bookhub/apps/library/src/modules/loan/infrastructure/persistence/mappers/memory-loan-event.mapper-persistence.ts`
 - `bookhub/apps/library/src/modules/loan/infrastructure/persistence/mappers/memory-loan.mapper-persistence.ts`
 - `bookhub/apps/library/src/modules/loan/infrastructure/persistence/mappers/pglite-loan-event.mapper-persistence.ts`
 - `bookhub/apps/library/src/modules/loan/infrastructure/persistence/mappers/pglite-loan.mapper-persistence.ts`
+- `bookhub/apps/library/src/modules/loan/infrastructure/persistence/mappers/postgres-loan-event.mapper-persistence.ts`
+- `bookhub/apps/library/src/modules/loan/infrastructure/persistence/mappers/postgres-loan.mapper-persistence.ts`
 
 ### bookhub/apps/library/src/modules/loan/infrastructure/persistence/records/
 - `bookhub/apps/library/src/modules/loan/infrastructure/persistence/records/memory-loan-event.record.ts`
 - `bookhub/apps/library/src/modules/loan/infrastructure/persistence/records/memory-loan.record.ts`
 - `bookhub/apps/library/src/modules/loan/infrastructure/persistence/records/pglite-loan-event.record.ts`
 - `bookhub/apps/library/src/modules/loan/infrastructure/persistence/records/pglite-loan.record.ts`
+- `bookhub/apps/library/src/modules/loan/infrastructure/persistence/records/postgres-loan-event.record.ts`
+- `bookhub/apps/library/src/modules/loan/infrastructure/persistence/records/postgres-loan.record.ts`
 
 ### bookhub/apps/library/src/modules/loan/infrastructure/persistence/repositories/
 - `bookhub/apps/library/src/modules/loan/infrastructure/persistence/repositories/memory-loan-event.queries.ts`
@@ -236,6 +261,10 @@ Note: Truncated to first 500 files. Run with higher --max-files to include all.
 - `bookhub/apps/library/src/modules/loan/infrastructure/persistence/repositories/pglite-loan-event.repository.ts`
 - `bookhub/apps/library/src/modules/loan/infrastructure/persistence/repositories/pglite-loan.queries.ts`
 - `bookhub/apps/library/src/modules/loan/infrastructure/persistence/repositories/pglite-loan.repository.ts`
+- `bookhub/apps/library/src/modules/loan/infrastructure/persistence/repositories/postgres-loan-event.queries.ts`
+- `bookhub/apps/library/src/modules/loan/infrastructure/persistence/repositories/postgres-loan-event.repository.ts`
+- `bookhub/apps/library/src/modules/loan/infrastructure/persistence/repositories/postgres-loan.queries.ts`
+- `bookhub/apps/library/src/modules/loan/infrastructure/persistence/repositories/postgres-loan.repository.ts`
 
 ### bookhub/apps/library/test/architecture/
 - `bookhub/apps/library/test/architecture/doc-links.test.ts`
@@ -342,6 +371,7 @@ Note: Truncated to first 500 files. Run with higher --max-files to include all.
 
 ### bookhub/apps/library/test/architecture/cases/layers/project-entry/src/
 - `bookhub/apps/library/test/architecture/cases/layers/project-entry/src/app.ts`
+- `bookhub/apps/library/test/architecture/cases/layers/project-entry/src/main.ts`
 
 ### bookhub/apps/library/test/architecture/cases/layers/project-entry/src/bootstrap/config/
 - `bookhub/apps/library/test/architecture/cases/layers/project-entry/src/bootstrap/config/app-config.ts`
@@ -406,8 +436,10 @@ Note: Truncated to first 500 files. Run with higher --max-files to include all.
 ### bookhub/apps/library/test/config/
 - `bookhub/apps/library/test/config/main.test.ts`
 - `bookhub/apps/library/test/config/migrate.test.ts`
+- `bookhub/apps/library/test/config/postgres-roles.test.ts`
 
 ### bookhub/apps/library/test/config/support/
+- `bookhub/apps/library/test/config/support/database.ts`
 - `bookhub/apps/library/test/config/support/process.ts`
 
 ### bookhub/apps/library/test/contract/modules/book/infrastructure/persistence/
@@ -430,6 +462,9 @@ Note: Truncated to first 500 files. Run with higher --max-files to include all.
 - `bookhub/apps/library/test/e2e/support/app.ts`
 - `bookhub/apps/library/test/e2e/support/problem.ts`
 
+### bookhub/apps/library/test/support/
+- `bookhub/apps/library/test/support/postgres-run.ts`
+
 ### bookhub/apps/library/test/unit/
 - `bookhub/apps/library/test/unit/app.test.ts`
 
@@ -442,9 +477,14 @@ Note: Truncated to first 500 files. Run with higher --max-files to include all.
 ### bookhub/apps/library/test/unit/bootstrap/config/__snapshots__/env.schema-config/
 - `bookhub/apps/library/test/unit/bootstrap/config/__snapshots__/env.schema-config/data-dir-in-use.txt`
 - `bookhub/apps/library/test/unit/bootstrap/config/__snapshots__/env.schema-config/data-dir-lock-lost.txt`
+- `bookhub/apps/library/test/unit/bootstrap/config/__snapshots__/env.schema-config/database-unavailable.txt`
 - `bookhub/apps/library/test/unit/bootstrap/config/__snapshots__/env.schema-config/invalid-port.txt`
+- `bookhub/apps/library/test/unit/bootstrap/config/__snapshots__/env.schema-config/migrations-denied.txt`
+- `bookhub/apps/library/test/unit/bootstrap/config/__snapshots__/env.schema-config/missing-host.txt`
 - `bookhub/apps/library/test/unit/bootstrap/config/__snapshots__/env.schema-config/missing-persistence.txt`
 - `bookhub/apps/library/test/unit/bootstrap/config/__snapshots__/env.schema-config/pglite-without-data-dir.txt`
+- `bookhub/apps/library/test/unit/bootstrap/config/__snapshots__/env.schema-config/postgres-with-foreign-database-url.txt`
+- `bookhub/apps/library/test/unit/bootstrap/config/__snapshots__/env.schema-config/postgres-without-database-url.txt`
 - `bookhub/apps/library/test/unit/bootstrap/config/__snapshots__/env.schema-config/unknown-persistence.txt`
 
 ### bookhub/apps/library/test/unit/modules/book/application/commands/
@@ -461,6 +501,12 @@ Note: Truncated to first 500 files. Run with higher --max-files to include all.
 
 ### bookhub/apps/library/test/unit/modules/loan/domain/
 - `bookhub/apps/library/test/unit/modules/loan/domain/loan.entity.test.ts`
+
+### bookhub/docker/postgres/
+- `bookhub/docker/postgres/database-grants.sql`
+
+### bookhub/docker/postgres/init/
+- `bookhub/docker/postgres/init/01-roles.sh`
 
 ### bookhub/packages/core/
 - `bookhub/packages/core/package.json`
@@ -480,6 +526,7 @@ Note: Truncated to first 500 files. Run with higher --max-files to include all.
 - `bookhub/packages/core/src/page.ts`
 - `bookhub/packages/core/src/pagination-bounds.ts`
 - `bookhub/packages/core/src/pipeline.ts`
+- `bookhub/packages/core/src/retry.ts`
 - `bookhub/packages/core/src/schema-check.ts`
 - `bookhub/packages/core/src/sort-direction.ts`
 - `bookhub/packages/core/src/text-normalization.ts`
@@ -487,6 +534,7 @@ Note: Truncated to first 500 files. Run with higher --max-files to include all.
 
 ### bookhub/packages/core/test/unit/
 - `bookhub/packages/core/test/unit/pipeline.test.ts`
+- `bookhub/packages/core/test/unit/retry.test.ts`
 
 ### bookhub/packages/identity/
 - `bookhub/packages/identity/package.json`
@@ -545,6 +593,41 @@ Note: Truncated to first 500 files. Run with higher --max-files to include all.
 ### bookhub/packages/persistence/pglite/test/unit/fixtures/migrations/20261024000001_rows_note/
 - `bookhub/packages/persistence/pglite/test/unit/fixtures/migrations/20261024000001_rows_note/migration.sql`
 
+### bookhub/packages/persistence/postgres/
+- `bookhub/packages/persistence/postgres/package.json`
+- `bookhub/packages/persistence/postgres/tsconfig.json`
+- `bookhub/packages/persistence/postgres/tsconfig.test.json`
+- `bookhub/packages/persistence/postgres/vitest.config.mts`
+
+### bookhub/packages/persistence/postgres/src/
+- `bookhub/packages/persistence/postgres/src/index.ts`
+- `bookhub/packages/persistence/postgres/src/page-token.ts`
+- `bookhub/packages/persistence/postgres/src/postgres-db.ts`
+- `bookhub/packages/persistence/postgres/src/postgres-migrations.ts`
+- `bookhub/packages/persistence/postgres/src/postgres-persistence.module.ts`
+- `bookhub/packages/persistence/postgres/src/postgres-run.ts`
+- `bookhub/packages/persistence/postgres/src/postgres-table.ts`
+- `bookhub/packages/persistence/postgres/src/postgres-transaction.ts`
+
+### bookhub/packages/persistence/postgres/src/testing/
+- `bookhub/packages/persistence/postgres/src/testing/index.ts`
+- `bookhub/packages/persistence/postgres/src/testing/postgres-run-databases.ts`
+
+### bookhub/packages/persistence/postgres/test/postgres/
+- `bookhub/packages/persistence/postgres/test/postgres/postgres-migrations.test.ts`
+- `bookhub/packages/persistence/postgres/test/postgres/postgres-page.test.ts`
+- `bookhub/packages/persistence/postgres/test/postgres/postgres-table.test.ts`
+- `bookhub/packages/persistence/postgres/test/postgres/postgres-transaction.test.ts`
+
+### bookhub/packages/persistence/postgres/test/postgres/fixtures/migrations/20261024000000_rows/
+- `bookhub/packages/persistence/postgres/test/postgres/fixtures/migrations/20261024000000_rows/migration.sql`
+
+### bookhub/packages/persistence/postgres/test/postgres/fixtures/migrations/20261024000001_rows_note/
+- `bookhub/packages/persistence/postgres/test/postgres/fixtures/migrations/20261024000001_rows_note/migration.sql`
+
+### bookhub/packages/persistence/postgres/test/postgres/support/
+- `bookhub/packages/persistence/postgres/test/postgres/support/database.ts`
+
 ### bookhub/packages/transport/http/
 - `bookhub/packages/transport/http/package.json`
 - `bookhub/packages/transport/http/tsconfig.json`
@@ -579,4 +662,4 @@ Note: Truncated to first 500 files. Run with higher --max-files to include all.
 - `spike/expected.json`
 
 ### spike/files/
-- *(170 files: 170 .ts)*
+- *(109 files: 109 .ts)*

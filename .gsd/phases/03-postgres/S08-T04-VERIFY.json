@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "taskId": "T04",
+  "unitId": "M003/S08/T04",
+  "timestamp": 1792864871251,
+  "passed": true,
+  "discoverySource": "task-plan",
+  "checks": [
+    {
+      "command": "cd bookhub && npx nx run-many -t build lint test && ! grep -q 'Pipeline.start' ../docs/architecture.md && ! grep -q 'Pipeline.start' apps/library/README.md && ! grep -q 'inspect' ../.claude/skills/symmetry/examples.md && ! grep -q 'незафиксированную' ../docs/architecture.md",
+      "exitCode": 0,
+      "durationMs": 24220,
+      "verdict": "pass"
+    }
+  ]
+}

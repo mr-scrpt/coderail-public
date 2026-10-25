@@ -24,7 +24,7 @@
 - [x] **S04: PGlite на Drizzle** `risk:high` `depends:[S03]`
   > After this: `nx run library:test:pglite` проходит smoke с теми же ответами, что на memory; проверка машинерии пакета pglite показывает откат при err и при исключении, нарушение именованного ограничения и неизвестное имя → INTERNAL; миграции drizzle-kit применяются на чистую базу
 
-- [ ] **S05: Postgres на Drizzle и Docker** `risk:high` `depends:[S03,S04,S08]`
+- [x] **S05: Postgres на Drizzle и Docker** `risk:high` `depends:[S03,S04,S08]`
   > After this: `docker compose up -d` в bookhub/ поднимает Postgres и применяет миграции разовым сервисом migrate; в isolate приложение в контейнере отвечает на curl на 127.0.0.1:3000, в native — процессом на машине с PERSISTENCE=postgres и DATABASE_URL; postgres без DATABASE_URL отклоняется схемой, это случай в config-cases; `nx run @apps/library:"test:postgres"` проходит smoke с теми же ответами на базе по DATABASE_URL, под ролью приложения, в своей базе прогона; машинерия пакета на настоящей базе показывает повтор при 40001 и ABORTED после исчерпания попыток; роль приложения не создаёт таблиц; при недоступной базе задача падает с понятной ошибкой
 
 - [ ] **S06: Ключ операции** `risk:high` `depends:[S04,S05]`
@@ -33,7 +33,7 @@
 - [ ] **S07: Документы и общая приёмка** `risk:low` `depends:[S01,S02,S03,S04,S05,S06,S08]`
   > After this: docs/architecture.md §3, §7, §8, docs/idempotency.md, docs/wire-contract.md и README описывают три хранилища, выбор PERSISTENCE, Compose, ключ операции и раскладку проверок; check-doc-paths и check-readme зелёные; `nx run-many -t build lint test` с чистого листа при запущенном Docker зелёный
 
-- [ ] **S08: Сценарий на одном снимке** `risk:medium` `depends:[S04]`
+- [x] **S08: Сценарий на одном снимке** `risk:medium` `depends:[S04]`
   > After this: У команды inspect и transact идут в одной транзакции, у чтения своя транзакция только на чтение; pipeline.test.ts показывает «inspect команды идёт внутри run» и «при повторе inspect выполняется заново»; адаптеры транзакции memory и pglite исполняют оба вида; §6 и спека вида поправлены, D-07 «три зоны» заменено записанным решением; smoke на memory и pglite даёт те же ответы без Docker
 
 ## Boundary Map
@@ -47,4 +47,4 @@
 | S05 | @project/persistence-postgres (POSTGRES_DB, транзакция с повтором 40001/40P01), вариант postgres с обязательным DATABASE_URL, compose.yaml, Testcontainers, наборы postgres-*, test:postgres | S03, S04 (форма пакета Drizzle) |
 | S06 | Договор OperationKeys, OPERATION_KEYS и срок 24 часа в ядре; три реализации; заголовок Idempotency-Key → operationKey; роль claim; OPERATION_KEY_REUSED; уборка по @Interval | S04, S05 |
 | S07 | Документы, README, общая приёмка | S01–S06 |
-<!-- gsd:state-version=494:1 -->
+<!-- gsd:state-version=550:1 -->
