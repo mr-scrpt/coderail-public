@@ -1,7 +1,8 @@
 import { Module } from "@nestjs/common";
 import type { DynamicModule } from "@nestjs/common";
-import { MIGRATIONS, TRANSACTION } from "@packages/core";
+import { MIGRATIONS, OPERATION_KEYS, TRANSACTION } from "@packages/core";
 import { MemoryMigrations } from "./memory-migrations";
+import { MemoryOperationKeys } from "./memory-operation-keys";
 import { MEMORY_PERSISTENCE_OPTIONS, MEMORY_STORE, MemoryStore } from "./memory-store";
 import type { MemoryPersistenceOptions } from "./memory-store";
 import { MemoryTransaction } from "./memory-transaction";
@@ -17,8 +18,9 @@ export class MemoryPersistenceModule {
         { provide: MEMORY_STORE, useClass: MemoryStore },
         { provide: TRANSACTION, useClass: MemoryTransaction },
         { provide: MIGRATIONS, useClass: MemoryMigrations },
+        { provide: OPERATION_KEYS, useClass: MemoryOperationKeys },
       ],
-      exports: [MEMORY_STORE, TRANSACTION, MIGRATIONS],
+      exports: [MEMORY_STORE, TRANSACTION, MIGRATIONS, OPERATION_KEYS],
     };
   }
 }

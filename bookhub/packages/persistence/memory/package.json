@@ -1,7 +1,7 @@
 {
   "name": "@packages/persistence-memory",
   "version": "0.0.0",
-  "description": "In-memory storage: tables with declared keys and write conditions, in-memory transaction, empty migration runner, page machinery",
+  "description": "In-memory storage: tables with declared keys and write conditions, in-memory transaction, empty migration runner, processed operations table, page machinery",
   "private": true,
   "main": "./dist/src/index.js",
   "types": "./dist/src/index.d.ts",

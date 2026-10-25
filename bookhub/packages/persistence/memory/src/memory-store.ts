@@ -50,6 +50,16 @@ export class MemoryTable<R extends { id: string }> {
     return ok(record);
   }
 
+  // Puts a row by its id over the previous one; constraints are checked against the other rows.
+  put(record: R): Result<R> {
+    const violation = this.violation(record, record.id);
+    if (violation !== undefined) {
+      return err(violation);
+    }
+    this.rows.set(record.id, record);
+    return ok(record);
+  }
+
   update(id: string, patch: Partial<R>, guard: MemoryGuard<R>): Result<R> {
     const current = this.rows.get(id);
     if (current === undefined) {
@@ -70,6 +80,10 @@ export class MemoryTable<R extends { id: string }> {
     }
     this.rows.set(id, next);
     return ok(next);
+  }
+
+  remove(id: string): boolean {
+    return this.rows.delete(id);
   }
 
   private violation(record: R, self: string | undefined): AppError | undefined {

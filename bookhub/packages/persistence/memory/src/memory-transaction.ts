@@ -35,6 +35,10 @@ export class MemoryTransaction implements Transaction {
     return this.enqueue("write", () => this.attempt(work));
   }
 
+  writing(): boolean {
+    return this.openFrame()?.kind === "write";
+  }
+
   private openFrame(): MemoryFrame | undefined {
     const frame = this.scope.getStore();
     return frame?.open === true ? frame : undefined;
