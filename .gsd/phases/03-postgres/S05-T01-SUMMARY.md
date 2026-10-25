@@ -74,4 +74,4 @@ blocker_discovered: false
 - `bookhub/docker/postgres/init/01-roles.sh`
 - `bookhub/docker/postgres/database-grants.sql`
 - `bookhub/.env.example`
-<!-- gsd:state-version=524:1 -->
+<!-- gsd:state-version=567:1 -->

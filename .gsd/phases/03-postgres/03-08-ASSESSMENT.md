@@ -1,11 +1,11 @@
 ---
 sliceId: S08
 uatType: artifact-driven
-verdict: FAIL
-attempt: 1
-runId: uat:M003:S08:attempt-1
+verdict: PASS
+attempt: 2
+runId: uat:M003:S08:attempt-2
 worktreeRoot: /home/mr/Hellkitchen/selfspace/coderail-pi
-date: 2026-10-24T18:03:22.139Z
+date: 2026-10-25T08:43:48.949Z
 ---
 
 # UAT Result - S08
@@ -14,13 +14,19 @@ date: 2026-10-24T18:03:22.139Z
 
 | Check | Mode | Result | Evidence | Notes |
 |-------|------|--------|----------|-------|
-| npx nx run-many -t build lint test -p @apps/library @packages/core завершается кодом 0 | runtime | PASS | gsd_uat_exec:f4e5be39-51ff-4cb3-bfa7-e33a99164685 | Код выхода 0; 17 задач, 8 из кэша. |
-| npx nx run @apps/library:test:pglite завершается кодом 0 (smoke memory/pglite) | runtime | PASS | gsd_uat_exec:b0650e9a-a8e9-4162-b145-c5c5ad4e5e2e | Код выхода 0; 6 задач, 5 из кэша. |
-| pipeline.test.ts содержит случаи «inspect команды идёт внутри run» и «при повторе inspect выполняется заново» | artifact | FAIL | gsd_uat_exec:aa130e5d-0fa6-4f90-b585-fff84ec0b308 | В bookhub/packages/core/test/unit/pipeline.test.ts слова inspect нет вообще; есть 8 случаев про transact (query/command/refusal/exception/after/повтор/типы). SUMMARY прямо говорит «секции inspect нет», так что текст UAT устарел относительно решения слайса. Нужно либо поправить UAT-документ на актуальные имена случаев, либо подтвердить, что нужны именно inspect-случаи. |
+| Предусловие: Postgres запущен (docker compose --profile native up -d --wait), база на 127.0.0.1:5432 | runtime | PASS | gsd_uat_exec:74acda18-6670-4a1c-8a69-e2965374cfbf | exit 0; bookhub-postgres-1 Up (healthy), bookhub-postgres-host-1 публикует 127.0.0.1:5432. |
+| Шаг 1: npx nx run-many -t build lint test -p @apps/library @packages/core завершается с кодом 0 | runtime | PASS | gsd_uat_exec:66ce02fd-e2d2-41c2-bad6-51b7442b9656 | Запуск с --skip-nx-cache; 'Successfully ran targets build, lint, test for 2 projects and 13 tasks', exit 0. Вошли test:memory, test:pglite, test:postgres, test:config, test:unit. |
+| Шаг 2: npx nx run @apps/library:test:pglite завершается с кодом 0; smoke на pglite даёт те же ответы | runtime | PASS | gsd_uat_exec:07f62dfe-09df-4b8e-8cd6-c340896ff7d1 | Запуск с --skip-nx-cache; Test Files 14 passed (14), Tests 240 passed, exit 0. |
+| Ожидание: smoke на memory и pglite даёт те же ответы, что до шага | runtime | PASS | gsd_uat_exec:241eaec6-d5d1-43d3-a37e-f274de24f1ed<br>gsd_uat_exec:07f62dfe-09df-4b8e-8cd6-c340896ff7d1 | В логе шага 1 цели @apps/library:test:memory и test:pglite отмечены ✔; в шаге 2 прошли все 240 тестов pglite. Ожидаемые ответы smoke зашиты в проверки тестов, так что «те же ответы» значит, что эти проверки проходят. |
+| Шаг 3: pipeline.test.ts содержит три случая transact (query в одном read, command в одном write, повтор всех шагов при повторе блока) | artifact | PASS | gsd_uat_exec:ce172795-09f6-49b9-93cc-8eaf93be9f07 | Найдены на строках 69, 93 и 230 файла bookhub/packages/core/test/unit/pipeline.test.ts. |
+| Граничный случай: write внутри read бросает исключение | runtime | PASS | gsd_uat_exec:e514407a-c0c1-49da-a1f5-04f37b3c99f3<br>gsd_uat_exec:d06fb3aa-3683-402d-a9e8-19049daaddbe | Тест «transaction write inside read throws and frees the queue» проходит на memory (memory-transaction.test.ts:240) и pglite (pglite-transaction.test.ts:213); «transaction write inside read throws» на postgres (:299) тоже проходит. |
+| Граничный случай: read внутри write присоединяется к ней | runtime | PASS | gsd_uat_exec:d06fb3aa-3683-402d-a9e8-19049daaddbe | Тест «transaction read inside write joins it and sees its rows» проходит на memory (:225), pglite (:196) и postgres (:288). |
+| Граничный случай: read на pglite отвергает запись | runtime | PASS | gsd_uat_exec:d06fb3aa-3683-402d-a9e8-19049daaddbe | Тест «transaction read opens a read only transaction and frees the queue» (pglite-transaction.test.ts:165) проходит: вставка внутри read отвергается с кодом 25006 (read_only_sql_transaction), строк нет, очередь освобождается. |
+| Дополнительно: тесты пакета persistence-postgres через его штатную цель nx | runtime | PASS | gsd_uat_exec:4063faf9-44cf-4d86-a90e-0dfddf4f2168 | Прямой запуск vitest в пакете (d06fb3aa) уронил 4 файла с ошибкой 'MIGRATION_DATABASE_URL is not set': это я запустил его без .env, дефекта в коде нет. Через nx run-many -t test test:postgres -p @packages/persistence-postgres всё проходит, exit 0. |
 
 ## Overall Verdict
 
-FAIL - Сборка, lint, тесты и test:pglite проходят с кодом 0, но шаг 3 UAT не выполним: в pipeline.test.ts нет случаев про inspect — по SUMMARY секции inspect в S08 нет, и UAT-документ расходится с реализацией.
+PASS - Обе команды UAT завершились с кодом 0 на поднятом Postgres, три случая transact есть в pipeline.test.ts, граничные случаи read/write покрыты проходящими тестами на memory, pglite и postgres.
 
 ## Tool Presentation
 
@@ -87,5 +93,5 @@ FAIL - Сборка, lint, тесты и test:pglite проходят с код�
 
 ## Gate
 
-Aggregate UAT gate saved as flag.
-<!-- gsd:state-version=517:1 -->
+Aggregate UAT gate saved as pass.
+<!-- gsd:state-version=562:1 -->

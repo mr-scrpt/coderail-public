@@ -130,4 +130,4 @@ Verify-команда плана выполнена по частям, кажд�
 - `docs/architecture.md`
 - `bookhub/README.md`
 - `bookhub/apps/library/README.md`
-<!-- gsd:state-version=494:1 -->
+<!-- gsd:state-version=567:1 -->

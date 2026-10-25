@@ -1,0 +1,205 @@
+{
+  "runId": "uat:M003:S08:attempt-2",
+  "attempt": 2,
+  "milestoneId": "M003",
+  "sliceId": "S08",
+  "uatType": "artifact-driven",
+  "verdict": "PASS",
+  "gateVerdict": "pass",
+  "evaluatedAt": "2026-10-25T08:43:48.949Z",
+  "worktreeRoot": "/home/mr/Hellkitchen/selfspace/coderail-pi",
+  "sourceRevision": "sha256:862eef58958e2bb6f8cd30f7d858582c62285ed99dff370294c1e6fd13319290",
+  "browserToolsPresented": false,
+  "modePolicy": {
+    "browserTools": false,
+    "partialEligible": false,
+    "passWithHumanFollowUp": false,
+    "requiredAnyModes": []
+  },
+  "checks": [
+    {
+      "id": "precondition-postgres",
+      "description": "Предусловие: Postgres запущен (docker compose --profile native up -d --wait), база на 127.0.0.1:5432",
+      "mode": "runtime",
+      "result": "PASS",
+      "evidence": [
+        {
+          "kind": "gsd_uat_exec",
+          "ref": "74acda18-6670-4a1c-8a69-e2965374cfbf"
+        }
+      ],
+      "notes": "exit 0; bookhub-postgres-1 Up (healthy), bookhub-postgres-host-1 публикует 127.0.0.1:5432."
+    },
+    {
+      "id": "step1-build-lint-test",
+      "description": "Шаг 1: npx nx run-many -t build lint test -p @apps/library @packages/core завершается с кодом 0",
+      "mode": "runtime",
+      "result": "PASS",
+      "evidence": [
+        {
+          "kind": "gsd_uat_exec",
+          "ref": "66ce02fd-e2d2-41c2-bad6-51b7442b9656"
+        }
+      ],
+      "notes": "Запуск с --skip-nx-cache; 'Successfully ran targets build, lint, test for 2 projects and 13 tasks', exit 0. Вошли test:memory, test:pglite, test:postgres, test:config, test:unit."
+    },
+    {
+      "id": "step2-test-pglite",
+      "description": "Шаг 2: npx nx run @apps/library:test:pglite завершается с кодом 0; smoke на pglite даёт те же ответы",
+      "mode": "runtime",
+      "result": "PASS",
+      "evidence": [
+        {
+          "kind": "gsd_uat_exec",
+          "ref": "07f62dfe-09df-4b8e-8cd6-c340896ff7d1"
+        }
+      ],
+      "notes": "Запуск с --skip-nx-cache; Test Files 14 passed (14), Tests 240 passed, exit 0."
+    },
+    {
+      "id": "smoke-memory-pglite",
+      "description": "Ожидание: smoke на memory и pglite даёт те же ответы, что до шага",
+      "mode": "runtime",
+      "result": "PASS",
+      "evidence": [
+        {
+          "kind": "gsd_uat_exec",
+          "ref": "241eaec6-d5d1-43d3-a37e-f274de24f1ed"
+        },
+        {
+          "kind": "gsd_uat_exec",
+          "ref": "07f62dfe-09df-4b8e-8cd6-c340896ff7d1"
+        }
+      ],
+      "notes": "В логе шага 1 цели @apps/library:test:memory и test:pglite отмечены ✔; в шаге 2 прошли все 240 тестов pglite. Ожидаемые ответы smoke зашиты в проверки тестов, так что «те же ответы» значит, что эти проверки проходят."
+    },
+    {
+      "id": "step3-transact-cases",
+      "description": "Шаг 3: pipeline.test.ts содержит три случая transact (query в одном read, command в одном write, повтор всех шагов при повторе блока)",
+      "mode": "artifact",
+      "result": "PASS",
+      "evidence": [
+        {
+          "kind": "gsd_uat_exec",
+          "ref": "ce172795-09f6-49b9-93cc-8eaf93be9f07"
+        }
+      ],
+      "notes": "Найдены на строках 69, 93 и 230 файла bookhub/packages/core/test/unit/pipeline.test.ts."
+    },
+    {
+      "id": "edge-write-inside-read",
+      "description": "Граничный случай: write внутри read бросает исключение",
+      "mode": "runtime",
+      "result": "PASS",
+      "evidence": [
+        {
+          "kind": "gsd_uat_exec",
+          "ref": "e514407a-c0c1-49da-a1f5-04f37b3c99f3"
+        },
+        {
+          "kind": "gsd_uat_exec",
+          "ref": "d06fb3aa-3683-402d-a9e8-19049daaddbe"
+        }
+      ],
+      "notes": "Тест «transaction write inside read throws and frees the queue» проходит на memory (memory-transaction.test.ts:240) и pglite (pglite-transaction.test.ts:213); «transaction write inside read throws» на postgres (:299) тоже проходит."
+    },
+    {
+      "id": "edge-read-inside-write",
+      "description": "Граничный случай: read внутри write присоединяется к ней",
+      "mode": "runtime",
+      "result": "PASS",
+      "evidence": [
+        {
+          "kind": "gsd_uat_exec",
+          "ref": "d06fb3aa-3683-402d-a9e8-19049daaddbe"
+        }
+      ],
+      "notes": "Тест «transaction read inside write joins it and sees its rows» проходит на memory (:225), pglite (:196) и postgres (:288)."
+    },
+    {
+      "id": "edge-pglite-read-rejects-write",
+      "description": "Граничный случай: read на pglite отвергает запись",
+      "mode": "runtime",
+      "result": "PASS",
+      "evidence": [
+        {
+          "kind": "gsd_uat_exec",
+          "ref": "d06fb3aa-3683-402d-a9e8-19049daaddbe"
+        }
+      ],
+      "notes": "Тест «transaction read opens a read only transaction and frees the queue» (pglite-transaction.test.ts:165) проходит: вставка внутри read отвергается с кодом 25006 (read_only_sql_transaction), строк нет, очередь освобождается."
+    },
+    {
+      "id": "edge-postgres-nx-target",
+      "description": "Дополнительно: тесты пакета persistence-postgres через его штатную цель nx",
+      "mode": "runtime",
+      "result": "PASS",
+      "evidence": [
+        {
+          "kind": "gsd_uat_exec",
+          "ref": "4063faf9-44cf-4d86-a90e-0dfddf4f2168"
+        }
+      ],
+      "notes": "Прямой запуск vitest в пакете (d06fb3aa) уронил 4 файла с ошибкой 'MIGRATION_DATABASE_URL is not set': это я запустил его без .env, дефекта в коде нет. Через nx run-many -t test test:postgres -p @packages/persistence-postgres всё проходит, exit 0."
+    }
+  ],
+  "presentation": {
+    "surface": "mcp",
+    "presentedTools": [
+      "gsd_uat_exec",
+      "gsd_uat_result_save",
+      "gsd_resume",
+      "gsd_milestone_status",
+      "gsd_journal_query",
+      "find",
+      "glob",
+      "grep",
+      "ls",
+      "read"
+    ],
+    "blockedTools": [
+      {
+        "name": "edit",
+        "reason": "forbidden during run-uat"
+      },
+      {
+        "name": "write",
+        "reason": "forbidden during run-uat"
+      },
+      {
+        "name": "gsd_exec",
+        "reason": "forbidden during run-uat"
+      },
+      {
+        "name": "gsd_summary_save",
+        "reason": "forbidden during run-uat"
+      },
+      {
+        "name": "gsd_save_gate_result",
+        "reason": "forbidden during run-uat"
+      },
+      {
+        "name": "search-the-web",
+        "reason": "forbidden during run-uat"
+      },
+      {
+        "name": "WebSearch",
+        "reason": "forbidden during run-uat"
+      },
+      {
+        "name": "Bash",
+        "reason": "forbidden during run-uat"
+      },
+      {
+        "name": "Write",
+        "reason": "forbidden during run-uat"
+      },
+      {
+        "name": "Edit",
+        "reason": "forbidden during run-uat"
+      }
+    ],
+    "toolPresentationPlanId": "run-uat/default-v1"
+  },
+  "notes": "Обе команды UAT завершились с кодом 0 на поднятом Postgres, три случая transact есть в pipeline.test.ts, граничные случаи read/write покрыты проходящими тестами на memory, pglite и postgres."
+}

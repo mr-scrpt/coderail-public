@@ -119,4 +119,4 @@ blocker_discovered: false
 - `bookhub/apps/library/test/unit/modules/loan/application/commands/return-loan.command-handler.test.ts`
 - `bookhub/pnpm-lock.yaml`
 - `bookhub/apps/library/README.md`
-<!-- gsd:state-version=494:1 -->
+<!-- gsd:state-version=567:1 -->
