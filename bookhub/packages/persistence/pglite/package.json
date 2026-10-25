@@ -1,7 +1,7 @@
 {
   "name": "@packages/persistence-pglite",
   "version": "0.0.0",
-  "description": "Storage on PGlite via Drizzle: a database in a folder under a lock, transaction, drizzle-kit migration runner",
+  "description": "Storage on PGlite via Drizzle: a database in a folder under a lock, transaction, processed operations table, drizzle-kit migration runner",
   "private": true,
   "main": "./dist/src/index.js",
   "types": "./dist/src/index.d.ts",

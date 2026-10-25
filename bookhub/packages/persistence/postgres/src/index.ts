@@ -10,5 +10,7 @@ export type {
   PostgresRow,
 } from "./postgres-table";
 export { PostgresMigrations, PostgresMigrationsDeniedError } from "./postgres-migrations";
+export { PostgresOperationKeys } from "./postgres-operation-keys";
+export { POSTGRES_OPERATION_KEYS_TABLE } from "./postgres-operation-keys.table";
 export { PostgresPersistenceModule } from "./postgres-persistence.module";
 export { POSTGRES_RETRY, PostgresTransaction } from "./postgres-transaction";

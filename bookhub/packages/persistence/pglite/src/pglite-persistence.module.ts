@@ -1,9 +1,10 @@
 import { Inject, Module } from "@nestjs/common";
 import type { DynamicModule, OnApplicationShutdown } from "@nestjs/common";
-import { MIGRATIONS, TRANSACTION } from "@packages/core";
+import { MIGRATIONS, OPERATION_KEYS, TRANSACTION } from "@packages/core";
 import { PGLITE_DB, PGLITE_PERSISTENCE_OPTIONS, PgliteDb } from "./pglite-db";
 import type { PglitePersistenceOptions } from "./pglite-db";
 import { PgliteMigrations } from "./pglite-migrations";
+import { PgliteOperationKeys } from "./pglite-operation-keys";
 import { PgliteTransaction } from "./pglite-transaction";
 
 // The database is closed and the folder is released on app.close(), after the onModuleDestroy hooks of the other modules.
@@ -20,8 +21,9 @@ export class PglitePersistenceModule implements OnApplicationShutdown {
         { provide: PGLITE_DB, useFactory: () => PgliteDb.open(options) },
         { provide: TRANSACTION, useClass: PgliteTransaction },
         { provide: MIGRATIONS, useClass: PgliteMigrations },
+        { provide: OPERATION_KEYS, useClass: PgliteOperationKeys },
       ],
-      exports: [PGLITE_DB, TRANSACTION, MIGRATIONS],
+      exports: [PGLITE_DB, TRANSACTION, MIGRATIONS, OPERATION_KEYS],
     };
   }
 

@@ -1,7 +1,7 @@
 {
   "name": "@packages/persistence-postgres",
   "version": "0.0.0",
-  "description": "Storage on Postgres via Drizzle: connection pool, table, drizzle-kit migration runner under a lock, run databases for tests",
+  "description": "Storage on Postgres via Drizzle: connection pool, table, processed operations table, drizzle-kit migration runner under a lock, run databases for tests",
   "private": true,
   "main": "./dist/src/index.js",
   "types": "./dist/src/index.d.ts",

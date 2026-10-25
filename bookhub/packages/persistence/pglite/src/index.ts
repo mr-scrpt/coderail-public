@@ -5,5 +5,7 @@ export type { DataDirLockOptions } from "./pglite-lock";
 export { PgliteTable } from "./pglite-table";
 export type { PgliteConstraint, PgliteConstraints, PgliteGuard, PgliteIdTable, PgliteInsertRow, PgliteRow } from "./pglite-table";
 export { PgliteMigrations } from "./pglite-migrations";
+export { PgliteOperationKeys } from "./pglite-operation-keys";
+export { PGLITE_OPERATION_KEYS_TABLE } from "./pglite-operation-keys.table";
 export { PglitePersistenceModule } from "./pglite-persistence.module";
 export { PgliteTransaction } from "./pglite-transaction";
