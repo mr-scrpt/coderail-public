@@ -116,4 +116,4 @@ blocker_discovered: false
 - `bookhub/apps/library/test/e2e/loan.test.ts`
 - `bookhub/pnpm-lock.yaml`
 - `bookhub/apps/library/README.md`
-<!-- gsd:state-version=567:1 -->
+<!-- gsd:state-version=594:1 -->

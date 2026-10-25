@@ -9,6 +9,7 @@ import { AppConfigModule } from "./bootstrap/config/app-config.module-config";
 import { formatDataDirLockLost } from "./bootstrap/config/env.schema-config";
 import type { Env, PersistenceEnv, PersistenceKind } from "./bootstrap/config/env.schema-config";
 import { PERSISTENCE_MIGRATIONS } from "./bootstrap/config/persistence.constant-tuning";
+import { AppScheduleModule } from "./bootstrap/schedule/schedule.module-schedule";
 import { BOOK_API } from "./modules/book/api/book.api";
 import type { BookApi } from "./modules/book/api/book.api";
 import { BookModule } from "./modules/book/book.module";
@@ -68,6 +69,7 @@ export class AppModule {
             { provide: LOAN_BOOK_QUERIES, useFactory: (bookApi: BookApi): LoanBookQueries => bookApi, inject: [BOOK_API] },
           ],
         }),
+        AppScheduleModule,
       ],
     };
   }

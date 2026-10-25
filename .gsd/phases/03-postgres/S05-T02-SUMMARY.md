@@ -85,4 +85,4 @@ src/testing/postgres-run-databases.ts: PostgresRunDatabases.open({adminUrl, admi
 - `bookhub/packages/core/src/error-reasons.ts`
 - `bookhub/nx.json`
 - `bookhub/pnpm-lock.yaml`
-<!-- gsd:state-version=567:1 -->
+<!-- gsd:state-version=594:1 -->

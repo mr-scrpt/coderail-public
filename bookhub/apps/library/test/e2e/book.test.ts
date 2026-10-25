@@ -594,3 +594,58 @@ describe("books storage failure", () => {
     });
   });
 });
+
+// Operation key: own app instance, so that repeats do not shift totalSize in the cases above.
+describe("books operation key", () => {
+  let app: INestApplication;
+  let http: App;
+  const ubik = { id: randomUUID(), title: "Ubik", author: "Philip K. Dick" };
+
+  beforeAll(async () => {
+    app = await startApp();
+    http = app.getHttpServer();
+  });
+
+  afterAll(async () => {
+    await app.close();
+  });
+
+  it("POST /books same key 201", async () => {
+    const key = randomUUID();
+    const first = await postCommand(http, "/books", key).send(ubik);
+    const again = await postCommand(http, "/books", key).send(ubik);
+
+    expect(first.status).toBe(201);
+    expect(again.status).toBe(201);
+    expect(again.body).toEqual(first.body);
+    expect((await request(http).get(listPath("books", BOOK_LIST_DEFAULTS))).body).toMatchObject({ totalSize: 1 });
+  });
+
+  it("POST /books/:id:withdraw same key 200", async () => {
+    const key = randomUUID();
+    const path = `/books/${ubik.id}:withdraw`;
+    const first = await postCommand(http, path, key).send({});
+    const again = await postCommand(http, path, key).send({});
+
+    expect(first.status).toBe(200);
+    expect(first.body).toMatchObject({ id: ubik.id, status: "WITHDRAWN" });
+    expect(again.status).toBe(200);
+    expect(again.body).toEqual(first.body);
+    expect(kindsOf((await request(http).get(listPath(`books/${ubik.id}/events`, BOOK_EVENT_LIST_DEFAULTS))).body)).toEqual([
+      "CREATED",
+      "WITHDRAWN",
+    ]);
+  });
+
+  it("POST /books/:id:withdraw without Idempotency-Key 400", async () => {
+    const path = `/books/${ubik.id}:withdraw`;
+
+    expectProblem(await request(http).post(path).send({}), {
+      status: 400,
+      title: TITLE_VALIDATION,
+      reason: "REQUEST_VALIDATION_FAILED",
+      instance: path,
+      violation: { field: "Idempotency-Key", code: "FIELD_REQUIRED" },
+    });
+  });
+});

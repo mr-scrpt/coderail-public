@@ -51,4 +51,4 @@ blocker_discovered: false
 - `bookhub/packages/core/src/error-reasons.ts`
 - `bookhub/packages/core/src/index.ts`
 - `bookhub/packages/core/package.json`
-<!-- gsd:state-version=571:1 -->
+<!-- gsd:state-version=594:1 -->

@@ -47,4 +47,4 @@
 | S05 | @project/persistence-postgres (POSTGRES_DB, транзакция с повтором 40001/40P01), вариант postgres с обязательным DATABASE_URL, compose.yaml, Testcontainers, наборы postgres-*, test:postgres | S03, S04 (форма пакета Drizzle) |
 | S06 | Договор OperationKeys, OPERATION_KEYS и срок 24 часа в ядре; три реализации; заголовок Idempotency-Key → operationKey; роль claim; OPERATION_KEY_REUSED; уборка по @Interval | S04, S05 |
 | S07 | Документы, README, общая приёмка | S01–S06 |
-<!-- gsd:state-version=567:1 -->
+<!-- gsd:state-version=594:1 -->

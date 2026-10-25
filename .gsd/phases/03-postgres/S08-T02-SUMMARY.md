@@ -61,4 +61,4 @@ PGlite: у PgliteFrame (pglite-db.ts) появилось поле kind с тем
 - `bookhub/packages/persistence/memory/test/unit/memory-transaction.test.ts`
 - `bookhub/packages/persistence/pglite/test/unit/pglite-transaction.test.ts`
 - `bookhub/packages/persistence/pglite/test/unit/pglite-table.test.ts`
-<!-- gsd:state-version=567:1 -->
+<!-- gsd:state-version=594:1 -->

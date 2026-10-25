@@ -59,4 +59,4 @@ none
 - `bookhub/apps/library/src/modules/loan/application/queries/list-loan-events.query-handler.ts`
 - `bookhub/apps/library/test/unit/modules/loan/application/commands/create-loan.command-handler.test.ts`
 - `bookhub/apps/library/test/unit/modules/book/application/commands/withdraw-book.command-handler.test.ts`
-<!-- gsd:state-version=567:1 -->
+<!-- gsd:state-version=594:1 -->

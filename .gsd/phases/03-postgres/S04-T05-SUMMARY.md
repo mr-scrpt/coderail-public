@@ -51,4 +51,4 @@ blocker_discovered: false
 - `bookhub/apps/library/test/e2e/support/app.ts`
 - `bookhub/apps/library/package.json`
 - `bookhub/nx.json`
-<!-- gsd:state-version=567:1 -->
+<!-- gsd:state-version=594:1 -->

@@ -74,4 +74,4 @@ blocker_discovered: false
 - `bookhub/apps/library/migrations/postgres/20261024184305_init/migration.sql`
 - `bookhub/apps/library/test/contract/support/persistence-variant.ts`
 - `bookhub/apps/library/test/unit/bootstrap/config/env.schema-config.test.ts`
-<!-- gsd:state-version=567:1 -->
+<!-- gsd:state-version=594:1 -->

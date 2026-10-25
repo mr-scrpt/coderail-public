@@ -579,3 +579,150 @@ describe("loans", () => {
     });
   });
 });
+
+// Operation key: own app instance and own books, so that repeats do not shift totalSize in the cases above.
+describe("loans operation key", () => {
+  let app: INestApplication;
+  let http: App;
+  const foundation: BookBody = { id: randomUUID(), title: "Foundation", author: "Isaac Asimov" };
+  const hyperion: BookBody = { id: randomUUID(), title: "Hyperion", author: "Dan Simmons" };
+  const ubik: BookBody = { id: randomUUID(), title: "Ubik", author: "Philip K. Dick" };
+  const roadsidePicnic: BookBody = { id: randomUUID(), title: "Roadside Picnic", author: "Strugatsky" };
+  const contact: BookBody = { id: randomUUID(), title: "Contact", author: "Carl Sagan" };
+  const issueKey = randomUUID();
+  const parallelKey = randomUUID();
+  let issuedLoan: LoanBody;
+  let parallelLoan: LoanBody;
+
+  function listLoans(overrides: Readonly<Record<string, string | undefined>> = {}) {
+    return request(http).get(listPath("loans", LOAN_LIST_DEFAULTS, overrides));
+  }
+
+  function listLoanEvents(loanId: string) {
+    return request(http).get(listPath(`loans/${loanId}/events`, LOAN_EVENT_LIST_DEFAULTS));
+  }
+
+  beforeAll(async () => {
+    app = await startApp();
+    http = app.getHttpServer();
+    for (const book of [foundation, hyperion, ubik, roadsidePicnic, contact]) {
+      const reply = await postCommand(http, "/books").send(book);
+      expect(reply.status).toBe(201);
+    }
+  });
+
+  afterAll(async () => {
+    await app.close();
+  });
+
+  it("POST /loans same key 201", async () => {
+    const body = { id: randomUUID(), bookId: foundation.id, memberId: "member-1" };
+    const first = await postCommand(http, "/loans", issueKey).send(body);
+    const again = await postCommand(http, "/loans", issueKey).send(body);
+    issuedLoan = first.body as LoanBody;
+
+    expect(first.status).toBe(201);
+    expect(again.status).toBe(201);
+    expect(again.body).toEqual(first.body);
+    expect((await listLoans({ bookId: foundation.id })).body).toMatchObject({ totalSize: 1 });
+    expect(kindsOf((await listLoanEvents(issuedLoan.id)).body)).toEqual(["ISSUED"]);
+  });
+
+  it("POST /loans same key padded body 201", async () => {
+    const key = randomUUID();
+    const loanId = randomUUID();
+    const first = await postCommand(http, "/loans", key).send({ id: loanId, bookId: hyperion.id, memberId: "member-2" });
+    const again = await postCommand(http, "/loans", key)
+      .send({ id: ` ${loanId.toUpperCase()} `, bookId: ` ${hyperion.id.toUpperCase()} `, memberId: " member-2 " });
+
+    expect(first.status).toBe(201);
+    expect(again.status).toBe(201);
+    expect(again.body).toEqual(first.body);
+    expect((await listLoans({ bookId: hyperion.id })).body).toMatchObject({ totalSize: 1 });
+  });
+
+  it("POST /loans same key in parallel 201", async () => {
+    const body = { id: randomUUID(), bookId: ubik.id, memberId: "member-3" };
+    const [first, second] = await Promise.all([
+      postCommand(http, "/loans", parallelKey).send(body),
+      postCommand(http, "/loans", parallelKey).send(body),
+    ]);
+    parallelLoan = first.body as LoanBody;
+
+    expect([first.status, second.status]).toEqual([201, 201]);
+    expect(second.body).toEqual(first.body);
+    expect((await listLoans({ bookId: ubik.id })).body).toMatchObject({ totalSize: 1 });
+    expect(kindsOf((await listLoanEvents(parallelLoan.id)).body)).toEqual(["ISSUED"]);
+  });
+
+  it("POST /loans same key other body 400", async () => {
+    expectProblem(
+      await postCommand(http, "/loans", issueKey).send({ id: randomUUID(), bookId: foundation.id, memberId: "member-4" }),
+      {
+        status: 400,
+        title: TITLE_PRECONDITION,
+        reason: "OPERATION_KEY_REUSED",
+        instance: "/loans",
+      },
+    );
+  });
+
+  it("POST /loans same key after refusal 201", async () => {
+    const key = randomUUID();
+
+    expectProblem(await postCommand(http, "/loans", key).send({ id: randomUUID(), bookId: MISSING_ID, memberId: "member-5" }), {
+      status: 404,
+      title: TITLE_NOT_FOUND,
+      reason: "BOOK_NOT_FOUND",
+      instance: "/loans",
+    });
+
+    const reply = await postCommand(http, "/loans", key).send({ id: randomUUID(), bookId: roadsidePicnic.id, memberId: "member-5" });
+
+    expect(reply.status).toBe(201);
+    expect(reply.body).toMatchObject({ bookId: roadsidePicnic.id, memberId: "member-5", status: "ACTIVE" });
+  });
+
+  it("POST /loans/:id:return same key 200", async () => {
+    const key = randomUUID();
+    const path = `/loans/${issuedLoan.id}:return`;
+    const first = await postCommand(http, path, key).send({});
+    const again = await postCommand(http, path, key).send({});
+
+    expect(first.status).toBe(200);
+    expect(first.body).toMatchObject({ id: issuedLoan.id, status: "RETURNED" });
+    expect(again.status).toBe(200);
+    expect(again.body).toEqual(first.body);
+    expect(kindsOf((await listLoanEvents(issuedLoan.id)).body)).toEqual(["ISSUED", "RETURNED"]);
+  });
+
+  it("POST /loans/:id:renew key of another operation 200", async () => {
+    const reply = await postCommand(http, `/loans/${parallelLoan.id}:renew`, parallelKey).send({ currentDueAt: parallelLoan.dueAt });
+
+    expect(reply.status).toBe(200);
+    expect(reply.body).toMatchObject({ id: parallelLoan.id, status: "ACTIVE", dueAt: dueAfter(parallelLoan.dueAt) });
+  });
+
+  it("POST /loans without Idempotency-Key 400", async () => {
+    expectProblem(await request(http).post("/loans").send({ id: randomUUID(), bookId: contact.id, memberId: "member-6" }), {
+      status: 400,
+      title: TITLE_VALIDATION,
+      reason: "REQUEST_VALIDATION_FAILED",
+      instance: "/loans",
+      violation: { field: "Idempotency-Key", code: "FIELD_REQUIRED" },
+    });
+  });
+
+  it("POST /loans Idempotency-Key not UUID 400", async () => {
+    expectProblem(
+      await postCommand(http, "/loans", "not-a-uuid").send({ id: randomUUID(), bookId: contact.id, memberId: "member-6" }),
+      {
+        status: 400,
+        title: TITLE_VALIDATION,
+        reason: "REQUEST_VALIDATION_FAILED",
+        instance: "/loans",
+        violation: { field: "Idempotency-Key", code: "INVALID_UUID" },
+      },
+    );
+  });
+});

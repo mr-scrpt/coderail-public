@@ -162,4 +162,4 @@ Verify-команда плана выполнена по частям, кажд�
 - `docs/architecture.md`
 - `docs/wire-contract.md`
 - `.claude/skills/symmetry/examples.md`
-<!-- gsd:state-version=567:1 -->
+<!-- gsd:state-version=594:1 -->
