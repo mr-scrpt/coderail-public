@@ -4,7 +4,7 @@ How data is requested, how successful responses are returned, how errors are ret
 
 ## Status
 
-**Agreed by the human on 2026-10-12.** This is a contract, on par with [architecture.md](architecture.md). [bookhub/apps/library/](../bookhub/apps/library/) **conforms** to it since phase 7; section 13 is kept as the history of what phase 6 closed. **Phase 7 decisions** (`07-CONTEXT.md`, D-01…D-22, 2026-10-19) — the uses of `ALREADY_EXISTS` and `ABORTED`, `id` in the create body, action routes, logs, the `catch` rule — were written into this document before the code and carried out by plans 07-02…07-04.
+**Agreed by the human 2026-10-12.** This is the contract, on a par with [architecture.md](architecture.md). [bookhub/apps/library/](../bookhub/apps/library/) **conforms** to it; section 13 is kept as the history of the gap between the contract and the code on the day of agreement. **Decisions of 2026-10-19** — the uses of `ALREADY_EXISTS` and `ABORTED`, `id` in the create body, action routes, logs, the `catch` rule — were written into this document before the code and implemented from it. The operation key — the `Idempotency-Key` header on every command and the `OPERATION_KEY_REUSED` failure — is a part of the contract in force (§2, §5, §11); the mechanism is in [idempotency.md](idempotency.md).
 
 The basis is a production project: `github.com/mr-scrpt/email-platform-services`, branch `gsd/phase-44-campaign-definition-and-roster-materialization`. There this contract is **frozen by decision** — `.planning/adrs/ADR-api-response-error-canon.md` (accepted 2026-06-05, phases 33.1 and 33.4), decisions D-01…D-13. What follows is taken from there and rechecked against the code. The canon format of that project is not copied: what is taken here is the choice of standard and its consequences, not their text.
 
@@ -44,13 +44,13 @@ const APP_ERROR_CODE_TO_GRPC: Record<AppErrorCode, GrpcStatus> = { VALIDATION_FA
 
 **Proposal:** take the same nine names. Not because all are needed at once, but because the names and the mapping to HTTP codes come from the standard rather than being invented. There will be no need to invent a tenth code — it is already in the list of seventeen.
 
-**Phase 7 uses** (D-05, D-07, D-12, D-13, D-15):
+**Uses in the project:**
 
-- `ALREADY_EXISTS` (409) — a repeated create with the same `id`: `BOOK_ALREADY_EXISTS`, `LOAN_ALREADY_EXISTS` (D-12; Kubernetes answers a create on a taken name with 409 `AlreadyExists`, Nomulus with `OBJECT_EXISTS`, `flows/ResourceFlowUtils.java:129-132`); the client does a `GET` on the same `id`;
-- `ABORTED` (409) — first use: the write condition did not match during a race, the client rereads and retries — `LOAN_CHANGED_CONCURRENTLY` (D-15; `code.proto`: "restart a read-modify-write sequence"; AIP-154: etag mismatch → `ABORTED`); on a future database adapter, also an exhausted retry of the `transact` block (D-05);
-- `FAILED_PRECONDITION` (400) — an invalid transition and state: `LOAN_ALREADY_RETURNED`, `BOOK_ALREADY_WITHDRAWN`, `LOAN_DUE_DATE_MISMATCH`, `BOOK_WITHDRAWN`, `BOOK_ALREADY_LOANED` (D-13, AIP-216; `BOOK_ALREADY_LOANED` is D-01 of phase 6, both the check and the write refuse with it);
-- `INTERNAL` (500) — a collision of the journal record `id`, which the server generates, and no row on a conditional write: both are a violated system invariant, not an answer to the client (decisions 8 and 9 of plan 07-01);
-- `UNAVAILABLE` (503) — a connection drop of the future database adapter (D-07).
+- `ALREADY_EXISTS` (409) — a repeated create with the same `id`: `BOOK_ALREADY_EXISTS`, `LOAN_ALREADY_EXISTS` (Kubernetes answers a create on a taken name with 409 `AlreadyExists`, Nomulus with `OBJECT_EXISTS`, `flows/ResourceFlowUtils.java:129-132`); the client does a `GET` on the same `id`;
+- `ABORTED` (409) — first use: the write condition did not match in a race, the client rereads and retries — `LOAN_CHANGED_CONCURRENTLY` (`code.proto`: "restart a read-modify-write sequence"; AIP-154: etag mismatch → `ABORTED`); on Postgres also an exhausted retry of the `transact` block, reason `TRANSACTION_ABORTED`;
+- `FAILED_PRECONDITION` (400) — invalid transition and state: `LOAN_ALREADY_RETURNED`, `BOOK_ALREADY_WITHDRAWN`, `LOAN_DUE_DATE_MISMATCH`, `BOOK_WITHDRAWN`, `BOOK_ALREADY_LOANED` (AIP-216; `BOOK_ALREADY_LOANED` is raised by both the check and the write); the same operation key `Idempotency-Key` with a different body — `OPERATION_KEY_REUSED`: the key is taken by another operation, the fix is a new key ([idempotency.md](idempotency.md) §7);
+- `INTERNAL` (500) — a collision of the `id` of a journal record that the server generates, and a missing row on a conditional write: both are a violated system invariant, not a response to the client;
+- `UNAVAILABLE` (503) — the connection to Postgres dropped, reason `STORAGE_UNAVAILABLE`.
 
 `FORBIDDEN` and `UNAUTHORIZED` remain without a use: there are no permissions in the project.
 
@@ -69,7 +69,7 @@ const APP_ERROR_CODE_TO_GRPC: Record<AppErrorCode, GrpcStatus> = { VALIDATION_FA
 
 **Proposal:** take all five. I am withdrawing my earlier proposal to drop `type` and `instance` — that was exactly the kind of cutting down of the standard that must not be done. For now `instance` will be the request path (the RFC explicitly allows this: "a reference that identifies the specific occurrence"), and it will become the request trace once one exists.
 
-**Ours (decided in phase 6, D-03):**
+**Ours (the code tables are taken from the production project one to one):**
 
 - `type` = `urn:bookhub:error/<reason>`, where reason is the top-level reason of the error (`REQUEST_VALIDATION_FAILED`, `BOOK_NOT_FOUND`, and so on); for an `INTERNAL` failure it is `about:blank`, with a generic `detail` that has no error text and no `errors[]`.
 - `status` and `title` come from two `Record<AppErrorCode, …>` tables — a missing code does not compile: `VALIDATION_FAILED 400 Validation failed`, `NOT_FOUND 404 Resource not found`, `ALREADY_EXISTS 409 Resource already exists`, `FAILED_PRECONDITION 400 Precondition failed`, `ABORTED 409 Operation aborted`, `FORBIDDEN 403 Operation not permitted`, `UNAUTHORIZED 401 Authentication required`, `INTERNAL 500 Internal server error`, `UNAVAILABLE 503 Service temporarily unavailable`.
@@ -98,13 +98,13 @@ Two rules about the list itself:
 
 The "data or error" discriminator is the **HTTP code**, not a field in the body. Success is the response shape itself, with no envelope.
 
-## 5. Which check goes where (D-13)
+## 5. Where each check lives
 
 | Where | What it checks | By what |
 |---|---|---|
-| edge | **shape only**, four checks, closed list (D-10) | a `*.dto-request.ts` class plus the global setup, table below |
-| use case, `normalize` role, before `validate` | **checks nothing, only brings to canonical form**: trims whitespace at the ends, and lowercases identifiers (`normalizeUuid`); it cannot reject | the entity field normalizer `*.normalizer.ts` from `domain`; the use case normalizes its own read-request field (`search`) with the same core primitive `normalizeText`; the `validate` rules measure the already normalized value, and the normalized value is what gets stored (decision of 2026-10-14 on IN-01) |
-| inside | **meaning only**: is the address correct, is the length within bounds, is the state allowed | in the production project, value objects and the aggregate; **in ours, the use case `validate` step using the zod schema of the entity, command or read request (D-08)** |
+| edge | **shape only**, four checks, the list is closed; for the operation key header also its format (below) | a `*.dto-request.ts` class plus a global setting, table below |
+| use case, `normalize` role, before `validate` | **checks nothing, only brings values to the norm**: surrounding whitespace, and for identifiers also lowercase letters (`normalizeUuid`); it cannot reject | the entity field normalizer `*.normalizer.ts` from `domain`; the use case normalizes its own read-query field (`search`) with the same core primitive `normalizeText`; the `validate` rules measure the already normalized value, and the normalized value is what gets stored (decision 2026-10-14) |
+| inside | **meaning only**: is the address correct, is the length within bounds, is the state allowed | in the production project: value objects and the aggregate; **here: the `validate` step of the use case against the zod schema of the entity, the command or the read query** |
 
 The four edge checks and the reason for each:
 
@@ -117,21 +117,22 @@ The four edge checks and the reason for each:
 
 The production project did not get here at once: at first the edge also carried meaning checks (`@IsEmail`, length), and because of that domain errors never reached the client — the edge rejected first. The meaning checks were **removed** from the edge. Membership in a closed set stays at the edge: the set is part of the request shape.
 
-The edge **does not check** formats (UUID, date, address), lengths and bounds, relations between fields, or state — all of that is the schema in the `validate` step. Both stages give the code `VALIDATION_FAILED` and status 400; the client tells the stage apart by the reason family:
+The edge **does not check** formats (UUID, date, address) — except the format of the `Idempotency-Key` header —, lengths and bounds, relations between fields, and state — all of that is the schema at the `validate` step. Both stages produce the code `VALIDATION_FAILED` and status 400; the client tells the stage by the reason family:
 
-- edge — `WRONG_TYPE`, `FIELD_REQUIRED`, `VALUE_NOT_ALLOWED`;
+- edge — `WRONG_TYPE`, `FIELD_REQUIRED`, `VALUE_NOT_ALLOWED`; for the `Idempotency-Key` header also `INVALID_UUID`;
 - schema — `LENGTH_OUT_OF_RANGE`, `INVALID_UUID`, `INVALID_FORMAT`;
 - page machinery — `PAGE_SIZE_OUT_OF_BOUNDS`, `PAGE_TOKEN_INVALID`, `VALUE_NOT_ALLOWED` (`VALUE_NOT_ALLOWED` — the `skip` field).
 
 Consequence: `id` and `bookId` at the edge are non-empty strings; that they are UUIDs is the schema's job. `GET /books/unknown` answers 400 `VALIDATION_FAILED` with `errors[{ field: "id", … }]`, and 404 happens only for a valid UUID that does not exist.
 
-Phase 7 bodies by the same stages:
+Command bodies and the operation key header by the same stages:
 
-- **`id` in the create body** (`POST /books`, `POST /loans`; D-12): at the edge it is a non-empty string (`@IsString() @IsNotEmpty()`), and the body class starts with this field; omitting it gives `FIELD_REQUIRED` on the `id` field. That it is a UUID is the schema's job: `z.uuid()` → `INVALID_UUID`. The edge returns the first violation in property declaration order, so for a body missing all fields the rejection is on `id`.
-- **Renew body** `{ currentDueAt }` (`POST /loans/{id}:renew`; D-15): at the edge a non-empty string, in the schema `z.iso.datetime({ precision: 3 })`, the rule of the entity field `dueAt`. With `precision: 3`, a value without milliseconds is rejected with `INVALID_FORMAT`: `currentDueAt` is an echo of `dueAt` from the response and is compared as a string, while `2026-11-02T10:00:00Z` and `2026-11-02T10:00:00.000Z` are the same moment written differently.
-- **A body of an action with no fields** (`POST /loans/{id}:return`, `POST /books/{id}:withdraw`) is still checked by a class: the empty `ReturnLoanDtoRequest` and `WithdrawBookDtoRequest` sit on `@Body()`, so `{}` and an empty body pass, while an extra field gives `VALUE_NOT_ALLOWED`. Without a class on `@Body()` the pipe would let any body through (Pitfall 5 of the phase 7 research); per AIP-136 an action has a body ("body: \"*\"").
-- **An array body** on any `@Body()` is rejected at the edge before the class as a transport refusal `400 MALFORMED_REQUEST`, with `detail` equal to `Request is malformed` and no `errors[]`, the same as broken JSON, a string, a number and `null` (those are rejected by the body parser); an empty body and `{}` pass on to the class. A top-level array is a wrong body shape, not a bad field: without this check `[]` on `:withdraw` returned 200 and wrote off the book, and `[{"extra":1}]` gave `VALUE_NOT_ALLOWED` on field `0`. The check is the pipe `ArrayBodyPipe` in [array-body-pipe.ts](../bookhub/packages/transport/http/src/array-body-pipe.ts), which `HttpTransportModule.register(...)` installs globally before `ValidationPipe` (§9). WR-04 of the phase 7 review, the human's decision of 2026-10-20 (D080); samples: Nomulus `RequestModule.java:222-232`, Vault `logical_system.go:1759-1767`.
-- **A route with two sources** — one edge file per question with two classes: `<Question>PathDtoRequest` (path) and `<Question>DtoRequest` (body or query string), for example `RenewLoanPathDtoRequest` and `RenewLoanDtoRequest`; the request mapper takes both and assembles one command (decision 5 of plan 07-01).
+- **`id` in the create body** (`POST /books`, `POST /loans`): at the edge — a non-empty string (`@IsString() @IsNotEmpty()`), the body class starts with this field; a miss gives `FIELD_REQUIRED` on the field `id`. That it is a UUID is the schema's job: `z.uuid()` → `INVALID_UUID`. The edge returns the first violation in property declaration order, so a body missing all fields is rejected on `id`.
+- **Renew body** `{ currentDueAt }` (`POST /loans/{id}:renew`): at the edge — a non-empty string, in the schema — `z.iso.datetime({ precision: 3 })`, the rule of the entity field `dueAt`. With `precision: 3` a value without milliseconds is rejected with `INVALID_FORMAT`: `currentDueAt` is an echo of `dueAt` from the response and is compared as a string, while `2026-11-02T10:00:00Z` and `2026-11-02T10:00:00.000Z` are one moment written differently.
+- **Body of an action without fields** (`POST /loans/{id}:return`, `POST /books/{id}:withdraw`) is still checked by a class: the empty `ReturnLoanDtoRequest` and `WithdrawBookDtoRequest` stand on `@Body()`, so `{}` and an empty body pass, while an extra field gives `VALUE_NOT_ALLOWED`. Without a class on `@Body()` the pipe would let any body through; per AIP-136 an action has a body ("body: \"*\"").
+- **An array body** on any `@Body()` is rejected at the edge before the class as a transport failure `400 MALFORMED_REQUEST`, with `detail` `Request is malformed`, without `errors[]`, just like broken JSON, a string, a number and `null` (those are rejected by the body parser); an empty body and `{}` pass on to the class. A top-level array is a wrong body shape, not a bad field: without this check `[]` on `:withdraw` returned 200 and withdrew the book, and `[{"extra":1}]` gave `VALUE_NOT_ALLOWED` on the field `0`. The check is the pipe `ArrayBodyPipe` in [array-body-pipe.ts](../bookhub/packages/transport/http/src/array-body-pipe.ts), installed by `HttpTransportModule.register(...)` globally before `ValidationPipe` (§9). Decision of the human 2026-10-20; samples: Nomulus `RequestModule.java:222-232`, Vault `logical_system.go:1759-1767`.
+- **A route with two sources** — one edge file per question with two classes: `<Question>PathDtoRequest` (path) and `<Question>DtoRequest` (body or query string), for example `RenewLoanPathDtoRequest` and `RenewLoanDtoRequest`; the request mapper accepts both and assembles one command.
+- **The `Idempotency-Key` header** — the operation key, required on every command: `POST /books`, `POST /books/{id}:withdraw`, `POST /loans`, `POST /loans/{id}:return`, `POST /loans/{id}:renew`; reads (`GET`) do not require it. The parameter decorator `OperationKey()` from [operation-key-header.ts](../bookhub/packages/transport/http/src/operation-key-header.ts) hands the header to the class `OperationKeyHeader`, and the global `ValidationPipe` checks it by the same path and with the same failure factory as the body; the request mapper puts the value into the command field `operationKey`. Without the header — `FIELD_REQUIRED`, a value not in UUID form — `INVALID_UUID`, both on the field `"Idempotency-Key"`. The violation carries the name from the client vocabulary, not the internal `operationKey` (decision of the human 2026-10-25): the client has a single path for parsing `errors[]` (§4). The command schema would name the field by its internal name, so the key format is checked by the edge — this is the only format at the edge; the command schema checks `operationKey` once more (`z.uuid()`), like the `id` of an entity. What the key does next — [idempotency.md](idempotency.md) §3 and §7.
 
 Global validation: `whitelist`, `forbidNonWhitelisted`, `stopAtFirstError` and `transform` — without implicit type conversion (`enableImplicitConversion` turns the string `false` into `true`). `class-validator` decorators run bottom to top, so the presence check is written lowest — that way the reason matches the meaning of the rejection: a missing required field gives `FIELD_REQUIRED`, not `WRONG_TYPE`.
 
@@ -154,16 +155,16 @@ Everywhere `UPPER_SNAKE` in `as const`, three levels:
 | system-level reasons, shared | `kernel/error-reasons` | `DB_WRITE_FAILED`, `DB_TIMEOUT`, `NOT_FOUND`, `UPSTREAM_DOWN`, `RATE_LIMITED`, `CONCURRENT_MODIFICATION` |
 | reasons of its own subject and its own service | `*.constant-error-codes.ts` | `GROUP_INVALID`, `SUPPRESSION_INVALID`; `GROUP_NAME_TAKEN`, `GROUP_NOT_EMPTY` |
 
-In addition to the reason, an error carries `domain` — the name of the module that produced the error (this is a `google.rpc.ErrorInfo` field; D-02). The pair "reason + domain" is what identifies an error for machines.
+In addition to the reason, an error carries `domain` — the name of the module that produced the error (this is a field of `google.rpc.ErrorInfo`). The pair "reason + domain" is what identifies an error by machine.
 
 **Proposal:** shared reasons go in our core `@packages/core`, one file each; reasons of its own subject go in `*.constant-error-codes.ts`, one file per module, and the kind in the catalog gets two members at once.
 
 **Ours:**
 
 - common per-field reasons — [field-reasons.ts](../bookhub/packages/core/src/field-reasons.ts), eight reasons: `FIELD_REQUIRED`, `WRONG_TYPE`, `VALUE_NOT_ALLOWED`, `LENGTH_OUT_OF_RANGE`, `INVALID_UUID`, `INVALID_FORMAT`, `PAGE_SIZE_OUT_OF_BOUNDS`, `PAGE_TOKEN_INVALID`;
-- system-level reasons — seven reasons in two sets: the core has two in [error-reasons.ts](../bookhub/packages/core/src/error-reasons.ts) — `PAGE_REQUEST_INVALID`, `INTERNAL_ERROR`; the HTTP edge has five in [http-reasons.ts](../bookhub/packages/transport/http/src/http-reasons.ts) (`HTTP_REASONS`) — `REQUEST_VALIDATION_FAILED`, `MALFORMED_REQUEST`, `ROUTE_NOT_FOUND`, `PAYLOAD_TOO_LARGE`, `UNSUPPORTED_MEDIA_TYPE`; the domain of refusals without a module (the edge, the page machinery, the filter) is the project name `PROJECT.name = "bookhub"` from the `@packages/identity` passport, and the packages receive it on registration (`HttpTransportModule.register`, `MemoryPersistenceModule.register` in `AppModule`, D092);
+- system-level reasons come in two sets: in the core [error-reasons.ts](../bookhub/packages/core/src/error-reasons.ts) — `PAGE_REQUEST_INVALID`, `INTERNAL_ERROR`, `STORAGE_UNAVAILABLE`, `TRANSACTION_ABORTED`, `OPERATION_KEY_REUSED` (§2); in the HTTP edge [http-reasons.ts](../bookhub/packages/transport/http/src/http-reasons.ts) (`HTTP_REASONS`) — `REQUEST_VALIDATION_FAILED`, `MALFORMED_REQUEST`, `ROUTE_NOT_FOUND`, `PAYLOAD_TOO_LARGE`, `UNSUPPORTED_MEDIA_TYPE`; the domain of failures without a module (the edge, the page machinery, the filter) is the project name `PROJECT.name = "bookhub"` from the passport `@packages/identity`, and packages receive it on registration (`HttpTransportModule.register` and the `register` of the chosen storage module in `AppModule`);
 - module reasons — `*.constant-error-codes.ts` with a domain constant `<MODULE>_ERROR_DOMAIN` (`BOOK_ERROR_DOMAIN = "book"`, `LOAN_ERROR_DOMAIN = "loan"`) and the origin of schema rejections (`BOOK_INVALID_INPUT`, a "domain + reason" pair);
-- reasons of the phase 7 modules: for books `BOOK_ALREADY_EXISTS`, `BOOK_ALREADY_WITHDRAWN`; for loans `LOAN_ALREADY_EXISTS`, `LOAN_ALREADY_RETURNED`, `LOAN_DUE_DATE_MISMATCH`, `LOAN_CHANGED_CONCURRENTLY`, `BOOK_WITHDRAWN` (rejection of a loan of a withdrawn book — a reason of the `loan` set, like `BOOK_NOT_FOUND` and `BOOK_ALREADY_LOANED`). The constraint and condition declarations in `*.record.ts` take reasons from the `*.constant-error-codes.ts` of their own module; there is no reason literal there.
+- other module reasons: for books `BOOK_ALREADY_EXISTS`, `BOOK_ALREADY_WITHDRAWN`; for loans `LOAN_ALREADY_EXISTS`, `LOAN_ALREADY_RETURNED`, `LOAN_DUE_DATE_MISMATCH`, `LOAN_CHANGED_CONCURRENTLY`, `BOOK_WITHDRAWN` (the refusal to loan a withdrawn book is a reason of the `loan` set, like `BOOK_NOT_FOUND` and `BOOK_ALREADY_LOANED`). Declarations of constraints and conditions in `*.record.ts` take reasons from the `*.constant-error-codes.ts` of their own module, with no reason literal there.
 
 Each reason's value equals its key.
 
@@ -171,7 +172,7 @@ An application error is built only by the `AppErrors` factory from [app-error.ts
 
 ## 7. How data is requested
 
-A single list request shape, the same for all lists in the project — books, loans and event logs. Checked against the six request shapes of the production project; our edition is decision D-11:
+A single list request shape, the same for all lists of the project: books, loans and event logs. Checked against the six request shapes of the production project; our version is the same shape plus the required `skip` field:
 
 | Field | What it is | Required |
 |---|---|---|
@@ -203,7 +204,7 @@ GET /loans?pageSize=20&pageToken=&skip=0&sortKey=issuedAt&sortDir=desc
 GET /loans?pageSize=20&pageToken=&skip=0&sortKey=memberId&sortDir=asc&memberId=member-1
 ```
 
-A third kind of list of the same shape is the log of an item (D-19 of phase 7): `GET /loans/{id}/events` and `GET /books/{id}/events`. The fields `pageSize`, `pageToken`, `skip`, `sortKey` (`occurredAt` or `kind`) and `sortDir` are required; there are no filters — the parent is set by the path:
+The third kind of list of the same shape is the subject journal: `GET /loans/{id}/events` and `GET /books/{id}/events`. The fields `pageSize`, `pageToken`, `skip`, `sortKey` (`occurredAt` or `kind`) and `sortDir` are required; there are no filters — the parent is given by the path:
 
 ```
 GET /loans/{id}/events?pageSize=20&pageToken=&skip=0&sortKey=occurredAt&sortDir=asc
@@ -250,17 +251,17 @@ The token is not a plain offset but a versioned structure in `base64url`, and th
 
 The choice is hidden behind a strategy: `PAGE_TOKEN_STRATEGY.offset` and `.keyset`, each with its own `nextToken`, plus `selectPageTokenKind`. Application code knows nothing about `base64url` or the token version.
 
-**Decision (D-12, D-13, D-14):** we have one container `Page<T>` = `{ items, nextPageToken, totalSize }` for any page kind (AIP-132/158: `next_page_token` must be in every list response; `total_size` — where it can be counted). On the last page `nextPageToken` is an empty string, not `null`: the rule is "no value — empty string"; this is a deviation from the production project.
+**Decision:** we have one container `Page<T>` = `{ items, nextPageToken, totalSize }` for any kind of page (AIP-132/158: `next_page_token` must be in every list response; `total_size` where counting is possible). On the last page `nextPageToken` is an empty string, not `null`: the rule is "no value means an empty string"; this is a deviation from the production project.
 
 - The token is `{ v: 1, offset }` in `base64url`; an empty string is the first page; the client does not parse the token.
 - `offset = bookmark.offset + skip`; when following `nextPageToken` the client sends `skip=0` — the next bookmark has already accounted for the skip.
 - An unparseable bookmark → rejection `PAGE_TOKEN_INVALID` on the `pageToken` field.
-- A negative or non-integer `skip` → rejection `VALUE_NOT_ALLOWED` on the `skip` field; the edge cuts it off earlier, and the machinery checks independently (decision of 2026-10-18 on WR-02).
+- A negative or non-integer `skip` → rejection `VALUE_NOT_ALLOWED` on the field `skip`; the edge cuts it off earlier, the machinery checks independently (decision 2026-10-18).
 - `skip` past the end of the set → 200, empty `items`, empty `nextPageToken`.
 - Numbered pages: `totalSize` says how many pages there are, and `skip` makes the jump.
 - The kind of page is set by which machinery method the adapter calls: the store's `readPage` (a cursor will be a second method later; the wire shape does not change). There is no kind setting.
 
-The cursor is not built in this phase: the container and the versioned token are ready to accept it as a separate member, without rewriting routes.
+The cursor is not built yet: the container and the versioned token are ready to accept it as a separate member, rather than by rewriting routes.
 
 ## 9. The error path and the single `throw`
 
@@ -280,21 +281,23 @@ filter, transport rejection — the status of the transport itself, reason from 
 error body — the five RFC 9457 fields plus errors[]
 ```
 
-The filter distinguishes two families (decisions on CR-01 and WR-01 of the phase 6 review, 2026-10-13). **Application error** (`AppErrorException`): nine codes, with `status` and `title` strictly from `HTTP_STATUS_BY_CODE` and `TITLE_BY_CODE`, and `type` from the reason. **Transport rejection** — an exception thrown before the use case or bypassing it: Nest `HttpException` (route not found; 400, into which Nest turns broken JSON in the body or a broken `%` sequence in the path) and a body-parser error with a numeric `statusCode` or `status` (413 — body larger than the limit, 415 — unsupported body encoding). The rejection has its own status, taken from the exception: it is not derived from the code table, and there is no "reason → status" table. The body follows RFC 9457: `type` is `urn:bookhub:error/<reason>` from a closed status table in the filter (`400 MALFORMED_REQUEST`, `404 ROUTE_NOT_FOUND`, `413 PAYLOAD_TOO_LARGE`, `415 UNSUPPORTED_MEDIA_TYPE`), `title` is the standard status phrase from `STATUS_CODES` of the `node:http` module, `detail` is generic (for 400 — `Request is malformed`, the same for body and path), and there is no `errors[]`. Any other 4xx: its own status, `about:blank`, the status phrase, a generic `detail`. Any 5xx and any exception without a status: `500 INTERNAL`, `about:blank`, as in §3, plus `Logger.error` of the original exception (`stack ?? message`). The exception text goes to the log, not to the body. These are two behaviors of Nest `BaseExceptionFilter` that our `@Catch()` replaced.
+The filter distinguishes two families (decisions of 2026-10-13). **Application error** (`AppErrorException`): nine codes, with `status` and `title` strictly from `HTTP_STATUS_BY_CODE` and `TITLE_BY_CODE`, and `type` from the reason. **Transport failure**: an exception thrown before the use case or bypassing it: Nest `HttpException` (route not found; 400, which Nest turns a broken JSON body or a broken `%` sequence in the path into) and a body-parser error with a numeric `statusCode` or `status` (413: body larger than the limit, 415: unsupported body encoding). A failure has its own status, taken from the exception: it is not derived from the code table, and there is no reason → status table. The body follows RFC 9457: `type` is `urn:bookhub:error/<reason>` from a closed status table in the filter (`400 MALFORMED_REQUEST`, `404 ROUTE_NOT_FOUND`, `413 PAYLOAD_TOO_LARGE`, `415 UNSUPPORTED_MEDIA_TYPE`), `title` is the standard status phrase from `STATUS_CODES` of the `node:http` module, `detail` is generic (for 400 it is `Request is malformed`, the same for body and path), and there is no `errors[]`. Any other 4xx: its own status, `about:blank`, the status phrase, a generic `detail`. Any 5xx and any exception without a status: `500 INTERNAL`, `about:blank`, as in §3, plus `Logger.error` of the original exception (`stack ?? message`). The exception text goes to the log, not to the body. These are the two behaviors of Nest `BaseExceptionFilter` that our `@Catch()` replaced.
 
-In the production project there is no `throw` at all in the domain, use cases and adapters. It stands in two places, both because the Nest mechanism that runs next understands only exceptions: inside the replier, one file per transport (`http-replier`, `grpc-replier`, `queued-replier`), and in the body shape check at the edge in [array-body-pipe.ts](../bookhub/packages/transport/http/src/array-body-pipe.ts) — a pipe can refuse only with an exception (array body, §5; the human's decision of 2026-10-20, D080). The samples have no separate part for this: GitLab writes if/else in every route (`lib/api/bulk_imports.rb:117-121`: `present` on success, `render_api_error!` on refusal), eshop writes `TypedResults.Ok()` / `TypedResults.Problem(...)` right in the route (`src/Ordering.API/Apis/OrdersApi.cs:45-48`); here this is pulled out into one part for the sake of a single `throw`, and the word `HttpReplier` is our own (decision of 2026-10-18).
+In the production project there is no `throw` at all in the domain, use cases and adapters. It stands in two places, both because Nest machinery runs further on and understands only exceptions: inside the replier, one file per transport (`http-replier`, `grpc-replier`, `queued-replier`), and in the body shape check at the edge in [array-body-pipe.ts](../bookhub/packages/transport/http/src/array-body-pipe.ts), since a pipe can only refuse with an exception (array body, §5; decision of the human 2026-10-20). The samples have no dedicated piece for this: GitLab writes if/else in every route (`lib/api/bulk_imports.rb:117-121`: `present` on success, `render_api_error!` on failure), eshop uses `TypedResults.Ok()` / `TypedResults.Problem(...)` right in the route (`src/Ordering.API/Apis/OrdersApi.cs:45-48`); here this is extracted into one piece for the sake of a single `throw`, and the word `HttpReplier` is our own (decision 2026-10-18).
 
-**`throw` lives in one file per application, `catch` in one file per technology** (D-11 of phase 7); the second allowed place for `throw` is the body check at the edge in [array-body-pipe.ts](../bookhub/packages/transport/http/src/array-body-pipe.ts) (D080). The rule is mirrored: the replier turns a value into an exception on the way out to HTTP, and the technology turns an exception from foreign code into a value on the way in. Use cases and adapters know neither `try/catch` nor `throw`. Memory does not throw: `MemoryTable.insert` and `update` refuse with a value ([architecture.md](architecture.md) §3). The first `catch` of the store is `pgRun(work, translate)` in the database technology package `bookhub/packages/persistence/<tech>/` (`@packages/persistence-postgres`), which will appear together with the database adapter: a constraint violation by name → the declared `violation`, an unknown name → `INTERNAL`, a lost connection → `UNAVAILABLE`. Samples: GitLab `rescue ActiveRecord::RecordNotUnique → ServiceResponse.error` (`app/services/ci/job_token_scope/add_project_service.rb:19-20`); Spring — translation on the repository proxy.
+**`throw` lives in one file per application, `catch` in one file per technology**; the second allowed place for `throw` is the body check at the edge in [array-body-pipe.ts](../bookhub/packages/transport/http/src/array-body-pipe.ts). The rule is mirrored: the replier turns a value into an exception on the way out to HTTP, and the technology turns an exception of foreign code into a value on the way in. Use cases and adapters know neither `try/catch` nor `throw`. Memory does not throw: `MemoryTable.insert` and `update` refuse with a value ([architecture.md](architecture.md) §3). A database error is turned into a value by one function per database technology package: `pgliteRun` in [pglite-run.ts](../bookhub/packages/persistence/pglite/src/pglite-run.ts) and `postgresRun` in [postgres-run.ts](../bookhub/packages/persistence/postgres/src/postgres-run.ts): a constraint violation by name → the declared `violation`, an unknown name → `INTERNAL`, and for Postgres a dropped connection → `UNAVAILABLE`. Samples: GitLab `rescue ActiveRecord::RecordNotUnique → ServiceResponse.error` (`app/services/ci/job_token_scope/add_project_service.rb:19-20`); Spring: translation on the repository proxy.
 
-Honestly, by the facts of the code (decision 6 of plan 07-01, reading of D-11 confirmed by the human 2026-10-19): `catch` lives only at the boundary with foreign code that throws by nature, and today stands in three places — none is an interception in application code:
+Honestly, going by the actual code (reading of the rule confirmed by the human on 2026-10-19): `catch` lives only at the boundary with foreign code that throws by nature, and none of these places is a catch in application code:
 
-- [page-token.ts](../bookhub/packages/persistence/memory/src/page-token.ts) — parsing the bookmark: `JSON.parse` throws by nature, and this is the same boundary "exception of foreign code → value", one file for the page technology;
-- [main.ts](../bookhub/apps/library/src/main.ts) — `.catch` on `bootstrap()`, the entry point of the process;
+- `page-token.ts` in each storage package ([memory](../bookhub/packages/persistence/memory/src/page-token.ts), [PGlite](../bookhub/packages/persistence/pglite/src/page-token.ts), [Postgres](../bookhub/packages/persistence/postgres/src/page-token.ts)): bookmark parsing. `JSON.parse` throws by nature, and this is the same "foreign-code exception → value" boundary, one file per page technology;
+- the database technology packages, apart from the error translation above: the transaction ([pglite-transaction.ts](../bookhub/packages/persistence/pglite/src/pglite-transaction.ts), [postgres-transaction.ts](../bookhub/packages/persistence/postgres/src/postgres-transaction.ts)) receives from the driver the rollback of a block that failed with a value and returns that failure, and for Postgres an exhausted retry of the block becomes `ABORTED`; opening the handle ([pglite-db.ts](../bookhub/packages/persistence/pglite/src/pglite-db.ts), [postgres-db.ts](../bookhub/packages/persistence/postgres/src/postgres-db.ts)), the PGlite data folder lock ([pglite-lock.ts](../bookhub/packages/persistence/pglite/src/pglite-lock.ts)), and the Postgres migrations ([postgres-migrations.ts](../bookhub/packages/persistence/postgres/src/postgres-migrations.ts)) release a resource or replace the driver exception with their own, with a clear startup failure text, and rethrow;
+- [retry.ts](../bookhub/packages/core/src/retry.ts) in the core: the retry catches the attempt error to decide whether to retry, and rethrows it;
+- [main.ts](../bookhub/apps/library/src/main.ts) and [migrate.ts](../bookhub/apps/library/src/migrate.ts): `.catch` on startup, the process entry points;
 - [app-error-filter.ts](../bookhub/packages/transport/http/src/app-error-filter.ts) — the `catch` method of the Nest `ExceptionFilter` interface, a mechanism that understands only exceptions.
 
-An exception thrown inside a `transact` block rolls back the snapshot (`try/finally` of the transaction adapter, without `catch`) and goes on to the filter as a `500 INTERNAL`.
+An exception thrown inside a `transact` block rolls the transaction back (in memory, the snapshot: the transaction adapter's `try/finally`, without `catch`; on databases, the database transaction) and goes on to the filter as `500 INTERNAL`.
 
-Before phase 6 it was different: `unwrap()` is itself the `throw`, and it was called **in five places, in all controllers** (`book.controller.ts:23,29,30,36`, `loan.controller.ts:15`). Also `STATUS_BY_KIND` in the filter was not closed by type: it silently let a new error kind through and crashed the request at runtime (review remark WR-02).
+Before the contract was agreed it was different: `unwrap()` is itself a `throw`, and it was called **in five places, in all controllers** (`book.controller.ts:23,29,30,36`, `loan.controller.ts:15`). Also, `STATUS_BY_KIND` in the filter was not closed by a type: it silently let a new error kind through and crashed the request at runtime.
 
 ## 10. What is shared and what is application-specific
 
@@ -318,8 +321,11 @@ Hence the split: common code goes in files in `@packages/*` packages, **not in k
 | edge failure factory | `@packages/transport-http`, [validation-exception-factory.ts](../bookhub/packages/transport/http/src/validation-exception-factory.ts) | pipe failure into an application error |
 | wrapper exception | `@packages/transport-http`, [app-error-exception.ts](../bookhub/packages/transport/http/src/app-error-exception.ts) | carries an application error through the Nest machinery |
 | transaction contract | `@packages/core`, [transaction.ts](../bookhub/packages/core/src/transaction.ts) | `Transaction` and the `TRANSACTION` token |
+| operation keys contract | `@packages/core`, [operation-keys.ts](../bookhub/packages/core/src/operation-keys.ts) | `OperationKeys` and the `OPERATION_KEYS` token, command fingerprint, key retention period, the `OPERATION_KEY_REUSED` failure |
+| operation key header | `@packages/transport-http`, [operation-key-header.ts](../bookhub/packages/transport/http/src/operation-key-header.ts) | the `Idempotency-Key` name, the `OperationKeyHeader` check class, the `OperationKey()` parameter decorator |
 | in-memory storage | `@packages/persistence-memory`, [memory-store.ts](../bookhub/packages/persistence/memory/src/memory-store.ts) and [memory-persistence.module.ts](../bookhub/packages/persistence/memory/src/memory-persistence.module.ts) | named tables, the `MEMORY_STORE` token; `MemoryStore` and `MemoryTable` execute the constraint and condition declarations from `*.record.ts`, `insert`/`update` → `Result`; the `TRANSACTION` binding |
 | in-memory transaction adapter | `@packages/persistence-memory`, [memory-transaction.ts](../bookhub/packages/persistence/memory/src/memory-transaction.ts) | snapshot, queue, joining of a nested block |
+| PGlite and Postgres storage | `@packages/persistence-pglite`, `@packages/persistence-postgres` ([architecture.md](architecture.md) §3) | the same shape as memory: handle, transaction, migrations, operation keys; the single database error translation (§9) |
 | `*.constant-error-codes.ts` | **kind** | reasons of its own module |
 | `*.constant-sort-keys.ts` | **kind** | closed set of sort keys (already exists) |
 | `*.constant-sort-columns.ts` | **kind** | sort key to column or field (already exists) |
@@ -341,32 +347,32 @@ Hence the answer about `app-error.filter`: the role is real, and such files exis
 | shape is checked at the edge, meaning inside | **yes** | otherwise errors from inside would not reach the client |
 | failure between stages | **yes** | causal: the edge rejected — the inner part was never run |
 | list request shape, filters are optional | **yes** | the standardization in question |
-| `skip` is a required field of the list request | **yes** | D-11: there are no optional values except filters |
+| `skip` is a required field of the list request | **yes** | there are no optional values except filters |
 | empty token as the first page | **yes** | otherwise "no value" is expressed by the absence of the field |
-| `nextPageToken` in every list response, empty string on the last one | **yes** | D-12: AIP-132/158 |
+| `nextPageToken` in every list response, an empty string on the last one | **yes** | AIP-132/158 |
 | token as a structure with a version in `base64url` | **yes** | otherwise moving to a cursor would break clients |
 | page limit in the read machinery | **yes** | a safeguard, belongs in configuration, not in logic |
-| page `{ items, nextPageToken, totalSize }` | **yes** | D-12: one container for any kind of page |
-| three deliberate deviations from AIP-158: required fields instead of defaults, a size above the limit is a rejection rather than a cut, `base64url` without a signature | **yes** | D-13: the human's decision, do not touch |
+| page `{ items, nextPageToken, totalSize }` | **yes** | one container for any kind of page |
+| three deliberate deviations from AIP-158: required fields instead of defaults, a size above the limit is a failure rather than a cut, `base64url` without a signature | **yes** | decision of the human: the deviations are recorded, do not touch |
 | successful response without an envelope | **yes** | already the case |
-| tables "code → status", closed by type | **yes** | closes WR-02 |
-| the replier as the place of `throw` on output (the second is the body check at the edge in [array-body-pipe.ts](../bookhub/packages/transport/http/src/array-body-pipe.ts), D080) | **yes** | because of this, `throw` is currently in five places |
+| "code → status" tables closed by a type | **yes** | a missing code does not compile |
+| replier as the place for `throw` on output (the second is the body check at the edge in [array-body-pipe.ts](../bookhub/packages/transport/http/src/array-body-pipe.ts)) | **yes** | without it `throw` stood in five places, in all controllers (§9) |
 | accumulating rejections within a stage | no | the human's decision; the shape of `errors[]` remains an array |
 | cursor-based page | no | the container and the strategy are ready to accept it |
 | `localized_message` in a violation | no | there is one language; the place in the standard remains |
-| domain error as a separate type, value objects, invariants, specifications | no | the entity is a zod schema (D-08), the rules will move to DDD without duplication |
+| domain error as a separate type, value objects, invariants, specifications | no | the entity is a zod schema, the rules will move to DDD without duplication |
 | `instance` as a request trace | no | there is no trace; for now the request path, as RFC allows |
-| translating the storage error | **yes** | D-10 of phase 7: constraints and conditions are declared in `*.record.ts`, executed by the technology; the adapter and the use case do not compare constraint names |
+| storage error translation | **yes** | constraints and conditions are declared in `*.record.ts`, the technology executes them; the adapter and the use case do not compare constraint names |
 | translating the external service error | no | there are no external calls |
-| transaction | **yes** | D-05 of phase 7: the `transact` section, the `Transaction` contract in the core, the in-memory adapter — snapshot, queue, joining |
-| `ABORTED` | **yes**, first use | D-15 of phase 7: the renewal write condition did not match under a race — `LOAN_CHANGED_CONCURRENTLY`; on the database adapter also an exhausted retry (D-05) |
-| AIP-136 action routes | **yes** | D-18 of phase 7: `POST /loans/{id}:return`, `POST /loans/{id}:renew`, `POST /books/{id}:withdraw`; a child collection via slash — `/events` |
-| AIP-216 transitions | **yes** | D-13 of phase 7: repeating a transition gives `FAILED_PRECONDITION`, not a silent success |
-| AIP-154 "if the current value matched" | **yes** | D-15 of phase 7: renewal with `currentDueAt`, an echo of `dueAt`, acts as an etag |
-| client-supplied `id` in the create body | **yes** | D-12 of phase 7: repeating a create with the same `id` → 409 `ALREADY_EXISTS`. An honest caveat: in AIP-133 `{resource}_id` is a request field, not a resource field ("must exist on the request message, not the resource itself"), and over HTTP it is a query string parameter; here it is a body field, because the command is a `.pick` of the entity |
-| request key | no, planned | the 2026-10-21 decision reverses this part of D-12 of phase 7: the request key becomes the operation key (`operationKey`, role `claim` first in `transact`, a retry returns the stored result) — levels and principles in [idempotency.md](idempotency.md); the two questions from the earlier rejection are closed there by draft decisions (§7): the key is required, without it 400 `VALIDATION_FAILED` `FIELD_REQUIRED`; the same key with a different body — 400 `FAILED_PRECONDITION` `OPERATION_KEY_REUSED`. Earlier reasons for rejection: eshop `x-requestid` and the `requests` table store only the fact and answer a retry without a body (`CreateOrderCommandHandler.cs:67-69`), an error of the inner command is swallowed and the key stays (`IdentifiedCommandHandler.cs:48-49,99-101`); AIP-155 `request_id` — the field must be optional, which breaks "a command is `.pick`" and "there are no optional values"; IETF `Idempotency-Key` — the draft has expired, and it needs response storage, a body fingerprint and a 422 outside our nine codes. Now the response storage is the table of processed operations, and 422 is not needed: it is outside the table of `code.proto` |
+| transaction | **yes** | the `transact` section, the `Transaction` contract in the core, an adapter for each storage; in memory: snapshot, queue, join ([architecture.md](architecture.md) §3) |
+| `ABORTED` | **yes**, first use | the renewal write condition did not match in a race: `LOAN_CHANGED_CONCURRENTLY`; on Postgres also an exhausted block retry |
+| AIP-136 action routes | **yes** | `POST /loans/{id}:return`, `POST /loans/{id}:renew`, `POST /books/{id}:withdraw`; a child collection via slash: `/events` |
+| AIP-216 transitions | **yes** | repeating a transition is `FAILED_PRECONDITION`, not a silent success |
+| AIP-154 "if the current value matched" | **yes** | renewal with `currentDueAt`, the `dueAt` echo acts as an etag |
+| client-supplied `id` in the create body | **yes** | repeating a create with the same `id` → 409 `ALREADY_EXISTS`. An honest caveat: in AIP-133 `{resource}_id` is a field of the request, not of the resource ("must exist on the request message, not the resource itself"), and over HTTP it is a query string parameter; here it is a body field, because the command is a `.pick` of the entity |
+| operation key, `Idempotency-Key` header | **yes** | required on every command; the edge puts it into `operationKey`, the `claim` role takes the key first in `transact`, and a repeat of the same operation returns the stored result without a second write; without a key: 400 `VALIDATION_FAILED` `FIELD_REQUIRED`, not a UUID: `INVALID_UUID` (§5); the same key with a different body: 400 `FAILED_PRECONDITION` `OPERATION_KEY_REUSED` (§2); mechanism and samples: [idempotency.md](idempotency.md). How this differs from the samples that made us skip a request key before: eshop `x-requestid` and the `requests` table store only the fact and answer a repeat without a body (`CreateOrderCommandHandler.cs:67-69`), an error of the inner command is swallowed and the key stays (`IdentifiedCommandHandler.cs:48-49,99-101`); here the result is stored, and a failure rolls back the `claim` too; AIP-155 `request_id` must be optional, but here there are no optional values: the key is required; IETF `Idempotency-Key` requires storing the response, a body fingerprint, and a 422 outside our nine codes; here the response is stored in the processed-operations table, the fingerprint is taken from the command, and instead of 422 there is `FAILED_PRECONDITION`: 422 is outside the `code.proto` table |
 | outbox | no | the place exists: writing the event in `transact`, sending in `after`; built with the first external recipient |
-| second storage adapter | no | Postgres is deferred; the `catch` rule (§9) and the declarations in `*.record.ts` are ready to accept it |
+| second and third storage adapter | **yes** | PGlite and Postgres with the same shape as memory; the `catch` rule (§9) and the declarations in `*.record.ts` are executed by each technology package ([architecture.md](architecture.md) §3) |
 | transports other than HTTP, gRPC trailer, `Status` codec | no | the project has only HTTP |
 | batch route with `207` | no | not built in the production project either, only recorded |
 
@@ -380,7 +386,7 @@ Six questions were closed by the standard and the production code — there was 
 
 In the production project the counterpart is called `grpc-to-http.filter`, so it does have a member part there — but there the catalog of kinds is built by a separate taxonomy (`platform/conformance/taxonomy.json`), not by a single rule. We have one rule, and it is cheaper to keep it exact than to maintain a list of exceptions: the list would have to be re-checked with every new shared file, while a name without a dot needs no checking at all.
 
-Shared code lives in the `@packages/*` packages by responsibility ([architecture.md](architecture.md) §1; until milestone M002 — the shared layer of the application, split into layers, like modules, D-16). Full paths of all twenty-six files, without the `src/index.ts` entry points:
+Shared code lives in the `@packages/*` packages by responsibility ([architecture.md](architecture.md) §1; previously the shared application layer, split into layers like modules). Paths of the files of the core, the project passport, the HTTP edge and memory, without the `src/index.ts` entry points; the files of the PGlite and Postgres packages are in [architecture.md](architecture.md) §3:
 
 | Package | Path |
 |---|---|
@@ -397,6 +403,10 @@ Shared code lives in the `@packages/*` packages by responsibility ([architecture
 | `@packages/core` | [sort-direction.ts](../bookhub/packages/core/src/sort-direction.ts) |
 | `@packages/core` | [text-normalization.ts](../bookhub/packages/core/src/text-normalization.ts) |
 | `@packages/core` | [filter-bounds.ts](../bookhub/packages/core/src/filter-bounds.ts) |
+| `@packages/core` | [migrations.ts](../bookhub/packages/core/src/migrations.ts) |
+| `@packages/core` | [operation-keys.ts](../bookhub/packages/core/src/operation-keys.ts) |
+| `@packages/core` | [retry.ts](../bookhub/packages/core/src/retry.ts) |
+| `@packages/identity` | [project-identity.ts](../bookhub/packages/identity/src/project-identity.ts) |
 | `@packages/transport-http` | [http-transport.module.ts](../bookhub/packages/transport/http/src/http-transport.module.ts) |
 | `@packages/transport-http` | [http-reasons.ts](../bookhub/packages/transport/http/src/http-reasons.ts) |
 | `@packages/transport-http` | [array-body-pipe.ts](../bookhub/packages/transport/http/src/array-body-pipe.ts) |
@@ -406,28 +416,31 @@ Shared code lives in the `@packages/*` packages by responsibility ([architecture
 | `@packages/transport-http` | [app-error-filter.ts](../bookhub/packages/transport/http/src/app-error-filter.ts) |
 | `@packages/transport-http` | [validation-exception-factory.ts](../bookhub/packages/transport/http/src/validation-exception-factory.ts) |
 | `@packages/transport-http` | [canonical-integer.ts](../bookhub/packages/transport/http/src/canonical-integer.ts) |
+| `@packages/transport-http` | [operation-key-header.ts](../bookhub/packages/transport/http/src/operation-key-header.ts) |
 | `@packages/persistence-memory` | [page-token.ts](../bookhub/packages/persistence/memory/src/page-token.ts) |
 | `@packages/persistence-memory` | [memory-store.ts](../bookhub/packages/persistence/memory/src/memory-store.ts) |
 | `@packages/persistence-memory` | [memory-transaction.ts](../bookhub/packages/persistence/memory/src/memory-transaction.ts) |
 | `@packages/persistence-memory` | [memory-persistence.module.ts](../bookhub/packages/persistence/memory/src/memory-persistence.module.ts) |
+| `@packages/persistence-memory` | [memory-migrations.ts](../bookhub/packages/persistence/memory/src/memory-migrations.ts) |
+| `@packages/persistence-memory` | [memory-operation-keys.ts](../bookhub/packages/persistence/memory/src/memory-operation-keys.ts) |
 
-Rename: `app-error.filter` → [app-error-filter.ts](../bookhub/packages/transport/http/src/app-error-filter.ts). The existing [app-result.ts](../bookhub/packages/core/src/app-result.ts), [pipeline.ts](../bookhub/packages/core/src/pipeline.ts), [page.ts](../bookhub/packages/core/src/page.ts) already follow this rule and are not renamed; only their paths move. [page.ts](../bookhub/packages/core/src/page.ts) stays: the container is shared by any kind of page (D-16).
+Rename: `app-error.filter` → [app-error-filter.ts](../bookhub/packages/transport/http/src/app-error-filter.ts). The already existing [app-result.ts](../bookhub/packages/core/src/app-result.ts), [pipeline.ts](../bookhub/packages/core/src/pipeline.ts), [page.ts](../bookhub/packages/core/src/page.ts) comply with this rule and are not renamed, only their paths move. [page.ts](../bookhub/packages/core/src/page.ts) stays: the container is shared by any kind of page.
 
 Folder names are lowercase, hyphen-separated and singular (`memory`, not `inMemory`, to match the adapter prefix `memory-book.*`), except folders of the kind families, which are plural (`ports`, `commands`, `queries`, `constants`, `dto`, `mappers`, `repositories`, `records`). `*.module.ts` is the only exception to the rule «a shared file has no compound part in its name».
 
 ## 13. The gap between the contract and [bookhub/apps/library/](../bookhub/apps/library/)
 
-What needs to be done in the code for the project to comply with the contract. This is the subject of a separate phase, not an in-place fix. The section is the history of phase 6: the former files are named without a path, and where a file is still alive, its path in the current layout of the `@packages/*` packages is given.
+What had to be done in the code on the day of approval for the project to match the contract. The gap was closed by separate work, not by an in-place edit; the section is kept as history: former files are named without a path, and where a file is still alive, its path in the current layout of the `@packages/*` packages is given.
 
 | What | Where it is now |
 |---|---|
 | remove `throw` from controllers, introduce a replier | `unwrap()` in `book.controller.ts:23,29,30,36`, `loan.controller.ts:15` |
 | nine error codes instead of three kinds | `app-result` (now [app-result.ts](../bookhub/packages/core/src/app-result.ts)) |
 | reason, domain and per-field violations in the error | absent entirely |
-| close the "code → status" table with a type | `app-error.filter` (now [app-error-filter.ts](../bookhub/packages/transport/http/src/app-error-filter.ts)), finding WR-02 |
+| close the "code → status" table with a type | `app-error.filter` (now [app-error-filter.ts](../bookhub/packages/transport/http/src/app-error-filter.ts)): a new kind of error passed silently |
 | RFC 9457 error body in a separate file | a literal inside the filter |
 | `UPPER_SNAKE` reason sets | absent entirely |
-| `*.dto-request.ts` as a class with shape checks | interfaces, nothing to validate with; finding CR-01 |
+| `*.dto-request.ts` as a class with shape checks | interfaces, nothing to check with |
 | meaning checks as a validation step in the use case | absent entirely |
 | remove shape checks from the request mapper | `toListBooksCriteria` checks both shape and meaning |
 | roles of the pipeline steps | the single word `step` for four different roles |
