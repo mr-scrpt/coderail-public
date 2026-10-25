@@ -8,9 +8,9 @@ How data is requested, how successful responses are returned, how errors are ret
 
 Basis — RFC 9457: the standard for responses and errors was chosen from it; the shape of the error record and the order of accumulating and failing were taken from the GitLab and eshop samples.
 
-**The main rule from there, and it is also the rule of the human here:** invent nothing and **do not cut down the chosen standard for convenience**. One external standard, implemented in full.
+**The main rule, the rule of the human:** invent nothing and **do not trim the chosen standard for convenience**. One external standard, implemented in full.
 
-**Simplifications decided by the human on 2026-10-12:** for now **no accumulation of failures**; of the two kinds of page **only offset**; there are no value objects yet, so meaning checks live in a separate step in the use case. Everything else is as in production.
+**Simplifications decided by the human 2026-10-12:** for now **no accumulation of failures**; of the two page kinds **offset only**; there are no value objects yet, so the meaning checks live in a separate step in the use case. Everything else is in full, as written below.
 
 ## 1. Which standard this is
 
@@ -28,7 +28,7 @@ Primary sources this was checked against: Google AIP-193, `google/rpc/{status,co
 
 Yes, the list is predefined and it is longer than three or four. This is `google.rpc.Code` — **17 canonical codes** with an official mapping table to HTTP codes (`code.proto`). There is nothing to invent here and nothing to split.
 
-The production project declares nine of them — those that found a use:
+The project declares nine of them — those that found a use:
 
 ```
 VALIDATION_FAILED  NOT_FOUND  ALREADY_EXISTS  FORBIDDEN  UNAUTHORIZED
@@ -42,7 +42,7 @@ const HTTP_BY_APP_ERROR_CODE: Record<AppErrorCode, number>   = { VALIDATION_FAIL
 const APP_ERROR_CODE_TO_GRPC: Record<AppErrorCode, GrpcStatus> = { VALIDATION_FAILED: INVALID_ARGUMENT, ... };
 ```
 
-**Proposal:** take the same nine names. Not because all are needed at once, but because the names and the mapping to HTTP codes come from the standard rather than being invented. There will be no need to invent a tenth code — it is already in the list of seventeen.
+**Decision:** take these nine names. Not because all of them are needed at once, but because the names and the mapping to HTTP codes come from the standard rather than being invented. There will be no need to invent a tenth code — it is already in the list of seventeen.
 
 **Uses in the project:**
 
@@ -56,9 +56,9 @@ const APP_ERROR_CODE_TO_GRPC: Record<AppErrorCode, GrpcStatus> = { VALIDATION_FA
 
 ## 3. Error body — five RFC 9457 fields
 
-`type` and `instance` are not an invention of the production project, they are RFC 9457 fields. They mean the following:
+`type` and `instance` are not a project improvisation, they are RFC 9457 fields. They mean the following:
 
-| Field | What it is | How it is filled in production |
+| Field | What it is | How we fill it |
 |---|---|---|
 | `type` | an identifying mark of the **kind** of error, by which the client tells errors apart by machine | `urn:bookhub:error/<reason>`; for a plain failure — `about:blank`, as the RFC prescribes |
 | `status` | HTTP code | from the table by error code |
@@ -69,7 +69,7 @@ const APP_ERROR_CODE_TO_GRPC: Record<AppErrorCode, GrpcStatus> = { VALIDATION_FA
 
 **Proposal:** take all five. I am withdrawing my earlier proposal to drop `type` and `instance` — that was exactly the kind of cutting down of the standard that must not be done. For now `instance` will be the request path (the RFC explicitly allows this: "a reference that identifies the specific occurrence"), and it will become the request trace once one exists.
 
-**Ours (the code tables are taken from the production project one to one):**
+**Ours:**
 
 - `type` = `urn:bookhub:error/<reason>`, where reason is the top-level reason of the error (`REQUEST_VALIDATION_FAILED`, `BOOK_NOT_FOUND`, and so on); for an `INTERNAL` failure it is `about:blank`, with a generic `detail` that has no error text and no `errors[]`.
 - `status` and `title` come from two `Record<AppErrorCode, …>` tables — a missing code does not compile: `VALIDATION_FAILED 400 Validation failed`, `NOT_FOUND 404 Resource not found`, `ALREADY_EXISTS 409 Resource already exists`, `FAILED_PRECONDITION 400 Precondition failed`, `ABORTED 409 Operation aborted`, `FORBIDDEN 403 Operation not permitted`, `UNAUTHORIZED 401 Authentication required`, `INTERNAL 500 Internal server error`, `UNAVAILABLE 503 Service temporarily unavailable`.
@@ -89,7 +89,7 @@ The record shape is set by the standard, not chosen: the full `google.rpc.BadReq
 
 Over HTTP the same record is returned as `{ field, code, message }`, where `code` = `reason`, `message` = `description`.
 
-The standard's fourth field, `localized_message`, **exists in the standard but is not filled** in the production project: there is one language, and it would duplicate `description`. A slot for it remains, so it can be added later without breaking anything.
+The fourth field of the standard, `localized_message`, is **in the standard but not populated** by us: there is one language, so it would duplicate `description`. A place for it remains, and it can be added later without breaking anything.
 
 Two rules about the list itself:
 
@@ -104,7 +104,7 @@ The "data or error" discriminator is the **HTTP code**, not a field in the body.
 |---|---|---|
 | edge | **shape only**, four checks, the list is closed; for the operation key header also its format (below) | a `*.dto-request.ts` class plus a global setting, table below |
 | use case, `normalize` role, before `validate` | **checks nothing, only brings values to the norm**: surrounding whitespace, and for identifiers also lowercase letters (`normalizeUuid`); it cannot reject | the entity field normalizer `*.normalizer.ts` from `domain`; the use case normalizes its own read-query field (`search`) with the same core primitive `normalizeText`; the `validate` rules measure the already normalized value, and the normalized value is what gets stored (decision 2026-10-14) |
-| inside | **meaning only**: is the address correct, is the length within bounds, is the state allowed | in the production project: value objects and the aggregate; **here: the `validate` step of the use case against the zod schema of the entity, the command or the read query** |
+| inside | **meaning only**: whether the address is correct, whether the length is within bounds, whether the state is allowed | **the use case `validate` step against the zod schema of the entity, command or read query**; there are no value objects or aggregate yet |
 
 The four edge checks and the reason for each:
 
@@ -115,7 +115,7 @@ The four edge checks and the reason for each:
 | value from a closed constant set (`sortKey`, `sortDir`) | `@IsIn(...)` | `VALUE_NOT_ALLOWED` |
 | extra fields — a rejection, not silent stripping | globally `whitelist` + `forbidNonWhitelisted` | `VALUE_NOT_ALLOWED` |
 
-The production project did not get here at once: at first the edge also carried meaning checks (`@IsEmail`, length), and because of that domain errors never reached the client — the edge rejected first. The meaning checks were **removed** from the edge. Membership in a closed set stays at the edge: the set is part of the request shape.
+We do not keep meaning checks at the edge: if they (`@IsEmail`, length) hung at the edge too, domain errors would never reach the client — the edge would reject earlier. So meaning checks **live inside**. Membership in a closed set stays at the edge: the set is part of the request shape.
 
 The edge **does not check** formats (UUID, date, address) — except the format of the `Idempotency-Key` header —, lengths and bounds, relations between fields, and state — all of that is the schema at the `validate` step. Both stages produce the code `VALIDATION_FAILED` and status 400; the client tells the stage by the reason family:
 
@@ -149,11 +149,11 @@ Their record shapes are the same and differ only in the code family: shape gives
 
 Everywhere `UPPER_SNAKE` in `as const`, three levels:
 
-| Level | File in the production project | Examples |
+| Level | Our file | Examples |
 |---|---|---|
-| field reasons, shared | `kernel/field-reasons` | `VALUE_EMPTY`, `INVALID_EMAIL`, `LENGTH_OUT_OF_RANGE`, `SORT_KEY_UNSUPPORTED`, `PAGE_TOKEN_INVALID` |
-| system-level reasons, shared | `kernel/error-reasons` | `DB_WRITE_FAILED`, `DB_TIMEOUT`, `NOT_FOUND`, `UPSTREAM_DOWN`, `RATE_LIMITED`, `CONCURRENT_MODIFICATION` |
-| reasons of its own subject and its own service | `*.constant-error-codes.ts` | `GROUP_INVALID`, `SUPPRESSION_INVALID`; `GROUP_NAME_TAKEN`, `GROUP_NOT_EMPTY` |
+| field reasons, shared | [field-reasons.ts](../bookhub/packages/core/src/field-reasons.ts) | `FIELD_REQUIRED`, `LENGTH_OUT_OF_RANGE`, `INVALID_UUID`, `PAGE_TOKEN_INVALID` |
+| system-level reasons, shared | [error-reasons.ts](../bookhub/packages/core/src/error-reasons.ts) | `INTERNAL_ERROR`, `STORAGE_UNAVAILABLE`, `TRANSACTION_ABORTED`, `OPERATION_KEY_REUSED` |
+| reasons of its own subject | `*.constant-error-codes.ts` | `BOOK_ALREADY_EXISTS`, `BOOK_ALREADY_WITHDRAWN`; `LOAN_ALREADY_RETURNED`, `LOAN_DUE_DATE_MISMATCH` |
 
 In addition to the reason, an error carries `domain` — the name of the module that produced the error (this is a field of `google.rpc.ErrorInfo`). The pair "reason + domain" is what identifies an error by machine.
 
@@ -172,7 +172,7 @@ An application error is built only by the `AppErrors` factory from [app-error.ts
 
 ## 7. How data is requested
 
-A single list request shape, the same for all lists of the project: books, loans and event logs. Checked against the six request shapes of the production project; our version is the same shape plus the required `skip` field:
+A single list request shape, one for all lists of the project — books, loans and event journals. `pageSize` and `pageToken` follow AIP-158, `skip` is our required field:
 
 | Field | What it is | Required |
 |---|---|---|
@@ -219,39 +219,21 @@ Filter rules:
 
 ### Page size limit
 
-It is neither at the edge nor in business logic. In the production project it is part of the read machinery:
+It lives neither at the edge nor in business logic, but is part of the read machinery:
 
-- the common ceiling is `PAGINATION.MAX_PAGE_SIZE = 100` in the shared package;
-- each read description declares its own `MAX_PAGE_SIZE` (`read-spec`);
-- the shared read machinery in the adapter checks it: `scoped-read` → `pageSize < 1 || pageSize > bounds.MAX_PAGE_SIZE` → rejection `pageSizeOutOfBounds`;
-- only `@IsInt() @Min(0)` remains at the edge — that is the shape;
-- a separate test checks that no configured page size exceeds the common ceiling.
+- the shared ceiling is `PAGINATION.maxPageSize = 100` in the shared package;
+- it is checked by the shared read machinery, not by application code: a size outside `1..100` → rejection `PAGE_SIZE_OUT_OF_BOUNDS`;
+- only `@IsInt() @Min(0)` remains at the edge — that is shape.
 
 That is exactly what the human said: the limit is protection, and it lives in the machinery configuration, not in application code.
 
-**Ours:** there is one limit for the whole application — `PAGINATION.maxPageSize = 100` in [pagination-bounds.ts](../bookhub/packages/core/src/pagination-bounds.ts); a list has no limit of its own. It is checked by `checkPageRequest` from [page-request-check.ts](../bookhub/packages/core/src/page-request-check.ts); that is called by the store method `readPage` ([memory-store.ts](../bookhub/packages/persistence/memory/src/memory-store.ts)), which the read adapter calls: a size outside `1..100` → refusal `PAGE_SIZE_OUT_OF_BOUNDS` on field `pageSize`. At the edge there is only "an integer, not less than zero". The production project's separate test "no limit is above the ceiling" is not needed: there is one limit.
+**In our case:** there is one limit for the whole application — `PAGINATION.maxPageSize = 100` in [pagination-bounds.ts](../bookhub/packages/core/src/pagination-bounds.ts), a list has no limit of its own. The check is `checkPageRequest` from [page-request-check.ts](../bookhub/packages/core/src/page-request-check.ts); it is called by the store method `readPage` ([memory-store.ts](../bookhub/packages/persistence/memory/src/memory-store.ts)), which the read adapter invokes: a size outside `1..100` → rejection `PAGE_SIZE_OUT_OF_BOUNDS` on the field `pageSize`. At the edge there is only "an integer and not less than zero". The check "no limit is above the ceiling" is not needed: there is one limit.
 
 ## 8. Page in the response
 
-The production project has two containers:
+The token is not an offset in plain form but a structure with a version in `base64url`, and the client does not parse it. Application code knows nothing about `base64url` or the token version.
 
-```ts
-interface OffsetPage<T> { readonly items: ReadonlyArray<T>; readonly totalSize: number | null; }
-interface CursorPage<T> { readonly items: ReadonlyArray<T>; readonly nextPageToken: string | null; }
-```
-
-In the production project both are in live use: offset-based — groups, users, roles, teams, macros, emails, runs, send tasks; cursor-based — group members, recipients, rejections, import tasks.
-
-The token is not a plain offset but a versioned structure in `base64url`, and the client does not parse it:
-
-| Page kind | What is inside the token | What is in the response |
-|---|---|---|
-| offset | `{ v, offset }` | `totalSize` |
-| cursor | `{ v, createdAt, id }` | `nextPageToken`, `null` on the last one |
-
-The choice is hidden behind a strategy: `PAGE_TOKEN_STRATEGY.offset` and `.keyset`, each with its own `nextToken`, plus `selectPageTokenKind`. Application code knows nothing about `base64url` or the token version.
-
-**Decision:** we have one container `Page<T>` = `{ items, nextPageToken, totalSize }` for any kind of page (AIP-132/158: `next_page_token` must be in every list response; `total_size` where counting is possible). On the last page `nextPageToken` is an empty string, not `null`: the rule is "no value means an empty string"; this is a deviation from the production project.
+**Decision:** one container `Page<T>` = `{ items, nextPageToken, totalSize }` for any kind of page (AIP-132/158: `next_page_token` must be present in every list response; `total_size` — where they can count). On the last page `nextPageToken` is an empty string, not `null`: the rule is "no value — empty string", and AIP-158 requires an empty `next_page_token` on the last page.
 
 - The token is `{ v: 1, offset }` in `base64url`; an empty string is the first page; the client does not parse the token.
 - `offset = bookmark.offset + skip`; when following `nextPageToken` the client sends `skip=0` — the next bookmark has already accounted for the skip.
@@ -283,7 +265,7 @@ error body — the five RFC 9457 fields plus errors[]
 
 The filter distinguishes two families (decisions of 2026-10-13). **Application error** (`AppErrorException`): nine codes, with `status` and `title` strictly from `HTTP_STATUS_BY_CODE` and `TITLE_BY_CODE`, and `type` from the reason. **Transport failure**: an exception thrown before the use case or bypassing it: Nest `HttpException` (route not found; 400, which Nest turns a broken JSON body or a broken `%` sequence in the path into) and a body-parser error with a numeric `statusCode` or `status` (413: body larger than the limit, 415: unsupported body encoding). A failure has its own status, taken from the exception: it is not derived from the code table, and there is no reason → status table. The body follows RFC 9457: `type` is `urn:bookhub:error/<reason>` from a closed status table in the filter (`400 MALFORMED_REQUEST`, `404 ROUTE_NOT_FOUND`, `413 PAYLOAD_TOO_LARGE`, `415 UNSUPPORTED_MEDIA_TYPE`), `title` is the standard status phrase from `STATUS_CODES` of the `node:http` module, `detail` is generic (for 400 it is `Request is malformed`, the same for body and path), and there is no `errors[]`. Any other 4xx: its own status, `about:blank`, the status phrase, a generic `detail`. Any 5xx and any exception without a status: `500 INTERNAL`, `about:blank`, as in §3, plus `Logger.error` of the original exception (`stack ?? message`). The exception text goes to the log, not to the body. These are the two behaviors of Nest `BaseExceptionFilter` that our `@Catch()` replaced.
 
-In the production project there is no `throw` at all in the domain, use cases and adapters. It stands in two places, both because Nest machinery runs further on and understands only exceptions: inside the replier, one file per transport (`http-replier`, `grpc-replier`, `queued-replier`), and in the body shape check at the edge in [array-body-pipe.ts](../bookhub/packages/transport/http/src/array-body-pipe.ts), since a pipe can only refuse with an exception (array body, §5; decision of the human 2026-10-20). The samples have no dedicated piece for this: GitLab writes if/else in every route (`lib/api/bulk_imports.rb:117-121`: `present` on success, `render_api_error!` on failure), eshop uses `TypedResults.Ok()` / `TypedResults.Problem(...)` right in the route (`src/Ordering.API/Apis/OrdersApi.cs:45-48`); here this is extracted into one piece for the sake of a single `throw`, and the word `HttpReplier` is our own (decision 2026-10-18).
+There is no `throw` at all in the domain, use cases, and adapters. It appears in two places, both because the Nest machinery that runs next understands only exceptions: inside the replier, one file per transport (we have one, `http-replier`), and in the body shape check at the edge in [array-body-pipe.ts](../bookhub/packages/transport/http/src/array-body-pipe.ts), since a pipe can reject only with an exception (array body, §5; decision of the human, 2026-10-20). The samples have no separate part for this: GitLab writes if/else in every route (`lib/api/bulk_imports.rb:117-121`: `present` on success, `render_api_error!` on failure), and eshop uses `TypedResults.Ok()` / `TypedResults.Problem(...)` directly in the route (`src/Ordering.API/Apis/OrdersApi.cs:45-48`); in our case this is extracted into one part for the sake of a single `throw`, and the word `HttpReplier` is our own (decision of 2026-10-18).
 
 **`throw` lives in one file per application, `catch` in one file per technology**; the second allowed place for `throw` is the body check at the edge in [array-body-pipe.ts](../bookhub/packages/transport/http/src/array-body-pipe.ts). The rule is mirrored: the replier turns a value into an exception on the way out to HTTP, and the technology turns an exception of foreign code into a value on the way in. Use cases and adapters know neither `try/catch` nor `throw`. Memory does not throw: `MemoryTable.insert` and `update` refuse with a value ([architecture.md](architecture.md) §3). A database error is turned into a value by one function per database technology package: `pgliteRun` in [pglite-run.ts](../bookhub/packages/persistence/pglite/src/pglite-run.ts) and `postgresRun` in [postgres-run.ts](../bookhub/packages/persistence/postgres/src/postgres-run.ts): a constraint violation by name → the declared `violation`, an unknown name → `INTERNAL`, and for Postgres a dropped connection → `UNAVAILABLE`. Samples: GitLab `rescue ActiveRecord::RecordNotUnique → ServiceResponse.error` (`app/services/ci/job_token_scope/add_project_service.rb:19-20`); Spring: translation on the repository proxy.
 
@@ -301,7 +283,7 @@ Before the contract was agreed it was different: `unwrap()` is itself a `throw`,
 
 ## 10. What is shared and what is application-specific
 
-The principle of the human: **all shared machinery is hidden, the application is assembled from systems.** Shared code lives in the `@packages/*` packages ([architecture.md](architecture.md) §1, "Monorepo layout of [bookhub/](../bookhub/)") and is used as rails; the application code only assembles on top of them. This is exactly how the production project is laid out: `packages/kernel` (error model, pipeline, check assembly), `packages/foundation` (pages, tokens, repliers, filters, error body, database codes), and `apps/*` are assembled on them.
+The human's principle: **all common machinery is hidden, and the application is assembled from systems.** Common code lives in the `@packages/*` packages ([architecture.md](architecture.md) §1, "Monorepo layout [bookhub/](../bookhub/)") and is used as rails; application code is only assembly on top of them. This is how bookhub is laid out: `@packages/core` (error model, pipeline, checks), `@packages/transport-http` (replier, filter, error body), the storage packages (pages, tokens, database codes), and `apps/*` are assembled on them.
 
 Hence the split: common code goes in files in `@packages/*` packages, **not in kinds**; application code goes in kinds.
 
@@ -334,11 +316,11 @@ Hence the split: common code goes in files in `@packages/*` packages, **not in k
 | `*.mapper-persistence-error.ts` | **kind** | storage error to application error; not needed by us yet: translating the storage error is done by declarations in `*.record.ts`, executed by the technology (§11) |
 | `*.mapper-client-error.ts` | **kind** | external service error; not needed by us yet |
 
-Hence the answer about `app-error.filter`: the role is real, and such files exist in the production project — but there they are **shared files, not kinds**: `http-replier`, `problem-details`, `offset-page` have no compound name part at all. Our `app-error.filter` does have one, and by the rule "a kind is a part of the name" it reads as a twenty-fifth kind that is not in the catalog. The fix is to rename it so that no part of the name reads as a kind: that is why it was renamed to [app-error-filter.ts](../bookhub/packages/transport/http/src/app-error-filter.ts).
+Hence the answer about `app-error.filter`: the role is real, but it is a **common file, not a kind**: `http-replier`, `problem-details`, and `page` have no such name component at all. Our `app-error.filter` does, and by the rule "a kind is a part of the name" it reads as a twenty-fifth kind that is not in the catalog. It had to be renamed so that no part of the name reads as a kind, which is why it was renamed to [app-error-filter.ts](../bookhub/packages/transport/http/src/app-error-filter.ts).
 
 ## 11. What we take now, what we defer
 
-| From production | Now | Why |
+| In the first plan | Now | Why |
 |---|---|---|
 | `google.rpc.Status` plus RFC 9457 as one standard | **yes** | the decision is not to invent anything |
 | nine error codes from `google.rpc.Code` | **yes** | the list is predefined, nothing to split |
@@ -374,17 +356,17 @@ Hence the answer about `app-error.filter`: the role is real, and such files exis
 | outbox | no | the place exists: writing the event in `transact`, sending in `after`; built with the first external recipient |
 | second and third storage adapter | **yes** | PGlite and Postgres with the same shape as memory; the `catch` rule (§9) and the declarations in `*.record.ts` are executed by each technology package ([architecture.md](architecture.md) §3) |
 | transports other than HTTP, gRPC trailer, `Status` codec | no | the project has only HTTP |
-| batch route with `207` | no | not built in the production project either, only recorded |
+| batch route with `207` | no | there are no batch operations; the route is recorded as deferred |
 
 The deferred items are not discarded: each one fits into a ready place without rewriting the path from section 9.
 
 ## 12. File names of shared machinery
 
-Six questions were closed by the standard and the production code — there was nothing to choose, and that is the right outcome. The last question — the name `app-error.filter` (now [app-error-filter.ts](../bookhub/packages/transport/http/src/app-error-filter.ts)) — is closed by a rule, not by a list of exceptions:
+Six questions were closed by the standard and the project code: there was nothing to choose, and that is the right outcome. The last question, the name `app-error.filter` (now [app-error-filter.ts](../bookhub/packages/transport/http/src/app-error-filter.ts)), is closed by a rule rather than a list of exceptions:
 
 > **A shared machinery file has no member part in its name at all.** The kind is the part of the name after the dot, and this rule is now true without caveats. The only exception is `*.module.ts`.
 
-In the production project the counterpart is called `grpc-to-http.filter`, so it does have a member part there — but there the catalog of kinds is built by a separate taxonomy (`platform/conformance/taxonomy.json`), not by a single rule. We have one rule, and it is cheaper to keep it exact than to maintain a list of exceptions: the list would have to be re-checked with every new shared file, while a name without a dot needs no checking at all.
+There is one rule, and it is cheaper to keep it exact than to maintain a list of exceptions: a list has to be re-checked with every new shared file, while a name without a dot needs no checking at all.
 
 Shared code lives in the `@packages/*` packages by responsibility ([architecture.md](architecture.md) §1; previously the shared application layer, split into layers like modules). Paths of the files of the core, the project passport, the HTTP edge and memory, without the `src/index.ts` entry points; the files of the PGlite and Postgres packages are in [architecture.md](architecture.md) §3:
 
@@ -452,5 +434,5 @@ What had to be done in the code on the day of approval for the project to match 
 ## 14. Sources
 
 - RFC 9457 Problem Details; GitLab and eshop are samples of the shape of the error record and of the order of accumulation and failure.
-- Code: `packages/kernel/src/{errors,app-errors,pipeline,field-reasons,error-reasons,assembly,to-field-violations}.ts`; `packages/foundation/src/external/pagination/*`; `packages/foundation/src/external/errors/{http-replier,problem-details,status-details,grpc-to-http.filter}.ts`; `packages/foundation/src/external/persistence/{read-spec,scoped-read}.ts`; `apps/gateway/src/infrastructure/inbound/rest/audience/groups/*`; `apps/audience/src/{application/use-cases/create-group.use-case.ts,domain/group/*}`.
+- Code: `bookhub/packages/core/src`, `bookhub/packages/transport/http/src`, `bookhub/packages/persistence/memory/src`, `bookhub/apps/library/src`.
 - Google AIP-193 Errors; `google/rpc/{status,code,error_details}.proto`; RFC 9457 Problem Details; the gRPC error model.
