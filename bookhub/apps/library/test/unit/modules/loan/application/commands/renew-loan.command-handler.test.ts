@@ -32,16 +32,25 @@ beforeEach(() => {
   loanQueries = mock<LoanQueries>();
   loanQueries.getLoan.mockResolvedValue(ACTIVE_LOAN);
   transaction = mock<Transaction>();
-  transaction.run.mockImplementation((work) => work());
+  transaction.write.mockImplementation((work) => work());
+  transaction.read.mockImplementation((work) => work());
   loanRepository = mock<LoanRepository>();
   loanRepository.renew.mockImplementation(async (id, _currentDueAt, dueAt) => ok({ ...ACTIVE_LOAN, id, dueAt }));
   loanEventRepository = mock<LoanEventRepository>();
   loanEventRepository.add.mockImplementation(async (loanEvent) => ok(loanEvent));
-  handler = new RenewLoanCommandHandler(loanQueries, transaction, loanRepository, loanEventRepository);
+  handler = new RenewLoanCommandHandler(transaction, loanQueries, loanRepository, loanEventRepository);
 });
 
+function expectNoTransaction(): void {
+  expect(transaction.write).not.toHaveBeenCalled();
+  expect(transaction.read).not.toHaveBeenCalled();
+  expect(loanRepository.renew).not.toHaveBeenCalled();
+  expect(loanEventRepository.add).not.toHaveBeenCalled();
+}
+
 function expectNoWrite(): void {
-  expect(transaction.run).not.toHaveBeenCalled();
+  expect(transaction.write).toHaveBeenCalledTimes(1);
+  expect(transaction.read).not.toHaveBeenCalled();
   expect(loanRepository.renew).not.toHaveBeenCalled();
   expect(loanEventRepository.add).not.toHaveBeenCalled();
 }
@@ -51,7 +60,8 @@ it("renew loan moves the due date one loan period forward under the current due 
 
   expect(renewed).toEqual({ ok: true, value: { ...ACTIVE_LOAN, dueAt: RENEWED_DUE_AT } });
   expect(loanQueries.getLoan).toHaveBeenCalledWith({ id: LOAN_ID });
-  expect(transaction.run).toHaveBeenCalledTimes(1);
+  expect(transaction.write).toHaveBeenCalledTimes(1);
+  expect(transaction.read).not.toHaveBeenCalled();
   expect(loanRepository.renew).toHaveBeenCalledWith(LOAN_ID, DUE_AT, RENEWED_DUE_AT);
   expect(loanEventRepository.add).toHaveBeenCalledWith(expect.objectContaining({ loanId: LOAN_ID, kind: "RENEWED" }));
 });
@@ -72,7 +82,7 @@ it.each([
     }),
   });
   expect(loanQueries.getLoan).not.toHaveBeenCalled();
-  expectNoWrite();
+  expectNoTransaction();
 });
 
 it("renew loan of a missing loan refused as not found", async () => {

@@ -30,16 +30,25 @@ beforeEach(() => {
   loanQueries = mock<LoanQueries>();
   loanQueries.getLoan.mockResolvedValue(ACTIVE_LOAN);
   transaction = mock<Transaction>();
-  transaction.run.mockImplementation((work) => work());
+  transaction.write.mockImplementation((work) => work());
+  transaction.read.mockImplementation((work) => work());
   loanRepository = mock<LoanRepository>();
   loanRepository.markReturned.mockImplementation(async (id) => ok({ ...ACTIVE_LOAN, id, status: "RETURNED" }));
   loanEventRepository = mock<LoanEventRepository>();
   loanEventRepository.add.mockImplementation(async (loanEvent) => ok(loanEvent));
-  handler = new ReturnLoanCommandHandler(loanQueries, transaction, loanRepository, loanEventRepository);
+  handler = new ReturnLoanCommandHandler(transaction, loanQueries, loanRepository, loanEventRepository);
 });
 
+function expectNoTransaction(): void {
+  expect(transaction.write).not.toHaveBeenCalled();
+  expect(transaction.read).not.toHaveBeenCalled();
+  expect(loanRepository.markReturned).not.toHaveBeenCalled();
+  expect(loanEventRepository.add).not.toHaveBeenCalled();
+}
+
 function expectNoWrite(): void {
-  expect(transaction.run).not.toHaveBeenCalled();
+  expect(transaction.write).toHaveBeenCalledTimes(1);
+  expect(transaction.read).not.toHaveBeenCalled();
   expect(loanRepository.markReturned).not.toHaveBeenCalled();
   expect(loanEventRepository.add).not.toHaveBeenCalled();
 }
@@ -49,7 +58,8 @@ it("return loan marks the active loan returned and writes its RETURNED event", a
 
   expect(returned).toEqual({ ok: true, value: { ...ACTIVE_LOAN, status: "RETURNED" } });
   expect(loanQueries.getLoan).toHaveBeenCalledWith({ id: LOAN_ID });
-  expect(transaction.run).toHaveBeenCalledTimes(1);
+  expect(transaction.write).toHaveBeenCalledTimes(1);
+  expect(transaction.read).not.toHaveBeenCalled();
   expect(loanRepository.markReturned).toHaveBeenCalledWith(LOAN_ID);
   expect(loanEventRepository.add).toHaveBeenCalledWith(expect.objectContaining({ loanId: LOAN_ID, kind: "RETURNED" }));
 });
@@ -62,7 +72,7 @@ it("return loan with a bad id refused before reading", async () => {
     error: expect.objectContaining({ code: "VALIDATION_FAILED", reason: "LOAN_INVALID", domain: "loan" }),
   });
   expect(loanQueries.getLoan).not.toHaveBeenCalled();
-  expectNoWrite();
+  expectNoTransaction();
 });
 
 it("return loan of a missing loan refused as not found", async () => {

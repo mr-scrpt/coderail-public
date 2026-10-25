@@ -19,22 +19,21 @@ import { LOAN_QUERIES } from "../ports/loan.queries";
 @Injectable()
 export class RenewLoanCommandHandler {
   constructor(
-    @Inject(LOAN_QUERIES) private readonly loanQueries: LoanQueries,
     @Inject(TRANSACTION) private readonly transaction: Transaction,
+    @Inject(LOAN_QUERIES) private readonly loanQueries: LoanQueries,
     @Inject(LOAN_REPOSITORY) private readonly loanRepository: LoanRepository,
     @Inject(LOAN_EVENT_REPOSITORY) private readonly loanEventRepository: LoanEventRepository,
   ) {}
 
   async execute(command: RenewLoanCommand): AppResult<LoanOutcome> {
-    return Pipeline.start<RenewLoanContext>()
+    return Pipeline.command<RenewLoanContext>()
       .accept((p) => p
         .normalize((ctx) => this.normalizeCommand(ctx))
         .validate((ctx) => checkSchema(RenewLoanCommandSchema, ctx.command, LOAN_INVALID_INPUT)))
-      .inspect((p) => p
+      .transact(this.transaction, (p) => p
         .load((ctx) => this.takeLoan(ctx))
         .ensure((ctx) => this.ensureActive(ctx))
-        .ensure((ctx) => this.ensureDueAtMatches(ctx)))
-      .transact(this.transaction, (p) => p
+        .ensure((ctx) => this.ensureDueAtMatches(ctx))
         .write((ctx) => this.renewLoan(ctx))
         .write((ctx) => this.addLoanEvent(ctx)))
       .map((ctx) => this.toOutcome(ctx))

@@ -1,6 +1,6 @@
 import { Inject, Injectable } from "@nestjs/common";
-import { AppErrors, err, ok, Pipeline, checkSchema } from "@packages/core";
-import type { AppResult } from "@packages/core";
+import { AppErrors, err, ok, Pipeline, checkSchema, TRANSACTION } from "@packages/core";
+import type { AppResult, Transaction } from "@packages/core";
 import { loanNormalizer } from "../../domain/loan.normalizer";
 import { LOAN_ERROR_DOMAIN, LOAN_ERROR_REASONS, LOAN_INVALID_INPUT } from "../constants/loan.constant-error-codes";
 import type { LoanView } from "./loan.view";
@@ -12,14 +12,17 @@ import { LOAN_QUERIES } from "../ports/loan.queries";
 
 @Injectable()
 export class GetLoanQueryHandler {
-  constructor(@Inject(LOAN_QUERIES) private readonly loanQueries: LoanQueries) {}
+  constructor(
+    @Inject(TRANSACTION) private readonly transaction: Transaction,
+    @Inject(LOAN_QUERIES) private readonly loanQueries: LoanQueries,
+  ) {}
 
   async execute(query: GetLoanQuery): AppResult<LoanView> {
-    return Pipeline.start<GetLoanContext>()
+    return Pipeline.query<GetLoanContext>()
       .accept((p) => p
         .normalize((ctx) => this.normalizeQuery(ctx))
         .validate((ctx) => checkSchema(GetLoanQuerySchema, ctx.query, LOAN_INVALID_INPUT)))
-      .inspect((p) => p.load((ctx) => this.findLoan(ctx)))
+      .transact(this.transaction, (p) => p.load((ctx) => this.findLoan(ctx)))
       .map((ctx) => this.toView(ctx))
       .run({ query });
   }

@@ -22,7 +22,7 @@ export class CreateBookCommandHandler {
   ) {}
 
   async execute(command: CreateBookCommand): AppResult<BookOutcome> {
-    return Pipeline.start<CreateBookContext>()
+    return Pipeline.command<CreateBookContext>()
       .accept((p) => p
         .normalize((ctx) => this.normalizeCommand(ctx))
         .validate((ctx) => checkSchema(CreateBookCommandSchema, ctx.command, BOOK_INVALID_INPUT)))

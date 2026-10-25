@@ -1,6 +1,6 @@
 import { Inject, Injectable } from "@nestjs/common";
-import { AppErrors, err, ok, Pipeline, checkSchema } from "@packages/core";
-import type { AppResult, Page } from "@packages/core";
+import { AppErrors, err, ok, Pipeline, checkSchema, TRANSACTION } from "@packages/core";
+import type { AppResult, Page, Transaction } from "@packages/core";
 import { bookNormalizer } from "../../domain/book.normalizer";
 import { BOOK_ERROR_DOMAIN, BOOK_ERROR_REASONS, BOOK_INVALID_INPUT } from "../constants/book.constant-error-codes";
 import type { BookEventView } from "./book-event.view";
@@ -15,16 +15,17 @@ import { BOOK_EVENT_QUERIES } from "../ports/book-event.queries";
 @Injectable()
 export class ListBookEventsQueryHandler {
   constructor(
+    @Inject(TRANSACTION) private readonly transaction: Transaction,
     @Inject(BOOK_QUERIES) private readonly bookQueries: BookQueries,
     @Inject(BOOK_EVENT_QUERIES) private readonly bookEventQueries: BookEventQueries,
   ) {}
 
   async execute(query: ListBookEventsQuery): AppResult<Page<BookEventView>> {
-    return Pipeline.start<ListBookEventsContext>()
+    return Pipeline.query<ListBookEventsContext>()
       .accept((p) => p
         .normalize((ctx) => this.normalizeQuery(ctx))
         .validate((ctx) => checkSchema(ListBookEventsQuerySchema, ctx.query, BOOK_INVALID_INPUT)))
-      .inspect((p) => p
+      .transact(this.transaction, (p) => p
         .ensure((ctx) => this.ensureBookExists(ctx))
         .load((ctx) => this.listBookEvents(ctx)))
       .map((ctx) => this.toPage(ctx))

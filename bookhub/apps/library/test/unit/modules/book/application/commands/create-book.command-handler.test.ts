@@ -17,7 +17,8 @@ let handler: CreateBookCommandHandler;
 
 beforeEach(() => {
   transaction = mock<Transaction>();
-  transaction.run.mockImplementation((work) => work());
+  transaction.write.mockImplementation((work) => work());
+  transaction.read.mockImplementation((work) => work());
   bookRepository = mock<BookRepository>();
   bookRepository.add.mockImplementation(async (book) => ok(book));
   bookEventRepository = mock<BookEventRepository>();
@@ -29,7 +30,8 @@ it("create book writes the normalized book and its CREATED event in one transact
   const created = await handler.execute({ id: ` ${BOOK_ID.toUpperCase()} `, title: "  Dune ", author: " Frank Herbert" });
 
   expect(created).toEqual({ ok: true, value: { id: BOOK_ID, title: "Dune", author: "Frank Herbert", status: "AVAILABLE" } });
-  expect(transaction.run).toHaveBeenCalledTimes(1);
+  expect(transaction.write).toHaveBeenCalledTimes(1);
+  expect(transaction.read).not.toHaveBeenCalled();
   expect(bookRepository.add).toHaveBeenCalledWith({ id: BOOK_ID, title: "Dune", author: "Frank Herbert", status: "AVAILABLE" });
   expect(bookEventRepository.add).toHaveBeenCalledWith(expect.objectContaining({ bookId: BOOK_ID, kind: "CREATED" }));
 });
@@ -50,7 +52,8 @@ it.each([
       fieldViolations: [expect.objectContaining({ field })],
     }),
   });
-  expect(transaction.run).not.toHaveBeenCalled();
+  expect(transaction.write).not.toHaveBeenCalled();
+  expect(transaction.read).not.toHaveBeenCalled();
   expect(bookRepository.add).not.toHaveBeenCalled();
   expect(bookEventRepository.add).not.toHaveBeenCalled();
 });
