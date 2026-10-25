@@ -6,7 +6,7 @@ How data is requested, how successful responses are returned, how errors are ret
 
 **Agreed by the human 2026-10-12.** This is the contract, on a par with [architecture.md](architecture.md). [bookhub/apps/library/](../bookhub/apps/library/) **conforms** to it; section 13 is kept as the history of the gap between the contract and the code on the day of agreement. **Decisions of 2026-10-19** — the uses of `ALREADY_EXISTS` and `ABORTED`, `id` in the create body, action routes, logs, the `catch` rule — were written into this document before the code and implemented from it. The operation key — the `Idempotency-Key` header on every command and the `OPERATION_KEY_REUSED` failure — is a part of the contract in force (§2, §5, §11); the mechanism is in [idempotency.md](idempotency.md).
 
-The basis is a production project: `github.com/mr-scrpt/email-platform-services`, branch `gsd/phase-44-campaign-definition-and-roster-materialization`. There this contract is **frozen by decision** — `.planning/adrs/ADR-api-response-error-canon.md` (accepted 2026-06-05, phases 33.1 and 33.4), decisions D-01…D-13. What follows is taken from there and rechecked against the code. The canon format of that project is not copied: what is taken here is the choice of standard and its consequences, not their text.
+Basis — RFC 9457: the standard for responses and errors was chosen from it; the shape of the error record and the order of accumulating and failing were taken from the GitLab and eshop samples.
 
 **The main rule from there, and it is also the rule of the human here:** invent nothing and **do not cut down the chosen standard for convenience**. One external standard, implemented in full.
 
@@ -60,7 +60,7 @@ const APP_ERROR_CODE_TO_GRPC: Record<AppErrorCode, GrpcStatus> = { VALIDATION_FA
 
 | Field | What it is | How it is filled in production |
 |---|---|---|
-| `type` | an identifying mark of the **kind** of error, by which the client distinguishes it by machine | `urn:email-platform:error/<reason>`; for a plain failure — `about:blank`, as the RFC dictates |
+| `type` | an identifying mark of the **kind** of error, by which the client tells errors apart by machine | `urn:bookhub:error/<reason>`; for a plain failure — `about:blank`, as the RFC prescribes |
 | `status` | HTTP code | from the table by error code |
 | `title` | short name of the error kind | from the table by code: `Validation failed`, `Resource not found`… |
 | `detail` | what happened in this particular case | the error text |
@@ -451,6 +451,6 @@ What had to be done in the code on the day of approval for the project to match 
 
 ## 14. Sources
 
-- `.planning/adrs/ADR-api-response-error-canon.md` of the production project (accepted 2026-06-05, decisions D-01…D-13) — the choice of standard, the shape of the error record, where the checks live, and the order of accumulation and failure.
+- RFC 9457 Problem Details; GitLab and eshop are samples of the shape of the error record and of the order of accumulation and failure.
 - Code: `packages/kernel/src/{errors,app-errors,pipeline,field-reasons,error-reasons,assembly,to-field-violations}.ts`; `packages/foundation/src/external/pagination/*`; `packages/foundation/src/external/errors/{http-replier,problem-details,status-details,grpc-to-http.filter}.ts`; `packages/foundation/src/external/persistence/{read-spec,scoped-read}.ts`; `apps/gateway/src/infrastructure/inbound/rest/audience/groups/*`; `apps/audience/src/{application/use-cases/create-group.use-case.ts,domain/group/*}`.
 - Google AIP-193 Errors; `google/rpc/{status,code,error_details}.proto`; RFC 9457 Problem Details; the gRPC error model.
