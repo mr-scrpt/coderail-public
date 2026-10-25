@@ -27,7 +27,7 @@
 - [x] **S05: Postgres на Drizzle и Docker** `risk:high` `depends:[S03,S04,S08]`
   > After this: `docker compose up -d` в bookhub/ поднимает Postgres и применяет миграции разовым сервисом migrate; в isolate приложение в контейнере отвечает на curl на 127.0.0.1:3000, в native — процессом на машине с PERSISTENCE=postgres и DATABASE_URL; postgres без DATABASE_URL отклоняется схемой, это случай в config-cases; `nx run @apps/library:"test:postgres"` проходит smoke с теми же ответами на базе по DATABASE_URL, под ролью приложения, в своей базе прогона; машинерия пакета на настоящей базе показывает повтор при 40001 и ABORTED после исчерпания попыток; роль приложения не создаёт таблиц; при недоступной базе задача падает с понятной ошибкой
 
-- [ ] **S06: Ключ операции** `risk:high` `depends:[S04,S05]`
+- [x] **S06: Ключ операции** `risk:high` `depends:[S04,S05]`
   > After this: smoke на memory, pglite и postgres проходит новые случаи: повтор с тем же Idempotency-Key отдаёт тот же ответ без второй записи, тот же ключ с другим телом даёт 400 OPERATION_KEY_REUSED, без ключа 400 VALIDATION_FAILED FIELD_REQUIRED; проверки OperationKeys в каждом пакете показывают claim, повтор, занятый ключ, срок 24 часа и уборку
 
 - [ ] **S07: Документы и общая приёмка** `risk:low` `depends:[S01,S02,S03,S04,S05,S06,S08]`
@@ -47,4 +47,4 @@
 | S05 | @project/persistence-postgres (POSTGRES_DB, транзакция с повтором 40001/40P01), вариант postgres с обязательным DATABASE_URL, compose.yaml, Testcontainers, наборы postgres-*, test:postgres | S03, S04 (форма пакета Drizzle) |
 | S06 | Договор OperationKeys, OPERATION_KEYS и срок 24 часа в ядре; три реализации; заголовок Idempotency-Key → operationKey; роль claim; OPERATION_KEY_REUSED; уборка по @Interval | S04, S05 |
 | S07 | Документы, README, общая приёмка | S01–S06 |
-<!-- gsd:state-version=594:1 -->
+<!-- gsd:state-version=615:1 -->

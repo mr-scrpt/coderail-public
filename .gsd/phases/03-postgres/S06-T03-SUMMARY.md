@@ -89,4 +89,4 @@ postgres: те же файлы с префиксом Postgres (POSTGRES_OPERATIO
 - `bookhub/apps/library/migrations/pglite/20261025104500_processed_operations/snapshot.json`
 - `bookhub/apps/library/migrations/postgres/20261025104500_processed_operations/migration.sql`
 - `bookhub/apps/library/migrations/postgres/20261025104500_processed_operations/snapshot.json`
-<!-- gsd:state-version=594:1 -->
+<!-- gsd:state-version=615:1 -->

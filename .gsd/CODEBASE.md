@@ -1,7 +1,7 @@
 # Codebase Map
 
-Generated: 2026-10-25T10:56:11Z | Files: 500 | Described: 0/500
-<!-- gsd:codebase-meta {"generatedAt":"2026-10-25T10:56:11Z","fingerprint":"2e5a436a5b95818ed7afaa50368a3e3c3525805a","fileCount":500,"truncated":true} -->
+Generated: 2026-10-25T13:14:13Z | Files: 500 | Described: 0/500
+<!-- gsd:codebase-meta {"generatedAt":"2026-10-25T13:14:13Z","fingerprint":"557fbd23e072d4c9276cd6b120ac5caaf4a548fb","fileCount":500,"truncated":true} -->
 Note: Truncated to first 500 files. Run with higher --max-files to include all.
 
 ### (root)/
@@ -68,6 +68,10 @@ Note: Truncated to first 500 files. Run with higher --max-files to include all.
 - `bookhub/apps/library/src/bootstrap/config/env.schema-config.ts`
 - `bookhub/apps/library/src/bootstrap/config/persistence.constant-tuning.ts`
 - `bookhub/apps/library/src/bootstrap/config/server.constant-tuning.ts`
+
+### bookhub/apps/library/src/bootstrap/schedule/
+- `bookhub/apps/library/src/bootstrap/schedule/operation-keys.task-schedule.ts`
+- `bookhub/apps/library/src/bootstrap/schedule/schedule.module-schedule.ts`
 
 ### bookhub/apps/library/src/modules/book/
 - `bookhub/apps/library/src/modules/book/book.module.ts`
@@ -498,6 +502,9 @@ Note: Truncated to first 500 files. Run with higher --max-files to include all.
 - `bookhub/apps/library/test/unit/bootstrap/config/__snapshots__/env.schema-config/postgres-without-database-url.txt`
 - `bookhub/apps/library/test/unit/bootstrap/config/__snapshots__/env.schema-config/unknown-persistence.txt`
 
+### bookhub/apps/library/test/unit/bootstrap/schedule/
+- `bookhub/apps/library/test/unit/bootstrap/schedule/operation-keys.task-schedule.test.ts`
+
 ### bookhub/apps/library/test/unit/modules/book/application/commands/
 - `bookhub/apps/library/test/unit/modules/book/application/commands/create-book.command-handler.test.ts`
 - `bookhub/apps/library/test/unit/modules/book/application/commands/withdraw-book.command-handler.test.ts`
@@ -684,4 +691,4 @@ Note: Truncated to first 500 files. Run with higher --max-files to include all.
 - `spike/expected.json`
 
 ### spike/files/
-- *(91 files: 91 .ts)*
+- *(88 files: 88 .ts)*

@@ -75,4 +75,4 @@ blocker_discovered: false
 - `bookhub/packages/persistence/memory/src/memory-persistence.module.ts`
 - `bookhub/packages/persistence/memory/src/index.ts`
 - `bookhub/packages/persistence/memory/package.json`
-<!-- gsd:state-version=594:1 -->
+<!-- gsd:state-version=615:1 -->

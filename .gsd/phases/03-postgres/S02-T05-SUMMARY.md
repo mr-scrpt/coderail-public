@@ -77,4 +77,4 @@ nx run-many -t build lint test из bookhub/ без кэша зелёный: 5 �
 - `docs/architecture.md`
 - `bookhub/README.md`
 - `bookhub/apps/library/README.md`
-<!-- gsd:state-version=594:1 -->
+<!-- gsd:state-version=615:1 -->

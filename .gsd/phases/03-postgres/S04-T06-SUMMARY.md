@@ -86,4 +86,4 @@ Unit-эталоны созданы и сверены (test:unit). test:config: 9
 - `bookhub/apps/library/test/unit/bootstrap/config/__snapshots__/env.schema-config/data-dir-in-use.txt`
 - `bookhub/apps/library/test/unit/bootstrap/config/__snapshots__/env.schema-config/data-dir-lock-lost.txt`
 - `bookhub/apps/library/test/unit/__snapshots__/app/pending-migrations.txt`
-<!-- gsd:state-version=594:1 -->
+<!-- gsd:state-version=615:1 -->

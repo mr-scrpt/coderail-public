@@ -71,4 +71,4 @@ Verify-команда плана выполнена по частям, кажд�
 ## Files Created/Modified
 
 - `docs/architecture.md`
-<!-- gsd:state-version=594:1 -->
+<!-- gsd:state-version=615:1 -->

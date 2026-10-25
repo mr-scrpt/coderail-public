@@ -95,4 +95,4 @@ docker compose config --quiet — ok. nx run-many -t build lint test:unit test:c
 - `bookhub/apps/library/test/config/migrate.test.ts`
 - `bookhub/apps/library/.env.example`
 - `docs/architecture.md`
-<!-- gsd:state-version=594:1 -->
+<!-- gsd:state-version=615:1 -->

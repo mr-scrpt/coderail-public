@@ -278,4 +278,4 @@ Verify-команда плана выполнена по частям, отде�
 - `docs/architecture.md`
 - `docs/idempotency.md`
 - `docs/wire-contract.md`
-<!-- gsd:state-version=594:1 -->
+<!-- gsd:state-version=615:1 -->

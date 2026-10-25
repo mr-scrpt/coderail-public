@@ -63,4 +63,4 @@ cd bookhub && pnpm nx run-many -t build lint test: 30/30 целей зелёны
 - `bookhub/apps/library/test/e2e/support/command.ts`
 - `bookhub/apps/library/test/e2e/loan.test.ts`
 - `bookhub/apps/library/test/e2e/book.test.ts`
-<!-- gsd:state-version=599:1 -->
+<!-- gsd:state-version=615:1 -->

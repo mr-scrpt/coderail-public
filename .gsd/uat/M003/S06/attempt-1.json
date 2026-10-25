@@ -1,0 +1,151 @@
+{
+  "runId": "uat:M003:S06:attempt-1",
+  "attempt": 1,
+  "milestoneId": "M003",
+  "sliceId": "S06",
+  "uatType": "runtime-executable",
+  "verdict": "PASS",
+  "gateVerdict": "pass",
+  "evaluatedAt": "2026-10-25T13:17:05.572Z",
+  "worktreeRoot": "/home/mr/Hellkitchen/selfspace/coderail-pi",
+  "sourceRevision": "sha256:c1dedcd75209d30329e9f68062dd842f587527b435300a99a9a0567bfbb7a6c3",
+  "browserToolsPresented": false,
+  "modePolicy": {
+    "browserTools": false,
+    "partialEligible": false,
+    "passWithHumanFollowUp": false,
+    "requiredAnyModes": [
+      "runtime"
+    ]
+  },
+  "checks": [
+    {
+      "id": "step1",
+      "description": "nx run-many -t build lint test в bookhub/ — все задачи зелёные",
+      "mode": "runtime",
+      "result": "PASS",
+      "evidence": [
+        {
+          "kind": "gsd_uat_exec",
+          "ref": "8e844352-81c1-403e-aa32-498653ae66a4"
+        }
+      ],
+      "notes": "exit 0, 30 задач."
+    },
+    {
+      "id": "step2",
+      "description": "Повтор команды с тем же Idempotency-Key и телом на memory/pglite/postgres отдаёт тот же ответ без второй записи",
+      "mode": "runtime",
+      "result": "PASS",
+      "evidence": [
+        {
+          "kind": "gsd_uat_exec",
+          "ref": "f51fba5e-ceb0-4cf7-8b83-12ca42c59386"
+        }
+      ],
+      "notes": "e2e loan.test.ts: same key 201, padded body, parallel, return/renew; test:memory, test:pglite, test:postgres — 14 файлов, 264 теста, все зелёные."
+    },
+    {
+      "id": "step3",
+      "description": "Тот же ключ с другим телом — 400 FAILED_PRECONDITION OPERATION_KEY_REUSED",
+      "mode": "runtime",
+      "result": "PASS",
+      "evidence": [
+        {
+          "kind": "gsd_uat_exec",
+          "ref": "f51fba5e-ceb0-4cf7-8b83-12ca42c59386"
+        }
+      ],
+      "notes": "e2e 'POST /loans same key other body 400' зелёный на трёх хранилищах."
+    },
+    {
+      "id": "step4",
+      "description": "Без заголовка и с ключом не UUID — 400 VALIDATION_FAILED с Idempotency-Key: FIELD_REQUIRED и INVALID_UUID",
+      "mode": "runtime",
+      "result": "PASS",
+      "evidence": [
+        {
+          "kind": "gsd_uat_exec",
+          "ref": "f51fba5e-ceb0-4cf7-8b83-12ca42c59386"
+        }
+      ],
+      "notes": "e2e 'without Idempotency-Key 400' и 'not UUID 400' зелёные на трёх хранилищах."
+    },
+    {
+      "id": "edge",
+      "description": "Граничные случаи: срок 24 ч, ключ другой операции, откат claim при отказе",
+      "mode": "runtime",
+      "result": "PASS",
+      "evidence": [
+        {
+          "kind": "gsd_uat_exec",
+          "ref": "029de5ea-17b5-47bb-91cd-4995fb406790"
+        },
+        {
+          "kind": "gsd_uat_exec",
+          "ref": "f51fba5e-ceb0-4cf7-8b83-12ca42c59386"
+        }
+      ],
+      "notes": "Юнит-тесты истечения срока и очистки; e2e 'key of another operation 200' и 'same key after refusal 201'."
+    }
+  ],
+  "presentation": {
+    "surface": "mcp",
+    "presentedTools": [
+      "gsd_uat_exec",
+      "gsd_uat_result_save",
+      "gsd_resume",
+      "gsd_milestone_status",
+      "gsd_journal_query",
+      "find",
+      "glob",
+      "grep",
+      "ls",
+      "read"
+    ],
+    "blockedTools": [
+      {
+        "name": "edit",
+        "reason": "forbidden during run-uat"
+      },
+      {
+        "name": "write",
+        "reason": "forbidden during run-uat"
+      },
+      {
+        "name": "gsd_exec",
+        "reason": "forbidden during run-uat"
+      },
+      {
+        "name": "gsd_summary_save",
+        "reason": "forbidden during run-uat"
+      },
+      {
+        "name": "gsd_save_gate_result",
+        "reason": "forbidden during run-uat"
+      },
+      {
+        "name": "search-the-web",
+        "reason": "forbidden during run-uat"
+      },
+      {
+        "name": "WebSearch",
+        "reason": "forbidden during run-uat"
+      },
+      {
+        "name": "Bash",
+        "reason": "forbidden during run-uat"
+      },
+      {
+        "name": "Write",
+        "reason": "forbidden during run-uat"
+      },
+      {
+        "name": "Edit",
+        "reason": "forbidden during run-uat"
+      }
+    ],
+    "toolPresentationPlanId": "run-uat/default-v1"
+  },
+  "notes": "build/lint/test зелёные, e2e (повтор, переиспользование ключа, валидация заголовка) проходят на memory, pglite и postgres (264/264)."
+}

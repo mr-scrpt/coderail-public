@@ -64,4 +64,4 @@ None.
 - `bookhub/apps/library/test/unit/bootstrap/config/__snapshots__/env.schema-config/unknown-persistence.txt`
 - `bookhub/apps/library/test/unit/bootstrap/config/__snapshots__/env.schema-config/invalid-port.txt`
 - `bookhub/apps/library/test/contract/support/persistence-variant.ts`
-<!-- gsd:state-version=594:1 -->
+<!-- gsd:state-version=615:1 -->

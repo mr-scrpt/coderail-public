@@ -156,4 +156,4 @@ Smoke на трёх хранилищах прошёл с ключом в каж�
 - `bookhub/apps/library/test/e2e/support/command.ts`
 - `bookhub/apps/library/test/e2e/book.test.ts`
 - `bookhub/apps/library/test/e2e/loan.test.ts`
-<!-- gsd:state-version=594:1 -->
+<!-- gsd:state-version=615:1 -->

@@ -94,4 +94,4 @@ PASS - Обе команды UAT завершились с кодом 0 на п�
 ## Gate
 
 Aggregate UAT gate saved as pass.
-<!-- gsd:state-version=562:1 -->
+<!-- gsd:state-version=607:1 -->

@@ -59,4 +59,4 @@ cd bookhub && npx nx run-many -t build lint test (25 задач, 6 проект�
 - `docs/idempotency.md`
 - `bookhub/apps/library/README.md`
 - `.claude/skills/symmetry/examples.md`
-<!-- gsd:state-version=594:1 -->
+<!-- gsd:state-version=615:1 -->

@@ -63,4 +63,4 @@ blocker_discovered: false
 - `bookhub/packages/persistence/pglite/src/index.ts`
 - `bookhub/packages/persistence/pglite/test/unit/pglite-table.test.ts`
 - `bookhub/packages/persistence/pglite/test/unit/pglite-page.test.ts`
-<!-- gsd:state-version=594:1 -->
+<!-- gsd:state-version=615:1 -->

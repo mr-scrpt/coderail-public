@@ -88,4 +88,4 @@ PASS - Сборка, запуск с PERSISTENCE=memory, отказы при н�
 ## Gate
 
 Aggregate UAT gate saved as pass.
-<!-- gsd:state-version=485:1 -->
+<!-- gsd:state-version=607:1 -->

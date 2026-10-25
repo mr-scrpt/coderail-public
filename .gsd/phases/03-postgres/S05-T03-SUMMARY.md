@@ -69,4 +69,4 @@ src/postgres-persistence.module.ts — PostgresPersistenceModule.register(option
 - `bookhub/packages/persistence/postgres/src/postgres-persistence.module.ts`
 - `bookhub/packages/persistence/postgres/src/index.ts`
 - `bookhub/packages/persistence/postgres/test/postgres/postgres-transaction.test.ts`
-<!-- gsd:state-version=594:1 -->
+<!-- gsd:state-version=615:1 -->

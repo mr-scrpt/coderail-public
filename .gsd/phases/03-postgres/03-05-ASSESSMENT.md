@@ -100,4 +100,4 @@ One or more checks are marked `NEEDS-HUMAN` and require a person to validate:
 
 - Validate the work here: /home/mr/Hellkitchen/selfspace/coderail-pi
 - Follow the UAT checklist at: .gsd/phases/03-postgres/03-05-UAT.md
-<!-- gsd:state-version=551:1 -->
+<!-- gsd:state-version=607:1 -->
