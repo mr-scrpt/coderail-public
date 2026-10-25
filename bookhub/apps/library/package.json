@@ -92,7 +92,11 @@
       },
       "test:postgres": {
         "dependsOn": [
-          "^build"
+          "^build",
+          {
+            "target": "check:env:native",
+            "projects": "bookhub"
+          }
         ],
         "cache": false,
         "executor": "nx:run-commands",
@@ -104,7 +108,11 @@
       },
       "test:config": {
         "dependsOn": [
-          "build"
+          "build",
+          {
+            "target": "check:env:native",
+            "projects": "bookhub"
+          }
         ],
         "cache": false,
         "executor": "nx:run-commands",

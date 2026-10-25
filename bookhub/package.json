@@ -12,7 +12,9 @@
     "stop:isolate": "nx run bookhub:\"stop:isolate\"",
     "stop:all": "nx run bookhub:\"stop:all\"",
     "check:idempotency": "nx run bookhub:\"check:idempotency\"",
-    "check:all": "nx run bookhub:\"check:all\""
+    "check:all": "nx run bookhub:\"check:all\"",
+    "check:env:native": "nx run bookhub:\"check:env:native\"",
+    "check:env:isolate": "nx run bookhub:\"check:env:isolate\""
   },
   "devDependencies": {
     "@nx/eslint-plugin": "24.0.0",
@@ -43,6 +45,10 @@
         "executor": "nx:run-commands",
         "cache": false,
         "dependsOn": [
+          {
+            "target": "check:env:native",
+            "projects": "bookhub"
+          },
           "start:infra",
           "@apps/library:build"
         ],
@@ -57,7 +63,13 @@
         "cache": false,
         "options": {
           "command": "docker compose --profile isolate up -d --build --wait"
-        }
+        },
+        "dependsOn": [
+          {
+            "target": "check:env:isolate",
+            "projects": "bookhub"
+          }
+        ]
       },
       "check:all": {
         "executor": "nx:run-commands",
@@ -70,7 +82,17 @@
             "docker compose --profile isolate up -d --build --wait",
             "curl -fsS -o /dev/null 'http://127.0.0.1:3000/books?pageSize=20&pageToken=&skip=0&sortKey=title&sortDir=asc'"
           ]
-        }
+        },
+        "dependsOn": [
+          {
+            "target": "check:env:native",
+            "projects": "bookhub"
+          },
+          {
+            "target": "check:env:isolate",
+            "projects": "bookhub"
+          }
+        ]
       },
       "stop:all": {
         "executor": "nx:run-commands",
@@ -98,6 +120,20 @@
         "cache": false,
         "options": {
           "command": "bash scripts/check-idempotency.sh"
+        }
+      },
+      "check:env:native": {
+        "executor": "nx:run-commands",
+        "cache": false,
+        "options": {
+          "command": "bash scripts/check-env.sh native"
+        }
+      },
+      "check:env:isolate": {
+        "executor": "nx:run-commands",
+        "cache": false,
+        "options": {
+          "command": "bash scripts/check-env.sh isolate"
         }
       }
     }
