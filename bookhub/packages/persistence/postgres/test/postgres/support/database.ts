@@ -9,7 +9,7 @@ const RUN_PREFIX = "persistence_postgres_test";
 export function migrationDatabaseUrl(): string {
   const url = process.env[MIGRATION_DATABASE_VARIABLE];
   if (url === undefined || url === "") {
-    throw new Error(`${MIGRATION_DATABASE_VARIABLE} is not set — set it in bookhub/.env`);
+    throw new Error(`${MIGRATION_DATABASE_VARIABLE} is not set — set it in bookhub/.env.native`);
   }
   return url;
 }

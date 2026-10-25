@@ -9,11 +9,11 @@ import { PERSISTENCE_MIGRATIONS } from "@apps/library/bootstrap/config/persisten
 const MIGRATION_DATABASE_VARIABLE = "MIGRATION_DATABASE_URL";
 const RUN_PREFIX = "library_test";
 // The same grants file that the compose init script runs: run databases get the same role privileges as the library database.
-const DATABASE_GRANTS = fileURLToPath(new URL("../../../../docker/postgres/database-grants.sql", import.meta.url));
+const DATABASE_GRANTS = fileURLToPath(new URL("../../../../infra/postgres/database-grants.sql", import.meta.url));
 
 const postgresUrl = z.url({ protocol: /^postgres(ql)?$/ });
 
-// Both addresses come from bookhub/.env via Nx; no defaults: without an address the run fails instead of being skipped.
+// Both addresses come from bookhub/.env.native via Nx; no defaults: without an address the run fails instead of being skipped.
 const runEnvSchema = z.object({
   DATABASE_URL: postgresUrl,
   [MIGRATION_DATABASE_VARIABLE]: postgresUrl,

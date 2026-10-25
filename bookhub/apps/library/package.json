@@ -89,6 +89,30 @@
           "test:postgres",
           "test:config"
         ]
+      },
+      "test:postgres": {
+        "dependsOn": [
+          "^build"
+        ],
+        "cache": false,
+        "executor": "nx:run-commands",
+        "options": {
+          "envFile": ".env.native",
+          "cwd": "apps/library",
+          "command": "pnpm run test:postgres"
+        }
+      },
+      "test:config": {
+        "dependsOn": [
+          "build"
+        ],
+        "cache": false,
+        "executor": "nx:run-commands",
+        "options": {
+          "envFile": ".env.native",
+          "cwd": "apps/library",
+          "command": "pnpm run test:config"
+        }
       }
     }
   }

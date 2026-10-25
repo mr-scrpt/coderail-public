@@ -53,6 +53,18 @@
         "dependsOn": [
           "test:postgres"
         ]
+      },
+      "test:postgres": {
+        "dependsOn": [
+          "^build"
+        ],
+        "cache": false,
+        "executor": "nx:run-commands",
+        "options": {
+          "envFile": ".env.native",
+          "cwd": "packages/persistence/postgres",
+          "command": "pnpm run test:postgres"
+        }
       }
     }
   }

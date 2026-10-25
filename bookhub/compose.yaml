@@ -1,4 +1,5 @@
-# Infrastructure of bookhub (D105). Passwords are taken from bookhub/.env, the sample is .env.example.
+# Infrastructure of bookhub (D105). Passwords are taken from bookhub/.env, app settings in the container from
+# bookhub/.env.isolate; samples are .env.example and .env.isolate.example. There are no values in this file, only references.
 # Without a profile: the database and the one-off migrate service; native opens the database to processes on the machine,
 # isolate runs the app in a container, debug adds a debugger and network tools.
 name: bookhub
@@ -15,13 +16,13 @@ services:
     image: postgres:18.6
     environment:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set it in bookhub/.env}
-      LIBRARY_MIGRATOR_PASSWORD: ${LIBRARY_MIGRATOR_PASSWORD:?set it in bookhub/.env}
-      LIBRARY_APP_PASSWORD: ${LIBRARY_APP_PASSWORD:?set it in bookhub/.env}
+      LIBRARY_MIGRATOR_DB_PASSWORD: ${LIBRARY_MIGRATOR_DB_PASSWORD:?set it in bookhub/.env}
+      LIBRARY_APP_DB_PASSWORD: ${LIBRARY_APP_DB_PASSWORD:?set it in bookhub/.env}
     volumes:
       # Since version 18 the image stores data in /var/lib/postgresql/<major>/docker, the volume is mounted on the parent.
       - postgres-data:/var/lib/postgresql
-      - ./docker/postgres/init:/docker-entrypoint-initdb.d:ro
-      - ./docker/postgres/database-grants.sql:/opt/bookhub/database-grants.sql:ro
+      - ./infra/postgres/init:/docker-entrypoint-initdb.d:ro
+      - ./infra/postgres/database-grants.sql:/opt/bookhub/database-grants.sql:ro
     healthcheck:
       # Over TCP, not the socket: the temporary init server listens only on the socket,
       # and a socket check would consider the database ready before the roles and the library database are created.
@@ -51,9 +52,10 @@ services:
   migrate:
     <<: *library-image
     command: ["node", "dist/src/migrate.js"]
+    env_file: .env.isolate
     environment:
-      PERSISTENCE: postgres
-      DATABASE_URL: postgres://library_migrator:${LIBRARY_MIGRATOR_PASSWORD:?set it in bookhub/.env}@postgres:5432/library
+      # Overrides DATABASE_URL from .env.isolate: migrations run under their own role.
+      DATABASE_URL: postgres://library_migrator:${LIBRARY_MIGRATOR_DB_PASSWORD:?set it in bookhub/.env}@postgres:5432/library
     depends_on:
       postgres:
         condition: service_healthy
@@ -64,11 +66,7 @@ services:
   library:
     <<: *library-image
     profiles: [isolate, debug]
-    environment: &library-environment
-      PERSISTENCE: postgres
-      HOST: 0.0.0.0
-      PORT: "3000"
-      DATABASE_URL: postgres://library_app:${LIBRARY_APP_PASSWORD:?set it in bookhub/.env}@postgres:5432/library
+    env_file: &library-env-file .env.isolate
     ports:
       - "127.0.0.1:3000:3000"
     depends_on:
@@ -86,7 +84,7 @@ services:
     <<: *library-image
     profiles: [debug]
     command: ["node", "--inspect=0.0.0.0:9229", "dist/src/main.js"]
-    environment: *library-environment
+    env_file: *library-env-file
     ports:
       - "127.0.0.1:3001:3000"
       - "127.0.0.1:9229:9229"

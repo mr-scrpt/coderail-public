@@ -72,6 +72,8 @@ lpt[1-9].*
 .env
 .env.*
 !.env.example
+!.env.native.example
+!.env.isolate.example
 node_modules/
 .next/
 dist/
