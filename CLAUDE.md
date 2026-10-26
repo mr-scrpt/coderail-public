@@ -9,3 +9,7 @@ The same question (is there a record, get one, get a list, write, refuse) is sol
 ## Strictly by GSD
 
 Any change to project files happens only inside GSD work — a `/gsd` or `/gsd auto` step, `/gsd quick`, `/gsd debug` — even a one-line change; a manual edit outside it is forbidden. Within a task the executor does what is written in its plan and does not decide for the human: an unclear spot means stopping with a question to the human, and a deviation from the plan is allowed only on the human's direct word and with a note in the task result: what was done off-plan, on whose word and why.
+
+## No comments
+
+There are no comments in code: the name, the type and the test say what the code does, and the reason for a decision that cannot be read from the code is written in one sentence in the relevant section of `docs/architecture.md`, without decision or task numbers. The only exceptions are the service directives `eslint-disable`, `eslint-enable` and `@ts-expect-error`; the explanation after the directive stays. The ban is enforced by the ESLint rule `local/no-comments` in `bookhub/eslint-rules/no-comments.mjs`: a comment fails `npx nx run-many -t lint`.

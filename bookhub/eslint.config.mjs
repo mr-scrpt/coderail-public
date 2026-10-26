@@ -1,19 +1,18 @@
 import nx from "@nx/eslint-plugin";
 import tsParser from "@typescript-eslint/parser";
 import boundaries from "eslint-plugin-boundaries";
+import { noComments } from "./eslint-rules/no-comments.mjs";
 
 const LAYERS = ["domain", "application", "infrastructure", "api"];
 const OWN_LAYERS = ["domain", "application", "infrastructure"];
 const SAME_MODULE = { module: "{{ from.element.captured.module }}" };
 const ANY_LOCAL = { module: { origin: "local" } };
 const ANY_PACKAGE = { module: { origin: ["external", "core"] } };
-// Apps of the project: each has its own block forbidding a foreign app (app-entry), below.
 const APPS = ["library"];
 const PACKAGE_ENTRY = {
   group: ["@packages/*/**"],
   message: "project-entry: an @packages/* package is imported only through the entry point",
 };
-// The testing subpath is also open to app tests: the entry point of the package test harness (D104); src does not take it.
 const PACKAGE_TESTING_ENTRY = {
   group: ["@packages/*/**", "!@packages/*/testing"],
   message: "project-entry: an @packages/* package is imported only through the entry point, by tests also through the testing subpath",
@@ -35,6 +34,18 @@ export default [
     ],
   },
   {
+    files: ["**/*.{ts,mts,mjs}"],
+    languageOptions: {
+      parser: tsParser,
+    },
+    plugins: {
+      local: { rules: { "no-comments": noComments } },
+    },
+    rules: {
+      "local/no-comments": "error",
+    },
+  },
+  {
     files: ["**/*.ts"],
     languageOptions: {
       parser: tsParser,
@@ -47,7 +58,6 @@ export default [
         "error",
         {
           enforceBuildableLibDependency: false,
-          // The @apps/<app>/… alias leads to the src of the app itself, not to another project; a foreign app is forbidden by app-entry.
           allow: APPS.map((app) => `@apps/${app}/**`),
           depConstraints: [
             { sourceTag: "scope:core", onlyDependOnLibsWithTags: [] },
@@ -186,11 +196,8 @@ export default [
       "no-restricted-imports": ["error", { patterns: [PACKAGE_ENTRY] }],
     },
   },
-  // The own app is taken by the @apps/<own>/… alias, a foreign one in no way. The no-restricted-imports rule is replaced entirely,
-  // so the prohibition of deep package import is repeated here; for test/ it comes with its own testing subpath.
   ...APPS.flatMap((app) => [
     { files: [`apps/${app}/**/*.ts`], rules: appImports(app, PACKAGE_ENTRY) },
-    // Layer samples live in test/ but are linted as src.
     {
       files: [`apps/${app}/test/**/*.ts`],
       ignores: [`apps/${app}/test/architecture/cases/**`],

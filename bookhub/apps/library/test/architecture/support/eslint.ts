@@ -7,14 +7,14 @@ import { expect } from "vitest";
 export const WORKSPACE_ROOT = path.resolve(import.meta.dirname, "../../../../..");
 const CASES_ROOT = path.resolve(import.meta.dirname, "../cases");
 
-export type CaseLevel = "layers" | "workspace" | "docs";
+export type CaseLevel = "layers" | "workspace" | "docs" | "comments";
+
+const CODE_FILE = /\.(ts|mts|mjs)$/;
 
 export interface Violation {
-  // The file path relative to the sample directory.
   file: string;
   line: number;
   ruleId: string;
-  // The start of the first line of the message.
   message: string;
 }
 
@@ -22,13 +22,10 @@ export function violation(file: string, line: number, ruleId: string, message: s
   return { file, line, ruleId, message };
 }
 
-// The Nx rule takes the workspace root from process.cwd(), not from the cwd option of ESLint (L002), so
-// the linter runs from the bookhub root computed from this file, not from the launch directory.
 export function enterWorkspace(): void {
   process.chdir(WORKSPACE_ROOT);
 }
 
-// The project graph is rebuilt rather than taken from the .nx cache: without a graph the Nx rule silently skips the file.
 export async function buildProjectGraph(): Promise<void> {
   await createProjectGraphAsync({ exitOnError: false });
 }
@@ -44,7 +41,7 @@ export function caseNames(level: CaseLevel): string[] {
 function caseFiles(dir: string): string[] {
   return fs
     .readdirSync(dir, { recursive: true, encoding: "utf8" })
-    .filter((file) => file.endsWith(".ts"))
+    .filter((file) => CODE_FILE.test(file))
     .map((file) => file.split(path.sep).join("/"))
     .sort();
 }
@@ -57,16 +54,22 @@ function violationsOf(results: ESLint.LintResult[], fileOf: (result: ESLint.Lint
   );
 }
 
-// The files of a layers sample are linted at their real paths: the element patterns match the real src.
-export async function lintLayerCase(eslint: ESLint, name: string): Promise<Violation[]> {
-  const dir = path.join(CASES_ROOT, "layers", name);
+async function lintCaseOnOwnPaths(eslint: ESLint, level: CaseLevel, name: string): Promise<Violation[]> {
+  const dir = path.join(CASES_ROOT, level, name);
   const files = caseFiles(dir).map((file) => path.join(dir, file));
   expect(files, `sample ${name} without files`).not.toEqual([]);
   const results = await eslint.lintFiles(files);
   return violationsOf(results, (result) => path.relative(dir, result.filePath).split(path.sep).join("/"));
 }
 
-// The files of a workspace sample are linted as text at workspace paths: this is how the Nx rule sees them.
+export async function lintLayerCase(eslint: ESLint, name: string): Promise<Violation[]> {
+  return lintCaseOnOwnPaths(eslint, "layers", name);
+}
+
+export async function lintCommentCase(eslint: ESLint, name: string): Promise<Violation[]> {
+  return lintCaseOnOwnPaths(eslint, "comments", name);
+}
+
 export async function lintWorkspaceCase(eslint: ESLint, name: string): Promise<Violation[]> {
   const dir = path.join(CASES_ROOT, "workspace", name);
   const files = caseFiles(dir);
@@ -92,7 +95,6 @@ function escapeRegExp(text: string): string {
   return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
-// Zero violations where they are expected is a failure, not a silent success (lesson from the S01 acceptance).
 export function expectViolations(got: Violation[], expected: Violation[]): void {
   expect(got.length, "the sample produced no violations at all").toBeGreaterThan(0);
   expect(sorted(got)).toEqual(

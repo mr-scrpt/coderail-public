@@ -135,6 +135,12 @@
         "options": {
           "command": "bash scripts/check-env.sh isolate"
         }
+      },
+      "lint": {
+        "executor": "nx:run-commands",
+        "options": {
+          "command": "eslint eslint.config.mjs eslint-rules"
+        }
       }
     }
   }
