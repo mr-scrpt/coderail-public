@@ -26,7 +26,6 @@ it.each([
   expect(parsed.data).toEqual(expected);
 });
 
-// The failure text is checked against the golden file: it is the same text that main.ts prints.
 it.each([
   ["missing persistence", { HOST: "127.0.0.1", PORT: "3000" }, "missing-persistence.txt"],
   ["unknown persistence", { HOST: "127.0.0.1", PORT: "3000", PERSISTENCE: "sqlite" }, "unknown-persistence.txt"],
@@ -48,7 +47,6 @@ it.each([
   }
 });
 
-// The texts of the data folder lock, the unreachable database and the migration failure are the same as those printed by main.ts and migrate.ts.
 it.each([
   ["data directory in use", formatDataDirInUse("./.data/pglite"), "data-dir-in-use.txt"],
   ["data directory lock lost", formatDataDirLockLost("./.data/pglite"), "data-dir-lock-lost.txt"],

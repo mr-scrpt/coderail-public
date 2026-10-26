@@ -15,7 +15,6 @@ export const PGLITE_PERSISTENCE_OPTIONS = Symbol("PglitePersistenceOptions");
 
 export const PGLITE_DB = Symbol("PgliteDb");
 
-// A data folder without a lock: the database lives in process memory.
 const MEMORY_DATA_DIR = "memory://";
 
 export interface PglitePersistenceOptions {
@@ -31,7 +30,6 @@ export type PgliteTx = DrizzlePgliteTransaction<EmptyRelations>;
 
 export type PgliteExecutor = PgliteRoot | PgliteTx;
 
-// The adapter builds the selection conditions and order; the storage only computes the page slice.
 export interface PglitePageRead<R> {
   count(): Promise<number>;
   rows(limit: number, offset: number): Promise<R[]>;
@@ -66,7 +64,6 @@ export class PgliteDb {
     }
   }
 
-  // PGlite has one connection: from inside an open block, a query through root waits forever for the block to end.
   current(): PgliteExecutor {
     return this.openFrame()?.tx ?? this.root;
   }
@@ -123,7 +120,6 @@ async function lockDataDir(options: PglitePersistenceOptions): Promise<() => Pro
       options.onLockLost(options.dataDir);
     },
   });
-  // proper-lockfile no longer holds a lost lock, and there is nothing to release.
   return async () => {
     if (!lost) {
       await release();

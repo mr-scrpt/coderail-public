@@ -19,12 +19,10 @@ import {
   tempDataDir,
 } from "./support/process";
 
-// Margin beyond the lock threshold: starting node and bringing up the app after the folder has been taken over.
 const LOCK_TAKEOVER_MARGIN_MS = 5_000;
 
 afterEach(cleanup);
 
-// Configuration failure happens before Nest starts: exit code 1, stderr has only the schema text, no stack and no JSON.
 it.each([
   ["missing persistence", { HOST: "127.0.0.1", PORT: "3000" }],
   ["missing host", { PORT: "3000", PERSISTENCE: "memory" }],
@@ -64,7 +62,6 @@ async function startPglite(dir: string): Promise<{ started: ChildProcess; status
   return { started, status: await statusOf(started, `http://127.0.0.1:${port}/nope`) };
 }
 
-// Lagging database means a failure before NestFactory.create: exit code 1, stderr has only the list of migrations, no stack.
 it("main refuses pglite with pending migrations before the app starts", async () => {
   const dir = await tempDataDir();
 
@@ -99,7 +96,6 @@ it("main refuses a pglite directory in use by a running app", async () => {
   expect(result.stderr).not.toMatch(STACK_FRAME);
 }, 3 * START_TIMEOUT_MS);
 
-// After kill -9 nobody releases the lock: the next start takes over the folder once it is older than the threshold.
 it("main takes over a pglite directory after its holder was killed", async () => {
   const dir = await migratedDataDir();
   const first = await startPglite(dir);
@@ -117,7 +113,6 @@ it("main takes over a pglite directory after its holder was killed", async () =>
   expect(Date.now() - killedAt).toBeLessThan(PGLITE_LOCK.staleMs + LOCK_TAKEOVER_MARGIN_MS);
 }, 3 * PGLITE_LOCK.staleMs);
 
-// Lagging postgres database gives the same failure as pglite: exit code 1, stderr has only the list of migrations, no stack.
 it("main refuses postgres with pending migrations before the app starts", async () => {
   const { appUrl } = await emptyDatabase();
 
@@ -129,7 +124,6 @@ it("main refuses postgres with pending migrations before the app starts", async 
   expect(result.stderr).not.toMatch(STACK_FRAME);
 }, 2 * START_TIMEOUT_MS);
 
-// Migrations run under the migrations role, the app under the app role, as in compose.
 it("main starts with PERSISTENCE=postgres after db:migrate and stops on SIGTERM", async () => {
   const { migrationUrl, appUrl } = await emptyDatabase();
   expect(runSync(MIGRATE, { PERSISTENCE: "postgres", DATABASE_URL: migrationUrl }).status).toBe(0);

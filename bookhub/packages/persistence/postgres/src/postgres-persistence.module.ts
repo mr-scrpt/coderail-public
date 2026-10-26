@@ -7,7 +7,6 @@ import { PostgresMigrations } from "./postgres-migrations";
 import { PostgresOperationKeys } from "./postgres-operation-keys";
 import { PostgresTransaction } from "./postgres-transaction";
 
-// The pool is closed on app.close(), after the onModuleDestroy hooks of the other modules.
 @Module({})
 export class PostgresPersistenceModule implements OnApplicationShutdown {
   constructor(@Inject(POSTGRES_DB) private readonly db: PostgresDb) {}

@@ -6,7 +6,6 @@ import { VFile } from "vfile";
 import { expect, it } from "vitest";
 import { caseNames } from "./support/eslint";
 
-// The repository root is the same as in .remarkrc.mjs of the lint:docs task (D096).
 const REPO_ROOT = path.resolve(import.meta.dirname, "../../../../..");
 const CASES_ROOT = path.resolve(import.meta.dirname, "cases/docs");
 const MISSING_FILE = "missing-file";
@@ -14,11 +13,9 @@ const MISSING_FILE = "missing-file";
 interface Missing {
   line: number;
   column: number;
-  // The remark message text: the path is named as it is written in the link.
   reason: string;
 }
 
-// The same samples as in the former hand-written path check (D090): a broken path on line 5 of each doc.md.
 const cannotFind = (target: string): string => `Cannot find file \`${target}\``;
 
 const CASES: { name: string; expected: Missing[] }[] = [
@@ -49,7 +46,6 @@ it("a directory per sample, no extras", () => {
   expect(caseNames("docs")).toEqual(CASES.map((item) => item.name).sort());
 });
 
-// Zero messages where a broken link is expected is a failure, not a silent success.
 it.each(CASES)("$name", async ({ name, expected }) => {
   const got = await missingIn(name);
   expect(got.length, "the sample produced no messages at all").toBeGreaterThan(0);

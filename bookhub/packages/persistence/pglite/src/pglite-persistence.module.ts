@@ -7,7 +7,6 @@ import { PgliteMigrations } from "./pglite-migrations";
 import { PgliteOperationKeys } from "./pglite-operation-keys";
 import { PgliteTransaction } from "./pglite-transaction";
 
-// The database is closed and the folder is released on app.close(), after the onModuleDestroy hooks of the other modules.
 @Module({})
 export class PglitePersistenceModule implements OnApplicationShutdown {
   constructor(@Inject(PGLITE_DB) private readonly db: PgliteDb) {}

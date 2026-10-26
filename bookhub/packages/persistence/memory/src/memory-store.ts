@@ -50,7 +50,6 @@ export class MemoryTable<R extends { id: string }> {
     return ok(record);
   }
 
-  // Puts a row by its id over the previous one; constraints are checked against the other rows.
   put(record: R): Result<R> {
     const violation = this.violation(record, record.id);
     if (violation !== undefined) {

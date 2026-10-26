@@ -8,13 +8,9 @@ import type { Migrations } from "@packages/core";
 import { POSTGRES_DB, POSTGRES_PERSISTENCE_OPTIONS } from "./postgres-db";
 import type { PostgresDb, PostgresExecutor, PostgresPersistenceOptions, PostgresRoot } from "./postgres-db";
 
-// The session lock key shared by all processes that apply migrations to one database; no other code of the package takes it.
 const MIGRATION_LOCK_KEY = 2_026_102_400_001;
-// SQLSTATE insufficient_privilege: the role has no right to create objects.
 const INSUFFICIENT_PRIVILEGE = "42501";
 
-// Migrations are applied by a role without the right to create objects, for example the application role instead of the migrations role.
-// The server text names only the object (permission denied for database …): it has no address or password; cause is not stored.
 export class PostgresMigrationsDeniedError extends Error {
   constructor(readonly reason: string) {
     super(`Postgres refused migrations: ${reason}`);
@@ -22,8 +18,6 @@ export class PostgresMigrationsDeniedError extends Error {
   }
 }
 
-// drizzle-kit migrations are applied by the drizzle-orm migrator: drizzle-kit migrate would read its own config and environment itself.
-// Concurrent runs go one at a time under pg_advisory_lock, and pending is recomputed under it (Nomulus db/README.md:360-370).
 @Injectable()
 export class PostgresMigrations implements Migrations {
   constructor(
@@ -58,7 +52,6 @@ export class PostgresMigrations implements Migrations {
   }
 }
 
-// On an empty database the migrator journal does not exist yet: all local migrations are waiting to be applied.
 async function appliedNames(executor: PostgresExecutor): Promise<ReadonlySet<string>> {
   const journal = await executor.execute<{ journal: string | null }>(
     sql`select to_regclass('drizzle.__drizzle_migrations')::text as journal`,

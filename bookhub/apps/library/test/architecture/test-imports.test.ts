@@ -6,7 +6,6 @@ import { expect, it } from "vitest";
 const TEST_ROOT = path.resolve(import.meta.dirname, "..");
 const APP_ROOT = path.resolve(TEST_ROOT, "..");
 const SRC_ROOT = path.join(APP_ROOT, "src");
-// Violation samples are separate trees with their own src/, their paths are legitimate.
 const CASES_ROOT = path.join(TEST_ROOT, "architecture/cases");
 const SPECIFIER = /\b(?:from|import)\s*\(?\s*["']([^"']+)["']/g;
 
@@ -17,7 +16,6 @@ interface Manifest {
 }
 
 const MANIFEST = JSON.parse(fs.readFileSync(path.join(APP_ROOT, "package.json"), "utf8")) as Manifest;
-// Names a test may write: packages from the app package.json, Node, and the app itself via the alias.
 const KNOWN_PACKAGES = new Set([
   MANIFEST.name,
   ...Object.keys(MANIFEST.dependencies ?? {}),
@@ -26,13 +24,11 @@ const KNOWN_PACKAGES = new Set([
 
 const specifiersOf = (source: string): string[] => [...source.matchAll(SPECIFIER)].map((match) => match[1]);
 
-// A package name in the specifier: @scope/name or name.
 function packageName(specifier: string): string {
   const parts = specifier.split("/");
   return specifier.startsWith("@") ? parts.slice(0, 2).join("/") : parts[0];
 }
 
-// Relative paths that lead from a file into the app src: tests take src via the alias @apps/<app>/….
 export function relativeSrcImports(file: string, source: string): string[] {
   return specifiersOf(source).filter((specifier) => {
     if (!/^\.{1,2}(\/|$)/.test(specifier)) return false;
@@ -41,7 +37,6 @@ export function relativeSrcImports(file: string, source: string): string[] {
   });
 }
 
-// Specifiers that are neither among the app packages nor among the Node modules: a foreign alias (@library/…, #src/…, @apps/<other>/…).
 export function unknownAliasImports(source: string): string[] {
   return specifiersOf(source).filter((specifier) => {
     if (specifier.startsWith(".") || specifier.startsWith("node:")) return false;
@@ -52,7 +47,6 @@ export function unknownAliasImports(source: string): string[] {
 function testFiles(dir: string): string[] {
   return fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
     const full = path.join(dir, entry.name);
-    // Violation samples are in the detector test itself and in cases/: their specifiers are deliberately wrong.
     if (full === CASES_ROOT || full === import.meta.filename) return [];
     return entry.isDirectory() ? testFiles(full) : entry.name.endsWith(".ts") ? [full] : [];
   });
@@ -66,7 +60,6 @@ function offenders(find: (file: string, source: string) => string[]): string[] {
   );
 }
 
-// A detector that stays silent on a violation is a failure of the check itself, not a success.
 it("detector sees ../ in src", () => {
   const file = path.join(TEST_ROOT, "unit/modules/book/domain/book.entity.test.ts");
   const sample = 'import { Book } from "../../../../../src/modules/book/domain/book.entity";\nimport { x } from "./y";';

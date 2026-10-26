@@ -47,7 +47,6 @@ export const PGLITE_LOAN_GUARDS = {
       }),
   } satisfies PgliteGuard<typeof PGLITE_LOAN_TABLE, PgliteLoanRecord>,
   activeWithDueAt: (currentDueAt: string): PgliteGuard<typeof PGLITE_LOAN_TABLE, PgliteLoanRecord> => ({
-    // and() from drizzle is typed as SQL | undefined, but the condition needs SQL: the two comparisons are joined with a template.
     when: (table) => sql`${eq(table.status, "ACTIVE")} and ${eq(table.dueAt, new Date(currentDueAt))}`,
     otherwise: (record) =>
       AppErrors.aborted(`loan ${record.id} changed since it was read, read it again and retry`, {

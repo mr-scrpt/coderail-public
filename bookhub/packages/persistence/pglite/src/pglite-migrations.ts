@@ -6,7 +6,6 @@ import type { Migrations } from "@packages/core";
 import { PGLITE_DB, PGLITE_PERSISTENCE_OPTIONS } from "./pglite-db";
 import type { PgliteDb, PglitePersistenceOptions } from "./pglite-db";
 
-// drizzle-kit migrations are applied by the drizzle-orm migrator: drizzle-kit migrate would read its own config and environment itself.
 @Injectable()
 export class PgliteMigrations implements Migrations {
   constructor(
@@ -28,7 +27,6 @@ export class PgliteMigrations implements Migrations {
     return pending;
   }
 
-  // On an empty database the migrator journal does not exist yet: all local migrations are waiting to be applied.
   private async appliedNames(): Promise<ReadonlySet<string>> {
     const executor = this.db.current();
     const journal = await executor.execute<{ journal: string | null }>(

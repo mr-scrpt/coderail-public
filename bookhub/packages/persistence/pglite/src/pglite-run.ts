@@ -3,7 +3,6 @@ import { AppErrors, err, ok, ERROR_REASONS } from "@packages/core";
 import type { Result } from "@packages/core";
 import type { PgliteConstraints } from "./pglite-table";
 
-// SQLSTATE class 23 is an integrity violation: unique key, foreign key, check, exclusion.
 const INTEGRITY_VIOLATION_CLASS = "23";
 
 interface ConstraintViolation {
@@ -11,7 +10,6 @@ interface ConstraintViolation {
   readonly constraint: string;
 }
 
-// The only translation of database errors in the package: the name of the violated constraint is compared only here.
 export async function pgliteRun<T, R>(
   work: () => Promise<T>,
   record: R,

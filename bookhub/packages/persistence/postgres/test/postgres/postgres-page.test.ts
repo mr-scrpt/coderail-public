@@ -10,7 +10,6 @@ import { migrationDatabaseUrl, openRunDatabases } from "./support/database";
 
 const MACHINERY_DOMAIN = "machinery";
 const IDS = ["a", "b", "c", "d", "e"];
-// The same offset token 2 that encodeOffsetToken of the memory package gives.
 const OFFSET_2_TOKEN = "eyJ2IjoxLCJvZmZzZXQiOjJ9";
 const FOREIGN_TOKEN = "not-a-token";
 
@@ -20,7 +19,6 @@ let databases: PostgresRunDatabases;
 let filledUrl: string;
 const opened: PostgresDb[] = [];
 
-// A clone of the run template, one per file: the cases only read, and each DROP DATABASE waits for a server checkpoint.
 beforeAll(async () => {
   databases = await openRunDatabases();
   filledUrl = await databases.clone(migrationDatabaseUrl());

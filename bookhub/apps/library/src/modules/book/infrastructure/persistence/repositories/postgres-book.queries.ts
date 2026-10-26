@@ -31,7 +31,6 @@ export class PostgresBookQueries implements BookQueries {
           ),
     );
 
-    // Equal keys go in insertion order in either direction, like the stable sort of memory.
     const column = POSTGRES_BOOK_SORT_COLUMNS[query.sort.key];
     const direction = query.sort.direction === "asc" ? asc : desc;
 

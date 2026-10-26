@@ -170,7 +170,6 @@ it("transaction read opens a read only transaction and frees the queue", async (
     return ok(undefined);
   });
 
-  // 25006 is read_only_sql_transaction: the database itself rejected the write.
   await expect(refused).rejects.toMatchObject({ cause: { code: "25006" } });
   expect(await rowsOf(readOnlyDb)).toEqual([]);
   const next = await orStuck(readOnlyTransaction.write(async () => ok("next")));

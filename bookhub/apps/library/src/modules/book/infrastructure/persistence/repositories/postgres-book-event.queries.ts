@@ -17,7 +17,6 @@ export class PostgresBookEventQueries implements BookEventQueries {
   async listBookEvents(query: ListBookEventsQuery): Promise<Result<Page<BookEventView>>> {
     const filter = eq(POSTGRES_BOOK_EVENT_TABLE.bookId, query.bookId);
 
-    // Equal keys go in insertion order in the same direction as the key: in memory the index is multiplied by the direction.
     const column = POSTGRES_BOOK_EVENT_SORT_COLUMNS[query.sort.key];
     const direction = query.sort.direction === "asc" ? asc : desc;
 

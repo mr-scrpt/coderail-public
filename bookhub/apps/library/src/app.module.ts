@@ -41,7 +41,6 @@ const PERSISTENCE_MODULES: PersistenceModules = {
     }),
 };
 
-// The generic K ties a map row to its environment variant: over the union of variants the call does not resolve (TS #30581).
 function persistenceModuleOf<K extends PersistenceKind>(env: Extract<PersistenceEnv, { PERSISTENCE: K }>): DynamicModule {
   const register: PersistenceModules[K] = PERSISTENCE_MODULES[env.PERSISTENCE];
   return register(env);

@@ -77,7 +77,6 @@ function dueAfter(moment: string): string {
 describe("loans", () => {
   let app: INestApplication;
   let http: App;
-  // Books that this file loans; they are created over HTTP before the first case.
   const dune: BookBody = { id: randomUUID(), title: "Dune", author: "Frank Herbert" };
   const duneMessiah: BookBody = { id: randomUUID(), title: "Dune Messiah", author: "Frank Herbert" };
   const neuromancer: BookBody = { id: randomUUID(), title: "Neuromancer", author: "William Gibson" };
@@ -562,7 +561,6 @@ describe("loans", () => {
     });
   });
 
-  // Loan of a written-off book: the book is written off over HTTP only here, as in the former run, after the cases above.
   describe("withdrawn book", () => {
     beforeAll(async () => {
       const reply = await postCommand(http, `/books/${solaris.id}:withdraw`).send({});
@@ -580,7 +578,6 @@ describe("loans", () => {
   });
 });
 
-// Operation key: own app instance and own books, so that repeats do not shift totalSize in the cases above.
 describe("loans operation key", () => {
   let app: INestApplication;
   let http: App;

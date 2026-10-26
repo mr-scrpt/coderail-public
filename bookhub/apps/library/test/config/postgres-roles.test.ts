@@ -6,12 +6,10 @@ import { PostgresDb } from "@packages/persistence-postgres";
 import { PERSISTENCE_MIGRATIONS } from "@apps/library/bootstrap/config/persistence.constant-tuning";
 import { readRunEnv, runDatabases } from "../support/postgres-run";
 
-// SQLSTATE insufficient_privilege: the role has no privilege on the object.
 const INSUFFICIENT_PRIVILEGE = "42501";
 
 let db: PostgresDb;
 
-// Database with all migrations under the app role from DATABASE_URL, the one main works with.
 beforeAll(async () => {
   const env = readRunEnv();
   db = await PostgresDb.open({

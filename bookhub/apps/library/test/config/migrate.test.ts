@@ -18,7 +18,6 @@ it("db:migrate applies all local migrations to an empty directory, then has noth
   expect(again.stdout).toBe("No pending migrations\n");
 }, 2 * START_TIMEOUT_MS);
 
-// The folder is held by a live app: failure with exit code 1 and the lock text, no stack.
 it("db:migrate refuses a directory in use by a running app", async () => {
   const dir = await tempDataDir();
   const vars = { PERSISTENCE: "pglite", PGLITE_DATA_DIR: dir };
@@ -48,7 +47,6 @@ it("db:migrate applies all local migrations to an empty postgres database under 
   expect(again.stdout).toBe("No pending migrations\n");
 }, 2 * START_TIMEOUT_MS);
 
-// The app role does not create tables: lack of privileges surfaces as a failure, not as applied migrations.
 it("db:migrate refuses to apply migrations under the application role", async () => {
   const { appUrl } = await emptyDatabase();
 
@@ -61,7 +59,6 @@ it("db:migrate refuses to apply migrations under the application role", async ()
   expect(result.stderr).not.toMatch(STACK_FRAME);
 }, START_TIMEOUT_MS);
 
-// Unreachable database gives the same text as main: no address, no password and no stack.
 it("db:migrate refuses an unreachable postgres", async () => {
   const result = runSync(MIGRATE, { PERSISTENCE: "postgres", DATABASE_URL: await closedPortUrl() });
 

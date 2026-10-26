@@ -24,8 +24,6 @@ function acceptStep<In>(build: (p: AcceptStart<In>) => AcceptDone<In>): Step<In,
   return build(new AcceptStart<In>()).fn;
 }
 
-// The block is built once but runs on every call of work: the transaction, by retrying the block,,
-// goes through all of its steps again.
 function transactAfter<In, Cur, Next>(
   fn: Step<In, Cur>,
   block: Step<Cur, Next>,
@@ -56,10 +54,6 @@ type Executed<Next, Out> =
   | { readonly replayed: true; readonly outcome: Out }
   | { readonly replayed: false; readonly ctx: Next; readonly outcome: Out };
 
-// the command map runs inside write: the use case result is stored next to the operation key and written in the same transaction,
-// as the block, so a retry with the same key returns it without running the block, map or after (D113, decision 3).
-// The fingerprint is taken from ctx at the block input, that is the command after normalize. When work is retried, the transaction goes
-// through both claim and the block steps again; after runs after commit and only for a new execution.
 function commandEnd<In, Cur, Next, Out>(parts: CommandParts<In, Cur, Next>, map: (ctx: Next) => Out): PipelineEnd<In, Out> {
   const { transaction, claim, block, effects } = parts;
   const execute = (ctx: Cur): AppResult<Executed<Next, Out>> => {
@@ -206,8 +200,6 @@ class AcceptDone<In> {
   constructor(readonly fn: Step<In, In>) {}
 }
 
-// The stage field of the block states is private: this way TypeScript compares them by class, not by shape,
-// and does not accept a command block without write where a block after write is required.
 class QueryBlockStart<Cur> {
   load<Next>(fn: Step<Cur, Next>): QueryBlockSteps<Cur, Next> {
     return new QueryBlockSteps<Cur, Next>(fn);
@@ -232,7 +224,6 @@ class QueryBlockSteps<In, Cur> {
   }
 }
 
-// The start of a command block has only claim: the operation key is taken first, in the same transaction as the block.
 class CommandBlockStart<Cur> {
   claim(operationKeys: OperationKeys, operation: string, keyOf: (ctx: Cur) => string): CommandBlockClaimed<Cur> {
     return new CommandBlockClaimed<Cur>({ operationKeys, operation, keyOf });

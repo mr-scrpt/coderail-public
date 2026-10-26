@@ -23,7 +23,6 @@ function policyOf(attempts: number, jitter = 0): RetryPolicy {
   };
 }
 
-// Pauses are not waited for but recorded; random returns the given numbers in a cycle.
 class StubClock implements RetryClock {
   readonly pauses: number[] = [];
   private draws = 0;
@@ -41,7 +40,6 @@ class StubClock implements RetryClock {
   }
 }
 
-// Fails the first failures times with a kind error, then returns the attempt number.
 function failing(failures: number, kind = RETRYABLE): { calls: () => number; work: () => Promise<number> } {
   let calls = 0;
   return {

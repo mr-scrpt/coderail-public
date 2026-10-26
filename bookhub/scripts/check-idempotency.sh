@@ -1,7 +1,4 @@
 #!/usr/bin/env bash
-# Operation key check against a running application (docs/idempotency.md, docs/wire-contract.md §2, §5):
-# a command with a key, a repeat, the same key with a different body, a command without a key.
-# Run: pnpm check:idempotency; the application address is the first argument or BASE_URL, 127.0.0.1:3000 by default.
 set -euo pipefail
 
 BASE="${1:-${BASE_URL:-http://127.0.0.1:3000}}"
@@ -14,7 +11,6 @@ OTHER_BODY="{\"id\":\"$BOOK_ID\",\"title\":\"Another title\",\"author\":\"Checke
 
 fail() { echo "FAIL: $1" >&2; exit 1; }
 
-# post <key or -> <body>: prints the response code on the first line, then the body.
 post() {
   local key_args=()
   [ "$1" != "-" ] && key_args=(-H "Idempotency-Key: $1")

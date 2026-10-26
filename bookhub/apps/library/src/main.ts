@@ -7,7 +7,6 @@ import { envSchema, formatEnvError } from "./bootstrap/config/env.schema-config"
 import type { Env } from "./bootstrap/config/env.schema-config";
 import { SERVER } from "./bootstrap/config/server.constant-tuning";
 
-// The migrations context is closed before the app starts: it releases the data folder.
 async function pendingMigrations(env: Env): Promise<readonly string[]> {
   const context = await createMigrationsContext(env);
   try {

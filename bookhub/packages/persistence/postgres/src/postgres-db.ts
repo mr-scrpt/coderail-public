@@ -15,8 +15,6 @@ export const POSTGRES_PERSISTENCE_OPTIONS = Symbol("PostgresPersistenceOptions")
 
 export const POSTGRES_DB = Symbol("PostgresDb");
 
-// Pool and connection time: Nomulus core/src/main/java/google/registry/config/files/default-config.yaml:230-238
-// (hikariMaximumPoolSize, hikariConnectionTimeout, hikariIdleTimeout); query time: GitLab doc/development/migration_style_guide.md:333.
 export const POSTGRES_POOL = {
   max: 40,
   connectionTimeoutMs: 20_000,
@@ -24,9 +22,7 @@ export const POSTGRES_POOL = {
   statementTimeoutMs: 15_000,
 } as const;
 
-// Codes with which the server refused the connection: no address, no response, wrong password (28P01), no database (3D000).
 const UNREACHABLE_CODES: ReadonlySet<string> = new Set(["ECONNREFUSED", "ENOTFOUND", "ETIMEDOUT", "28P01", "3D000"]);
-// pg reports an expired connection time without a code, only as text.
 const CONNECT_TIMEOUT_MESSAGES: ReadonlySet<string> = new Set([
   "Connection terminated due to connection timeout",
   "timeout exceeded when trying to connect",
@@ -44,7 +40,6 @@ export type PostgresTx = NodePgTransaction<EmptyRelations>;
 
 export type PostgresExecutor = PostgresRoot | PostgresTx;
 
-// The adapter builds the selection conditions and order; the storage only computes the page slice.
 export interface PostgresPageRead<R> {
   count(): Promise<number>;
   rows(limit: number, offset: number): Promise<R[]>;
@@ -56,7 +51,6 @@ export interface PostgresFrame {
   open: boolean;
 }
 
-// The address and password do not get into the text: they are known only to whoever passed the address.
 export class PostgresUnavailableError extends Error {
   constructor(readonly code: string) {
     super(`Postgres is unreachable (${code})`);
@@ -82,7 +76,6 @@ export class PostgresDb {
       idleTimeoutMillis: POSTGRES_POOL.idleTimeoutMs,
       statement_timeout: POSTGRES_POOL.statementTimeoutMs,
     });
-    // The pool removes a failed idle connection by itself; without a listener Node would end the process on the error event.
     pool.on("error", () => undefined);
     try {
       await pool.query("select 1");
@@ -127,10 +120,8 @@ export class PostgresDb {
     return this.frames.run(frame, work);
   }
 
-  // Its own pool connection for the whole run: a session lock (pg_advisory_lock) lives on a single connection.
   async dedicated<T>(work: (client: PoolClient) => Promise<T>): Promise<T> {
     const client = await this.pool.connect();
-    // A connection is not returned to the pool after an error: a lock or an aborted transaction could remain on it.
     let broken = true;
     try {
       const result = await work(client);

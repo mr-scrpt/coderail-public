@@ -47,7 +47,6 @@ export const POSTGRES_LOAN_GUARDS = {
       }),
   } satisfies PostgresGuard<typeof POSTGRES_LOAN_TABLE, PostgresLoanRecord>,
   activeWithDueAt: (currentDueAt: string): PostgresGuard<typeof POSTGRES_LOAN_TABLE, PostgresLoanRecord> => ({
-    // and() from drizzle is typed as SQL | undefined, but the condition needs SQL: the two comparisons are joined with a template.
     when: (table) => sql`${eq(table.status, "ACTIVE")} and ${eq(table.dueAt, new Date(currentDueAt))}`,
     otherwise: (record) =>
       AppErrors.aborted(`loan ${record.id} changed since it was read, read it again and retry`, {

@@ -4,7 +4,6 @@ import { createMigrationsContext, formatStartupError } from "./app";
 import { formatEnvError, persistenceSchema } from "./bootstrap/config/env.schema-config";
 import type { PersistenceEnv } from "./bootstrap/config/env.schema-config";
 
-// The db:migrate task: the same schema and the same storage map as main.ts, without HTTP.
 async function migrate(env: PersistenceEnv): Promise<void> {
   const context = await createMigrationsContext(env);
   try {

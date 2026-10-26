@@ -27,7 +27,6 @@ const CREATE_BOOK = `${BOOK}/application/create-book.command-handler.ts`;
 const MEMORY_BOOK = `${BOOK}/infrastructure/persistence/memory-book.repository.ts`;
 const BOOK_CONTROLLER = `${BOOK}/api/book.controller.ts`;
 
-// The same files and the same imports as in the goldens of the former hand-written import check (D086); the rule name is at the start of the message.
 const CASES: { name: string; expected: Violation[] }[] = [
   {
     name: "outside-table",
@@ -46,7 +45,6 @@ const CASES: { name: string; expected: Violation[] }[] = [
   },
   {
     name: "unresolved",
-    // The sample imports are written over several lines: ESLint points at the path line, while the line-by-line GSD import check does not touch the sample.
     expected: [
       violation(BOOK_ENTITY, 3, UNKNOWN_DEPENDENCIES, UNKNOWN_DEPENDENCY),
       violation(CREATE_BOOK, 4, UNKNOWN_DEPENDENCIES, UNKNOWN_DEPENDENCY),
@@ -115,14 +113,11 @@ const CASES: { name: string; expected: Violation[] }[] = [
       ),
       violation(`${BOOK}/book.module.ts`, 1, RESTRICTED_IMPORTS, RESTRICTED("@packages/transport-http/src/app-error.filter")),
       violation(BOOK_ENTITY, 1, RESTRICTED_IMPORTS, RESTRICTED("@packages/core/src/result")),
-      // The testing subpath is open to tests only: src does not take it. Its file dist/src/testing/… is not part of any boundaries element,,
-      // so the same line is also flagged as an unknown dependency.
       violation("src/main.ts", 1, UNKNOWN_DEPENDENCIES, UNKNOWN_DEPENDENCY),
       violation("src/main.ts", 1, RESTRICTED_IMPORTS, RESTRICTED("@packages/persistence-postgres/testing")),
     ],
   },
   {
-    // Line 1 of book.module.ts is its own @apps/library/…, it is allowed and not flagged as a violation.
     name: "app-entry",
     expected: [
       violation(
@@ -146,7 +141,6 @@ let eslint: ESLint;
 
 beforeAll(() => {
   enterWorkspace();
-  // Part boundaries are checked by workspace.test.ts; here only the layer rules inside the app.
   eslint = new ESLint({
     cwd: WORKSPACE_ROOT,
     ignore: false,

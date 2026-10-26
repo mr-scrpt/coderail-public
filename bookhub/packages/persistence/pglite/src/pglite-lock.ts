@@ -2,7 +2,6 @@ import { mkdir } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { lock } from "proper-lockfile";
 
-// The lock lives while its holder updates the directory mtime every updateMs; a directory older than staleMs is taken by the next one.
 export const PGLITE_LOCK = { staleMs: 10_000, updateMs: 2_000 } as const;
 
 export interface DataDirLockOptions {
@@ -18,7 +17,6 @@ export class PgliteDataDirInUseError extends Error {
   }
 }
 
-// The lock directory sits next to the data folder, so the folder may not exist yet, and the parent is created here.
 export async function acquireDataDirLock(dataDir: string, options: DataDirLockOptions): Promise<() => Promise<void>> {
   const target = resolve(dataDir);
   await mkdir(dirname(target), { recursive: true });

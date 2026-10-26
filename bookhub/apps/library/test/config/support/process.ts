@@ -10,7 +10,6 @@ import { fileURLToPath } from "node:url";
 import { readMigrationFiles } from "drizzle-orm/migrator";
 import type { PERSISTENCE_MIGRATIONS } from "@apps/library/bootstrap/config/persistence.constant-tuning";
 
-// Built processes, as they are launched `pnpm start` and `pnpm db:migrate`; cwd is the root of the app.
 export const MAIN = fileURLToPath(new URL("../../../dist/src/main.js", import.meta.url));
 export const MIGRATE = fileURLToPath(new URL("../../../dist/src/migrate.js", import.meta.url));
 const APP_ROOT = fileURLToPath(new URL("../../..", import.meta.url));
@@ -20,10 +19,8 @@ export const START_TIMEOUT_MS = 10_000;
 const running = new Set<ChildProcess>();
 const tempDirs = new Set<string>();
 
-// The child process gets only PATH and the variables of the case: PERSISTENCE and the database addresses with passwords from the parent environment do not leak.
 export const envOf = (vars: Record<string, string>): NodeJS.ProcessEnv => ({ PATH: process.env.PATH, ...vars });
 
-// Names of local migrations of the variant from the built folder, read the same way as the drizzle-orm migrator does.
 export const localMigrations = (kind: keyof typeof PERSISTENCE_MIGRATIONS): readonly string[] =>
   readMigrationFiles({ migrationsFolder: fileURLToPath(new URL(`../../../dist/migrations/${kind}`, import.meta.url)) }).map(
     (file) => file.name,
@@ -39,7 +36,6 @@ export function spawnApp(vars: Record<string, string>): ChildProcess {
   return started;
 }
 
-// Fresh data folder per case: the parent is a temporary directory, the folder itself does not exist yet.
 export async function tempDataDir(): Promise<string> {
   const root = await mkdtemp(join(tmpdir(), "library-config-"));
   tempDirs.add(root);
@@ -69,7 +65,6 @@ export async function freePort(): Promise<number> {
   return port;
 }
 
-// Response status of the running process; undefined means the process exited without ever responding.
 export async function statusOf(started: ChildProcess, url: string): Promise<number | undefined> {
   const deadline = Date.now() + START_TIMEOUT_MS;
   for (;;) {

@@ -70,7 +70,6 @@ class ListTransaction implements Transaction {
   }
 }
 
-// The key rows sit next to ListTransaction.rows and are rolled back together with them; there is no lifetime here.
 class ListOperationKeys implements OperationKeys {
   completed = 0;
 

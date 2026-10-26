@@ -14,7 +14,6 @@ const MACHINERY_OPTIONS: PglitePersistenceOptions = {
   onLockLost: () => undefined,
 };
 const IDS = ["a", "b", "c", "d", "e"];
-// The same offset token 2 that encodeOffsetToken of the memory package gives.
 const OFFSET_2_TOKEN = "eyJ2IjoxLCJvZmZzZXQiOjJ9";
 const FOREIGN_TOKEN = "not-a-token";
 

@@ -11,7 +11,6 @@ import { PostgresRunDatabases } from "../../src/testing/index";
 import { migrationDatabaseUrl, openRunDatabases } from "./support/database";
 
 const MACHINERY_DOMAIN = "machinery";
-// Five pauses of 100–1600 ms with ±20% jitter add up to at most 3.72 s; plus headroom for the queries of six attempts.
 const EXHAUSTING_TIMEOUT_MS = 10_000;
 
 const BLOCK_REFUSED = AppErrors.failedPrecondition("the block is refused", {
@@ -47,7 +46,6 @@ let databases: PostgresRunDatabases;
 let machineryUrl: string;
 const opened: PostgresDb[] = [];
 
-// One database per file: each DROP DATABASE waits for a server checkpoint, so the cases recreate the table, not the database.
 beforeAll(async () => {
   databases = await openRunDatabases();
   machineryUrl = await databases.empty(migrationDatabaseUrl());
@@ -88,7 +86,6 @@ async function raise(db: PostgresDb, errcode: "serialization_failure" | "deadloc
   await db.current().execute(sql.raw(`DO $$ BEGIN RAISE EXCEPTION 'conflict' USING ERRCODE = '${errcode}'; END $$`));
 }
 
-// Releases everyone once the parties of participants have arrived; those arriving later pass immediately.
 function barrier(parties: number): () => Promise<void> {
   let arrived = 0;
   let open: () => void = () => undefined;
@@ -149,7 +146,6 @@ it("transaction write retries a real serialization failure of write skew", async
   const skewTransaction = new PostgresTransaction(skewDb);
   const bothRead = barrier(2);
   const calls = { a: 0, b: 0 };
-  // Each one reads the whole table and appends its own row: the read-write dependencies form a cycle, and SERIALIZABLE aborts one.
   const skew = (id: "a" | "b") =>
     skewTransaction.write(async () => {
       calls[id] += 1;
@@ -279,7 +275,6 @@ it("transaction read refuses a write by the database without a retry", async () 
     return ok(undefined);
   });
 
-  // 25006 is read_only_sql_transaction: the database itself rejected the write.
   await expect(refused).rejects.toMatchObject({ cause: { code: "25006" } });
   expect(calls).toBe(1);
   expect(await idsOf(readOnlyDb)).toEqual([]);

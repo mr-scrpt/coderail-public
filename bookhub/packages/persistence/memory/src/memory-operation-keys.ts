@@ -16,18 +16,14 @@ interface ProcessedOperation {
   claimedAt: Date;
 }
 
-// The primary key is the operation kind plus the key, like the processed_operations table on pglite and postgres.
 function processedOperationId(claim: OperationClaim): string {
   return `${claim.operation}\u0000${claim.key}`;
 }
 
-// A row is live while claimedAt > now − ttlMs: one millisecond before the end of the lifetime it is still live, exactly at the end it is already expired;
-// sweep deletes exactly the rows that are not live (claimedAt ≤ now − ttlMs).
 function isLive(row: ProcessedOperation, now: Date): boolean {
   return row.claimedAt.getTime() > now.getTime() - OPERATION_KEY_RETENTION.ttlMs;
 }
 
-// The rows live in MemoryStore, so the snapshot and rollback of a write block cover the claim too.
 @Injectable()
 export class MemoryOperationKeys implements OperationKeys {
   constructor(

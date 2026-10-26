@@ -26,7 +26,6 @@ export class PostgresLoanQueries implements LoanQueries {
       query.memberId === undefined ? undefined : eq(POSTGRES_LOAN_TABLE.memberId, query.memberId),
     );
 
-    // Equal keys go in insertion order in either direction, like the stable sort of memory.
     const column = POSTGRES_LOAN_SORT_COLUMNS[query.sort.key];
     const direction = query.sort.direction === "asc" ? asc : desc;
 

@@ -6,7 +6,6 @@ import { afterEach, expect, it } from "vitest";
 import { acquireDataDirLock, PGLITE_LOCK, PgliteDataDirInUseError, PgliteDb } from "../../src/index";
 import type { PglitePersistenceOptions } from "../../src/index";
 
-// proper-lockfile does not accept less than stale, and its update runs no more than once a second.
 const SHORT_LOCK = { staleMs: 2_000, updateMs: 1_000 } as const;
 const LOST_WAIT_MS = 3_000;
 const STALE_AGE_S = 60;

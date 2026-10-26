@@ -10,7 +10,6 @@ const KIND_CONFIG: Record<PgliteFrame["kind"], PgTransactionConfig> = {
   write: {},
 };
 
-// Blocks run one at a time on their own: PGlite has one connection, and it opens a transaction under its own mutex.
 @Injectable()
 export class PgliteTransaction implements Transaction {
   constructor(@Inject(PGLITE_DB) private readonly db: PgliteDb) {}
@@ -33,7 +32,6 @@ export class PgliteTransaction implements Transaction {
     return this.attempt("write", work);
   }
 
-  // A failure rolls back a read too: for a read-only transaction rollback and commit are equivalent.
   private async attempt<T>(kind: PgliteFrame["kind"], work: () => AppResult<T>): AppResult<T> {
     let refused: Err | undefined;
     try {

@@ -9,7 +9,6 @@ interface MemoryFrame {
   open: boolean;
 }
 
-// A read goes through the same queue as a write: this way it does not see an uncommitted write of a neighboring block.
 @Injectable()
 export class MemoryTransaction implements Transaction {
   private readonly scope = new AsyncLocalStorage<MemoryFrame>();

@@ -31,13 +31,11 @@ let databases: PostgresRunDatabases;
 let machineryUrl: string;
 const opened: PostgresDb[] = [];
 
-// One database per file: each DROP DATABASE waits for a server checkpoint, so the cases recreate the table, not the database.
 beforeAll(async () => {
   databases = await openRunDatabases();
   machineryUrl = await databases.empty(migrationDatabaseUrl());
 });
 
-// Only Date is replaced: the timers of the pg pool and of the retry pauses are real.
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ["Date"] });
   vi.setSystemTime(START);
@@ -56,7 +54,6 @@ function machineryOptions(): PostgresPersistenceOptions {
   return { errorDomain: MACHINERY_DOMAIN, databaseUrl: machineryUrl, migrationsFolder: "unused" };
 }
 
-// The SQL repeats the application migration processed_operations: the same columns, the same primary key.
 async function rig(): Promise<Rig> {
   const db = await PostgresDb.open(machineryOptions());
   opened.push(db);
@@ -75,7 +72,6 @@ async function rig(): Promise<Rig> {
   return { db, transaction, keys: new PostgresOperationKeys(db, transaction) };
 }
 
-// Releases everyone once the parties of participants have arrived; those arriving later pass immediately.
 function barrier(parties: number): () => Promise<void> {
   let arrived = 0;
   let open: () => void = () => undefined;
@@ -117,7 +113,6 @@ it("operation keys new key is claimed", async () => {
   expect(claimed).toEqual(ok({ kind: "claimed" }));
 });
 
-// The result is stored in jsonb: it holds only JSON values, so a time in the result is an ISO string.
 it("operation keys repeat with the same fingerprint replays a copy of the saved outcome", async () => {
   const replaying = await rig();
   const outcome = { status: 201, body: { id: "r1", title: "Dune", createdAt: START.toISOString() } };
@@ -226,8 +221,6 @@ it("operation keys module provides OPERATION_KEYS over the shared transaction", 
   expect(registered.exports).toContain(OPERATION_KEYS);
 });
 
-// The second write reads the table before the first one commits, so its insert of the same key gives 40001, not 23505;
-// PostgresTransaction retries the block, and the retry returns the result of the first.
 it("operation keys concurrent claim of one key replays the outcome of the first write", async () => {
   const racing = await rig();
   const gate = barrier(2);

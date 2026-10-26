@@ -9,13 +9,10 @@ import type { PgliteTransaction } from "./pglite-transaction";
 
 type ProcessedOperation = typeof PGLITE_OPERATION_KEYS_TABLE.$inferSelect;
 
-// A row is live while claimedAt > now − ttlMs: one millisecond before the end of the lifetime it is still live, exactly at the end it is already expired;
-// sweep deletes exactly the rows that are not live (claimedAt ≤ now − ttlMs). The time is taken from the process, not from the database, as in memory.
 function isLive(row: ProcessedOperation, now: Date): boolean {
   return row.claimedAt.getTime() > now.getTime() - OPERATION_KEY_RETENTION.ttlMs;
 }
 
-// Queries go through current() and write in the transaction of the open write block: rolling back the block rolls back the claim too.
 @Injectable()
 export class PgliteOperationKeys implements OperationKeys {
   constructor(

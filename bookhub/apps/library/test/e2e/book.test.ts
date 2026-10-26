@@ -567,7 +567,6 @@ describe("books", () => {
   });
 });
 
-// INTERNAL failure path: a second app instance with a book reading port that always fails.
 describe("books storage failure", () => {
   const failingBookQueries: BookQueries = {
     getBook: () => Promise.reject(new Error(STORAGE_FAILURE)),
@@ -595,7 +594,6 @@ describe("books storage failure", () => {
   });
 });
 
-// Operation key: own app instance, so that repeats do not shift totalSize in the cases above.
 describe("books operation key", () => {
   let app: INestApplication;
   let http: App;

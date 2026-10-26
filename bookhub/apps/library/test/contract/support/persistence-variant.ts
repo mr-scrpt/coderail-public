@@ -62,7 +62,6 @@ const PERSISTENCE_VARIANTS: PersistenceVariants = {
       loanEventQueries: new MemoryLoanEventQueries(store),
     };
   },
-  // The schema is laid down by the same migrations that db:migrate applies.
   pglite: async (env) => {
     const options: PglitePersistenceOptions = {
       errorDomain: PROJECT.name,
@@ -83,7 +82,6 @@ const PERSISTENCE_VARIANTS: PersistenceVariants = {
       loanEventQueries: new PgliteLoanEventQueries(db),
     };
   },
-  // Each call gets its own database: a clone of the run template with migrations, under the app role from DATABASE_URL.
   postgres: async (env) => {
     const options: PostgresPersistenceOptions = {
       errorDomain: PROJECT.name,
@@ -103,13 +101,11 @@ const PERSISTENCE_VARIANTS: PersistenceVariants = {
   },
 };
 
-// The generic K ties a map row to its environment variant: over the union of variants the call does not resolve (TS #30581).
 function createPersistenceOf<K extends PersistenceKind>(env: Extract<PersistenceEnv, { PERSISTENCE: K }>): Promise<PersistencePorts> {
   const create: PersistenceVariants[K] = PERSISTENCE_VARIANTS[env.PERSISTENCE];
   return create(env);
 }
 
-// The variant is taken with the same schema as in main.ts: an invalid PERSISTENCE gives the same failure text.
 const parsed = persistenceSchema.safeParse(process.env);
 if (!parsed.success) {
   throw new Error(formatEnvError(parsed.error));

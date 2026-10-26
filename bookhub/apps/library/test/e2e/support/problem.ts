@@ -28,16 +28,13 @@ export interface ExpectedViolation {
 export interface ExpectedProblem {
   status: number;
   title: string;
-  // Without a reason the response type is about:blank (a failure without its own reason, for example INTERNAL).
   reason?: string;
   instance: string;
   detail?: string;
   violation?: ExpectedViolation;
-  // Text of the original failure that must not be in the body.
   hidden?: string;
 }
 
-// RFC 9457 body per the wire contract: only its own keys, type by reason, a single finding in errors[].
 export function expectProblem(response: Response, expected: ExpectedProblem): void {
   const body = response.body as Record<string, unknown>;
   const keys = Object.keys(body);

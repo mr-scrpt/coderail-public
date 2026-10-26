@@ -21,11 +21,8 @@ export type PostgresIdTable = PgTable & { readonly id: PgColumn };
 
 export type PostgresRow<T extends PostgresIdTable> = InferSelectModel<T> & { id: string };
 
-// The insert row has no columns filled by the database (GENERATED ALWAYS AS IDENTITY); a row that was read also works as an insert row.
 export type PostgresInsertRow<T extends PostgresIdTable> = InferInsertModel<T> & { id: string };
 
-// Queries go through current(): inside a block, its transaction; outside a block, the root database.
-// drizzle row types do not reduce over the parameter T, so queries are built over the base PgTable, and the row is cast to PostgresRow<T>.
 export class PostgresTable<T extends PostgresIdTable> {
   private readonly base: PostgresIdTable;
 
@@ -51,7 +48,6 @@ export class PostgresTable<T extends PostgresIdTable> {
     return row === undefined ? err(this.missing(record.id)) : ok(row);
   }
 
-  // The row is read before the write: after a constraint violation the transaction is aborted and it can no longer be read.
   async update(id: string, patch: Partial<PostgresRow<T>>, guard: PostgresGuard<T, PostgresRow<T>>): Promise<Result<PostgresRow<T>>> {
     const current = await this.find(id);
     if (current === undefined) {

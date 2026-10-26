@@ -11,7 +11,6 @@ import type { PostgresRunDatabasesOptions } from "../../src/testing/index";
 import { FIXTURE_MIGRATIONS, MIGRATION_DATABASE_VARIABLE, migrationDatabaseUrl, openRunDatabases } from "./support/database";
 
 const MACHINERY_DOMAIN = "machinery";
-// Nothing listens on port 1 on this machine: the connection is refused immediately.
 const CLOSED_PORT = "1";
 const WRONG_PASSWORD = "wrong-password";
 const TWO_HOURS_MS = 2 * 60 * 60 * 1000;
@@ -58,7 +57,6 @@ let databases: PostgresRunDatabases;
 let machineryUrl: string;
 const opened: PostgresDb[] = [];
 
-// One database per file: each DROP DATABASE waits for a server checkpoint, so the cases recreate the table, not the database.
 beforeAll(async () => {
   databases = await openRunDatabases();
   machineryUrl = await databases.empty(migrationDatabaseUrl());
@@ -261,7 +259,6 @@ it("run databases on a closed port name the variable, not the address", async ()
   );
 });
 
-// Each DROP DATABASE waits for a server checkpoint, so the case with three drops takes longer than usual.
 it("run databases drop abandoned bases older than an hour and keep fresh ones", { timeout: 20_000 }, async () => {
   const prefix = "persistence_postgres_old";
   const admin = await PostgresDb.open(optionsFor(migrationDatabaseUrl()));

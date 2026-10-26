@@ -17,7 +17,6 @@ export class PostgresLoanEventQueries implements LoanEventQueries {
   async listLoanEvents(query: ListLoanEventsQuery): Promise<Result<Page<LoanEventView>>> {
     const filter = eq(POSTGRES_LOAN_EVENT_TABLE.loanId, query.loanId);
 
-    // Equal keys go in insertion order in the same direction as the key: in memory the index is multiplied by the direction.
     const column = POSTGRES_LOAN_EVENT_SORT_COLUMNS[query.sort.key];
     const direction = query.sort.direction === "asc" ? asc : desc;
 

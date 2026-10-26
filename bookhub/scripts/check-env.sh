@@ -1,6 +1,4 @@
 #!/usr/bin/env bash
-# Checks that the env files of the mode exist: when envFile is missing, Nx 24 prints ENOENT and finishes the task with exit code 0,
-# so targets with envFile depend on this check. Run: pnpm check:env:native or pnpm check:env:isolate.
 set -euo pipefail
 
 MODE="${1:-}"

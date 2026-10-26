@@ -43,7 +43,6 @@ afterEach(async () => {
   await Promise.all(opened.splice(0).map((db) => db.close()));
 });
 
-// The SQL repeats the application migration processed_operations: the same columns, the same primary key.
 async function rig(): Promise<Rig> {
   const db = await PgliteDb.open(MACHINERY_OPTIONS);
   opened.push(db);
@@ -87,7 +86,6 @@ it("operation keys new key is claimed", async () => {
   expect(claimed).toEqual(ok({ kind: "claimed" }));
 });
 
-// The result is stored in jsonb: it holds only JSON values, so a time in the result is an ISO string.
 it("operation keys repeat with the same fingerprint replays a copy of the saved outcome", async () => {
   const replaying = await rig();
   const outcome = { status: 201, body: { id: "r1", title: "Dune", createdAt: START.toISOString() } };
