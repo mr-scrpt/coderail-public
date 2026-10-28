@@ -62,10 +62,11 @@ export default [
           depConstraints: [
             { sourceTag: "scope:core", onlyDependOnLibsWithTags: [] },
             { sourceTag: "scope:transport", onlyDependOnLibsWithTags: ["scope:core"] },
-            { sourceTag: "scope:persistence", onlyDependOnLibsWithTags: ["scope:core"] },
+            { sourceTag: "scope:persistence", onlyDependOnLibsWithTags: ["scope:core", "scope:bootstrap"] },
             { sourceTag: "scope:messaging", onlyDependOnLibsWithTags: ["scope:core"] },
             { sourceTag: "scope:contracts", onlyDependOnLibsWithTags: ["scope:core"] },
             { sourceTag: "scope:identity", onlyDependOnLibsWithTags: [] },
+            { sourceTag: "scope:bootstrap", onlyDependOnLibsWithTags: [] },
             {
               sourceTag: "type:app",
               onlyDependOnLibsWithTags: [
@@ -75,6 +76,7 @@ export default [
                 "scope:messaging",
                 "scope:contracts",
                 "scope:identity",
+                "scope:bootstrap",
               ],
               notDependOnLibsWithTags: ["type:app"],
             },

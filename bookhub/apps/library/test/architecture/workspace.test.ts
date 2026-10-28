@@ -16,12 +16,15 @@ const NX = "@nx/enforce-module-boundaries";
 const CORE = "packages/core/src/boundary-case.ts";
 const MEMORY = "packages/persistence/memory/src/boundary-case.ts";
 const HTTP = "packages/transport/http/src/boundary-case.ts";
+const BOOTSTRAP = "packages/bootstrap/src/boundary-case.ts";
 
 const circular = (from: string, to: string): string =>
   `Circular dependency between "${from}" and "${to}" detected: ${from} -> ${to} -> ${from}`;
-const ONLY_CORE = (scope: string): string =>
-  `A project tagged with "scope:${scope}" can only depend on libs tagged with "scope:core"`;
-const NOTHING_FROM_CORE = 'A project tagged with "scope:core" cannot depend on any libs with tags';
+const ONLY = (scope: string, ...allowed: string[]): string =>
+  `A project tagged with "scope:${scope}" can only depend on libs tagged with ${allowed.map((tag) => `"scope:${tag}"`).join(", ")}`;
+const NOTHING = (scope: string): string => `A project tagged with "scope:${scope}" cannot depend on any libs with tags`;
+const NOTHING_FROM_CORE = NOTHING("core");
+const NOTHING_FROM_BOOTSTRAP = NOTHING("bootstrap");
 
 const CASES: { name: string; expected: Violation[] }[] = [
   {
@@ -34,11 +37,11 @@ const CASES: { name: string; expected: Violation[] }[] = [
   },
   {
     name: "persistence-memory-transport-http",
-    expected: [violation(MEMORY, 1, NX, ONLY_CORE("persistence"))],
+    expected: [violation(MEMORY, 1, NX, ONLY("persistence", "core", "bootstrap"))],
   },
   {
     name: "transport-http-persistence-memory",
-    expected: [violation(HTTP, 1, NX, ONLY_CORE("transport"))],
+    expected: [violation(HTTP, 1, NX, ONLY("transport", "core"))],
   },
   {
     name: "package-library",
@@ -52,9 +55,21 @@ const CASES: { name: string; expected: Violation[] }[] = [
     name: "package-identity",
     expected: [
       violation(CORE, 1, NX, NOTHING_FROM_CORE),
-      violation(MEMORY, 1, NX, ONLY_CORE("persistence")),
-      violation(HTTP, 1, NX, ONLY_CORE("transport")),
+      violation(MEMORY, 1, NX, ONLY("persistence", "core", "bootstrap")),
+      violation(HTTP, 1, NX, ONLY("transport", "core")),
     ],
+  },
+  {
+    name: "bootstrap-core",
+    expected: [violation(BOOTSTRAP, 1, NX, NOTHING_FROM_BOOTSTRAP)],
+  },
+  {
+    name: "bootstrap-persistence-memory",
+    expected: [violation(BOOTSTRAP, 1, NX, NOTHING_FROM_BOOTSTRAP)],
+  },
+  {
+    name: "core-bootstrap",
+    expected: [violation(CORE, 1, NX, NOTHING_FROM_CORE)],
   },
 ];
 
