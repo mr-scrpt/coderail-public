@@ -6,7 +6,6 @@ import { PglitePersistenceModule } from "@packages/persistence-pglite";
 import { PostgresPersistenceModule } from "@packages/persistence-postgres";
 import { HttpTransportModule } from "@packages/transport-http";
 import { AppConfigModule } from "./bootstrap/config/app-config.module-config";
-import { formatDataDirLockLost } from "./bootstrap/config/env.schema-config";
 import type { Env, PersistenceEnv, PersistenceKind } from "./bootstrap/config/env.schema-config";
 import { PERSISTENCE_MIGRATIONS } from "./bootstrap/config/persistence.constant-tuning";
 import { AppScheduleModule } from "./bootstrap/schedule/schedule.module-schedule";
@@ -28,10 +27,6 @@ const PERSISTENCE_MODULES: PersistenceModules = {
       errorDomain: PROJECT.name,
       dataDir: env.PGLITE_DATA_DIR,
       migrationsFolder: PERSISTENCE_MIGRATIONS.pglite,
-      onLockLost: (dataDir) => {
-        console.error(formatDataDirLockLost(dataDir));
-        process.exit(1);
-      },
     }),
   postgres: (env) =>
     PostgresPersistenceModule.register({

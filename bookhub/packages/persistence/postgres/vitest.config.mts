@@ -13,6 +13,14 @@ export default defineConfig({
       {
         extends: true,
         test: {
+          name: "unit",
+          include: ["test/unit/**/*.test.ts"],
+          environment: "node",
+        },
+      },
+      {
+        extends: true,
+        test: {
           name: "postgres",
           include: ["test/postgres/**/*.test.ts"],
           environment: "node",

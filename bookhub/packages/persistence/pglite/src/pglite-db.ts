@@ -7,7 +7,7 @@ import type { EmptyRelations } from "drizzle-orm/relations";
 import { checkPageRequest, ok } from "@packages/core";
 import type { Page, PageRequest, Result } from "@packages/core";
 import { decodeOffsetToken, encodeOffsetToken } from "./page-token";
-import { acquireDataDirLock, PGLITE_LOCK } from "./pglite-lock";
+import { acquireDataDirLock, loseDataDirLock, PGLITE_LOCK } from "./pglite-lock";
 import { PgliteTable } from "./pglite-table";
 import type { PgliteConstraints, PgliteIdTable, PgliteInsertRow } from "./pglite-table";
 
@@ -21,7 +21,6 @@ export interface PglitePersistenceOptions {
   readonly errorDomain: string;
   readonly dataDir: string;
   readonly migrationsFolder: string;
-  readonly onLockLost: (dataDir: string) => void;
 }
 
 export type PgliteRoot = PgliteDatabase<EmptyRelations>;
@@ -117,7 +116,7 @@ async function lockDataDir(options: PglitePersistenceOptions): Promise<() => Pro
     ...PGLITE_LOCK,
     onLost: () => {
       lost = true;
-      options.onLockLost(options.dataDir);
+      loseDataDirLock(options.dataDir);
     },
   });
   return async () => {

@@ -17,6 +17,17 @@ export class PgliteDataDirInUseError extends Error {
   }
 }
 
+export class PgliteLockLostError extends Error {
+  constructor(readonly dataDir: string) {
+    super(`data directory ${dataDir} lost its lock`);
+    this.name = "PgliteLockLostError";
+  }
+}
+
+export function loseDataDirLock(dataDir: string): never {
+  throw new PgliteLockLostError(dataDir);
+}
+
 export async function acquireDataDirLock(dataDir: string, options: DataDirLockOptions): Promise<() => Promise<void>> {
   const target = resolve(dataDir);
   await mkdir(dirname(target), { recursive: true });
