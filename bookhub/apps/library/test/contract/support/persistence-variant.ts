@@ -1,4 +1,5 @@
 import "reflect-metadata";
+import { InvalidEnvError } from "@packages/bootstrap";
 import { PROJECT } from "@packages/identity";
 import { MemoryStore } from "@packages/persistence-memory";
 import type { MemoryPersistenceOptions } from "@packages/persistence-memory";
@@ -6,7 +7,7 @@ import { PgliteDb, PgliteMigrations } from "@packages/persistence-pglite";
 import type { PglitePersistenceOptions } from "@packages/persistence-pglite";
 import { PostgresDb } from "@packages/persistence-postgres";
 import type { PostgresPersistenceOptions } from "@packages/persistence-postgres";
-import { formatDataDirLockLost, formatEnvError, persistenceSchema } from "@apps/library/bootstrap/config/env.schema-config";
+import { persistenceSchema } from "@apps/library/bootstrap/config/env.schema-config";
 import type { PersistenceEnv, PersistenceKind } from "@apps/library/bootstrap/config/env.schema-config";
 import { PERSISTENCE_MIGRATIONS } from "@apps/library/bootstrap/config/persistence.constant-tuning";
 import type { BookRepository } from "@apps/library/modules/book/application/ports/book.repository";
@@ -67,9 +68,6 @@ const PERSISTENCE_VARIANTS: PersistenceVariants = {
       errorDomain: PROJECT.name,
       dataDir: env.PGLITE_DATA_DIR,
       migrationsFolder: PERSISTENCE_MIGRATIONS.pglite,
-      onLockLost: (dataDir) => {
-        throw new Error(formatDataDirLockLost(dataDir));
-      },
     };
     const db = await PgliteDb.open(options);
     await new PgliteMigrations(db, options).apply();
@@ -108,7 +106,7 @@ function createPersistenceOf<K extends PersistenceKind>(env: Extract<Persistence
 
 const parsed = persistenceSchema.safeParse(process.env);
 if (!parsed.success) {
-  throw new Error(formatEnvError(parsed.error));
+  throw new InvalidEnvError(parsed.error);
 }
 const env: PersistenceEnv = parsed.data;
 

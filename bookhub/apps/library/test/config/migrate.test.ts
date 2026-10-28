@@ -1,5 +1,8 @@
 import { afterEach, expect, it } from "vitest";
-import { formatDatabaseUnavailable, formatDataDirInUse, formatMigrationsDenied } from "@apps/library/bootstrap/config/env.schema-config";
+import { failureText } from "@packages/bootstrap";
+import { PgliteDataDirInUseError } from "@packages/persistence-pglite";
+import { PostgresMigrationsDeniedError, PostgresUnavailableError } from "@packages/persistence-postgres";
+import { MIGRATE_HOOKS } from "@apps/library/app.hooks";
 import { CLOSED_PORT_PASSWORD, closedPortUrl, emptyDatabase } from "./support/database";
 import { cleanup, freePort, localMigrations, MIGRATE, runSync, spawnApp, STACK_FRAME, START_TIMEOUT_MS, statusOf, tempDataDir } from "./support/process";
 
@@ -30,8 +33,9 @@ it("db:migrate refuses a directory in use by a running app", async () => {
 
   expect(result.status).toBe(1);
   expect(result.stdout).toBe("");
-  expect(result.stderr).toBe(`${formatDataDirInUse(dir)}\n`);
+  expect(result.stderr).toBe(`${failureText(MIGRATE_HOOKS.onFailure, new PgliteDataDirInUseError(dir))}\n`);
   expect(result.stderr).not.toMatch(STACK_FRAME);
+  expect(result.stderr).not.toContain("[Nest]");
 }, 3 * START_TIMEOUT_MS);
 
 it("db:migrate applies all local migrations to an empty postgres database under the migration role, then has nothing to apply", async () => {
@@ -55,8 +59,11 @@ it("db:migrate refuses to apply migrations under the application role", async ()
   expect(result.status).toBe(1);
   expect(result.stdout).toBe("");
   const database = new URL(appUrl).pathname.slice(1);
-  expect(result.stderr).toBe(`${formatMigrationsDenied("DATABASE_URL", `permission denied for database ${database}`)}\n`);
+  expect(result.stderr).toBe(
+    `${failureText(MIGRATE_HOOKS.onFailure, new PostgresMigrationsDeniedError(`permission denied for database ${database}`))}\n`,
+  );
   expect(result.stderr).not.toMatch(STACK_FRAME);
+  expect(result.stderr).not.toContain("[Nest]");
 }, START_TIMEOUT_MS);
 
 it("db:migrate refuses an unreachable postgres", async () => {
@@ -64,6 +71,8 @@ it("db:migrate refuses an unreachable postgres", async () => {
 
   expect(result.status).toBe(1);
   expect(result.stdout).toBe("");
-  expect(result.stderr).toBe(`${formatDatabaseUnavailable("DATABASE_URL")}\n`);
+  expect(result.stderr).toBe(`${failureText(MIGRATE_HOOKS.onFailure, new PostgresUnavailableError("ECONNREFUSED"))}\n`);
+  expect(result.stderr).not.toMatch(STACK_FRAME);
+  expect(result.stderr).not.toContain("[Nest]");
   expect(result.stderr).not.toContain(CLOSED_PORT_PASSWORD);
 }, START_TIMEOUT_MS);

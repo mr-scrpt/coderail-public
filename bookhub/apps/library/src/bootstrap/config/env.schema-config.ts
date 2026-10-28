@@ -18,23 +18,3 @@ export type Env = z.infer<typeof envSchema>;
 export type PersistenceEnv = z.infer<typeof persistenceSchema>;
 
 export type PersistenceKind = Env["PERSISTENCE"];
-
-export function formatEnvError(error: z.ZodError): string {
-  return `Invalid environment:\n${z.prettifyError(error)}`;
-}
-
-export function formatDataDirLockLost(dataDir: string): string {
-  return `PGLITE_DATA_DIR ${dataDir} lock was lost — stopping`;
-}
-
-export function formatDataDirInUse(dataDir: string): string {
-  return `PGLITE_DATA_DIR ${dataDir} is in use by another process — stop it first`;
-}
-
-export function formatDatabaseUnavailable(variable: string): string {
-  return `Postgres at ${variable} is unreachable — start it: docker compose --profile native up -d`;
-}
-
-export function formatMigrationsDenied(variable: string, reason: string): string {
-  return `Role at ${variable} cannot apply migrations (${reason}) — run db:migrate under the migration role`;
-}

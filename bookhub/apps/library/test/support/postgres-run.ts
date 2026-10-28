@@ -2,8 +2,8 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { afterAll } from "vitest";
 import { z } from "zod";
+import { InvalidEnvError } from "@packages/bootstrap";
 import { PostgresRunDatabases } from "@packages/persistence-postgres/testing";
-import { formatEnvError } from "@apps/library/bootstrap/config/env.schema-config";
 import { PERSISTENCE_MIGRATIONS } from "@apps/library/bootstrap/config/persistence.constant-tuning";
 
 const MIGRATION_DATABASE_VARIABLE = "MIGRATION_DATABASE_URL";
@@ -22,7 +22,7 @@ export type RunEnv = z.infer<typeof runEnvSchema>;
 export function readRunEnv(): RunEnv {
   const parsed = runEnvSchema.safeParse(process.env);
   if (!parsed.success) {
-    throw new Error(formatEnvError(parsed.error));
+    throw new InvalidEnvError(parsed.error);
   }
   return parsed.data;
 }

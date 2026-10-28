@@ -36,6 +36,26 @@ export function spawnApp(vars: Record<string, string>): ChildProcess {
   return started;
 }
 
+export interface WatchedApp {
+  readonly started: ChildProcess;
+  readonly stderr: () => string;
+}
+
+export function spawnWatchedApp(vars: Record<string, string>): WatchedApp {
+  const started = spawn("node", [MAIN], { cwd: APP_ROOT, env: envOf(vars), stdio: ["ignore", "ignore", "pipe"] });
+  running.add(started);
+  let stderr = "";
+  started.stderr?.setEncoding("utf8").on("data", (chunk: string) => {
+    stderr += chunk;
+  });
+  return { started, stderr: () => stderr };
+}
+
+export async function exitWithin(started: ChildProcess, timeoutMs: number): Promise<number | null> {
+  const [code] = (await once(started, "close", { signal: AbortSignal.timeout(timeoutMs) })) as [number | null];
+  return code;
+}
+
 export async function tempDataDir(): Promise<string> {
   const root = await mkdtemp(join(tmpdir(), "library-config-"));
   tempDirs.add(root);

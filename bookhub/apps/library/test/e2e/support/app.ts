@@ -1,10 +1,12 @@
+import "reflect-metadata";
 import type { INestApplication } from "@nestjs/common";
+import { NestFactory } from "@nestjs/core";
 import { Test } from "@nestjs/testing";
+import { InvalidEnvError } from "@packages/bootstrap";
 import { MIGRATIONS } from "@packages/core";
 import type { Migrations } from "@packages/core";
-import { createApp } from "@apps/library/app";
 import { AppModule } from "@apps/library/app.module";
-import { envSchema, formatEnvError } from "@apps/library/bootstrap/config/env.schema-config";
+import { envSchema } from "@apps/library/bootstrap/config/env.schema-config";
 import type { Env, PersistenceKind } from "@apps/library/bootstrap/config/env.schema-config";
 import { runDatabases } from "../../support/postgres-run";
 
@@ -28,7 +30,7 @@ function runEnvOf<K extends PersistenceKind>(env: Extract<Env, { PERSISTENCE: K 
 function readEnv(): Promise<Env> {
   const parsed = envSchema.safeParse(process.env);
   if (!parsed.success) {
-    throw new Error(formatEnvError(parsed.error));
+    throw new InvalidEnvError(parsed.error);
   }
   return runEnvOf(parsed.data);
 }
@@ -40,7 +42,7 @@ async function migrateAndInit(app: INestApplication): Promise<INestApplication> 
 }
 
 export async function startApp(): Promise<INestApplication> {
-  return migrateAndInit(await createApp(await readEnv()));
+  return migrateAndInit(await NestFactory.create(AppModule.register(await readEnv()), { abortOnError: false }));
 }
 
 export async function startAppWith(token: symbol | string, value: unknown): Promise<INestApplication> {
