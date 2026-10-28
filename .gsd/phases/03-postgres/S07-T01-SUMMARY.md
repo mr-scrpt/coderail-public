@@ -55,4 +55,4 @@ lint:docs (remark-validate-links --frail) зелёный. Проверка doc-l
 ## Files Created/Modified
 
 - `docs/architecture.md`
-<!-- gsd:state-version=619:1 -->
+<!-- gsd:state-version=646:1 -->

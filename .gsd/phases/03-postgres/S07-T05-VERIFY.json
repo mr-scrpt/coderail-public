@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "taskId": "T05",
+  "unitId": "M003/S07/T05",
+  "timestamp": 1792938381431,
+  "passed": true,
+  "discoverySource": "task-plan",
+  "checks": [
+    {
+      "command": "cd bookhub && npx nx run-many -t lint:docs -p @apps/library && cd .. && grep -q 'PERSISTENCE=pglite' bookhub/apps/library/README.md && grep -q 'profile isolate' bookhub/apps/library/README.md && grep -q 'profile native' bookhub/apps/library/README.md && grep -q 'test:postgres' bookhub/README.md && grep -q 'persistence-postgres' bookhub/README.md && ! grep -q 'станет требованием' bookhub/apps/library/README.md && ! grep -qE '\\bD-?[0-9]{2,3}\\b' bookhub/apps/library/README.md && ! grep -qE '\\bD-?[0-9]{2,3}\\b' bookhub/README.md && ! grep -q 'фаз' bookhub/apps/library/README.md && ! grep -qF '.gsd/' bookhub/apps/library/README.md && ! grep -qE '\\b[MS]0[0-9]+\\b' bookhub/apps/library/README.md && ! grep -qE '\\b[MS]0[0-9]+\\b' bookhub/README.md",
+      "exitCode": 0,
+      "durationMs": 710,
+      "verdict": "pass"
+    }
+  ]
+}

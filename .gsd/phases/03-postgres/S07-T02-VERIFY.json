@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "taskId": "T02",
+  "unitId": "M003/S07/T02",
+  "timestamp": 1792936761113,
+  "passed": true,
+  "discoverySource": "task-plan",
+  "checks": [
+    {
+      "command": "cd bookhub && npx nx run-many -t lint:docs -p @apps/library && cd .. && ! grep -qE '\\bD-?[0-9]{2,3}\\b' docs/architecture.md && ! grep -qE '\\b[MS]0[0-9]+\\b' docs/architecture.md && ! grep -q 'фаз' docs/architecture.md && ! grep -qF '.gsd/' docs/architecture.md && ! grep -q 'милстоун' docs/architecture.md",
+      "exitCode": 0,
+      "durationMs": 798,
+      "verdict": "pass"
+    }
+  ]
+}

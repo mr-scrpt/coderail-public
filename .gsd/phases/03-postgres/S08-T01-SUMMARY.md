@@ -76,4 +76,4 @@ blocker_discovered: false
 - `bookhub/packages/core/src/pipeline.ts`
 - `bookhub/packages/core/src/transaction.ts`
 - `bookhub/packages/core/test/unit/pipeline.test.ts`
-<!-- gsd:state-version=615:1 -->
+<!-- gsd:state-version=646:1 -->

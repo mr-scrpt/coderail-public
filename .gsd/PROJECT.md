@@ -40,8 +40,9 @@ See `.gsd/REQUIREMENTS.md` for the explicit capability contract, requirement sta
 ## Milestone Sequence
 
 - [x] M001: Migration — spike Jev и эталон nest-library на согласованной архитектуре.
-- [ ] M002: Монорепозиторий bookhub — переезд nest-library в рабочие области pnpm с Nx, вынос общего кода в пакеты @bookhub/*, поведение не меняется.
-- [ ] M003: Postgres и ключ операции — второй адаптер хранилища, Docker Compose и Testcontainers, ключ операции и claim на HTTP.
+- [x] M002: Монорепозиторий bookhub — переезд nest-library в рабочие области pnpm с Nx, вынос общего кода в пакеты @bookhub/*, поведение не меняется.
+- [x] M003: Postgres и ключ операции — второй адаптер хранилища, Docker Compose и Testcontainers, ключ операции и claim на HTTP.
+- [ ] M007: Чистка эталона — запуск приложения, сборка и конфигурация по ответственности, магические значения, маршруты без экранирования, раскладка DTO и persistence, один подход к импортам; поведение не меняется. Идёт перед M004.
 - [ ] M004: События, цепочка целиком — contracts, outbox и inbox, RabbitMQ, сервис уведомлений apps/notifications.
 - [ ] M005: Второй брокер — Kafka рядом с RabbitMQ, цепочка на четырёх сочетаниях хранилища и брокера.
 - [ ] M006: Redis и бронирования — кэш каталога, ограничение частоты, очередь бронирований с сагой и тайм-аутом.

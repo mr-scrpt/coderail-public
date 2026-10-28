@@ -107,4 +107,4 @@ nx show project library: test = nx:noop с dependsOn [test:unit, test:architectu
 - `bookhub/apps/library/README.md`
 - `.claude/skills/symmetry/SKILL.md`
 - `.claude/skills/symmetry/examples.md`
-<!-- gsd:state-version=615:1 -->
+<!-- gsd:state-version=646:1 -->

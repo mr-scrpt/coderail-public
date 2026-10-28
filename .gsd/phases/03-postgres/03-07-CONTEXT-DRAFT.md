@@ -20,4 +20,4 @@ status: draft
 - architecture.md §3: Postgres «когда дойдём»; §8: адаптер Postgres и ключ операции числятся отложенными.
 - apps/library/README.md:237: таблица ключей и `Idempotency-Key` «только если станет требованием» — противоречит S06.
 - README и architecture.md §1 «Раскладка проверок»: `test` собирается только из `test:unit`, `test:architecture`, `test:memory`; нет `test:pglite`, `test:postgres`, `test:config`.
-<!-- gsd:state-version=608:1 -->
+<!-- gsd:state-version=646:1 -->

@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "taskId": "T06",
+  "unitId": "M003/S07/T06",
+  "timestamp": 1792938527643,
+  "passed": true,
+  "discoverySource": "task-plan",
+  "checks": [
+    {
+      "command": "cd bookhub && docker compose --profile native up -d --wait && npx nx run-many -t build lint test && cd .. && ! grep -qF '.gsd/' docs/architecture.md docs/idempotency.md docs/wire-contract.md bookhub/README.md bookhub/apps/library/README.md && ! grep -qE '\\bD[0-9]{3}\\b' docs/architecture.md docs/idempotency.md docs/wire-contract.md bookhub/README.md bookhub/apps/library/README.md && ! grep -qE '\\b[MS]0[0-9]+\\b' docs/architecture.md docs/idempotency.md docs/wire-contract.md bookhub/README.md bookhub/apps/library/README.md",
+      "exitCode": 0,
+      "durationMs": 28789,
+      "verdict": "pass"
+    }
+  ]
+}

@@ -88,4 +88,4 @@ Contract-поддержка (persistence-variant.ts) не тронута: это
 - `bookhub/apps/library/src/modules/loan/loan.module.ts`
 - `bookhub/apps/library/test/e2e/support/app.ts`
 - `bookhub/apps/library/.env.example`
-<!-- gsd:state-version=615:1 -->
+<!-- gsd:state-version=646:1 -->

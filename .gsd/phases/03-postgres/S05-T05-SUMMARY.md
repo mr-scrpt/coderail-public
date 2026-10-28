@@ -109,4 +109,4 @@ test:config:
 - `bookhub/apps/library/src/bootstrap/config/env.schema-config.ts`
 - `bookhub/eslint.config.mjs`
 - `bookhub/apps/library/test/architecture/layers.test.ts`
-<!-- gsd:state-version=615:1 -->
+<!-- gsd:state-version=646:1 -->

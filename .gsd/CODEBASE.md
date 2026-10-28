@@ -1,7 +1,7 @@
 # Codebase Map
 
-Generated: 2026-10-25T13:14:13Z | Files: 500 | Described: 0/500
-<!-- gsd:codebase-meta {"generatedAt":"2026-10-25T13:14:13Z","fingerprint":"557fbd23e072d4c9276cd6b120ac5caaf4a548fb","fileCount":500,"truncated":true} -->
+Generated: 2026-10-26T08:58:35Z | Files: 500 | Described: 0/500
+<!-- gsd:codebase-meta {"generatedAt":"2026-10-26T08:58:35Z","fingerprint":"50d9ad11e25a5f8f96325ed995f3ee81698cbbb5","fileCount":500,"truncated":true} -->
 Note: Truncated to first 500 files. Run with higher --max-files to include all.
 
 ### (root)/
@@ -12,6 +12,8 @@ Note: Truncated to first 500 files. Run with higher --max-files to include all.
 ### bookhub/
 - `bookhub/.dockerignore`
 - `bookhub/.env.example`
+- `bookhub/.env.isolate.example`
+- `bookhub/.env.native.example`
 - `bookhub/.gitignore`
 - `bookhub/.nxignore`
 - `bookhub/compose.yaml`
@@ -281,10 +283,24 @@ Note: Truncated to first 500 files. Run with higher --max-files to include all.
 - `bookhub/apps/library/src/modules/loan/infrastructure/persistence/repositories/postgres-loan.repository.ts`
 
 ### bookhub/apps/library/test/architecture/
+- `bookhub/apps/library/test/architecture/comments.test.ts`
 - `bookhub/apps/library/test/architecture/doc-links.test.ts`
 - `bookhub/apps/library/test/architecture/layers.test.ts`
 - `bookhub/apps/library/test/architecture/test-imports.test.ts`
 - `bookhub/apps/library/test/architecture/workspace.test.ts`
+
+### bookhub/apps/library/test/architecture/cases/comments/block/
+- `bookhub/apps/library/test/architecture/cases/comments/block/sample.ts`
+
+### bookhub/apps/library/test/architecture/cases/comments/directive/
+- `bookhub/apps/library/test/architecture/cases/comments/directive/sample.ts`
+
+### bookhub/apps/library/test/architecture/cases/comments/extensions/
+- `bookhub/apps/library/test/architecture/cases/comments/extensions/sample.mjs`
+- `bookhub/apps/library/test/architecture/cases/comments/extensions/sample.mts`
+
+### bookhub/apps/library/test/architecture/cases/comments/line/
+- `bookhub/apps/library/test/architecture/cases/comments/line/sample.ts`
 
 ### bookhub/apps/library/test/architecture/cases/docs/missing-file/
 - `bookhub/apps/library/test/architecture/cases/docs/missing-file/doc.md`
@@ -520,11 +536,14 @@ Note: Truncated to first 500 files. Run with higher --max-files to include all.
 ### bookhub/apps/library/test/unit/modules/loan/domain/
 - `bookhub/apps/library/test/unit/modules/loan/domain/loan.entity.test.ts`
 
-### bookhub/docker/postgres/
-- `bookhub/docker/postgres/database-grants.sql`
+### bookhub/eslint-rules/
+- `bookhub/eslint-rules/no-comments.mjs`
 
-### bookhub/docker/postgres/init/
-- `bookhub/docker/postgres/init/01-roles.sh`
+### bookhub/infra/postgres/
+- `bookhub/infra/postgres/database-grants.sql`
+
+### bookhub/infra/postgres/init/
+- `bookhub/infra/postgres/init/01-roles.sh`
 
 ### bookhub/packages/core/
 - `bookhub/packages/core/package.json`
@@ -673,6 +692,10 @@ Note: Truncated to first 500 files. Run with higher --max-files to include all.
 - `bookhub/packages/transport/http/src/problem-details.ts`
 - `bookhub/packages/transport/http/src/validation-exception-factory.ts`
 
+### bookhub/scripts/
+- `bookhub/scripts/check-env.sh`
+- `bookhub/scripts/check-idempotency.sh`
+
 ### docs/
 - `docs/architecture.md`
 - `docs/idempotency.md`
@@ -691,4 +714,4 @@ Note: Truncated to first 500 files. Run with higher --max-files to include all.
 - `spike/expected.json`
 
 ### spike/files/
-- *(88 files: 88 .ts)*
+- *(77 files: 77 .ts)*

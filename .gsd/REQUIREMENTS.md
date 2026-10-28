@@ -11,7 +11,7 @@ This file is the explicit capability and coverage contract for the project.
 - Why it matters: Это и есть Core Value: подмена технологии проверяема; закрывает вопрос второго адаптера из docs/architecture.md §8
 - Source: user
 - Primary owning slice: M003/S04
-- Supporting slices: M003/S02, M003/S03
+- Supporting slices: M003/S02, M003/S03, M007/S03
 - Validation: unmapped
 - Notes: Память остаётся первым адаптером, Postgres — @bookhub/persistence-postgres. Драйвер и миграции — открыто для обсуждения M003
 
@@ -33,7 +33,7 @@ This file is the explicit capability and coverage contract for the project.
 - Why it matters: Без этого Postgres, брокер и Redis негде поднять, а адаптеры, outbox и inbox нечем проверить
 - Source: user
 - Primary owning slice: M003/S04
-- Supporting slices: M004/none yet, M005/none yet, M006/none yet
+- Supporting slices: M004/none yet, M005/none yet, M006/none yet, M007/S01, M007/S04
 - Validation: unmapped
 - Notes: Каждый следующий милстоун добавляет свой сервис (RabbitMQ, Kafka, Debezium, Redis) в ту же обвязку
 
@@ -360,9 +360,9 @@ This file is the explicit capability and coverage contract for the project.
 | R001 | continuity | validated | M002/none yet | none | nx run-many -t build lint smoke — 9/9; SMOKE PASSED 125/125; check-imports (114 файлов) и check-machinery 9/9 зелёные (02-VALIDATION.md). |
 | R002 | constraint | validated | M002/none yet | none | BOUNDARY CASES 5/5 (@nx/enforce-module-boundaries отклоняет core→transport-http и persistence-memory→transport-http); IMPORT CASES 12/12 (check-imports). |
 | R003 | constraint | validated | M002/none yet | none | urn:bookhub:error в packages/transport/http/src/problem-details.ts; поиск nest-library вне .gsd/ и бэкапов пуст; DOC PATHS 512 путей в 7 документах. |
-| R004 | core-capability | active | M003/S04 | M003/S02, M003/S03 | unmapped |
+| R004 | core-capability | active | M003/S04 | M003/S02, M003/S03, M007/S03 | unmapped |
 | R005 | core-capability | active | M003/S05 | M003/S06 | unmapped |
-| R006 | launchability | active | M003/S04 | M004/none yet, M005/none yet, M006/none yet | unmapped |
+| R006 | launchability | active | M003/S04 | M004/none yet, M005/none yet, M006/none yet, M007/S01, M007/S04 | unmapped |
 | R007 | integration | active | M004/none yet | M005/none yet | unmapped |
 | R008 | primary-user-loop | active | M004/none yet | none | unmapped |
 | R009 | failure-visibility | active | M004/none yet | M005/none yet | unmapped |

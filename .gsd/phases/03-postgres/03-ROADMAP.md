@@ -30,7 +30,7 @@
 - [x] **S06: Ключ операции** `risk:high` `depends:[S04,S05]`
   > After this: smoke на memory, pglite и postgres проходит новые случаи: повтор с тем же Idempotency-Key отдаёт тот же ответ без второй записи, тот же ключ с другим телом даёт 400 OPERATION_KEY_REUSED, без ключа 400 VALIDATION_FAILED FIELD_REQUIRED; проверки OperationKeys в каждом пакете показывают claim, повтор, занятый ключ, срок 24 часа и уборку
 
-- [ ] **S07: Документы и общая приёмка** `risk:low` `depends:[S01,S02,S03,S04,S05,S06,S08]`
+- [x] **S07: Документы и общая приёмка** `risk:low` `depends:[S01,S02,S03,S04,S05,S06,S08]`
   > After this: docs/architecture.md §3, §7, §8, docs/idempotency.md, docs/wire-contract.md и README описывают три хранилища, выбор PERSISTENCE, Compose, ключ операции и раскладку проверок; check-doc-paths и check-readme зелёные; `nx run-many -t build lint test` с чистого листа при запущенном Docker зелёный
 
 - [x] **S08: Сценарий на одном снимке** `risk:medium` `depends:[S04]`
@@ -47,4 +47,4 @@
 | S05 | @project/persistence-postgres (POSTGRES_DB, транзакция с повтором 40001/40P01), вариант postgres с обязательным DATABASE_URL, compose.yaml, Testcontainers, наборы postgres-*, test:postgres | S03, S04 (форма пакета Drizzle) |
 | S06 | Договор OperationKeys, OPERATION_KEYS и срок 24 часа в ядре; три реализации; заголовок Idempotency-Key → operationKey; роль claim; OPERATION_KEY_REUSED; уборка по @Interval | S04, S05 |
 | S07 | Документы, README, общая приёмка | S01–S06 |
-<!-- gsd:state-version=615:1 -->
+<!-- gsd:state-version=646:1 -->
