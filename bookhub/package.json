@@ -139,7 +139,7 @@
       "lint": {
         "executor": "nx:run-commands",
         "options": {
-          "command": "eslint eslint.config.mjs eslint-rules"
+          "command": "eslint eslint.config.mjs && cd ../coderail && ../bookhub/node_modules/.bin/eslint -c ../bookhub/eslint.config.mjs eslint-rules"
         }
       }
     }

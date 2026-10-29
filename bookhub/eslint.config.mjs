@@ -1,7 +1,7 @@
 import nx from "@nx/eslint-plugin";
 import tsParser from "@typescript-eslint/parser";
 import boundaries from "eslint-plugin-boundaries";
-import { noComments } from "./eslint-rules/no-comments.mjs";
+import { noComments } from "../coderail/eslint-rules/no-comments.mjs";
 
 const LAYERS = ["domain", "application", "infrastructure", "api"];
 const OWN_LAYERS = ["domain", "application", "infrastructure"];
