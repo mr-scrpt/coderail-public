@@ -6,8 +6,8 @@ import { InvalidEnvError } from "@packages/bootstrap";
 import { MIGRATIONS } from "@packages/core";
 import type { Migrations } from "@packages/core";
 import { AppModule } from "@apps/library/app.module";
-import { envSchema } from "@apps/library/bootstrap/config/env.schema-config";
-import type { Env, PersistenceKind } from "@apps/library/bootstrap/config/env.schema-config";
+import { envSchema } from "@apps/library/bootstrap/config/env.config-schema";
+import type { Env, PersistenceKind } from "@apps/library/bootstrap/config/env.config-schema";
 import { runDatabases } from "../../support/postgres-run";
 
 export const MISSING_ID = "00000000-0000-0000-0000-000000000000";

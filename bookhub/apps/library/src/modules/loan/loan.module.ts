@@ -1,7 +1,7 @@
 import { Module } from "@nestjs/common";
 import type { DynamicModule, Provider, Type } from "@nestjs/common";
 import { provideHttpReplier } from "@packages/transport-http";
-import type { PersistenceKind } from "../../bootstrap/config/env.schema-config";
+import type { PersistenceKind } from "../../bootstrap/config/env.config-schema";
 import { LOAN_REPOSITORY } from "./application/ports/loan.repository";
 import type { LoanRepository } from "./application/ports/loan.repository";
 import { LOAN_QUERIES } from "./application/ports/loan.queries";

@@ -1,8 +1,8 @@
 import { Module } from "@nestjs/common";
 import type { DynamicModule } from "@nestjs/common";
-import type { Env } from "./env.schema-config";
-import { SERVER_CONFIG } from "./app-config.constant-token";
-import type { ServerConfig } from "./app-config.constant-token";
+import type { Env } from "./env.config-schema";
+import { SERVER_CONFIG } from "./server.config-token";
+import type { ServerConfig } from "./server.config-token";
 
 @Module({})
 export class AppConfigModule {

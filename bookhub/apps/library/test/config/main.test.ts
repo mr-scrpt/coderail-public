@@ -6,7 +6,7 @@ import { BOOTSTRAP_FAILURES, failureText, InvalidEnvError } from "@packages/boot
 import { PGLITE_LOCK, PgliteDataDirInUseError, PgliteLockLostError } from "@packages/persistence-pglite";
 import { PostgresUnavailableError } from "@packages/persistence-postgres";
 import { SERVER_HOOKS } from "@apps/library/app.hooks";
-import { envSchema } from "@apps/library/bootstrap/config/env.schema-config";
+import { envSchema } from "@apps/library/bootstrap/config/env.config-schema";
 import { PendingMigrationsError } from "@apps/library/bootstrap/migrations/pending-migrations.error-migrations";
 import { CLOSED_PORT_PASSWORD, closedPortUrl, emptyDatabase } from "./support/database";
 import {

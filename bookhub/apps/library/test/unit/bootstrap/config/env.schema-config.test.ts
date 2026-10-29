@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import { BOOTSTRAP_FAILURES, failureText, InvalidEnvError } from "@packages/bootstrap";
-import { envSchema } from "@apps/library/bootstrap/config/env.schema-config";
+import { envSchema } from "@apps/library/bootstrap/config/env.config-schema";
 
 it.each([
   ["memory", { HOST: "127.0.0.1", PORT: "3000", PERSISTENCE: "memory", OTHER: "x" }, { HOST: "127.0.0.1", PORT: 3000, PERSISTENCE: "memory" }],

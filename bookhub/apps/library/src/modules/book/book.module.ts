@@ -1,7 +1,7 @@
 import { Module } from "@nestjs/common";
 import type { DynamicModule, Type } from "@nestjs/common";
 import { provideHttpReplier } from "@packages/transport-http";
-import type { PersistenceKind } from "../../bootstrap/config/env.schema-config";
+import type { PersistenceKind } from "../../bootstrap/config/env.config-schema";
 import { BOOK_API } from "./api/book.api";
 import type { BookApi } from "./api/book.api";
 import { BOOK_REPOSITORY } from "./application/ports/book.repository";
