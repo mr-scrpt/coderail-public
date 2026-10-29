@@ -20,7 +20,7 @@ afterEach(async () => {
 });
 
 function optionsFor(migrationsFolder: string): PglitePersistenceOptions {
-  return { errorDomain: "machinery", dataDir: "memory://", migrationsFolder, onLockLost: () => undefined };
+  return { errorDomain: "machinery", dataDir: "memory://", migrationsFolder };
 }
 
 async function emptyDb(): Promise<PgliteDb> {

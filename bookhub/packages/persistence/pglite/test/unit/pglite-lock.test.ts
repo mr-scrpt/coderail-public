@@ -3,7 +3,7 @@ import { access, mkdir, mkdtemp, rm, utimes, writeFile } from "node:fs/promises"
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { afterEach, expect, it } from "vitest";
-import { acquireDataDirLock, PGLITE_LOCK, PgliteDataDirInUseError, PgliteDb } from "../../src/index";
+import { acquireDataDirLock, loseDataDirLock, PGLITE_LOCK, PgliteDataDirInUseError, PgliteDb, PgliteLockLostError } from "../../src/index";
 import type { PglitePersistenceOptions } from "../../src/index";
 
 const SHORT_LOCK = { staleMs: 2_000, updateMs: 1_000 } as const;
@@ -31,7 +31,7 @@ async function held(dataDir: string, onLost: (error: Error) => void = () => unde
 }
 
 function optionsFor(dataDir: string): PglitePersistenceOptions {
-  return { errorDomain: "machinery", dataDir, migrationsFolder: "unused", onLockLost: () => undefined };
+  return { errorDomain: "machinery", dataDir, migrationsFolder: "unused" };
 }
 
 async function exists(path: string): Promise<boolean> {
@@ -74,6 +74,11 @@ it("lock reports a lost lock to onLost", { timeout: 10_000 }, async () => {
 
   expect(losses).toHaveLength(1);
   expect(losses[0]).toMatchObject({ code: "ECOMPROMISED" });
+});
+
+it("lost lock turns into PgliteLockLostError of the data directory", () => {
+  expect(() => loseDataDirLock("./.data/pglite")).toThrow(PgliteLockLostError);
+  expect(() => loseDataDirLock("./.data/pglite")).toThrow(expect.objectContaining({ name: "PgliteLockLostError", dataDir: "./.data/pglite" }));
 });
 
 it("db open on memory:// takes no lock", async () => {

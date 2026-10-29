@@ -11,7 +11,6 @@ const MACHINERY_OPTIONS: PglitePersistenceOptions = {
   errorDomain: MACHINERY_DOMAIN,
   dataDir: "memory://",
   migrationsFolder: "unused",
-  onLockLost: () => undefined,
 };
 const START = new Date("2026-01-01T00:00:00.000Z");
 const KEY = "0b9e4a52-5d3c-4f6e-9a1b-2c3d4e5f6a7b";

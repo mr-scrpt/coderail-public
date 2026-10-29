@@ -11,7 +11,6 @@ const MACHINERY_OPTIONS: PglitePersistenceOptions = {
   errorDomain: MACHINERY_DOMAIN,
   dataDir: "memory://",
   migrationsFolder: "unused",
-  onLockLost: () => undefined,
 };
 const STUCK = "stuck";
 const STUCK_AFTER_MS = 1_000;

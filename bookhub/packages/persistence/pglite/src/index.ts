@@ -1,9 +1,10 @@
 export { PGLITE_DB, PGLITE_PERSISTENCE_OPTIONS, PgliteDb } from "./pglite-db";
 export type { PgliteExecutor, PglitePageRead, PglitePersistenceOptions } from "./pglite-db";
-export { acquireDataDirLock, PGLITE_LOCK, PgliteDataDirInUseError } from "./pglite-lock";
+export { acquireDataDirLock, loseDataDirLock, PGLITE_LOCK, PgliteDataDirInUseError, PgliteLockLostError } from "./pglite-lock";
 export type { DataDirLockOptions } from "./pglite-lock";
 export { PgliteTable } from "./pglite-table";
 export type { PgliteConstraint, PgliteConstraints, PgliteGuard, PgliteIdTable, PgliteInsertRow, PgliteRow } from "./pglite-table";
+export { PGLITE_HOOKS } from "./pglite-hooks";
 export { PgliteMigrations } from "./pglite-migrations";
 export { PgliteOperationKeys } from "./pglite-operation-keys";
 export { PGLITE_OPERATION_KEYS_TABLE } from "./pglite-operation-keys.table";

@@ -1,12 +1,6 @@
 import { expect, it } from "vitest";
-import {
-  envSchema,
-  formatDatabaseUnavailable,
-  formatDataDirInUse,
-  formatDataDirLockLost,
-  formatEnvError,
-  formatMigrationsDenied,
-} from "@apps/library/bootstrap/config/env.schema-config";
+import { BOOTSTRAP_FAILURES, failureText, InvalidEnvError } from "@packages/bootstrap";
+import { envSchema } from "@apps/library/bootstrap/config/env.schema-config";
 
 it.each([
   ["memory", { HOST: "127.0.0.1", PORT: "3000", PERSISTENCE: "memory", OTHER: "x" }, { HOST: "127.0.0.1", PORT: 3000, PERSISTENCE: "memory" }],
@@ -43,15 +37,7 @@ it.each([
 
   expect(parsed.success).toBe(false);
   if (!parsed.success) {
-    await expect(formatEnvError(parsed.error)).toMatchFileSnapshot(`./__snapshots__/env.schema-config/${snapshot}`);
+    await expect(failureText(BOOTSTRAP_FAILURES, new InvalidEnvError(parsed.error))).toMatchFileSnapshot(`./__snapshots__/env.schema-config/${snapshot}`);
   }
 });
 
-it.each([
-  ["data directory in use", formatDataDirInUse("./.data/pglite"), "data-dir-in-use.txt"],
-  ["data directory lock lost", formatDataDirLockLost("./.data/pglite"), "data-dir-lock-lost.txt"],
-  ["database unavailable", formatDatabaseUnavailable("DATABASE_URL"), "database-unavailable.txt"],
-  ["migrations denied", formatMigrationsDenied("DATABASE_URL", "permission denied for database library"), "migrations-denied.txt"],
-])("env text of %s", async (_name, text, snapshot) => {
-  await expect(text).toMatchFileSnapshot(`./__snapshots__/env.schema-config/${snapshot}`);
-});

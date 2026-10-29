@@ -11,7 +11,6 @@ const MACHINERY_OPTIONS: PglitePersistenceOptions = {
   errorDomain: MACHINERY_DOMAIN,
   dataDir: "memory://",
   migrationsFolder: "unused",
-  onLockLost: () => undefined,
 };
 const IDS = ["a", "b", "c", "d", "e"];
 const OFFSET_2_TOKEN = "eyJ2IjoxLCJvZmZzZXQiOjJ9";

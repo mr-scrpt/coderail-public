@@ -6,6 +6,7 @@
   },
   "include": ["src"],
   "references": [
+    { "path": "../../packages/bootstrap" },
     { "path": "../../packages/core" },
     { "path": "../../packages/identity" },
     { "path": "../../packages/transport/http" },

@@ -12,7 +12,6 @@ const MACHINERY_OPTIONS: PglitePersistenceOptions = {
   errorDomain: MACHINERY_DOMAIN,
   dataDir: "memory://",
   migrationsFolder: "unused",
-  onLockLost: () => undefined,
 };
 
 const R1 = "00000000-0000-4000-8000-000000000001";
