@@ -48,7 +48,7 @@ export function persistenceModule(config: PersistenceConfig): DynamicModule {
 @Module({})
 export class AppModule {
   static register(config: AppConfig): DynamicModule {
-    const book = BookModule.register({ persistence: config.PERSISTENCE });
+    const book = BookModule.register({ source: config });
     return {
       module: AppModule,
       imports: [
@@ -57,7 +57,7 @@ export class AppModule {
         persistenceModule(config),
         book,
         LoanModule.register({
-          persistence: config.PERSISTENCE,
+          source: config,
           imports: [book],
           providers: [
             { provide: LOAN_BOOK_QUERIES, useFactory: (bookApi: BookApi): LoanBookQueries => bookApi, inject: [BOOK_API] },

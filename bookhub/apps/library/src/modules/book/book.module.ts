@@ -59,10 +59,14 @@ const BOOK_PERSISTENCE = {
   },
 } satisfies Record<PersistenceKind, BookPersistence>;
 
+export interface BookPersistenceSource {
+  PERSISTENCE: PersistenceKind;
+}
+
 @Module({})
 export class BookModule {
-  static register(options: { persistence: PersistenceKind }): DynamicModule {
-    const persistence = BOOK_PERSISTENCE[options.persistence];
+  static register(options: { source: BookPersistenceSource }): DynamicModule {
+    const persistence = BOOK_PERSISTENCE[options.source.PERSISTENCE];
     return {
       module: BookModule,
       controllers: [BookController],

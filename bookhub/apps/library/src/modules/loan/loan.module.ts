@@ -1,6 +1,7 @@
 import { Module } from "@nestjs/common";
 import type { DynamicModule, Provider, Type } from "@nestjs/common";
 import { provideHttpReplier } from "@packages/transport-http";
+import { LoanConfigModule } from "./application/config/loan.config-module";
 import type { PersistenceKind } from "../../bootstrap/config/env.config-schema";
 import { LOAN_REPOSITORY } from "./application/ports/loan.repository";
 import type { LoanRepository } from "./application/ports/loan.repository";
@@ -58,17 +59,21 @@ const LOAN_PERSISTENCE = {
   },
 } satisfies Record<PersistenceKind, LoanPersistence>;
 
+export interface LoanPersistenceSource {
+  PERSISTENCE: PersistenceKind;
+}
+
 @Module({})
 export class LoanModule {
   static register(options: {
-    persistence: PersistenceKind;
+    source: LoanPersistenceSource;
     imports: NonNullable<DynamicModule["imports"]>;
     providers: Provider[];
   }): DynamicModule {
-    const persistence = LOAN_PERSISTENCE[options.persistence];
+    const persistence = LOAN_PERSISTENCE[options.source.PERSISTENCE];
     return {
       module: LoanModule,
-      imports: [...options.imports],
+      imports: [LoanConfigModule.register(), ...options.imports],
       controllers: [LoanController],
       providers: [
         provideHttpReplier(),

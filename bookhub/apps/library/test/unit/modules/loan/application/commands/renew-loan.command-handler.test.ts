@@ -4,6 +4,8 @@ import { mock } from "vitest-mock-extended";
 import type { MockProxy } from "vitest-mock-extended";
 import { ok } from "@packages/core";
 import type { OperationKeys, Transaction } from "@packages/core";
+import type { LoanConfig } from "@apps/library/modules/loan/application/config/loan.config-token";
+import { LOAN_PERIOD } from "@apps/library/modules/loan/application/constants/loan.constant-tuning";
 import { RenewLoanCommandHandler } from "@apps/library/modules/loan/application/commands/renew-loan.command-handler";
 import type { LoanQueries } from "@apps/library/modules/loan/application/ports/loan.queries";
 import type { LoanRepository } from "@apps/library/modules/loan/application/ports/loan.repository";
@@ -28,6 +30,8 @@ let transaction: MockProxy<Transaction>;
 let operationKeys: MockProxy<OperationKeys>;
 let loanRepository: MockProxy<LoanRepository>;
 let loanEventRepository: MockProxy<LoanEventRepository>;
+const CONFIG: LoanConfig = { period: { durationMs: LOAN_PERIOD.durationMs } };
+
 let handler: RenewLoanCommandHandler;
 
 beforeEach(() => {
@@ -43,7 +47,7 @@ beforeEach(() => {
   loanRepository.renew.mockImplementation(async (id, _currentDueAt, dueAt) => ok({ ...ACTIVE_LOAN, id, dueAt }));
   loanEventRepository = mock<LoanEventRepository>();
   loanEventRepository.add.mockImplementation(async (loanEvent) => ok(loanEvent));
-  handler = new RenewLoanCommandHandler(transaction, operationKeys, loanQueries, loanRepository, loanEventRepository);
+  handler = new RenewLoanCommandHandler(CONFIG, transaction, operationKeys, loanQueries, loanRepository, loanEventRepository);
 });
 
 function expectNoTransaction(): void {

@@ -5,6 +5,7 @@ import type { MockProxy } from "vitest-mock-extended";
 import { ok } from "@packages/core";
 import type { OperationKeys, Transaction } from "@packages/core";
 import { CreateLoanCommandHandler } from "@apps/library/modules/loan/application/commands/create-loan.command-handler";
+import type { LoanConfig } from "@apps/library/modules/loan/application/config/loan.config-token";
 import { LOAN_PERIOD } from "@apps/library/modules/loan/application/constants/loan.constant-tuning";
 import type { LoanBookQueries } from "@apps/library/modules/loan/application/ports/loan-book.queries";
 import type { LoanQueries } from "@apps/library/modules/loan/application/ports/loan.queries";
@@ -22,6 +23,8 @@ let transaction: MockProxy<Transaction>;
 let operationKeys: MockProxy<OperationKeys>;
 let loanRepository: MockProxy<LoanRepository>;
 let loanEventRepository: MockProxy<LoanEventRepository>;
+const CONFIG: LoanConfig = { period: { durationMs: LOAN_PERIOD.durationMs } };
+
 let handler: CreateLoanCommandHandler;
 
 beforeEach(() => {
@@ -41,7 +44,7 @@ beforeEach(() => {
   loanRepository.add.mockImplementation(async (loan) => ok(loan));
   loanEventRepository = mock<LoanEventRepository>();
   loanEventRepository.add.mockImplementation(async (loanEvent) => ok(loanEvent));
-  handler = new CreateLoanCommandHandler(transaction, operationKeys, loanBookQueries, loanQueries, loanRepository, loanEventRepository);
+  handler = new CreateLoanCommandHandler(CONFIG, transaction, operationKeys, loanBookQueries, loanQueries, loanRepository, loanEventRepository);
 });
 
 function expectNoTransaction(): void {
@@ -64,7 +67,7 @@ it("create loan writes an active loan due one loan period after issue and its IS
   expect(created.ok).toBe(true);
   const loan = created.ok ? created.value : undefined;
   expect(loan).toMatchObject({ id: LOAN_ID, bookId: BOOK_ID, memberId: "member-1", status: "ACTIVE" });
-  expect(Date.parse(loan?.dueAt ?? "") - Date.parse(loan?.issuedAt ?? "")).toBe(LOAN_PERIOD.durationMs);
+  expect(Date.parse(loan?.dueAt ?? "") - Date.parse(loan?.issuedAt ?? "")).toBe(CONFIG.period.durationMs);
   expect(transaction.write).toHaveBeenCalledTimes(1);
   expect(transaction.read).not.toHaveBeenCalled();
   expect(loanRepository.add).toHaveBeenCalledWith(loan);

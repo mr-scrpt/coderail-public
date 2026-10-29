@@ -9,7 +9,8 @@ import type { RenewLoanContext, TakenLoanContext, RenewedLoanContext, AddedLoanE
 import type { LoanOutcome } from "./loan.outcome";
 import { LOAN_ERROR_DOMAIN, LOAN_ERROR_REASONS, LOAN_INVALID_INPUT } from "../constants/loan.constant-error-codes";
 import { LOAN_OPERATIONS } from "../constants/loan.constant-operations";
-import { LOAN_PERIOD } from "../constants/loan.constant-tuning";
+import { LOAN_CONFIG } from "../config/loan.config-token";
+import type { LoanConfig } from "../config/loan.config-token";
 import type { LoanRepository } from "../ports/loan.repository";
 import { LOAN_REPOSITORY } from "../ports/loan.repository";
 import type { LoanEventRepository } from "../ports/loan-event.repository";
@@ -20,6 +21,7 @@ import { LOAN_QUERIES } from "../ports/loan.queries";
 @Injectable()
 export class RenewLoanCommandHandler {
   constructor(
+    @Inject(LOAN_CONFIG) private readonly config: LoanConfig,
     @Inject(TRANSACTION) private readonly transaction: Transaction,
     @Inject(OPERATION_KEYS) private readonly operationKeys: OperationKeys,
     @Inject(LOAN_QUERIES) private readonly loanQueries: LoanQueries,
@@ -82,7 +84,7 @@ export class RenewLoanCommandHandler {
   }
 
   private async renewLoan(ctx: TakenLoanContext): AppResult<RenewedLoanContext> {
-    const dueAt = new Date(Date.parse(ctx.current.dueAt) + LOAN_PERIOD.durationMs).toISOString();
+    const dueAt = new Date(Date.parse(ctx.current.dueAt) + this.config.period.durationMs).toISOString();
     const renewed = await this.loanRepository.renew(ctx.current.id, ctx.command.currentDueAt, dueAt);
     return renewed.ok ? ok({ ...ctx, loan: renewed.value }) : renewed;
   }

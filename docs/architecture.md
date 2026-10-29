@@ -75,6 +75,7 @@ src/modules/<module>/
     ports/             *.repository.ts  *.queries.ts
     commands/          *.command.ts  *.command-handler.ts  *.context.ts  *.outcome.ts
     queries/           *.query.ts  *.query-handler.ts  *.context.ts  *.view.ts
+    config/            *.config-token.ts  *.config-module.ts
     constants/         *.constant-error-codes.ts  *.constant-sort-keys.ts  *.constant-tuning.ts  *.constant-operations.ts
   infrastructure/
     http/              *.controller.ts
@@ -426,8 +427,8 @@ The family goes first in the suffix (`config-*`, `constant-*`), so that kinds of
 | Kind | What it holds |
 |---|---|
 | `*.config-schema.ts` | zod schema of the environment |
-| `*.config-module.ts` | assembly of the config and its delivery through a token |
-| `*.config-token.ts` | config token and type |
+| `*.config-module.ts` | assembling the config and providing it through a token; for a module — in `application/config/` |
+| `*.config-token.ts` | the config token and type; for a module — in `application/config/` |
 | `*.constant-token.ts` | tokens that have no port of their own |
 | `*.constant-tuning.ts` | assembly constants — host, shutdown timeout, the application passport `APP` (application name, in code, not in the environment) — and the numbers of a single module in its `application/constants/`: the loan period `LOAN_PERIOD` (§1) |
 
@@ -529,14 +530,14 @@ Configuration lives at the layer it belongs to: project, application, foundation
 
   A future application (`apps/notifications`) repeats the same shape with its own files: its own `APP` passport, its own `.env.example`, its own schema and its own place of reading. The project passport is shared between them.
 - **Foundation packages** (`@packages/core`, `@packages/bootstrap`, `@packages/transport-*`, `@packages/persistence-*`). They hold no project values; they do not read env, except for the `runApp` launcher of the bootstrap package, which parses it with the application schema; they do not know application variable names, except one: a storage package names its own variable in the text of its failure. A package declares what it needs — an options type and a symbol token in the file of the class that accepts them (`MEMORY_PERSISTENCE_OPTIONS` in [memory-store.ts](../bookhub/packages/persistence/memory/src/memory-store.ts), `HTTP_TRANSPORT_OPTIONS` in [app-error-filter.ts](../bookhub/packages/transport/http/src/app-error-filter.ts)) — and the application passes a ready value at wiring time in a single form, `XModule.register(options)` in `AppModule`: `MemoryPersistenceModule.register({ errorDomain })`, `HttpTransportModule.register({ errorDomain, errorTypeBase })`, with values from `PROJECT`. The database packages work the same way: `PglitePersistenceModule.register({ errorDomain, dataDir, migrationsFolder })` and `PostgresPersistenceModule.register({ errorDomain, databaseUrl, migrationsFolder })` receive a ready folder and URL that the application read from its own variables. The application does not supply a PGlite lock-loss callback: on lock loss the package throws `PgliteLockLostError`, and the startup supplies the text and exit code 1. The storage package keeps its failure texts itself, in its startup fragment (`PGLITE_HOOKS`, `POSTGRES_HOOKS`), and names its own variable in them — `PGLITE_DATA_DIR`, `DATABASE_URL`: the failure lives with the one who owns the error (§7, "Startup and shutdown"). The bootstrap package `@packages/bootstrap` is a scaffold without project packages: it knows nothing about the core, migrations or storages, and the contract between the core and startup — steps over `MIGRATIONS` — is wired by the application in `bootstrap/migrations/`, just as scheduled tasks are in `bootstrap/schedule/`; `process.env` is still parsed only by the launcher. The migration folders are application constants `PERSISTENCE_MIGRATIONS` in [persistence.constant-tuning.ts](../bookhub/apps/library/src/bootstrap/config/persistence.constant-tuning.ts). The path is computed from `__dirname`: from `src` it leads to `apps/library/migrations`, from `dist/src` to `dist/migrations`, where the build puts them. Classes and functions without DI get the value from whoever creates them: `MemoryStore` passes `errorDomain` to each table (`MemoryTable`) and from `readPage` to the core `checkPageRequest`; the core has no project values of its own, it receives them as an argument.
-- **Module.** The module's own numbers and settings are constants inside the module, in `application/constants/<module>.constant-tuning.ts`: the loan period `LOAN_PERIOD` in [loan.constant-tuning.ts](../bookhub/apps/library/src/modules/loan/application/constants/loan.constant-tuning.ts). A module does not read env. Numbers about the machinery that are shared by the whole application live in the core: `PAGINATION` ([pagination-bounds.ts](../bookhub/packages/core/src/pagination-bounds.ts)) and `FILTER` ([filter-bounds.ts](../bookhub/packages/core/src/filter-bounds.ts)); details — §1, "`@packages/*` packages and the import rule".
+- **Module.** A module assembles its own config and exposes it under its own token, and the `application` layer takes only that: `LOAN_CONFIG` with the loan period ([loan.config-token.ts](../bookhub/apps/library/src/modules/loan/application/config/loan.config-token.ts), assembly — [loan.config-module.ts](../bookhub/apps/library/src/modules/loan/application/config/loan.config-module.ts)). The source of constants remains `application/constants/<module>.constant-tuning.ts`: the loan period `LOAN_PERIOD` in [loan.constant-tuning.ts](../bookhub/apps/library/src/modules/loan/application/constants/loan.constant-tuning.ts). The storage kind is not part of the module config: the `application` layer must not know it (layer rule), so the narrow input for choosing adapters `{ PERSISTENCE }` is declared in `*.module.ts` (`LoanPersistenceSource`, `BookPersistenceSource`), and the application passes it the whole `config`. A module does not read env. Numbers about machinery that are shared by the whole application live in the core: `PAGINATION` ([pagination-bounds.ts](../bookhub/packages/core/src/pagination-bounds.ts)) and `FILTER` ([filter-bounds.ts](../bookhub/packages/core/src/filter-bounds.ts)); details — §1, "Packages `@packages/*` and the import rule".
 
 The full path of a value:
 
 ```
 PROJECT (@packages/identity) ──────────────┐
 .env or command → envSchema → token ─────┼→ AppModule: XModule.register(options) → package token → package class → functions via argument
-APP, SERVER (bootstrap/config) ───────────┘   module: its own *.constant-tuning.ts; core: PAGINATION, FILTER
+APP, SERVER (bootstrap/config) ───────────┘   module: *.config-module.ts from its own *.constant-tuning.ts; core: PAGINATION, FILTER
 ```
 
 ### Storage and Compose

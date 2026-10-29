@@ -11,7 +11,8 @@ import type { LoanBookQueries } from "../ports/loan-book.queries";
 import { LOAN_BOOK_QUERIES } from "../ports/loan-book.queries";
 import { LOAN_ERROR_DOMAIN, LOAN_ERROR_REASONS, LOAN_INVALID_INPUT } from "../constants/loan.constant-error-codes";
 import { LOAN_OPERATIONS } from "../constants/loan.constant-operations";
-import { LOAN_PERIOD } from "../constants/loan.constant-tuning";
+import { LOAN_CONFIG } from "../config/loan.config-token";
+import type { LoanConfig } from "../config/loan.config-token";
 import type { LoanRepository } from "../ports/loan.repository";
 import { LOAN_REPOSITORY } from "../ports/loan.repository";
 import type { LoanEventRepository } from "../ports/loan-event.repository";
@@ -22,6 +23,7 @@ import { LOAN_QUERIES } from "../ports/loan.queries";
 @Injectable()
 export class CreateLoanCommandHandler {
   constructor(
+    @Inject(LOAN_CONFIG) private readonly config: LoanConfig,
     @Inject(TRANSACTION) private readonly transaction: Transaction,
     @Inject(OPERATION_KEYS) private readonly operationKeys: OperationKeys,
     @Inject(LOAN_BOOK_QUERIES) private readonly loanBookQueries: LoanBookQueries,
@@ -115,7 +117,7 @@ export class CreateLoanCommandHandler {
       memberId: ctx.command.memberId,
       status: "ACTIVE",
       issuedAt,
-      dueAt: new Date(Date.parse(issuedAt) + LOAN_PERIOD.durationMs).toISOString(),
+      dueAt: new Date(Date.parse(issuedAt) + this.config.period.durationMs).toISOString(),
     });
     return added.ok ? ok({ ...ctx, loan: added.value }) : added;
   }
