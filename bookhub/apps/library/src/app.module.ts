@@ -6,7 +6,7 @@ import { PglitePersistenceModule } from "@packages/persistence-pglite";
 import { PostgresPersistenceModule } from "@packages/persistence-postgres";
 import { HttpTransportModule } from "@packages/transport-http";
 import { AppConfigModule } from "./bootstrap/config/app.config-module";
-import type { Env, PersistenceEnv, PersistenceKind } from "./bootstrap/config/env.config-schema";
+import type { AppConfig, PersistenceConfig, PersistenceKind } from "./bootstrap/config/env.config-schema";
 import { PERSISTENCE_MIGRATIONS } from "./bootstrap/config/persistence.constant-tuning";
 import { AppScheduleModule } from "./bootstrap/schedule/schedule.module-schedule";
 import { BOOK_API } from "./modules/book/api/book.api";
@@ -17,47 +17,47 @@ import type { LoanBookQueries } from "./modules/loan/application/ports/loan-book
 import { LoanModule } from "./modules/loan/loan.module";
 
 type PersistenceModules = {
-  [K in PersistenceKind]: (env: Extract<PersistenceEnv, { PERSISTENCE: K }>) => DynamicModule;
+  [K in PersistenceKind]: (config: Extract<PersistenceConfig, { PERSISTENCE: K }>) => DynamicModule;
 };
 
 const PERSISTENCE_MODULES: PersistenceModules = {
   memory: (_env) => MemoryPersistenceModule.register({ errorDomain: PROJECT.name }),
-  pglite: (env) =>
+  pglite: (config) =>
     PglitePersistenceModule.register({
       errorDomain: PROJECT.name,
-      dataDir: env.PGLITE_DATA_DIR,
+      dataDir: config.PGLITE_DATA_DIR,
       migrationsFolder: PERSISTENCE_MIGRATIONS.pglite,
     }),
-  postgres: (env) =>
+  postgres: (config) =>
     PostgresPersistenceModule.register({
       errorDomain: PROJECT.name,
-      databaseUrl: env.DATABASE_URL,
+      databaseUrl: config.DATABASE_URL,
       migrationsFolder: PERSISTENCE_MIGRATIONS.postgres,
     }),
 };
 
-function persistenceModuleOf<K extends PersistenceKind>(env: Extract<PersistenceEnv, { PERSISTENCE: K }>): DynamicModule {
-  const register: PersistenceModules[K] = PERSISTENCE_MODULES[env.PERSISTENCE];
-  return register(env);
+function persistenceModuleOf<K extends PersistenceKind>(config: Extract<PersistenceConfig, { PERSISTENCE: K }>): DynamicModule {
+  const register: PersistenceModules[K] = PERSISTENCE_MODULES[config.PERSISTENCE];
+  return register(config);
 }
 
-export function persistenceModule(env: PersistenceEnv): DynamicModule {
-  return persistenceModuleOf(env);
+export function persistenceModule(config: PersistenceConfig): DynamicModule {
+  return persistenceModuleOf(config);
 }
 
 @Module({})
 export class AppModule {
-  static register(env: Env): DynamicModule {
-    const book = BookModule.register({ persistence: env.PERSISTENCE });
+  static register(config: AppConfig): DynamicModule {
+    const book = BookModule.register({ persistence: config.PERSISTENCE });
     return {
       module: AppModule,
       imports: [
-        AppConfigModule.register(env),
+        AppConfigModule.register(config),
         HttpTransportModule.register({ errorDomain: PROJECT.name, errorTypeBase: PROJECT.errorTypeBase }),
-        persistenceModule(env),
+        persistenceModule(config),
         book,
         LoanModule.register({
-          persistence: env.PERSISTENCE,
+          persistence: config.PERSISTENCE,
           imports: [book],
           providers: [
             { provide: LOAN_BOOK_QUERIES, useFactory: (bookApi: BookApi): LoanBookQueries => bookApi, inject: [BOOK_API] },

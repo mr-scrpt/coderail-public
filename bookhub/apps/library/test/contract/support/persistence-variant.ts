@@ -8,7 +8,7 @@ import type { PglitePersistenceOptions } from "@packages/persistence-pglite";
 import { PostgresDb } from "@packages/persistence-postgres";
 import type { PostgresPersistenceOptions } from "@packages/persistence-postgres";
 import { persistenceSchema } from "@apps/library/bootstrap/config/env.config-schema";
-import type { PersistenceEnv, PersistenceKind } from "@apps/library/bootstrap/config/env.config-schema";
+import type { PersistenceConfig, PersistenceKind } from "@apps/library/bootstrap/config/env.config-schema";
 import { PERSISTENCE_MIGRATIONS } from "@apps/library/bootstrap/config/persistence.constant-tuning";
 import type { BookRepository } from "@apps/library/modules/book/application/ports/book.repository";
 import type { BookEventRepository } from "@apps/library/modules/book/application/ports/book-event.repository";
@@ -48,7 +48,7 @@ export interface PersistencePorts {
 const MEMORY_OPTIONS: MemoryPersistenceOptions = { errorDomain: PROJECT.name };
 
 type PersistenceVariants = {
-  [K in PersistenceKind]: (env: Extract<PersistenceEnv, { PERSISTENCE: K }>) => Promise<PersistencePorts>;
+  [K in PersistenceKind]: (config: Extract<PersistenceConfig, { PERSISTENCE: K }>) => Promise<PersistencePorts>;
 };
 
 const PERSISTENCE_VARIANTS: PersistenceVariants = {
@@ -63,10 +63,10 @@ const PERSISTENCE_VARIANTS: PersistenceVariants = {
       loanEventQueries: new MemoryLoanEventQueries(store),
     };
   },
-  pglite: async (env) => {
+  pglite: async (config) => {
     const options: PglitePersistenceOptions = {
       errorDomain: PROJECT.name,
-      dataDir: env.PGLITE_DATA_DIR,
+      dataDir: config.PGLITE_DATA_DIR,
       migrationsFolder: PERSISTENCE_MIGRATIONS.pglite,
     };
     const db = await PgliteDb.open(options);
@@ -80,10 +80,10 @@ const PERSISTENCE_VARIANTS: PersistenceVariants = {
       loanEventQueries: new PgliteLoanEventQueries(db),
     };
   },
-  postgres: async (env) => {
+  postgres: async (config) => {
     const options: PostgresPersistenceOptions = {
       errorDomain: PROJECT.name,
-      databaseUrl: await (await runDatabases()).clone(env.DATABASE_URL),
+      databaseUrl: await (await runDatabases()).clone(config.DATABASE_URL),
       migrationsFolder: PERSISTENCE_MIGRATIONS.postgres,
     };
     const db = await PostgresDb.open(options);
@@ -99,17 +99,17 @@ const PERSISTENCE_VARIANTS: PersistenceVariants = {
   },
 };
 
-function createPersistenceOf<K extends PersistenceKind>(env: Extract<PersistenceEnv, { PERSISTENCE: K }>): Promise<PersistencePorts> {
-  const create: PersistenceVariants[K] = PERSISTENCE_VARIANTS[env.PERSISTENCE];
-  return create(env);
+function createPersistenceOf<K extends PersistenceKind>(config: Extract<PersistenceConfig, { PERSISTENCE: K }>): Promise<PersistencePorts> {
+  const create: PersistenceVariants[K] = PERSISTENCE_VARIANTS[config.PERSISTENCE];
+  return create(config);
 }
 
 const parsed = persistenceSchema.safeParse(process.env);
 if (!parsed.success) {
   throw new InvalidEnvError(parsed.error);
 }
-const env: PersistenceEnv = parsed.data;
+const config: PersistenceConfig = parsed.data;
 
 export function createPersistence(): Promise<PersistencePorts> {
-  return createPersistenceOf(env);
+  return createPersistenceOf(config);
 }

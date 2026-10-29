@@ -7,32 +7,32 @@ import { MIGRATIONS } from "@packages/core";
 import type { Migrations } from "@packages/core";
 import { AppModule } from "@apps/library/app.module";
 import { envSchema } from "@apps/library/bootstrap/config/env.config-schema";
-import type { Env, PersistenceKind } from "@apps/library/bootstrap/config/env.config-schema";
+import type { AppConfig, PersistenceKind } from "@apps/library/bootstrap/config/env.config-schema";
 import { runDatabases } from "../../support/postgres-run";
 
 export const MISSING_ID = "00000000-0000-0000-0000-000000000000";
 
-type RunEnvVariants = {
-  [K in PersistenceKind]: (env: Extract<Env, { PERSISTENCE: K }>) => Promise<Env>;
+type RunConfigVariants = {
+  [K in PersistenceKind]: (config: Extract<AppConfig, { PERSISTENCE: K }>) => Promise<AppConfig>;
 };
 
-const RUN_ENV_VARIANTS: RunEnvVariants = {
-  memory: async (env) => env,
-  pglite: async (env) => env,
-  postgres: async (env) => ({ ...env, DATABASE_URL: await (await runDatabases()).clone(env.DATABASE_URL) }),
+const RUN_CONFIG_VARIANTS: RunConfigVariants = {
+  memory: async (config) => config,
+  pglite: async (config) => config,
+  postgres: async (config) => ({ ...config, DATABASE_URL: await (await runDatabases()).clone(config.DATABASE_URL) }),
 };
 
-function runEnvOf<K extends PersistenceKind>(env: Extract<Env, { PERSISTENCE: K }>): Promise<Env> {
-  const prepare: RunEnvVariants[K] = RUN_ENV_VARIANTS[env.PERSISTENCE];
-  return prepare(env);
+function runConfigOf<K extends PersistenceKind>(config: Extract<AppConfig, { PERSISTENCE: K }>): Promise<AppConfig> {
+  const prepare: RunConfigVariants[K] = RUN_CONFIG_VARIANTS[config.PERSISTENCE];
+  return prepare(config);
 }
 
-function readEnv(): Promise<Env> {
+function readConfig(): Promise<AppConfig> {
   const parsed = envSchema.safeParse(process.env);
   if (!parsed.success) {
     throw new InvalidEnvError(parsed.error);
   }
-  return runEnvOf(parsed.data);
+  return runConfigOf(parsed.data);
 }
 
 async function migrateAndInit(app: INestApplication): Promise<INestApplication> {
@@ -42,11 +42,11 @@ async function migrateAndInit(app: INestApplication): Promise<INestApplication> 
 }
 
 export async function startApp(): Promise<INestApplication> {
-  return migrateAndInit(await NestFactory.create(AppModule.register(await readEnv()), { abortOnError: false }));
+  return migrateAndInit(await NestFactory.create(AppModule.register(await readConfig()), { abortOnError: false }));
 }
 
 export async function startAppWith(token: symbol | string, value: unknown): Promise<INestApplication> {
-  const moduleRef = await Test.createTestingModule({ imports: [AppModule.register(await readEnv())] })
+  const moduleRef = await Test.createTestingModule({ imports: [AppModule.register(await readConfig())] })
     .overrideProvider(token)
     .useValue(value)
     .compile();

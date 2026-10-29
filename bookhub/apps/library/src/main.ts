@@ -7,7 +7,7 @@ import { SERVER } from "./bootstrap/config/server.constant-tuning";
 
 void runApp({
   env: envSchema,
-  module: (env) => AppModule.register(env),
+  module: (config) => AppModule.register(config),
   shutdownTimeoutMs: SERVER.shutdownTimeoutMs,
   hooks: SERVER_HOOKS,
 });

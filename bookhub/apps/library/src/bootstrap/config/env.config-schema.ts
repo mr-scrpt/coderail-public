@@ -13,8 +13,8 @@ export const envSchema = z
   })
   .and(persistenceSchema);
 
-export type Env = z.infer<typeof envSchema>;
+export type AppConfig = z.infer<typeof envSchema>;
 
-export type PersistenceEnv = z.infer<typeof persistenceSchema>;
+export type PersistenceConfig = z.infer<typeof persistenceSchema>;
 
-export type PersistenceKind = Env["PERSISTENCE"];
+export type PersistenceKind = AppConfig["PERSISTENCE"];
