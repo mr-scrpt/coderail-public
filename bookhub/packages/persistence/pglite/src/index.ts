@@ -10,3 +10,4 @@ export { PgliteOperationKeys } from "./pglite-operation-keys";
 export { PGLITE_OPERATION_KEYS_TABLE } from "./pglite-operation-keys.table";
 export { PglitePersistenceModule } from "./pglite-persistence.module";
 export { PgliteTransaction } from "./pglite-transaction";
+export { PGLITE_PERSISTENCE } from "./pglite-persistence.variant";

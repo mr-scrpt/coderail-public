@@ -6,3 +6,5 @@ export type { Failure } from "./failure";
 export { runApp, runAppIn } from "./run-app";
 export type { RunAppOptions, ServerAppOptions, WorkAppOptions } from "./run-app";
 export type { ProcessSignal, RunProcess } from "./run-process";
+export { selectPersistence, UnknownPersistenceError } from "./persistence-variant";
+export type { PersistenceVariant, SelectedPersistence } from "./persistence-variant";
