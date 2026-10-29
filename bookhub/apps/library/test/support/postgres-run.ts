@@ -1,10 +1,11 @@
 import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterAll } from "vitest";
 import { z } from "zod";
 import { InvalidEnvError } from "@packages/bootstrap";
 import { PostgresRunDatabases } from "@packages/persistence-postgres/testing";
-import { PERSISTENCE_MIGRATIONS } from "@apps/library/bootstrap/config/persistence.constant-tuning";
+import { PERSISTENCE_MIGRATIONS_ROOT } from "@apps/library/bootstrap/config/persistence.constant-tuning";
 
 const MIGRATION_DATABASE_VARIABLE = "MIGRATION_DATABASE_URL";
 const RUN_PREFIX = "library_test";
@@ -35,7 +36,7 @@ export function runDatabases(): Promise<PostgresRunDatabases> {
     adminVariable: MIGRATION_DATABASE_VARIABLE,
     prefix: RUN_PREFIX,
     prepareSql: readFileSync(DATABASE_GRANTS, "utf8"),
-    migrationsFolder: PERSISTENCE_MIGRATIONS.postgres,
+    migrationsFolder: join(PERSISTENCE_MIGRATIONS_ROOT, "postgres"),
   });
   return opening;
 }

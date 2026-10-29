@@ -1,13 +1,14 @@
 import { Module } from "@nestjs/common";
 import type { DynamicModule } from "@nestjs/common";
 import { PROJECT } from "@packages/identity";
-import { MemoryPersistenceModule } from "@packages/persistence-memory";
-import { PglitePersistenceModule } from "@packages/persistence-pglite";
-import { PostgresPersistenceModule } from "@packages/persistence-postgres";
+import { selectPersistence } from "@packages/bootstrap";
+import { MEMORY_PERSISTENCE } from "@packages/persistence-memory";
+import { PGLITE_PERSISTENCE } from "@packages/persistence-pglite";
+import { POSTGRES_PERSISTENCE } from "@packages/persistence-postgres";
 import { HttpTransportModule } from "@packages/transport-http";
 import { AppConfigModule } from "./bootstrap/config/app.config-module";
-import type { AppConfig, PersistenceConfig, PersistenceKind } from "./bootstrap/config/env.config-schema";
-import { PERSISTENCE_MIGRATIONS } from "./bootstrap/config/persistence.constant-tuning";
+import type { AppConfig, PersistenceConfig } from "./bootstrap/config/env.config-schema";
+import { PERSISTENCE_MIGRATIONS_ROOT } from "./bootstrap/config/persistence.constant-tuning";
 import { AppScheduleModule } from "./bootstrap/schedule/schedule.module-schedule";
 import { BOOK_API } from "./modules/book/api/book.api";
 import type { BookApi } from "./modules/book/api/book.api";
@@ -16,33 +17,18 @@ import { LOAN_BOOK_QUERIES } from "./modules/loan/application/ports/loan-book.qu
 import type { LoanBookQueries } from "./modules/loan/application/ports/loan-book.queries";
 import { LoanModule } from "./modules/loan/loan.module";
 
-type PersistenceModules = {
-  [K in PersistenceKind]: (config: Extract<PersistenceConfig, { PERSISTENCE: K }>) => DynamicModule;
-};
-
-const PERSISTENCE_MODULES: PersistenceModules = {
-  memory: (_env) => MemoryPersistenceModule.register({ errorDomain: PROJECT.name }),
-  pglite: (config) =>
-    PglitePersistenceModule.register({
-      errorDomain: PROJECT.name,
-      dataDir: config.PGLITE_DATA_DIR,
-      migrationsFolder: PERSISTENCE_MIGRATIONS.pglite,
-    }),
-  postgres: (config) =>
-    PostgresPersistenceModule.register({
-      errorDomain: PROJECT.name,
-      databaseUrl: config.DATABASE_URL,
-      migrationsFolder: PERSISTENCE_MIGRATIONS.postgres,
-    }),
-};
-
-function persistenceModuleOf<K extends PersistenceKind>(config: Extract<PersistenceConfig, { PERSISTENCE: K }>): DynamicModule {
-  const register: PersistenceModules[K] = PERSISTENCE_MODULES[config.PERSISTENCE];
-  return register(config);
+interface PersistenceCommon {
+  readonly errorDomain: string;
+  readonly migrationsRoot: string;
 }
 
+const selectedPersistence = selectPersistence<PersistenceCommon, DynamicModule>([MEMORY_PERSISTENCE, PGLITE_PERSISTENCE, POSTGRES_PERSISTENCE], {
+  errorDomain: PROJECT.name,
+  migrationsRoot: PERSISTENCE_MIGRATIONS_ROOT,
+});
+
 export function persistenceModule(config: PersistenceConfig): DynamicModule {
-  return persistenceModuleOf(config);
+  return selectedPersistence(config).module;
 }
 
 @Module({})

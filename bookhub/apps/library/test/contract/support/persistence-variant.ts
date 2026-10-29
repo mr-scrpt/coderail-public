@@ -1,4 +1,5 @@
 import "reflect-metadata";
+import { join } from "node:path";
 import { InvalidEnvError } from "@packages/bootstrap";
 import { PROJECT } from "@packages/identity";
 import { MemoryStore } from "@packages/persistence-memory";
@@ -9,7 +10,7 @@ import { PostgresDb } from "@packages/persistence-postgres";
 import type { PostgresPersistenceOptions } from "@packages/persistence-postgres";
 import { persistenceSchema } from "@apps/library/bootstrap/config/env.config-schema";
 import type { PersistenceConfig, PersistenceKind } from "@apps/library/bootstrap/config/env.config-schema";
-import { PERSISTENCE_MIGRATIONS } from "@apps/library/bootstrap/config/persistence.constant-tuning";
+import { PERSISTENCE_MIGRATIONS_ROOT } from "@apps/library/bootstrap/config/persistence.constant-tuning";
 import type { BookRepository } from "@apps/library/modules/book/application/ports/book.repository";
 import type { BookEventRepository } from "@apps/library/modules/book/application/ports/book-event.repository";
 import type { BookEventQueries } from "@apps/library/modules/book/application/ports/book-event.queries";
@@ -67,7 +68,7 @@ const PERSISTENCE_VARIANTS: PersistenceVariants = {
     const options: PglitePersistenceOptions = {
       errorDomain: PROJECT.name,
       dataDir: config.PGLITE_DATA_DIR,
-      migrationsFolder: PERSISTENCE_MIGRATIONS.pglite,
+      migrationsFolder: join(PERSISTENCE_MIGRATIONS_ROOT, "pglite"),
     };
     const db = await PgliteDb.open(options);
     await new PgliteMigrations(db, options).apply();
@@ -84,7 +85,7 @@ const PERSISTENCE_VARIANTS: PersistenceVariants = {
     const options: PostgresPersistenceOptions = {
       errorDomain: PROJECT.name,
       databaseUrl: await (await runDatabases()).clone(config.DATABASE_URL),
-      migrationsFolder: PERSISTENCE_MIGRATIONS.postgres,
+      migrationsFolder: join(PERSISTENCE_MIGRATIONS_ROOT, "postgres"),
     };
     const db = await PostgresDb.open(options);
     closeBeforeDrop(() => db.close());

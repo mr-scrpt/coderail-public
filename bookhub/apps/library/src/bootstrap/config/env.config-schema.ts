@@ -1,9 +1,12 @@
+import { MEMORY_PERSISTENCE } from "@packages/persistence-memory";
+import { PGLITE_PERSISTENCE } from "@packages/persistence-pglite";
+import { POSTGRES_PERSISTENCE } from "@packages/persistence-postgres";
 import { z } from "zod";
 
 export const persistenceSchema = z.discriminatedUnion("PERSISTENCE", [
-  z.object({ PERSISTENCE: z.literal("memory") }),
-  z.object({ PERSISTENCE: z.literal("pglite"), PGLITE_DATA_DIR: z.string().min(1) }),
-  z.object({ PERSISTENCE: z.literal("postgres"), DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }) }),
+  MEMORY_PERSISTENCE.schema,
+  PGLITE_PERSISTENCE.schema,
+  POSTGRES_PERSISTENCE.schema,
 ]);
 
 export const envSchema = z

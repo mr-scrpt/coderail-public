@@ -8,7 +8,6 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { readMigrationFiles } from "drizzle-orm/migrator";
-import type { PERSISTENCE_MIGRATIONS } from "@apps/library/bootstrap/config/persistence.constant-tuning";
 
 export const MAIN = fileURLToPath(new URL("../../../dist/src/main.js", import.meta.url));
 export const MIGRATE = fileURLToPath(new URL("../../../dist/src/migrate.js", import.meta.url));
@@ -21,7 +20,7 @@ const tempDirs = new Set<string>();
 
 export const envOf = (vars: Record<string, string>): NodeJS.ProcessEnv => ({ PATH: process.env.PATH, ...vars });
 
-export const localMigrations = (kind: keyof typeof PERSISTENCE_MIGRATIONS): readonly string[] =>
+export const localMigrations = (kind: "pglite" | "postgres"): readonly string[] =>
   readMigrationFiles({ migrationsFolder: fileURLToPath(new URL(`../../../dist/migrations/${kind}`, import.meta.url)) }).map(
     (file) => file.name,
   );

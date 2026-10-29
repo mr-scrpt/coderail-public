@@ -31,7 +31,7 @@ need to choose behavior?
 
 ### Key known at compile time — `Record<Key, Handler>`
 
-A module takes its set of storage adapters from its own map by the `PERSISTENCE` value — `BOOK_PERSISTENCE` in [book.module.ts](../../../bookhub/apps/library/src/modules/book/book.module.ts), `LOAN_PERSISTENCE` in [loan.module.ts](../../../bookhub/apps/library/src/modules/loan/loan.module.ts), and the technology module — `PERSISTENCE_MODULES` in [app.module.ts](../../../bookhub/apps/library/src/app.module.ts):
+A module takes its set of storage adapters from its own map by the `PERSISTENCE` value — `BOOK_PERSISTENCE` in [book.module.ts](../../../bookhub/apps/library/src/modules/book/book.module.ts), `LOAN_PERSISTENCE` in [loan.module.ts](../../../bookhub/apps/library/src/modules/loan/loan.module.ts), and the technology module — `selectPersistence` in [app.module.ts](../../../bookhub/apps/library/src/app.module.ts):
 
 ```ts
 const BOOK_PERSISTENCE = {
@@ -41,7 +41,7 @@ const BOOK_PERSISTENCE = {
 } satisfies Record<PersistenceKind, BookPersistence>;
 ```
 
-`satisfies Record<PersistenceKind, …>` enforces completeness: a new storage in the environment schema without a row in the map will not build. If a map row depends on the environment variant, it is fetched by a generic function with a `K` parameter (`persistenceModuleOf` in [app.module.ts](../../../bookhub/apps/library/src/app.module.ts)), not by a branch on `env.PERSISTENCE`.
+`satisfies Record<PersistenceKind, …>` enforces completeness: a new storage in the environment schema without a row in the map will not build. The technology module is chosen by `selectPersistence` over the descriptions of package variants ([app.module.ts](../../../bookhub/apps/library/src/app.module.ts)), not by a branch on `config.PERSISTENCE`.
 
 ### Open keys — `Map` and an explicit error
 

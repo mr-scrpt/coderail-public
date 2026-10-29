@@ -1,9 +1,10 @@
 import { randomUUID } from "node:crypto";
+import { join } from "node:path";
 import { sql } from "drizzle-orm";
 import { afterAll, beforeAll, expect, it } from "vitest";
 import { PROJECT } from "@packages/identity";
 import { PostgresDb } from "@packages/persistence-postgres";
-import { PERSISTENCE_MIGRATIONS } from "@apps/library/bootstrap/config/persistence.constant-tuning";
+import { PERSISTENCE_MIGRATIONS_ROOT } from "@apps/library/bootstrap/config/persistence.constant-tuning";
 import { readRunEnv, runDatabases } from "../support/postgres-run";
 
 const INSUFFICIENT_PRIVILEGE = "42501";
@@ -15,7 +16,7 @@ beforeAll(async () => {
   db = await PostgresDb.open({
     errorDomain: PROJECT.name,
     databaseUrl: await (await runDatabases()).clone(env.DATABASE_URL),
-    migrationsFolder: PERSISTENCE_MIGRATIONS.postgres,
+    migrationsFolder: join(PERSISTENCE_MIGRATIONS_ROOT, "postgres"),
   });
 });
 

@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import { BOOTSTRAP_FAILURES, failureText, InvalidEnvError } from "@packages/bootstrap";
-import { envSchema } from "@apps/library/bootstrap/config/env.config-schema";
+import { envSchema, persistenceSchema } from "@apps/library/bootstrap/config/env.config-schema";
 
 it.each([
   ["memory", { HOST: "127.0.0.1", PORT: "3000", PERSISTENCE: "memory", OTHER: "x" }, { HOST: "127.0.0.1", PORT: 3000, PERSISTENCE: "memory" }],
@@ -41,3 +41,15 @@ it.each([
   }
 });
 
+
+it.each([
+  ["memory", { PERSISTENCE: "memory" }],
+  ["pglite", { PERSISTENCE: "pglite", PGLITE_DATA_DIR: "./data" }],
+  ["postgres", { PERSISTENCE: "postgres", DATABASE_URL: "postgres://library_app:secret@127.0.0.1:5432/library" }],
+])("persistence schema accepts %s", (_name, env) => {
+  expect(persistenceSchema.safeParse(env).success).toBe(true);
+});
+
+it("persistence schema refuses an unknown kind", () => {
+  expect(persistenceSchema.safeParse({ PERSISTENCE: "sqlite" }).success).toBe(false);
+});
